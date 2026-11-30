@@ -56,7 +56,7 @@ export function LoopVideo({ loop, className, hold = false }: Props) {
     return (
       <div className={`${styles.wrap} ${className ?? ''}`} data-device={loop.device}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className={styles.video} src={loop.poster} width={loop.w} height={loop.h} alt={loop.label} loading="lazy" decoding="async" />
+        <img className={styles.video} src={`${loop.poster}?v=${loop.v}`} width={loop.w} height={loop.h} alt={loop.label} loading="lazy" decoding="async" />
       </div>
     );
   }
@@ -66,8 +66,8 @@ export function LoopVideo({ loop, className, hold = false }: Props) {
       <video
         ref={ref}
         className={styles.video}
-        src={loop.src}
-        poster={loop.poster}
+        src={`${loop.src}?v=${loop.v}`}
+        poster={`${loop.poster}?v=${loop.v}`}
         width={loop.w}
         height={loop.h}
         muted

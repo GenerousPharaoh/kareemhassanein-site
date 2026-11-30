@@ -33,7 +33,7 @@ export const metadata: Metadata = {
 
 export default function WorkPage() {
   // The first card's loop poster is the largest thing on the first screen; fetch it first.
-  preload(PRACTICE_CASES[0].hero.poster, { as: 'image', fetchPriority: 'high' });
+  preload(`${PRACTICE_CASES[0].hero.poster}?v=${PRACTICE_CASES[0].hero.v}`, { as: 'image', fetchPriority: 'high' });
 
   return (
     <>

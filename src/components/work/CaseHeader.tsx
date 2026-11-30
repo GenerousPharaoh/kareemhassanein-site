@@ -22,7 +22,7 @@ export const heroInHeader = (c: CaseStudy) => isWindow(c.hero);
 export function CaseHeader({ c }: { c: CaseStudy }) {
   const live = heroInHeader(c);
   // The poster is the largest thing on the first screen; fetch it before anything else.
-  if (live) preload(c.hero.poster, { as: 'image', fetchPriority: 'high' });
+  if (live) preload(`${c.hero.poster}?v=${c.hero.v}`, { as: 'image', fetchPriority: 'high' });
 
   return (
     <header className={styles.header} data-tone={toneOf(c.palette)} data-theme={toneOf(c.palette)}>

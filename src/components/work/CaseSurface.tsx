@@ -22,7 +22,7 @@ export function CaseSurface({ c, preview = false }: Props) {
         {preview ? (
           // The loop's own first frame keeps the handoff tied to the actual incoming screen.
           // eslint-disable-next-line @next/next/no-img-element
-          <img className={styles.poster} src={c.hero.poster} alt="" width={c.hero.w} height={c.hero.h} loading="lazy" decoding="async" />
+          <img className={styles.poster} src={`${c.hero.poster}?v=${c.hero.v}`} alt="" width={c.hero.w} height={c.hero.h} loading="lazy" decoding="async" />
         ) : <LoopVideo loop={c.hero} className={styles.liveLoop} />}
       </BrowserFrame>
       <PhoneFrame className={styles.livePhone}>

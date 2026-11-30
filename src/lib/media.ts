@@ -22,6 +22,8 @@ export type Loop = {
   once?: boolean;
   /** Never played: shown as its still (an opening that is only a picture fading in). */
   hold?: boolean;
+  /** The file's size, added to its address as a version, so a rebuilt loop is never served from an old cached copy. */
+  v: number;
 };
 
 const deviceOf = (key: string): Device => (key.includes('--phone') ? 'phone' : 'desktop');
@@ -43,5 +45,5 @@ export function baStill(key: string, alt: string): Still {
 export function loop(key: string, label: string): Loop {
   const info = LOOPS[key];
   if (!info) throw new Error(`No loop named ${key}`);
-  return { src: `/work-media/${key}.mp4`, poster: `/work-media/${key}-poster.webp`, w: info.w, h: info.h, label, device: deviceOf(key), ...(info.once ? { once: true } : {}) };
+  return { src: `/work-media/${key}.mp4`, poster: `/work-media/${key}-poster.webp`, w: info.w, h: info.h, v: info.bytes, label, device: deviceOf(key), ...(info.once ? { once: true } : {}) };
 }
