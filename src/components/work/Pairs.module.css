@@ -47,6 +47,12 @@
   .row[data-solo] > .cell[data-device='phone'] {
     flex: 0 1 340px;
   }
+
+  /* No taller than the window under the header: the row narrows to the width that gives that height */
+  .row {
+    max-width: calc(max(380px, 100svh - var(--header-h) - 92px) * var(--rt) + (var(--n) - 1) * var(--gap));
+    margin-inline: auto;
+  }
 }
 
 @media (min-width: 960px) {

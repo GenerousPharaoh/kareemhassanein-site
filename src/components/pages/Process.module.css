@@ -35,25 +35,23 @@
 .indexLink:focus-visible { outline-offset: -4px; border-radius: 4px; }
 .steps { list-style: none; display: grid; }
 .step {
-  position: relative; display: grid; grid-template-columns: 26px minmax(0, 1fr);
-  align-content: center; column-gap: 14px; row-gap: 16px;
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr);
+  align-content: center; row-gap: 16px;
   padding: 32px 0 40px; border-top: 1px solid var(--rule);
   /* The document already contributes 80px of scroll padding. */
   scroll-margin-top: calc(var(--header-h) + 150px);
 }
 .step:last-child { border-bottom: 1px solid var(--rule); }
-.number { padding-top: 7px; color: var(--muted); font-size: .8125rem; font-variant-numeric: tabular-nums; }
 .name { font: 500 clamp(2.2rem, 4.6vw, 4.6rem)/.96 var(--font-display); letter-spacing: -.05em; }
-.text { grid-column: 2; max-width: 40ch; color: var(--ink-2); font-size: var(--t-lede); line-height: 1.55; }
-.more { grid-column: 2; display: inline-flex; align-items: center; gap: 18px; justify-self: start; min-height: 44px; text-underline-offset: .3em; text-decoration-color: var(--rule); }
+.text { max-width: 40ch; color: var(--ink-2); font-size: var(--t-lede); line-height: 1.55; }
+.more { display: inline-flex; align-items: center; gap: 18px; justify-self: start; min-height: 44px; text-underline-offset: .3em; text-decoration-color: var(--rule); }
 .more span { font-size: 1.2rem; }
 @media (min-width: 900px) {
   .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(48px, 8vw, 144px); }
   .drawing { top: calc(var(--header-h) + 48px); border-radius: 20px; }
   .canvas { height: auto; aspect-ratio: 1.38; padding: 24px; }
   .indexLink { min-height: 64px; font-size: 1rem; }
-  .step { min-height: 290px; grid-template-columns: 32px minmax(0, 1fr); padding: 40px 0; scroll-margin-top: calc(var(--header-h) + 72px); }
-  .number { padding-top: 12px; }
+  .step { min-height: 290px; padding: 40px 0; scroll-margin-top: calc(var(--header-h) + 72px); }
 }
 @media (max-height: 600px) { .drawing { position: relative; top: 0; } .step { scroll-margin-top: calc(var(--header-h) + 24px); } }
 @media (prefers-reduced-motion: no-preference) {

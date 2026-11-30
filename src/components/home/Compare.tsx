@@ -20,19 +20,24 @@ export function Compare({ pairs, title }: { pairs: ComparePair[]; title: string 
   return (
     <section className={s.compare} aria-labelledby="compare-h" data-theme="dark">
       <div className={`container ${s.inner}`}>
-        <div className={s.head}>
+        <div className={s.side}>
           <h2 id="compare-h" className={s.title}>{title}</h2>
           <div className={s.sites} role="group" aria-label="Choose a site">
             {pairs.map((p, i) => (
               <button key={p.id} type="button" className={s.site} aria-pressed={i === current} onClick={() => { setCurrent(i); setChosen(true); }}>
-                {p.name}
+                <span className={s.name}>{p.name}</span>
+                <span className={s.note}>{p.label}</span>
               </button>
             ))}
           </div>
         </div>
-        {/* A new line for each site, so each comparison starts from the middle */}
-        <div className={s.stage} key={pair.id}>
-          <BeforeAfter before={pair.before} after={pair.after} label={pair.label} sizes="(min-width: 1320px) 1180px, 94vw" demo={!chosen} />
+        <div className={s.stage}>
+          {/* One frame for every site, so the page below never moves; a new line for each site, so each
+              comparison starts from the middle */}
+          <div className={s.frame} key={pair.id}>
+            <BeforeAfter before={pair.before} after={pair.after} label={pair.label} sizes="(min-width: 1320px) 1120px, (min-width: 900px) 68vw, 94vw" demo={!chosen} caption={false} />
+          </div>
+          <p className={s.caption}>{pair.label}</p>
         </div>
       </div>
     </section>

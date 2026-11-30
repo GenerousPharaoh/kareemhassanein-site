@@ -105,6 +105,20 @@
   position: relative;
 }
 
+@media (min-width: 761px) and (max-height: 800px) {
+  .header {
+    padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 10px);
+  }
+  .top {
+    row-gap: 12px;
+    padding-bottom: clamp(28px, 4.6svh, 44px);
+  }
+  .name {
+    font-size: clamp(3.2rem, min(8.6vw, 14.5svh), 9rem);
+    padding-block: 6px;
+  }
+}
+
 @media (max-width: 760px) {
   .header {
     padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 12px);

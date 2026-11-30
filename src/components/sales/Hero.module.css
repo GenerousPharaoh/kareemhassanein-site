@@ -118,3 +118,18 @@
     font-size: clamp(2.8rem, 12vw, 4.6rem);
   }
 }
+
+/* Short laptop windows: the headline gives up some height, so the work under it is in view as the page opens */
+@media (min-width: 1000px) and (max-height: 800px) {
+  .hero {
+    padding-top: clamp(18px, 3svh, 40px);
+  }
+
+  .inner {
+    gap: clamp(24px, 4.4svh, 40px);
+  }
+
+  .hero .title {
+    font-size: clamp(3.2rem, min(7vw, 11.5svh), 7.6rem);
+  }
+}

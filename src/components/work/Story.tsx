@@ -16,7 +16,7 @@ export function StoryBlock({ id, label, children }: { id: string; label: string;
   );
 }
 
-/** Findings and decisions, numbered so they can be referred to. */
+/** Findings and decisions, one to a ruled row. */
 export function NumberedList({ items }: { items: string[] }) {
   return (
     <ol className={styles.numbered}>

@@ -110,19 +110,10 @@
 }
 
 .finding {
-  display: grid;
-  grid-template-columns: 2.4rem minmax(0, 1fr);
-  gap: 6px;
+  position: relative;
   padding: 15px 0 17px;
   border-bottom: 1px solid var(--case-rule);
   line-height: 1.5;
-}
-
-.fnum {
-  padding-top: 0.3em;
-  font: 500 var(--t-label) / 1.4 var(--font-mono);
-  letter-spacing: 0.06em;
-  color: var(--case-accent-text);
 }
 
 .gallery {
@@ -285,16 +276,20 @@
   }
 
   .finding {
-    grid-template-columns: minmax(0, 1fr);
-    align-content: start;
-    gap: 10px;
-    padding: 16px 0 0;
+    padding: 18px 0 0;
     border-top: 1px solid var(--case-rule);
     border-bottom: 0;
   }
 
-  .fnum {
-    padding-top: 0;
+  /* Each finding starts under a short length of the client's accent, laid over its rule */
+  .finding::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 28px;
+    height: 1px;
+    background: var(--case-accent);
   }
 
   .gallery {

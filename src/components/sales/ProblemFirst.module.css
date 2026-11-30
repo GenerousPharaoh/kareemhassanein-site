@@ -116,7 +116,6 @@
 .offerPrice {
   font: 500 clamp(1.25rem, 1rem + 1vw, 1.8rem) / 1.1 var(--font-display);
   letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 

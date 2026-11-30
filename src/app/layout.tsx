@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from 'next';
 import { Mona_Sans } from 'next/font/google';
 import { Footer } from '@/components/site/Footer';
 import { Header } from '@/components/site/Header';
+import { CASES } from '@/content/cases';
+import { toneOf } from '@/lib/palette';
 import { SmoothScroll } from '@/components/site/SmoothScroll';
 import { PageTransition } from '@/components/site/PageTransition';
 import { Reveals } from '@/components/site/Reveals';
@@ -66,6 +68,10 @@ const jsonLd = {
   ],
 };
 
+// The pages that open on a light ground. The header is served in dark type on these, where it used to
+// arrive in the dark stage's colours and change once the scripts started.
+const LIGHT_TOPS = ['/about', ...CASES.filter((c) => toneOf(c.palette) === 'light').map((c) => `/work/${c.slug}`)];
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-CA" className={sans.variable} style={{ ['--font-mona-narrow' as string]: narrowFamily, ['--font-mona-wordmark' as string]: wordmarkFamily }} suppressHydrationWarning>
@@ -74,7 +80,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body id="top">
         <MotionPreference />
-        <Header />
+        <Header lightTops={LIGHT_TOPS} />
         <main id="main">{children}</main>
         <Footer />
         <SmoothScroll />

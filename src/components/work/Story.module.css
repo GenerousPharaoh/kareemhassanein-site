@@ -31,17 +31,15 @@
   }
 }
 
-/* Numbered: findings and decisions */
+/* Findings and decisions: an open ring beside each, where the shipped list has a solid mark */
 
 .numbered {
   list-style: none;
-  counter-reset: item;
 }
 
 .numbered > li {
-  counter-increment: item;
   display: grid;
-  grid-template-columns: 2.6rem minmax(0, 1fr);
+  grid-template-columns: 1.5rem minmax(0, 1fr);
   padding-block: 15px;
   font-size: 1.0625rem;
   line-height: 1.55;
@@ -56,12 +54,13 @@
 }
 
 .numbered > li::before {
-  content: counter(item, decimal-leading-zero);
-  padding-top: 0.3em;
-  font: 500 0.75rem / 1.5 var(--font-mono);
-  letter-spacing: 0.04em;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin-top: 0.56em;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  opacity: 0.55;
 }
 
 /* Shipped: a short specification, two columns where there is room */

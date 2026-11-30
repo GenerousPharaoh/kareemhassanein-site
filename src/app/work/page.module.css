@@ -76,6 +76,20 @@
   .compacts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+@media (min-width: 960px) and (max-height: 800px) {
+  .intro {
+    padding-top: clamp(20px, 4svh, 40px);
+    padding-bottom: 20px;
+  }
+  /* 6.3em is both words on one line */
+  .title {
+    font-size: min(13svh, var(--fit) / 3.45, (100cqi - 80px) / 2 / 6.3);
+  }
+}
+
+@media (min-width: 960px) {
   /* The lead of the group takes the whole row; the rest pair up under it */
   .compacts > :first-child {
     grid-column: 1 / -1;

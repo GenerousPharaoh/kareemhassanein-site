@@ -9,14 +9,17 @@
 }
 
 .inner {
+  display: grid;
+  gap: clamp(22px, 2.6vw, 36px);
   padding-top: clamp(52px, 6vw, 96px);
   padding-bottom: calc(clamp(56px, 6.5vw, 104px) + var(--sheet-r));
 }
 
-.head {
+.side {
   display: grid;
   gap: 18px;
-  margin-bottom: clamp(22px, 2.6vw, 36px);
+  align-content: start;
+  min-width: 0;
 }
 
 .title {
@@ -39,8 +42,14 @@
   background: none;
   color: var(--muted);
   font-size: 1rem;
+  text-align: left;
   cursor: pointer;
   transition: color var(--dur-hover) var(--ease-colour);
+}
+
+/* On a phone the names sit in a row and what is compared is written under the picture */
+.note {
+  display: none;
 }
 
 /* The chosen site is underlined, like the chosen filter on the work page */
@@ -72,13 +81,23 @@
 }
 
 .stage {
-  max-width: 1180px;
-  margin-inline: auto;
+  min-width: 0;
+}
+
+/* Every comparison is shown in the same frame; a shorter page leaves a little room at its foot */
+.frame {
+  aspect-ratio: 16 / 10;
+}
+
+.caption {
+  margin-top: 12px;
+  font-size: var(--t-small);
+  color: var(--muted);
 }
 
 /* The picture arrives with its site, quickly */
 @media (prefers-reduced-motion: no-preference) {
-  .stage {
+  .frame {
     animation: compare-in 420ms var(--ease-out) both;
   }
 }
@@ -94,14 +113,67 @@
   }
 }
 
+/* Laptop and desktop: the sites listed in a column, the picture beside them and as large as fits the
+   window under the header, so the whole comparison is in view at once */
 @media (min-width: 900px) {
-  .head {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: baseline;
-    gap: 32px;
+  .inner {
+    grid-template-columns: minmax(240px, 0.34fr) minmax(0, 1fr);
+    column-gap: clamp(32px, 4vw, 72px);
+    align-items: start;
+  }
+
+  .side {
+    gap: clamp(22px, 2.6vw, 36px);
   }
 
   .sites {
-    justify-content: flex-end;
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .site {
+    display: grid;
+    gap: 5px;
+    padding: 14px 0 15px 18px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .name {
+    font: 500 1.25rem / 1.2 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  .note {
+    display: block;
+    max-width: 30ch;
+    font-size: var(--t-small);
+    line-height: 1.45;
+    color: var(--muted);
+  }
+
+  /* The chosen site carries a bar at its left edge */
+  .site::after {
+    left: 0;
+    right: auto;
+    top: 16px;
+    bottom: 17px;
+    width: 2px;
+    height: auto;
+    transform: scaleY(0);
+    transform-origin: 50% 0;
+  }
+
+  .site[aria-pressed='true']::after {
+    transform: scaleY(1);
+  }
+
+  .stage {
+    justify-self: end;
+    width: min(100%, calc((100svh - var(--header-h) - 56px) * 1.6));
+  }
+
+  .caption {
+    display: none;
   }
 }

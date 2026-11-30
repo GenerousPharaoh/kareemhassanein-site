@@ -45,12 +45,9 @@ export function CaseBand({ c, findings, wide, phone }: Props) {
         <div className={styles.found} data-reveal>
           <h3 className={styles.sub}>What I found</h3>
           <ol className={styles.findings}>
-            {findings.map((f, n) => (
+            {findings.map((f) => (
               <li key={f} className={styles.finding}>
-                <span className={styles.fnum} aria-hidden="true">
-                  {String(n + 1).padStart(2, '0')}
-                </span>
-                <span>{f}</span>
+                {f}
               </li>
             ))}
           </ol>

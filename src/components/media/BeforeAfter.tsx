@@ -15,6 +15,8 @@ type Props = {
   sizes?: string;
   /** Sweep the line across once, the first time it is on screen, so it is plain that it moves. */
   demo?: boolean;
+  /** Write the label under the picture; off where it is already written beside it. */
+  caption?: boolean;
 };
 
 type Drag = { id: number; x: number; y: number; on: boolean };
@@ -24,7 +26,7 @@ type Drag = { id: number; x: number; y: number; on: boolean };
  * and the new one. The stage takes the pointer; the range input underneath carries keyboard and
  * screen-reader access only, so the two never pull the line in different directions.
  */
-export function BeforeAfter({ before, after, label, sizes = '(min-width: 1240px) 760px, 92vw', demo = false }: Props) {
+export function BeforeAfter({ before, after, label, sizes = '(min-width: 1240px) 760px, 92vw', demo = false, caption = true }: Props) {
   const stage = useRef<HTMLDivElement>(null);
   const range = useRef<HTMLInputElement>(null);
   const drag = useRef<Drag | null>(null);
@@ -176,7 +178,7 @@ export function BeforeAfter({ before, after, label, sizes = '(min-width: 1240px)
           aria-valuetext="50% before shown"
         />
       </div>
-      <figcaption className={styles.caption}>{label}</figcaption>
+      {caption ? <figcaption className={styles.caption}>{label}</figcaption> : null}
     </figure>
   );
 }

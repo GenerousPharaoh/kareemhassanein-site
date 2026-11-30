@@ -108,7 +108,6 @@ export function Process({ steps }: { steps: ProcessStep[] }) {
           </div>
           <ol className={s.steps}>
             {steps.map((step, i) => <li key={step.name} id={`process-${i + 1}`} className={s.step} data-process-step data-current={active === i || undefined}>
-              <span className={s.number} aria-hidden="true">0{i + 1}</span>
               <h3 className={s.name}>{step.name}</h3>
               <p className={s.text}>{step.text}</p>
               {step.link ? <Link href={step.link.href} className={s.more}>{step.link.label}<span aria-hidden="true">↗</span></Link> : null}

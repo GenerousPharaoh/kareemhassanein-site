@@ -19,7 +19,7 @@ const CHECK = { href: '/book/check', label: 'Website check', description: '$1,50
 /** The phone menu: shut, open, or on its way out (it stays in place for its short exit). */
 type Phase = 'closed' | 'open' | 'closing';
 
-export function Header() {
+export function Header({ lightTops = [] }: { lightTops?: string[] }) {
   const pathname = usePathname();
   const [phase, setPhase] = useState<Phase>('closed');
   const open = phase === 'open';
@@ -134,7 +134,7 @@ export function Header() {
   // The header takes the colours of whatever passes under it: ivory type over the dark stage and
   // client grounds, dark type over ivory paper. Sections say which they are with .paper, .night or
   // data-theme; the default is the dark stage.
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => (lightTops.includes(pathname) ? 'light' : 'dark'));
   // When the reel's stage changes colour, the header's colours change as slowly as the stage does
   const [slow, setSlow] = useState(false);
   useEffect(() => {

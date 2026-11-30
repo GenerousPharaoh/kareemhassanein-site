@@ -59,3 +59,29 @@
     border-radius: 14px;
   }
 }
+
+/* Laptop and desktop: the stage ends inside the first screen. Where that is shorter than the page in
+   the browser, the browser and the phone rise from the stage's bottom edge. */
+@media (min-width: 1000px) {
+  .stage {
+    --stage-h: clamp(340px, calc(100svh - 420px), 820px);
+    --stage-pt: clamp(30px, 3.2vw, 56px);
+    --phone-w: clamp(170px, 16vw, 236px);
+    max-height: var(--stage-h);
+    padding-top: var(--stage-pt);
+  }
+
+  /* Whole and at the browser's foot when the stage is tall enough, otherwise from near its top */
+  .phone {
+    width: var(--phone-w);
+    bottom: auto;
+    top: max(34px, min(calc(100% - var(--phone-w) * 2.11), calc(var(--stage-h) - var(--stage-pt) - var(--phone-w) * 2.11 - 28px)));
+  }
+}
+
+/* Short windows, where the headline is smaller too (Hero.module.css) */
+@media (min-width: 1000px) and (max-height: 800px) {
+  .stage {
+    --stage-h: clamp(296px, calc(100svh - 374px), 820px);
+  }
+}

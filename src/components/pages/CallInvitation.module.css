@@ -1,7 +1,7 @@
 .section {
   background: var(--stage);
   color: var(--ivory);
-  padding-block: clamp(72px, 9vw, 144px);
+  padding-block: clamp(48px, 5.4vw, 92px) clamp(64px, 8vw, 128px);
   --focus: var(--focus-on-dark);
 }
 .layout { display: grid; gap: 36px; }

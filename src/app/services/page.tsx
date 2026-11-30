@@ -9,6 +9,7 @@ import { PriceLine } from '@/components/sales/PriceLine';
 import { paletteVars } from '@/components/sales/style';
 import { Exhibit } from '@/components/work/Exhibit';
 import type { CaseStudy } from '@/content/cases';
+import { SERVICES } from '@/content/site';
 import type { Loop, Still } from '@/lib/media';
 import { pageMeta } from '@/lib/meta';
 import { toneOf } from '@/lib/palette';
@@ -78,7 +79,7 @@ export default function ServicesPage() {
 
       <div className={`container ${styles.services}`}>
         {services.map((service) => (
-          <section key={service.id} id={service.id} className={styles.service} aria-labelledby={`${service.id}-title`}>
+          <section key={service.id} id={service.id} className={styles.service} aria-labelledby={`${service.id}-title`} style={paletteVars(service.from.palette)} data-tone={toneOf(service.from.palette)}>
             <div className={styles.copy} data-reveal>
               <h2 id={`${service.id}-title`} className={styles.title}>{service.title}</h2>
               <p className={styles.body}>{service.body}</p>
@@ -91,7 +92,7 @@ export default function ServicesPage() {
               </Link>
             </div>
             <Exhibit className={styles.exhibit}>
-              <figure className={styles.stage} style={paletteVars(service.from.palette)} data-tone={toneOf(service.from.palette)} data-exhibit>
+              <figure className={styles.stage} data-exhibit>
                 <BrowserFrame domain={service.from.domain} className={styles.browser}>
                   {isLoop(service.media) ? <LoopVideo loop={service.media} /> : <Picture media={service.media} sizes="(min-width: 900px) 52vw, 92vw" />}
                 </BrowserFrame>
@@ -104,11 +105,22 @@ export default function ServicesPage() {
 
       <PriceLine id="service-prices" track="services" />
 
-      <div className={`container ${styles.sectors}`} data-reveal>
-        <p>
-          More on my work for <Link href="/clinics">clinics</Link> and for <Link href="/firms">law firms</Link>.
-        </p>
-      </div>
+      <section className={`container ${styles.sectors}`} aria-labelledby="sectors-title">
+        <h2 id="sectors-title" className={styles.sectorsTitle}>More on my work</h2>
+        <ul className={styles.sectorList}>
+          {SERVICES.filter((item) => item.href !== '/services').map((item) => (
+            <li key={item.href} data-reveal>
+              <Link href={item.href} className={styles.sector}>
+                <span className={styles.sectorName}>{item.label}</span>
+                <span className={styles.sectorNote}>{item.description}</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 12h13m-5-6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <CloseCall id="services-close" track="services-close" title="Tell me what you have in mind." text="Twenty minutes about the site, the store or the marketing you want to build or improve." />
     </>
