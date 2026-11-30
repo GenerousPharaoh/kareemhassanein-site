@@ -84,7 +84,7 @@ export const OFFERS: Offer[] = [
   },
 ];
 
-export const PRICE_NOTE = 'Prices are in Canadian dollars; US firms pay the same figures in US dollars. They are set for one location and a small team, and larger practices are quoted.';
+export const PRICE_NOTE = 'Prices are in Canadian dollars; US clients pay the same figures in US dollars. They are set for one location and a small team, and larger businesses are quoted.';
 
 export const PRICE_LINE = [
   { label: 'Website check', price: '$1,500' },

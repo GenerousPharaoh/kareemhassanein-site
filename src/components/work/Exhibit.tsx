@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, type ReactNode } from 'react';
-import { getGsap, useGsap } from '@/lib/gsap';
+import { alreadyShown, getGsap, useGsap } from '@/lib/gsap';
 
 /**
  * A screen comes up off the homepage wall's tilt to face the reader: as it enters the viewport, or
@@ -16,25 +16,20 @@ export function Exhibit({ children, className, arrive = false }: { children: Rea
     const target = wrap?.querySelector('[data-exhibit]');
     if (!wrap || !target) return;
     if (arrive) {
-      if (!document.documentElement.hasAttribute('data-route-arrival')) gsap.fromTo(
-        target,
-        { y: 48, scale: 0.97, rotationX: 8, rotation: -1, transformPerspective: 1600, transformOrigin: '50% 100%' },
-        { y: 0, scale: 1, rotationX: 0, rotation: 0, duration: 0.85, ease: 'power2.inOut', delay: 0.1 },
-      );
+      // The arrival itself is a CSS animation that starts with the first frame (globals.css), so the
+      // screen is never drawn at rest and then moved once the scripts start.
       if (!mobile) {
         // Kept on its own layer for the whole scrub (force3D), so the screen is not re-rasterised every
         // frame and does not snap between renderings at either end of the range
         gsap.fromTo(
           wrap,
           { rotationX: 0, scale: 1, transformPerspective: 1600, transformOrigin: '50% 0%', force3D: true, willChange: 'transform' },
-          { rotationX: 9, scale: 0.95, ease: 'none', force3D: true, scrollTrigger: { trigger: wrap, start: 'top 35%', end: 'bottom top', scrub: true } },
+          { rotationX: 9, scale: 0.95, ease: 'none', force3D: true, scrollTrigger: { trigger: wrap, start: 'top 35%', end: 'bottom top', scrub: 0.3 } },
         );
       }
       return;
     }
-    // A restored or incoming viewport is already composed before its route snapshot.
-    const box = wrap.getBoundingClientRect();
-    if (document.documentElement.hasAttribute('data-route-arrival') && box.top < innerHeight && box.bottom > 0) return;
+    if (alreadyShown(wrap)) return;
     // A short, gently paced settle keeps the screen readable throughout its entrance.
     gsap.fromTo(
       target,
@@ -42,5 +37,5 @@ export function Exhibit({ children, className, arrive = false }: { children: Rea
       { y: 0, scale: 1, rotationX: 0, rotation: 0, duration: 0.85, ease: 'power2.inOut', scrollTrigger: { trigger: wrap, start: 'top 90%', once: true } },
     );
   });
-  return <div ref={root} className={className}>{children}</div>;
+  return <div ref={root} className={className} data-exhibit-arrive={arrive || undefined}>{children}</div>;
 }

@@ -21,6 +21,15 @@ export function getGsap() {
   return { gsap, ScrollTrigger, SplitText, Flip };
 }
 
+/**
+ * Whether the reader may already have seen a block as the server drew it: when the scripts start it is
+ * on screen, or above it. An entrance set up then would hide painted content and bring it back, which
+ * reads as the page flickering, so entrances leave such blocks exactly as they are.
+ */
+export function alreadyShown(el: Element | null | undefined) {
+  return !!el && el.getBoundingClientRect().top < window.innerHeight;
+}
+
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 /**

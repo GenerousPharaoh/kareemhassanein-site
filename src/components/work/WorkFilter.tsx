@@ -9,9 +9,10 @@ import { prefersReducedMotion, subscribeMotionPreference } from '@/lib/useReduce
 
 const SECTORS = [
   { id: 'all', label: 'All cases', status: 'Showing all case studies.' },
-  { id: 'firms', label: 'Law firms', status: 'Showing law firms.' },
   { id: 'clinics', label: 'Clinics', status: 'Showing clinics.' },
-  { id: 'beyond', label: 'Other projects', status: 'Showing other projects.' },
+  { id: 'stores', label: 'Online stores', status: 'Showing online stores.' },
+  { id: 'firms', label: 'Law firms', status: 'Showing law firms.' },
+  { id: 'beyond', label: 'Personal projects', status: 'Showing personal projects.' },
 ] as const;
 // The second row: the cases by what I found, and where. Each card shows the matching findings.
 const FILTERS: ReadonlyArray<{ id: FilterId; label: string; status: string }> = [...SECTORS, ...PLACES];

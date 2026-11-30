@@ -13,7 +13,9 @@
   grid-template-areas: 'copy copy' 'portrait caption';
   align-items: center;
   gap: 28px 16px;
-  padding-block: clamp(40px, 4.5vw, 64px);
+  padding-top: clamp(40px, 4.5vw, 64px);
+  /* Room for the next sheet, which rises over this one's foot */
+  padding-bottom: calc(clamp(40px, 4.5vw, 64px) + var(--sheet-r));
 }
 
 .copy {

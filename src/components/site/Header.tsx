@@ -152,8 +152,9 @@ export function Header() {
   }, []);
   useLayoutEffect(() => {
     let frame = 0;
-    const read = () => {
-      frame = 0;
+    let hold = 0;
+    let applied: 'dark' | 'light' | null = null;
+    const measure = (): 'dark' | 'light' => {
       const header = document.querySelector('body > header');
       const y = (header?.getBoundingClientRect().height ?? 72) / 2;
       const x = window.innerWidth / 2;
@@ -166,10 +167,31 @@ export function Header() {
           return box.width > 0 && box.left <= x && box.right > x && box.top <= y && box.bottom > y && getComputedStyle(el).visibility !== 'hidden';
         });
       const t = host?.getAttribute('data-theme') ?? (host?.classList.contains('paper') ? 'light' : 'dark');
-      setTheme(t === 'light' ? 'light' : 'dark');
+      return t === 'light' ? 'light' : 'dark';
+    };
+    const apply = (t: 'dark' | 'light') => {
+      window.clearTimeout(hold);
+      hold = 0;
+      applied = t;
+      setTheme(t);
+    };
+    // On arrival the header takes its colours at once.
+    const read = () => {
+      frame = 0;
+      apply(measure());
+    };
+    // While the page scrolls, a change of ground has to last a moment before the header follows: a thin
+    // strip between two sheets passing underneath would otherwise turn it over and straight back.
+    const follow = () => {
+      frame = 0;
+      const t = measure();
+      if (t === applied) {
+        window.clearTimeout(hold);
+        hold = 0;
+      } else if (!hold) hold = window.setTimeout(() => apply(measure()), 110);
     };
     const queue = () => {
-      if (!frame) frame = requestAnimationFrame(read);
+      if (!frame) frame = requestAnimationFrame(follow);
     };
     read();
     window.addEventListener('scroll', queue, { passive: true });
@@ -178,6 +200,7 @@ export function Header() {
     window.addEventListener('route-capture', read);
     return () => {
       cancelAnimationFrame(frame);
+      window.clearTimeout(hold);
       window.removeEventListener('scroll', queue);
       window.removeEventListener('resize', queue);
       window.removeEventListener('stagechange', queue);

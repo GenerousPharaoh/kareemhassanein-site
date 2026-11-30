@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, type HTMLAttributes, type ReactNode } from 'react';
-import { getGsap, useGsap } from '@/lib/gsap';
+import { alreadyShown, getGsap, useGsap } from '@/lib/gsap';
 
 type Props = {
   children: ReactNode;
@@ -21,8 +21,7 @@ export function Rise({ children, className, as: Tag = 'div', items, ...rest }: P
   useGsap(root, ({ reduce }) => {
     if (reduce) return;
     const el = root.current!;
-    const box = el.getBoundingClientRect();
-    if (document.documentElement.hasAttribute('data-route-arrival') && box.top < innerHeight && box.bottom > 0) return;
+    if (alreadyShown(el)) return;
     getGsap().gsap.fromTo(
       items ? el.querySelectorAll(items) : el.children,
       { y: 30, opacity: 0.01 },

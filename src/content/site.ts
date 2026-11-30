@@ -3,8 +3,8 @@
 export const SITE = {
   name: 'Kareem Hassanein',
   descriptor: 'Websites, booking, search and ads',
-  // Kept together so a phone breaks the line before "for", not inside "law firms"
-  heroLine: 'Websites, booking, search and ads for\u00a0law\u00a0firms\u00a0and\u00a0clinics',
+  // Kept together so a phone breaks the line before "for"
+  heroLine: 'Websites, online stores, booking, search and ads for\u00a0businesses',
   description: 'I design and build websites for businesses and personal projects, with booking, search, ads and tracking where they are needed.',
   url: 'https://www.khassanein.bio',
   email: 'kareem.hassanein@gmail.com',
@@ -25,9 +25,11 @@ export const NAV = [
   { href: '/about', label: 'About' },
 ] as const;
 
+// The menu opens on the work itself; the two sector pages follow as focused experience.
 export const SERVICES = [
-  { href: '/firms', label: 'For law firms', description: 'Websites, intake and ads' },
+  { href: '/services', label: 'What I do', description: 'Websites, stores, search, ads and tracking' },
   { href: '/clinics', label: 'For clinics', description: 'Websites, booking and ads' },
+  { href: '/firms', label: 'For law firms', description: 'Websites, intake and ads' },
 ] as const;
 
 export const FOOTER_NAV = [

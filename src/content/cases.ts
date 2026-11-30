@@ -19,7 +19,7 @@ export type CaseStudy = {
   kind: 'law' | 'clinic' | 'own-practice' | 'store' | 'brand' | 'event';
   kindLabel: string;
   /** Sector pages that show this case. */
-  sectors: Array<'firms' | 'clinics'>;
+  sectors: Array<'firms' | 'clinics' | 'stores'>;
   services: string[];
   domain: string;
   status?: string;
@@ -78,11 +78,11 @@ export const CASES: CaseStudy[] = [
       'tax-relief-counsel/consult--desktop': 'Requests are screened before scheduling and delivered in the firm’s existing CRM format.',
     },
     plate: {
-      desktop: still('tax-relief-counsel/home-hero--desktop', 'Tax Relief Counsel home page: the attorney standing against a limestone wall beside the headline “Your Trusted Tax Attorney”.'),
+      desktop: still('tax-relief-counsel/home-hero--desktop', 'Tax Relief Counsel home page: the attorney standing against a stone wall beside the headline “Tax Attorney for IRS Audits and Unreported Foreign Accounts”.'),
       phone: still('tax-relief-counsel/home-hero--phone', 'Tax Relief Counsel home page on a phone.'),
     },
-    // Where the loop repeats (the work page, the case page) it starts on the settled opening, so a repeat
-    // does not snap back to the arrival; the home reel, which plays once, keeps the arrival itself.
+    // Where the loop repeats (the work page, the case page) it starts on the settled opening and runs
+    // down to the practice areas.
     hero: loop('tax-relief-counsel/home-scroll--desktop', 'The home page, from its opening down to the practice areas.'),
     loops: [
       loop('tax-relief-counsel/decoder--desktop', 'The notice decoder: choosing a notice shows its deadline and what it means.'),
@@ -90,12 +90,16 @@ export const CASES: CaseStudy[] = [
       loop('tax-relief-counsel/home-scroll--phone', 'The home page on a phone, from the opening down to the practice areas.'),
     ],
     stills: [
-      still('tax-relief-counsel/decoder--desktop', 'The notice decoder with the CP14 balance-due deadline open.'),
+      still('tax-relief-counsel/decoder--desktop', 'The notice decoder with Letter 2205 / 566 chosen, showing its deadline and what it means.'),
       still('tax-relief-counsel/audits-figure--desktop', 'A figure from the audits page showing the letters of an audit and the response window each one opens.'),
+      still('tax-relief-counsel/foreign-figure--desktop', 'A figure from the foreign accounts page: a line of questions that leads to the reporting procedure that applies.'),
       still('tax-relief-counsel/consult--desktop', 'The consultation request form, which screens each request before anyone books.'),
-      still('tax-relief-counsel/practice--desktop', 'The practice index on the home page.'),
+      still('tax-relief-counsel/practice--desktop', 'The practice areas on the home page, in two groups: IRS audits and appeals, and foreign accounts.'),
+      still('tax-relief-counsel/foreign-top--desktop', 'The foreign accounts page, opening on a summary and its contents.'),
+      still('tax-relief-counsel/attorney--desktop', 'The attorney’s profile page.'),
       still('tax-relief-counsel/decoder--phone', 'The notice decoder on a phone.'),
       still('tax-relief-counsel/consult--phone', 'The consultation request on a phone.'),
+      still('tax-relief-counsel/audits-top--phone', 'The IRS audits page on a phone.'),
     ],
     pairs: [
       {
@@ -143,30 +147,52 @@ export const CASES: CaseStudy[] = [
     measured: [
       { fact: '39 page addresses confirmed indexed', how: 'Search Console check during the project' },
     ],
+    credit: 'The 2024 screens are the Internet Archive’s copies of the previous site: the home page as archived on 18 August 2024, the services page on 10 October 2024.',
     mediaNotes: {
       'endorphins/lp-physio--desktop': 'Appointment availability comes from Jane, connecting the ad landing page to the clinic’s booking system.',
     },
     plate: {
-      desktop: still('endorphins/home-hero--desktop', 'Endorphins home page: a dark green hero listing six disciplines with practitioner photos beside each.'),
+      desktop: still('endorphins/home-hero--desktop', 'Endorphins home page: a navy hero listing six disciplines, with practitioner photos beside each.'),
       phone: still('endorphins/home-hero--phone', 'Endorphins home page on a phone.'),
     },
-    hero: loop('endorphins/index-hover--desktop', 'Moving down the discipline index on the home page.'),
+    hero: loop('endorphins/hero-index--desktop', 'Moving down the discipline index on the home page.'),
     loops: [
+      loop('endorphins/lp-scene--desktop', 'The physiotherapy ad page: its opening gives way to the treatment room as the page scrolls.'),
+      loop('endorphins/clinic-scene--desktop', 'The clinic section of the home page, moving through its three scenes.'),
+      loop('endorphins/team-filter--desktop', 'The team, filtered by discipline.'),
       loop('endorphins/home-scroll--phone', 'The home page on a phone.'),
-      loop('endorphins/lp-scroll--phone', 'The physiotherapy ad page, down to the booking bar.'),
+      loop('endorphins/lp-scroll--phone', 'The physiotherapy ad page on a phone, down to the booking bar.'),
     ],
     stills: [
       still('endorphins/lp-physio--desktop', 'The physiotherapy ad page, with the next openings read live from Jane.'),
-      still('endorphins/index--desktop', 'The discipline index up close.'),
+      still('endorphins/profile--desktop', 'A practitioner’s profile, with his next openings under the booking button.'),
+      still('endorphins/book--desktop', 'The booking page: practitioners by discipline, each with the next openings.'),
+      still('endorphins/menu--desktop', 'The services menu open over the home page.'),
       still('endorphins/team--desktop', 'The team page, filterable by discipline.'),
+      still('endorphins/clinic--desktop', 'The clinic section of the home page, over a photograph of a treatment room.'),
+      still('endorphins/lp-chiro--desktop', 'The chiropractic ad page.'),
+      still('endorphins/index--desktop', 'The discipline index up close.'),
       still('endorphins/lp-physio--phone', 'The ad page on a phone, with the openings under the booking button.'),
-      still('endorphins/team--phone', 'A practitioner card on a phone.'),
+      still('endorphins/profile--phone', 'A practitioner’s profile on a phone.'),
+      still('endorphins/book--phone', 'The booking page on a phone.'),
+      still('endorphins/menu--phone', 'The menu on a phone.'),
+      still('endorphins/team--phone', 'The team page on a phone.'),
     ],
     pairs: [
       {
-        before: baStill('endorphins/old-home-hero--desktop', 'The home page in early September.'),
+        before: baStill('endorphins/old-home-hero--desktop', 'The clinic’s previous home page in 2024: a photograph of a soccer player in a slider, under a grey menu bar.'),
         after: baStill('endorphins/home-hero-ba--desktop', 'The home page now.'),
-        label: 'Home page, early September and now.',
+        label: 'Home page, 2024 and now.',
+      },
+      {
+        before: baStill('endorphins/old-services--desktop', 'The previous services page in October 2024: one long column of text beside a table of reception hours.'),
+        after: baStill('endorphins/services-ba--desktop', 'The services page now.'),
+        label: 'The services page, October 2024 and now.',
+      },
+      {
+        before: baStill('endorphins/old-home-hero--phone', 'The previous home page on a phone in 2024.'),
+        after: baStill('endorphins/home-hero-ba--phone', 'The home page on a phone now.'),
+        label: 'Home on a phone, 2024 and now.',
       },
     ],
   },
@@ -246,27 +272,39 @@ export const CASES: CaseStudy[] = [
     shipped: [
       'Condition guides and body-region navigation',
       'An interactive symptom pattern check',
+      'Search across conditions, guides and treatments',
       'Online booking links and a call-back form',
       'Google Ads and conversion tracking',
     ],
     plate: {
-      desktop: still('kinetikare/home-hero-2026-11--desktop', 'KinetiKare home page: the treatment room, a vertical wordmark and a gold headline.'),
-      phone: still('kinetikare/home-hero-2026-11--phone', 'KinetiKare home page on a phone.'),
+      desktop: still('kinetikare/home-hero--desktop', 'KinetiKare home page: a wall of anatomical condition plates beside a vertical wordmark and the gold headline “The Art of Care.”'),
+      phone: still('kinetikare/home-hero--phone', 'KinetiKare home page on a phone: condition plates above the wordmark and headline.'),
     },
-    hero: loop('kinetikare/quiz-2026-11--desktop', 'The pattern check on a condition page: a few questions, never a diagnosis.'),
+    hero: loop('kinetikare/hero-drift--desktop', 'The home page opening: columns of condition plates drifting past the headline.'),
     loops: [
-      loop('kinetikare/condition-scroll-2026-11--phone', 'A condition page on a phone.'),
-      loop('kinetikare/home-scroll-2026-11--phone', 'The home page on a phone.'),
-      loop('kinetikare/atlas-scroll-2026-11--desktop', 'The home page body-region guide, with anatomical illustrations beside the condition links.'),
+      loop('kinetikare/atlas-scroll--desktop', 'The body-region guide on the home page, with an anatomical painting beside each region’s conditions.'),
+      loop('kinetikare/quiz--desktop', 'The pattern check on a condition page: a few questions, never a diagnosis.'),
+      loop('kinetikare/reviews--desktop', 'Patient reviews on the home page, turned over one at a time.'),
+      loop('kinetikare/hero-drift--phone', 'The home page opening on a phone.'),
+      loop('kinetikare/home-scroll--phone', 'The home page on a phone.'),
+      loop('kinetikare/condition-scroll--phone', 'A condition page on a phone.'),
     ],
     stills: [
-      still('kinetikare/journey-2026-11--desktop', 'The care journey as four steps on a gold line.'),
-      still('kinetikare/atlas-2026-11--desktop', 'The home page body-region guide, showing knee conditions beside an anatomical illustration.'),
-      still('kinetikare/knee-hub-2026-11--desktop', 'The knee hub, opened by an illustration of a runner.'),
-      still('kinetikare/condition-2026-11--desktop', 'The condition page with an anatomical plate and section navigation.'),
-      still('kinetikare/services-2026-11--desktop', 'The home page treatment services.'),
-      still('kinetikare/knee-hub-2026-11--phone', 'The knee hub on a phone.'),
-      still('kinetikare/heel-2026-11--phone', 'The plantar fasciitis page on a phone.'),
+      still('kinetikare/atlas--desktop', 'The home page body-region guide, showing knee conditions beside an anatomical painting of the knee.'),
+      still('kinetikare/condition--desktop', 'A condition page with its side panel: an anatomical plate, the sections, and a search of the page for “stairs”.'),
+      still('kinetikare/knee-hub--desktop', 'The knee pain page, opened by an anatomical plate of the knee.'),
+      still('kinetikare/pattern-result--desktop', 'The pattern check’s result, setting the reader’s answers beside two knee conditions.'),
+      still('kinetikare/journey--desktop', 'The care journey on the home page, in four steps.'),
+      still('kinetikare/treatment--desktop', 'The dry needling page, with plates of the conditions it is used for.'),
+      still('kinetikare/menu--desktop', 'The conditions menu, grouped by body region.'),
+      still('kinetikare/search--desktop', 'Site search, with results for “knee” across regions and conditions.'),
+      still('kinetikare/services--desktop', 'The home page treatment services and fees.'),
+      still('kinetikare/atlas--phone', 'The body-region guide on a phone.'),
+      still('kinetikare/knee-hub--phone', 'The knee pain page on a phone.'),
+      still('kinetikare/condition--phone', 'A condition page on a phone.'),
+      still('kinetikare/page-map--phone', 'A condition page’s section map on a phone.'),
+      still('kinetikare/menu--phone', 'The menu on a phone, with the conditions by body region.'),
+      still('kinetikare/heel--phone', 'The plantar fasciitis page on a phone.'),
     ],
     pairs: [],
   },
@@ -289,10 +327,10 @@ export const CASES: CaseStudy[] = [
       'Animated transitions between journal chapters',
     ],
     plate: {
-      desktop: still('travel-journal/home-hero--desktop', 'Travel journal home page: a woman on a swing at sunset beside the headline “A change of scenery.”'),
+      desktop: still('travel-journal/home-hero--desktop', 'Travel journal home page: a woman seated on a sand dune above an oasis town, beside the headline “A change of scenery.”'),
       phone: still('travel-journal/home-hero--phone', 'Travel journal home page on a phone.'),
     },
-    hero: loop('travel-journal/opening--desktop', 'The journal opening on a full load, then giving way to the cover photograph.'),
+    hero: loop('travel-journal/opening--desktop', 'The journal’s cover opening onto the home page on a full load.'),
     loops: [
       loop('travel-journal/chapter--desktop', 'A chapter turn: a plane crosses from the cover into the first chapter as you scroll.'),
       loop('travel-journal/travels-scroll--phone', 'Our Travels on a phone: the postcard, then the sheet of stamps.'),
@@ -310,13 +348,13 @@ export const CASES: CaseStudy[] = [
     slug: 'techniques-combat',
     name: 'Techniques Combat',
     short: 'Techniques',
-    group: 'beyond',
+    group: 'practices',
     kind: 'store',
     kindLabel: 'Combat sports store · Shopify',
-    sectors: [],
+    sectors: ['stores'],
     services: ['Shopify', 'Storefront', 'Product pages', 'Tracking'],
     domain: 'techniquescombat.com',
-    palette: { ground: '#0c0c0c', ink: '#eeeeee', muted: '#a3a3a3', rule: 'rgba(238,238,238,0.14)', accent: '#d4b04a' },
+    palette: { ground: '#161615', ink: '#eeeeee', muted: '#a3a3a3', rule: 'rgba(238,238,238,0.14)', accent: '#d4b04a' },
     intro: 'A Shopify storefront with shoppable video and product pages for combat sports gear.',
     found: [
       'Bots were creating checkouts and flooding Meta with fake checkout signals.',
@@ -340,13 +378,15 @@ export const CASES: CaseStudy[] = [
     loops: [
       loop('techniques-combat/film-strip--desktop', 'The film strip: short reels, each one shoppable.'),
       loop('techniques-combat/hero-film--phone', 'The hero on a phone.'),
-      loop('techniques-combat/product-scroll--phone', 'A product page on a phone.'),
+      loop('techniques-combat/product-scroll--phone', 'A product page on a phone, down to the add-to-bag bar.'),
     ],
     stills: [
       still('techniques-combat/product--desktop', 'The product page for a pair of MMA gloves.'),
-      still('techniques-combat/campaign--desktop', 'The campaign grid on the home page.'),
-      still('techniques-combat/collection--desktop', 'A collection page.'),
+      still('techniques-combat/sale--desktop', 'The home page during the Black Friday campaign: a sale headline over red gloves, with a countdown.'),
+      still('techniques-combat/campaign--desktop', 'The campaign tiles on the home page: boxing gloves, Muay Thai shorts and apparel.'),
+      still('techniques-combat/collection--desktop', 'The gloves collection page.'),
       still('techniques-combat/product--phone', 'The product page on a phone.'),
+      still('techniques-combat/sale--phone', 'The Black Friday campaign on a phone.'),
     ],
     pairs: [
       {

@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, type CSSProperties, type ReactNode } from 'react';
-import { getGsap, useGsap } from '@/lib/gsap';
+import { alreadyShown, getGsap, useGsap } from '@/lib/gsap';
 import styles from './NoteCover.module.css';
 
 /** Only the entrance needs JavaScript; the cover's images are rendered on the server. */
@@ -14,10 +14,7 @@ export function NoteCoverMotion({ slug, className, children }: {
   useGsap(root, ({ reduce }) => {
     if (reduce) return;
     const el = root.current!;
-    const html = document.documentElement;
-    const box = el.getBoundingClientRect();
-    if (html.dataset.routeArrival === 'back') return;
-    if (html.hasAttribute('data-route-arrival') && box.top < innerHeight && box.bottom > 0) return;
+    if (document.documentElement.dataset.routeArrival === 'back' || alreadyShown(el)) return;
     const { gsap } = getGsap();
     const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 90%', once: true } });
     const radius = getComputedStyle(el).borderTopLeftRadius;

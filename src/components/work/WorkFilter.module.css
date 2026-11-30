@@ -127,6 +127,8 @@
 
 .results[data-filter='firms'] [data-sectors]:not([data-sectors~='firms']),
 .results[data-filter='clinics'] [data-sectors]:not([data-sectors~='clinics']),
+.results[data-filter='stores'] [data-sectors]:not([data-sectors~='stores']),
+.results[data-filter='stores'] [data-group='beyond'],
 .results[data-filter='firms'] [data-group='beyond'],
 .results[data-filter='clinics'] [data-group='beyond'],
 .results[data-filter='beyond'] [data-group='practices'] {

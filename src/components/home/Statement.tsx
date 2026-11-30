@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRef } from 'react';
 import { Picture } from '@/components/media/Picture';
 import { PortraitFrame } from '@/components/media/PortraitFrame';
-import { getGsap, useGsap } from '@/lib/gsap';
+import { alreadyShown, getGsap, useGsap } from '@/lib/gsap';
 import type { Still } from '@/lib/media';
 import s from './Statement.module.css';
 
@@ -33,6 +33,8 @@ export function Statement({ pieces, body, link, portrait }: Props) {
     const { gsap, SplitText } = getGsap();
     const el = root.current!;
     const text = el.querySelector<HTMLElement>('[data-lit]')!;
+    // Already on screen (a reload part-way down): it stays as it was drawn, fully lit.
+    if (alreadyShown(text)) return;
     const split = SplitText.create(text.querySelectorAll('[data-words]'), { type: 'words', wordsClass: s.word });
     const words = [...split.words, ...el.querySelectorAll<HTMLElement>('[data-chip]')];
     // In reading order, so the chips light with the words around them

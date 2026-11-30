@@ -66,7 +66,7 @@ export function LookForm({ initial = '', track, large = false, autoFocus = false
           autoCorrect="off"
           spellCheck={false}
           enterKeyHint="go"
-          placeholder="yourpractice.com"
+          placeholder="yoursite.com"
           maxLength={300}
           className={styles.input}
           value={value}

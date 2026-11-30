@@ -16,10 +16,9 @@ export function Reveals() {
   useEffect(() => {
     if (reduce || prefersReducedMotion()) return;
     const items = [...document.querySelectorAll<HTMLElement>('[data-reveal]:not([data-shown])')];
-    const fold = window.innerHeight * 0.92;
+    // Anything with even a sliver on screen, or already scrolled past, has been seen: it stays put.
     for (const el of items) {
-      const box = el.getBoundingClientRect();
-      if (box.top < fold && box.bottom > 0) el.setAttribute('data-shown', '');
+      if (el.getBoundingClientRect().top < window.innerHeight) el.setAttribute('data-shown', '');
     }
     document.documentElement.setAttribute('data-reveals', '');
     const io = new IntersectionObserver(

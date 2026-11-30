@@ -1,0 +1,238 @@
+/* The work rises over the wall as a dark sheet. Its top edge and heading already show under the wall
+   before any scroll; below it, each project sits on its own colours with the site playing. */
+.work {
+  position: relative;
+  z-index: 2;
+  margin-top: calc(-1 * var(--peek, var(--sheet-r)));
+  border-radius: var(--sheet-r) var(--sheet-r) 0 0;
+  background: var(--stage);
+  color: var(--ink);
+}
+
+.inner {
+  /* The heading sits in the middle of the part that shows under the wall */
+  padding-top: calc((var(--peek, 120px) - 44px) / 2);
+  padding-bottom: clamp(64px, 7vw, 112px);
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: clamp(20px, 2.6vw, 36px);
+}
+
+.title {
+  font: 560 var(--t-h2) / 1 var(--font-display);
+  font-stretch: 112%;
+  letter-spacing: -0.035em;
+}
+
+.all {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  text-decoration: none;
+  transition: color var(--dur-hover) var(--ease-colour);
+}
+
+.all svg {
+  width: 18px;
+  height: 18px;
+}
+
+@media (hover: hover) {
+  .all:hover {
+    color: var(--ink);
+  }
+}
+
+.grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.cell,
+.exhibit {
+  display: grid;
+  min-width: 0;
+}
+
+.tile {
+  --focus: var(--focus-on-dark);
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+  min-width: 0;
+  border-radius: clamp(16px, 1.6vw, 22px);
+  background: var(--tile-ground);
+  color: var(--tile-ink);
+  /* An edge for grounds close to the stage's own black */
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tile-ink) 12%, transparent);
+  isolation: isolate;
+}
+
+.tile[data-tone='light'] {
+  --focus: var(--focus-on-light);
+}
+
+.text {
+  display: grid;
+  gap: 6px;
+  padding: clamp(20px, 2.2vw, 30px) clamp(72px, 7vw, 96px) 0 clamp(20px, 2.2vw, 30px);
+}
+
+.name {
+  font: 540 clamp(1.5rem, 1.05rem + 1.5vw, 2.5rem) / 1.04 var(--font-display);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.link {
+  color: inherit;
+  text-decoration: none;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.14em;
+}
+
+/* The whole tile is the link */
+.link::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.link:focus-visible {
+  outline: none;
+}
+
+.link:focus-visible::after {
+  outline: 2px solid var(--focus);
+  outline-offset: -5px;
+}
+
+.kind {
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--tile-muted);
+}
+
+.arrow {
+  position: absolute;
+  z-index: 1;
+  top: clamp(18px, 2vw, 26px);
+  right: clamp(18px, 2vw, 26px);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--tile-ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tile-ink) 28%, transparent);
+  transition:
+    background-color var(--dur-hover) var(--ease-colour),
+    color var(--dur-hover) var(--ease-colour);
+}
+
+.arrow svg {
+  width: 20px;
+  height: 20px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tile:hover .arrow {
+    background: var(--tile-ink);
+    color: var(--tile-ground);
+  }
+
+  .tile:hover .link {
+    text-decoration-line: underline;
+  }
+}
+
+/* The screen stands on the tile's foot and runs past it, so the tile reads as a window onto the site */
+.media {
+  position: relative;
+  align-self: end;
+  margin-top: clamp(22px, 2.4vw, 34px);
+  padding-inline: clamp(20px, 2.2vw, 30px);
+}
+
+.browser {
+  position: relative;
+  margin-bottom: -6%;
+  border-radius: 10px 10px 0 0;
+  box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.5);
+}
+
+.tile[data-tone='dark'] .browser {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 30px 70px -30px rgba(0, 0, 0, 0.6);
+}
+
+.phone {
+  position: absolute;
+  right: clamp(20px, 2.2vw, 30px);
+  bottom: -9%;
+  width: clamp(84px, 19%, 150px);
+}
+
+.tile[data-tone='dark'] :is(.phone, .handset) > * {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2), 0 28px 52px -24px rgba(0, 0, 0, 0.6);
+}
+
+.handset {
+  width: min(62%, 260px);
+  margin-inline: auto;
+  margin-bottom: -34%;
+}
+
+@media (min-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: clamp(14px, 1.5vw, 22px);
+  }
+
+  .cell[data-shape='wide'] {
+    grid-column: span 7;
+  }
+
+  .cell[data-shape='narrow'] {
+    grid-column: span 5;
+  }
+
+  /* Both tiles of a row take the height of the wide one */
+  .handset {
+    width: min(50%, 250px);
+    margin-bottom: 0;
+  }
+
+  .tile[data-shape='narrow'] .media {
+    align-self: stretch;
+    display: grid;
+    align-items: start;
+    max-height: 100%;
+    overflow: hidden;
+  }
+
+  .tile[data-shape='narrow'] {
+    /* The wide tile sets the row's height; a phone taller than that runs past the tile's foot */
+    grid-template-rows: auto minmax(0, 1fr);
+    contain: size;
+  }
+}
+
+/* Every browser shows the same 16:10 window, whatever the recording's own shape */
+.browser video {
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: 50% 0;
+}

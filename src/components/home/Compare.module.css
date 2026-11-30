@@ -1,0 +1,107 @@
+/* Before and after, on the dark stage between the two light sheets */
+.compare {
+  position: relative;
+  z-index: 4;
+  margin-top: calc(-1 * var(--sheet-r));
+  border-radius: var(--sheet-r) var(--sheet-r) 0 0;
+  background: var(--stage);
+  color: var(--ink);
+}
+
+.inner {
+  padding-top: clamp(52px, 6vw, 96px);
+  padding-bottom: calc(clamp(56px, 6.5vw, 104px) + var(--sheet-r));
+}
+
+.head {
+  display: grid;
+  gap: 18px;
+  margin-bottom: clamp(22px, 2.6vw, 36px);
+}
+
+.title {
+  font: 560 var(--t-h2) / 1 var(--font-display);
+  font-stretch: 112%;
+  letter-spacing: -0.035em;
+}
+
+.sites {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+}
+
+.site {
+  position: relative;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease-colour);
+}
+
+/* The chosen site is underlined, like the chosen filter on the work page */
+.site::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform var(--dur-ui) var(--ease-out);
+}
+
+.site[aria-pressed='true'] {
+  color: var(--ink);
+}
+
+.site[aria-pressed='true']::after {
+  transform: scaleX(1);
+}
+
+@media (hover: hover) {
+  .site:hover {
+    color: var(--ink);
+  }
+}
+
+.stage {
+  max-width: 1180px;
+  margin-inline: auto;
+}
+
+/* The picture arrives with its site, quickly */
+@media (prefers-reduced-motion: no-preference) {
+  .stage {
+    animation: compare-in 420ms var(--ease-out) both;
+  }
+}
+
+@keyframes compare-in {
+  from {
+    opacity: 0.01;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 32px;
+  }
+
+  .sites {
+    justify-content: flex-end;
+  }
+}

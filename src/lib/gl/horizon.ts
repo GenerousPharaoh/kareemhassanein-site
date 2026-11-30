@@ -319,8 +319,13 @@ export class HorizonGL {
     const aspect = this.width / this.height;
     this.planeH = aspect < 0.8 ? 3.1 : 2.2;
     this.fog = aspect < 0.8 ? [2.4, 13] : [1.9, 12.5];
-    this.canvas.width = Math.round(this.width * this.dpr);
-    this.canvas.height = Math.round(this.height * this.dpr);
+    // Assigning a canvas its size clears it, even to the size it already has: only when it changes
+    const w = Math.round(this.width * this.dpr);
+    const h = Math.round(this.height * this.dpr);
+    if (this.canvas.width !== w || this.canvas.height !== h) {
+      this.canvas.width = w;
+      this.canvas.height = h;
+    }
     this.gl.viewport(0, 0, this.canvas.width, this.canvas.height);
   }
 

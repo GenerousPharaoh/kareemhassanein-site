@@ -117,7 +117,8 @@ export function Horizon({ tiles, name, line, bookingHref }: Props) {
       });
     };
     scene.onLoad = draw;
-    const ro = new ResizeObserver(() => { size(); draw(); });
+    // A resize clears the canvas, so it is drawn again before that frame is shown
+    const ro = new ResizeObserver(() => { size(); compose(); scene!.render(view); draw(); });
     ro.observe(el);
     ro.observe(title);
     void document.fonts.ready.then(() => { size(); draw(); });

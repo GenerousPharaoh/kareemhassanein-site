@@ -6,7 +6,7 @@ export const googleAdsLeads: Note = {
   searchTitle: 'Your Google Ads leads might be button clicks',
   summary:
     'If your ad account reports more leads than your inbox received, it may be counting clicks. How to see what it counts, and what to change.',
-  audience: 'For law firms and practices running Google Ads',
+  audience: 'For any business running Google Ads',
   month: '2026-10',
   monthLabel: 'October 2026',
   published: '2026-10-29',

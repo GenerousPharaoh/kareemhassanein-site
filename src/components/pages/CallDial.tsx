@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
-import { getGsap, useGsap } from '@/lib/gsap';
+import { alreadyShown, getGsap, useGsap } from '@/lib/gsap';
 import s from './CallInvitation.module.css';
 
 /** Twenty minutes of a clock face. The reader's scroll draws the arc, never a countdown. */
@@ -10,6 +10,7 @@ export function CallDial() {
   useGsap(root, ({ reduce }) => {
     if (reduce) return;
     const { gsap } = getGsap();
+    if (alreadyShown(root.current)) return;
     gsap.fromTo(root.current!.querySelector('[data-minute-arc]'), { strokeDashoffset: 100 }, {
       strokeDashoffset: 0, ease: 'none',
       scrollTrigger: { trigger: root.current!.closest('[data-invitation]'), start: 'top 90%', end: 'center 65%', scrub: true },

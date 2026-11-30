@@ -2,7 +2,9 @@
 
 .offer {
   position: relative;
-  z-index: 3;
+  z-index: 5;
+  margin-top: calc(-1 * var(--sheet-r));
+  border-radius: var(--sheet-r) var(--sheet-r) 0 0;
 }
 
 .offerInner {
@@ -11,7 +13,9 @@
   padding-bottom: calc(clamp(64px, 8vw, 120px) + var(--sheet-r));
 }
 
+/* The sheet's own top edge does the dividing now */
 .offerRule {
+  display: none;
   position: absolute;
   left: var(--gutter-l);
   right: var(--gutter-r);
@@ -202,7 +206,7 @@
 
 .close {
   position: relative;
-  z-index: 4;
+  z-index: 6;
   margin-top: calc(-1 * var(--sheet-r));
   border-radius: var(--sheet-r) var(--sheet-r) 0 0;
   padding: clamp(64px, 8vw, 128px) 0 clamp(16px, 2vw, 32px);

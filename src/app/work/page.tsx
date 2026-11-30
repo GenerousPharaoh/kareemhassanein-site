@@ -12,7 +12,7 @@ import { SITE } from '@/content/site';
 import styles from './page.module.css';
 
 const description =
-  'Website design, booking, online stores and digital tools for law firms, clinics, retailers and personal projects.';
+  'Website design, online stores, booking and digital tools for businesses and personal projects.';
 
 const ogImage = PRACTICE_CASES[0].plate.desktop;
 
@@ -47,7 +47,7 @@ export default function WorkPage() {
           Case studies
         </DisplayTitle>
         <p className={styles.lede} data-enter style={{ ['--i' as string]: 1 }}>
-          Websites and digital tools for law firms, clinics, retailers and personal projects.
+          Websites, online stores and digital tools for businesses and personal projects.
         </p>
       </header>
 
@@ -55,7 +55,7 @@ export default function WorkPage() {
       <WorkFilter>
         <section className={`container ${styles.group}`} data-group="practices" aria-labelledby="work-practices">
           <h2 id="work-practices" className={styles.groupTitle} data-work-item>
-            Law firms and clinics
+            Businesses
           </h2>
           <CaseStack className={styles.features}>
             {PRACTICE_CASES.map((c) => (
@@ -71,15 +71,15 @@ export default function WorkPage() {
         <section className={`container ${styles.group} ${styles.beyond}`} data-group="beyond" aria-labelledby="work-beyond">
           <div className={styles.groupHead} data-work-item>
             <h2 id="work-beyond" className={styles.groupTitle}>
-              Other projects
+              Personal projects
             </h2>
-            <p className={styles.groupLine} data-group-line>A travel journal, a gear store and a wedding.</p>
+            <p className={styles.groupLine} data-group-line>A travel journal and a wedding.</p>
           </div>
-          <ul className={styles.compacts}>
-            {BEYOND_CASES.map((c, i) => (
+          <ul className={styles.features}>
+            {BEYOND_CASES.map((c) => (
               <li key={c.slug} className={styles.item} data-sectors={c.sectors.join(' ')} data-places={placesOf(c.slug).join(' ')} data-work-item>
                 <div className={styles.reveal}>
-                  <CaseCard c={c} variant={i === 0 ? 'feature' : 'compact'} />
+                  <CaseCard c={c} variant="feature" />
                 </div>
               </li>
             ))}

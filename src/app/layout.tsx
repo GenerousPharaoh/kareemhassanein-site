@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     type: 'website',
     siteName: SITE.name,
     locale: 'en_CA',
-    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Kareem Hassanein: from a Google search to a booked appointment, every step working and counted.' }],
+    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Kareem Hassanein: websites, online stores, booking, search and ads for businesses.' }],
   },
   twitter: { card: 'summary_large_image', images: ['/og.png'] },
   robots: { index: true, follow: true },

@@ -6,7 +6,7 @@ import { Disclosure } from '@/components/ui/Disclosure';
 import { LookForm } from '@/components/look/LookForm';
 import { OFFERS } from '@/content/offers';
 import { SITE } from '@/content/site';
-import { getGsap, useGsap } from '@/lib/gsap';
+import { alreadyShown, getGsap, useGsap } from '@/lib/gsap';
 import s from './HomeEnd.module.css';
 
 const Arrow = () => (
@@ -24,6 +24,7 @@ export function Offer() {
     if (reduce) return;
     const { gsap } = getGsap();
     const el = root.current!;
+    if (alreadyShown(el)) return;
     const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 80%', once: true } });
     tl.fromTo(el.querySelector('[data-rule]'), { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: 'expo.out' }, 0).fromTo(
       el.querySelectorAll('[data-up]'),
@@ -85,6 +86,7 @@ export function Close() {
     if (reduce) return;
     const { gsap } = getGsap();
     const el = root.current!;
+    if (alreadyShown(el)) return;
     const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 75%', once: true } });
     tl.fromTo(el.querySelectorAll('[data-rule]'), { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: 'expo.out', stagger: 0.07 }, 0)
       .fromTo(el.querySelector('[data-big]'), { yPercent: 105 }, { yPercent: 0, duration: 0.85, ease: 'expo.out' }, 0.06)
