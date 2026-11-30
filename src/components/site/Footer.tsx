@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { CopyEmail } from '@/components/ui/CopyEmail';
-import { FOOTER_NAV, SERVICES, SITE } from '@/content/site';
+import { FOOTER_NAV, SITE } from '@/content/site';
 import { PORTRAIT } from '@/content/portrait';
 import { Picture } from '@/components/media/Picture';
 import styles from './Footer.module.css';
@@ -31,7 +31,7 @@ export function Footer() {
         </nav>
         <nav className={styles.nav} aria-label="Footer: services">
           <p className={styles.label}>Services</p>
-          {SERVICES.map((item) => <Link key={item.href} href={item.href} className={styles.link}>{item.label}</Link>)}
+          <Link href="/services" className={styles.link}>What I do</Link>
           <Link href="/look" className={styles.link}>First look</Link>
           <Link href="/pricing" className={styles.link}>Pricing</Link>
           <Link href={SITE.bookingHref} className={styles.link}>Book a call</Link>

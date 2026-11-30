@@ -7,17 +7,17 @@
   border: 1px solid rgba(30, 37, 38, 0.08);
 }
 
+/* The photograph stands on the frame's foot and fills its width, with headroom above */
 .picture {
   position: absolute;
   bottom: 0;
-  left: 9%;
+  left: 0;
   display: block;
-  width: 82%;
+  width: 100%;
 }
 
 .picture img {
   display: block;
   width: 100%;
   height: auto;
-  filter: saturate(0.7);
 }

@@ -9,7 +9,6 @@ import { PriceLine } from '@/components/sales/PriceLine';
 import { paletteVars } from '@/components/sales/style';
 import { Exhibit } from '@/components/work/Exhibit';
 import type { CaseStudy } from '@/content/cases';
-import { SERVICES } from '@/content/site';
 import type { Loop, Still } from '@/lib/media';
 import { pageMeta } from '@/lib/meta';
 import { toneOf } from '@/lib/palette';
@@ -104,23 +103,6 @@ export default function ServicesPage() {
       </div>
 
       <PriceLine id="service-prices" track="services" />
-
-      <section className={`container ${styles.sectors}`} aria-labelledby="sectors-title">
-        <h2 id="sectors-title" className={styles.sectorsTitle}>More on my work</h2>
-        <ul className={styles.sectorList}>
-          {SERVICES.filter((item) => item.href !== '/services').map((item) => (
-            <li key={item.href} data-reveal>
-              <Link href={item.href} className={styles.sector}>
-                <span className={styles.sectorName}>{item.label}</span>
-                <span className={styles.sectorNote}>{item.description}</span>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M5 12h13m-5-6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
 
       <CloseCall id="services-close" track="services-close" title="Tell me what you have in mind." text="Twenty minutes about the site, the store or the marketing you want to build or improve." />
     </>

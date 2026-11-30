@@ -2,9 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
-import { NAV, SERVICES, SITE } from '@/content/site';
+import { NAV, SITE } from '@/content/site';
 import { prefersReducedMotion } from '@/lib/useReducedMotion';
 import { getLenis } from './SmoothScroll';
 import { MotionControl } from './MotionControl';
@@ -13,8 +13,6 @@ import styles from './Header.module.css';
 const NOTES = { href: '/notes', label: 'Notes' };
 const MENU = [{ href: '/', label: 'Home' }, ...NAV, NOTES];
 const DESKTOP = [...NAV, NOTES];
-/** The third door in the services panel: the first step on its own. */
-const CHECK = { href: '/book/check', label: 'Website check', description: '$1,500, credited toward any work' };
 
 /** The phone menu: shut, open, or on its way out (it stays in place for its short exit). */
 type Phase = 'closed' | 'open' | 'closing';
@@ -36,58 +34,6 @@ export function Header({ lightTops = [] }: { lightTops?: string[] }) {
   const brand = useRef<HTMLAnchorElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
-  const services = useRef<HTMLDetailsElement>(null);
-  const [servicesOpen, setServicesOpen] = useState(false);
-
-  // Native details keeps the service destinations reachable without JavaScript.
-  useEffect(() => {
-    const menu = services.current;
-    if (!menu) return;
-    menu.open = false;
-    const outside = (event: Event) => {
-      if (event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
-    };
-    const escape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && menu.open) {
-        menu.open = false;
-        menu.querySelector('summary')?.focus();
-      }
-    };
-    const narrow = window.matchMedia('(max-width: 959px)');
-    const resize = () => { if (narrow.matches) menu.open = false; };
-    document.addEventListener('pointerdown', outside);
-    document.addEventListener('focusin', outside);
-    document.addEventListener('keydown', escape);
-    narrow.addEventListener('change', resize);
-    return () => {
-      document.removeEventListener('pointerdown', outside);
-      document.removeEventListener('focusin', outside);
-      document.removeEventListener('keydown', escape);
-      narrow.removeEventListener('change', resize);
-    };
-  }, [pathname]);
-
-  // A mouse opens the services panel by resting on it and closes it by leaving, with a little intent
-  // either way; touch and keyboard keep the click and Enter of the native details.
-  const hoverTimer = useRef(0);
-  const enterServices = (event: { pointerType: string }) => {
-    if (event.pointerType !== 'mouse') return;
-    window.clearTimeout(hoverTimer.current);
-    hoverTimer.current = window.setTimeout(() => { if (services.current) services.current.open = true; }, 90);
-  };
-  const leaveServices = (event: { pointerType: string }) => {
-    if (event.pointerType !== 'mouse') return;
-    window.clearTimeout(hoverTimer.current);
-    hoverTimer.current = window.setTimeout(() => {
-      const menu = services.current;
-      if (!menu) return;
-      // A keyboard user inside the panel keeps it; a summary focused by a click does not
-      const focused = document.activeElement;
-      const keyboard = focused instanceof HTMLElement && menu.contains(focused) && focused.matches(':focus-visible');
-      if (!keyboard) menu.open = false;
-    }, 240);
-  };
-  useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
 
   const close = useCallback((returnFocus = false) => {
     setPhase((p) => (p === 'open' ? 'closing' : p));
@@ -290,7 +236,7 @@ export function Header({ lightTops = [] }: { lightTops?: string[] }) {
       className={styles.header}
       data-home={pathname === '/' || undefined}
       data-scrolled={scrolled || undefined}
-      data-tucked={(tucked && phase === 'closed' && !servicesOpen) || undefined}
+      data-tucked={(tucked && phase === 'closed') || undefined}
       data-open={menuVisible || undefined}
       data-theme={theme}
       data-slow={slow || undefined}
@@ -310,33 +256,10 @@ export function Header({ lightTops = [] }: { lightTops?: string[] }) {
           </span>
         </Link>
         <nav className={styles.nav} aria-label="Main">
-          {DESKTOP.map((item, i) => (
-            <Fragment key={item.href}>
+          {DESKTOP.map((item) => (
             <Link key={item.href} href={item.href} className={styles.link} aria-current={isActive(item.href) ? 'page' : undefined}>
               {item.label}
             </Link>
-            {i === 0 ? <details
-              ref={services}
-              className={styles.services}
-              onToggle={(event) => setServicesOpen(event.currentTarget.open)}
-              onPointerEnter={enterServices}
-              onPointerLeave={leaveServices}
-            >
-              <summary
-                className={styles.serviceToggle}
-                data-active={SERVICES.some((service) => isActive(service.href)) || undefined}
-                onClick={(event) => { if (event.detail > 0 && services.current?.open) event.preventDefault(); }}
-              >
-                Services<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.3" /></svg>
-              </summary>
-              <div className={styles.servicePanel}>
-                {[...SERVICES, CHECK].map((service, n) => <Link key={service.href} href={service.href} className={styles.serviceLink} style={{ ['--n' as string]: n }} aria-current={isActive(service.href) ? 'page' : undefined}>
-                  <span>{service.label}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
-                  <small>{service.description}</small>
-                </Link>)}
-              </div>
-            </details> : null}
-            </Fragment>
           ))}
         </nav>
         <Link href={SITE.bookingHref} className={styles.cta} data-track="header-book" aria-current={pathname.startsWith('/book') ? 'page' : undefined}>
@@ -363,15 +286,7 @@ export function Header({ lightTops = [] }: { lightTops?: string[] }) {
             <summary className={styles.fallbackToggle}>Menu</summary>
             <nav className={styles.fallbackNav} aria-label="Main navigation">
               {MENU.map((item) => (
-                <Fragment key={item.href}>
-                  <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>
-                  {item.href === '/work' ? <div className={styles.fallbackServices}>
-                    <p>Services</p>
-                    {SERVICES.map((service) => <a key={service.href} href={service.href} aria-current={isActive(service.href) ? 'page' : undefined}>
-                      <span>{service.label}</span><small>{service.description}</small>
-                    </a>)}
-                  </div> : null}
-                </Fragment>
+                <a key={item.href} href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>
               ))}
               <a href={SITE.bookingHref} className={styles.fallbackCta} data-track="menu-book">Book a 20-minute call</a>
             </nav>
@@ -392,7 +307,6 @@ export function Header({ lightTops = [] }: { lightTops?: string[] }) {
       >
         <nav aria-label="Menu" className={`container ${styles.sheetNav}`} onClick={onSheetClick}>
           {MENU.map((item, i) => (
-            <Fragment key={item.href}>
             <Link
               key={item.href}
               href={item.href}
@@ -402,13 +316,6 @@ export function Header({ lightTops = [] }: { lightTops?: string[] }) {
             >
               {item.label}
             </Link>
-            {item.href === '/work' ? <div className={styles.sheetServices} style={{ ['--i' as string]: i + 0.6 }}>
-              <p>Services</p>
-              {SERVICES.map((service) => <Link key={service.href} href={service.href} className={styles.sheetServiceLink} aria-current={isActive(service.href) ? 'page' : undefined}>
-                <span>{service.label}</span><small>{service.description}</small>
-              </Link>)}
-            </div> : null}
-            </Fragment>
           ))}
           <div className={styles.sheetFoot} style={{ ['--i' as string]: MENU.length }}>
             <Link href={SITE.bookingHref} className={styles.sheetCta} data-track="menu-book">

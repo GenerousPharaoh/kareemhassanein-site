@@ -19,17 +19,12 @@ export const SITE = {
   orgId: 'https://www.khassanein.bio/#practice',
 } as const;
 
+// One Services page for every kind of client; the work itself shows the range.
 export const NAV = [
   { href: '/work', label: 'Case studies' },
+  { href: '/services', label: 'Services' },
   { href: '/pricing', label: 'Pricing' },
   { href: '/about', label: 'About' },
-] as const;
-
-// The menu opens on the work itself; the two sector pages follow as focused experience.
-export const SERVICES = [
-  { href: '/services', label: 'What I do', description: 'Websites, stores, search, ads and tracking' },
-  { href: '/clinics', label: 'For clinics', description: 'Websites, booking and ads' },
-  { href: '/firms', label: 'For law firms', description: 'Websites, intake and ads' },
 ] as const;
 
 export const FOOTER_NAV = [

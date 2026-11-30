@@ -100,61 +100,6 @@
   object-position: 50% 0;
 }
 
-/* The two focused pages, as rows */
-.sectors {
-  display: grid;
-  gap: clamp(18px, 2vw, 28px);
-  padding-bottom: clamp(40px, 5vw, 72px);
-}
-
-.sectorsTitle {
-  font: 500 var(--t-h3) / 1.2 var(--font-display);
-  letter-spacing: -0.018em;
-}
-
-.sectorList {
-  list-style: none;
-  border-top: 1px solid var(--rule);
-}
-
-.sector {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 24px;
-  align-items: center;
-  gap: 4px 20px;
-  padding: 18px 0 20px;
-  border-bottom: 1px solid var(--rule);
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.sectorName {
-  font: 500 clamp(1.5rem, 1.1rem + 1.5vw, 2.5rem) / 1.08 var(--font-display);
-  letter-spacing: -0.035em;
-}
-
-.sectorNote {
-  grid-column: 1;
-  color: var(--muted);
-  transition: color var(--dur-hover) var(--ease-colour);
-}
-
-.sector svg {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  width: 24px;
-  height: 24px;
-  color: var(--muted);
-  transition: color var(--dur-hover) var(--ease-colour);
-}
-
-@media (hover: hover) {
-  .sector:hover .sectorNote,
-  .sector:hover svg {
-    color: var(--ink);
-  }
-}
-
 @media (min-width: 900px) {
   .service {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -173,21 +118,5 @@
 
   .exhibit {
     align-self: end;
-  }
-
-  .sector {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) 24px;
-    gap: 20px clamp(32px, 5vw, 88px);
-    padding: 22px 0 26px;
-  }
-
-  .sectorNote {
-    grid-column: 2;
-    font-size: var(--t-lede);
-  }
-
-  .sector svg {
-    grid-column: 3;
-    grid-row: 1;
   }
 }

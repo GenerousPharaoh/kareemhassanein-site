@@ -191,52 +191,6 @@
   gap: 2px;
 }
 
-.services { position: relative; }
-.serviceToggle {
-  display: flex; align-items: center; gap: 7px; min-height: 48px;
-  padding: 12px 11px; font-size: .9375rem; font-weight: 500;
-  color: var(--hdr-muted); cursor: pointer; list-style: none;
-}
-.serviceToggle::-webkit-details-marker { display: none; }
-.serviceToggle svg { width: 12px; height: 12px; transition: rotate 360ms var(--menu-ease); }
-.serviceToggle[data-active], .services[open] .serviceToggle { color: var(--hdr-ink); }
-.serviceToggle[data-active] { text-decoration: underline; text-underline-offset: 9px; }
-.services[open] .serviceToggle svg { rotate: 180deg; }
-/* A bridge under the toggle keeps the panel open while the pointer crosses to it */
-.services::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 12px; }
-.servicePanel {
-  position: absolute; top: calc(100% + 8px); left: -22px; width: 336px;
-  padding: 8px; border: 1px solid #ffffff1c; border-radius: 16px;
-  background: var(--stage-raised); color: var(--ivory);
-  box-shadow: 0 24px 60px #0006, 0 0 0 1px #0008;
-  --focus: var(--focus-on-dark);
-}
-.serviceLink { display: grid; gap: 5px; padding: 16px 16px; border-radius: 10px; text-decoration: none; transition: background-color 180ms var(--ease-colour), color 180ms var(--ease-colour); }
-.serviceLink + .serviceLink { margin-top: 2px; }
-.serviceLink > span { display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 1.0625rem; font-weight: 500; }
-.serviceLink svg { width: 14px; height: 14px; opacity: 0; translate: -4px 0; transition: opacity 180ms var(--ease-colour), translate 240ms var(--ease-out); }
-.serviceLink small { color: var(--ivory-2); font-size: .8125rem; }
-.serviceLink[aria-current='page'] { background: #ffffff0d; }
-.serviceLink[aria-current='page'] svg { opacity: .6; translate: 0 0; }
-.serviceLink:focus-visible svg { opacity: 1; translate: 0 0; }
-.sheetServices { display: grid; padding: 15px 0; border-bottom: 1px solid #ffffff14; }
-.sheetServices > p { color: var(--muted); font-size: .8125rem; margin-bottom: 6px; }
-.sheetServiceLink { display: grid; gap: 3px; min-height: 66px; padding: 8px 0; text-decoration: none; }
-.sheetServiceLink > span { font: 500 1.5rem/1.1 var(--font-display); letter-spacing: -.035em; }
-.sheetServiceLink small { font-size: .8125rem; color: var(--muted); }
-.sheetServiceLink[aria-current='page'] > span { text-decoration: underline; text-underline-offset: .2em; }
-@media (hover: hover) {
-  .serviceToggle:hover { color: var(--hdr-ink); }
-  .serviceLink:hover { background: #ffffff0d; }
-  .serviceLink:hover svg { opacity: 1; translate: 0 0; }
-  .sheetServiceLink:hover > span { text-decoration: underline; text-underline-offset: .2em; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .services[open] .servicePanel { animation: services-in 280ms var(--ease-out); }
-  .services[open] .serviceLink { animation: services-row-in 360ms var(--ease-out) both; animation-delay: calc(40ms + var(--n, 0) * 40ms); }
-}
-@keyframes services-in { from { opacity: 0; translate: 0 6px; scale: .98; } }
-@keyframes services-row-in { from { opacity: 0; translate: 0 6px; } }
 
 /* A line draws in under the link on hover and stays under the page you are on */
 .link {
@@ -363,10 +317,6 @@
   }
   .fallbackNav a { display: flex; align-items: center; min-height: 44px; text-decoration: none; }
   .fallbackNav a[aria-current='page'] { text-decoration: underline; text-underline-offset: .25em; }
-  .fallbackServices { padding-block: 8px; border-block: 1px solid var(--on-night-rule); }
-  .fallbackServices > p { color: var(--ivory-2); font-size: .8125rem; }
-  .fallbackServices a { display: grid; align-content: center; gap: 3px; min-height: 60px; }
-  .fallbackServices small { color: var(--ivory-2); font-size: .8125rem; }
   .fallbackNav .fallbackCta { justify-content: center; min-height: 48px; margin-top: 8px; border-radius: 999px; background: var(--ivory); color: var(--stage); font-size: .9375rem; }
 }
 
@@ -512,10 +462,8 @@
 
 @media (max-height: 500px) and (max-width: 959px) {
   .sheetNav { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
-  .sheetServices { grid-column: 2; grid-row: 1 / 4; }
   .sheetLink { font-size: 1.7rem; padding-block: 9px; }
-  .sheetFoot { grid-column: 2; grid-row: 4 / 6; padding-top: 14px; }
-  .sheetServiceLink > span { font-size: 1.35rem; }
+  .sheetFoot { grid-column: 2; grid-row: 1 / 7; align-self: start; padding-top: 14px; }
 }
 
 /* First load: the header settles in with the reel */
@@ -545,7 +493,7 @@
     animation: menu-surface-in 140ms var(--menu-ease) both;
   }
 
-  .sheet[data-phase='open'] :is(.sheetLink, .sheetServices, .sheetFoot) {
+  .sheet[data-phase='open'] :is(.sheetLink, .sheetFoot) {
     animation: menu-item-in 520ms var(--ease-out) both;
     animation-delay: calc(40ms + var(--i, 0) * 45ms);
   }

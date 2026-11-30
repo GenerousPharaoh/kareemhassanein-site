@@ -25,13 +25,17 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // A second local build beside the one a running server holds open: NEXT_DIST_DIR=.next-b
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   poweredByHeader: false,
   reactStrictMode: true,
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },
-      // Asset generators reuse filenames. Revalidate cached copies after a deployment.
-      { source: '/work-media/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' }] },
+      // Asset generators reuse filenames, so these files cannot be cached for good. A day in the browser,
+      // then the cached copy is shown at once while a fresh one is fetched behind it. They used to be
+      // re-checked with the server on every use, which made pictures and loops arrive late while scrolling.
+      { source: '/work-media/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=2592000' }] },
     ];
   },
   async redirects() {
@@ -42,6 +46,9 @@ const nextConfig: NextConfig = {
       { source: '/book', has: [{ type: 'query', key: 'topic', value: 'check' }], destination: '/book/check', permanent: true },
       { source: '/work/destination-wedding', destination: '/work/wedding', permanent: true },
       { source: '/work/wedding-website', destination: '/work/wedding', permanent: true },
+      // The two sector pages were folded into the one Services page.
+      { source: '/clinics', destination: '/services', permanent: false },
+      { source: '/firms', destination: '/services', permanent: false },
     ];
   },
 };
