@@ -30,31 +30,19 @@ export function Statement({ pieces, body, link, portrait }: Props) {
 
   useGsap(root, ({ reduce }) => {
     if (reduce) return;
-    const { gsap, SplitText } = getGsap();
+    const { gsap } = getGsap();
     const el = root.current!;
     const text = el.querySelector<HTMLElement>('[data-lit]')!;
-    // Already on screen (a reload part-way down): it stays as it was drawn, fully lit.
+    // Already on screen (a reload part-way down): it stays as it was drawn.
     if (alreadyShown(text)) return;
-    const split = SplitText.create(text.querySelectorAll('[data-words]'), { type: 'words', wordsClass: s.word });
-    const words = [...split.words, ...el.querySelectorAll<HTMLElement>('[data-chip]')];
-    // In reading order, so the chips light with the words around them
-    words.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
-    const tl = gsap.timeline({ scrollTrigger: { trigger: text, start: 'top 78%', end: 'bottom 52%', scrub: 0.3 } });
-    words.forEach((w, i) => {
-      if (w.hasAttribute('data-chip')) {
-        // A picture lights like the words beside it, and settles from a closer framing as it does
-        tl.fromTo(w, { opacity: 0.16 }, { opacity: 1, ease: 'none', duration: 1 }, i * 0.35)
-          .fromTo(w.querySelector('img'), { scale: 1.3, force3D: true }, { scale: 1, ease: 'power2.out', duration: 1.6, force3D: true }, i * 0.35);
-      } else {
-        tl.fromTo(w, { opacity: 0.16 }, { opacity: 1, ease: 'none', duration: 1 }, i * 0.35);
-      }
+    // The sentence is always in full ink. Only the small pictures in it move: each settles from a closer
+    // framing as the sentence comes up the screen, one after another.
+    const tl = gsap.timeline({ scrollTrigger: { trigger: text, start: 'top 92%', end: 'top 46%', scrub: 0.3 } });
+    el.querySelectorAll<HTMLElement>('[data-chip] img').forEach((img, i) => {
+      tl.fromTo(img, { scale: 1.3, force3D: true }, { scale: 1, ease: 'power2.out', duration: 1, force3D: true }, i * 0.3);
     });
 
-    gsap.fromTo(el.querySelectorAll('[data-after]'), { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: 'expo.out', stagger: 0.06, scrollTrigger: { trigger: el.querySelector('[data-after]'), start: 'top 90%', once: true } });
-
-    return () => {
-      split.revert();
-    };
+    gsap.fromTo(el.querySelectorAll('[data-after]'), { y: 18 }, { y: 0, duration: 0.7, ease: 'expo.out', stagger: 0.05, scrollTrigger: { trigger: el.querySelector('[data-after]'), start: 'top 92%', once: true } });
   });
 
   return (

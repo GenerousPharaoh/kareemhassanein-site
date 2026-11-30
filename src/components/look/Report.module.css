@@ -140,7 +140,7 @@
 }
 
 @media (hover: hover) {
-  .seenCase:hover {
+  :where(html:not([data-scrolling])) .seenCase:hover {
     text-decoration-color: currentColor;
   }
 }
@@ -173,7 +173,7 @@
 }
 
 @media (hover: hover) {
-  .more:hover {
+  :where(html:not([data-scrolling])) .more:hover {
     text-decoration-color: currentColor;
   }
 }

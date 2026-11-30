@@ -76,7 +76,7 @@
 }
 
 @media (hover: hover) {
-  .chip[aria-pressed='false']:hover {
+  :where(html:not([data-scrolling])) .chip[aria-pressed='false']:hover {
     box-shadow: none;
     color: var(--ink);
   }

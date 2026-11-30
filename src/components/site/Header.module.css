@@ -558,20 +558,20 @@
 }
 
 @media (hover: hover) {
-  .link:hover {
+  :where(html:not([data-scrolling])) .link:hover {
     color: var(--hdr-ink);
   }
 
-  .link:hover::before {
+  :where(html:not([data-scrolling])) .link:hover::before {
     opacity: 1;
   }
 
-  .cta:hover {
+  :where(html:not([data-scrolling])) .cta:hover {
     background: color-mix(in srgb, var(--hdr-ink) 88%, var(--hdr-bg));
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hdr-bg) 18%, transparent);
   }
 
-  .sheetLink:hover {
+  :where(html:not([data-scrolling])) .sheetLink:hover {
     color: var(--muted);
   }
 }

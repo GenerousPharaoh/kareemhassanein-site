@@ -41,7 +41,7 @@
   .title a { transition: color 200ms; }
 }
 @media (hover: hover) {
-  .title a:hover { color: var(--muted); }
-  .link:hover { text-decoration-color: currentColor; }
-  .utilities a:hover { text-decoration: underline; text-underline-offset: .2em; }
+  :where(html:not([data-scrolling])) .title a:hover { color: var(--muted); }
+  :where(html:not([data-scrolling])) .link:hover { text-decoration-color: currentColor; }
+  :where(html:not([data-scrolling])) .utilities a:hover { text-decoration: underline; text-underline-offset: .2em; }
 }

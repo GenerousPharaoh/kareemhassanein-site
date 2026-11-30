@@ -5,9 +5,10 @@ import { useEffect } from 'react';
 import { prefersReducedMotion, useReducedMotion } from '@/lib/useReducedMotion';
 
 /**
- * Blocks marked data-reveal come up as they enter the screen: quick, once, a beat apart when several
- * arrive together. Whatever is already on screen when a page opens shows as it is. Without the
- * script, or with reduced motion, every block is simply there.
+ * Blocks marked data-reveal rise a short way into place as they enter the screen: quick, once, a beat
+ * apart when several arrive together. They are never hidden while they wait (a block that faded in
+ * read as the page flickering on the way down). Whatever is already on screen when a page opens shows
+ * as it is. Without the script, or with reduced motion, every block is simply there.
  */
 export function Reveals() {
   const pathname = usePathname();
@@ -27,7 +28,7 @@ export function Reveals() {
         for (const e of entries) {
           if (!e.isIntersecting) continue;
           const el = e.target as HTMLElement;
-          el.style.transitionDelay = `${n++ * 70}ms`;
+          el.style.transitionDelay = `${n++ * 50}ms`;
           el.setAttribute('data-shown', '');
           io.unobserve(el);
         }

@@ -256,7 +256,7 @@
 }
 
 @media (hover: hover) {
-  .card:hover .media button {
+  :where(html:not([data-scrolling])) .card:hover .media button {
     opacity: 1;
   }
 }

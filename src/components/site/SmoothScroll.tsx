@@ -17,7 +17,8 @@ export const getLenis = () => instance;
  */
 export function SmoothScroll() {
   // Scrolling moves the page under a resting pointer. Until the pointer itself moves again, html carries
-  // data-scrolling and hover effects that would otherwise light up by themselves hold back.
+  // data-scrolling and every hover style holds back (each :hover rule in the stylesheets is written
+  // under :where(html:not([data-scrolling])), so nothing lights up by itself when the page stops).
   // While the page is actually moving, html also carries data-scroll-moving and the page ignores the
   // pointer (globals.css): rows and buttons gliding under a resting cursor would otherwise light up and
   // go out one after another, which reads as the content flickering. It clears a moment after the last
@@ -32,7 +33,9 @@ export function SmoothScroll() {
       settle = window.setTimeout(() => root.removeAttribute('data-scroll-moving'), 160);
     };
     const onMove = (e: PointerEvent) => {
-      if ((e.movementX || e.movementY) && root.hasAttribute('data-scrolling')) root.removeAttribute('data-scrolling');
+      // Only once the page is at rest: moving the mouse while it still glides must not turn hover on
+      // and off with every scroll event
+      if ((e.movementX || e.movementY) && root.hasAttribute('data-scrolling') && !root.hasAttribute('data-scroll-moving')) root.removeAttribute('data-scrolling');
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('pointermove', onMove, { passive: true });

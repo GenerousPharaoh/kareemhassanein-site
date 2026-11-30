@@ -61,7 +61,7 @@
 }
 
 @media (hover: hover) {
-  .say[aria-pressed='false']:hover {
+  :where(html:not([data-scrolling])) .say[aria-pressed='false']:hover {
     color: var(--ink);
   }
 }
@@ -159,7 +159,7 @@
 }
 
 @media (hover: hover) {
-  .case:hover {
+  :where(html:not([data-scrolling])) .case:hover {
     text-decoration-color: currentColor;
   }
 }
@@ -191,7 +191,7 @@
 }
 
 @media (hover: hover) {
-  .go:hover {
+  :where(html:not([data-scrolling])) .go:hover {
     text-decoration-color: currentColor;
   }
 }

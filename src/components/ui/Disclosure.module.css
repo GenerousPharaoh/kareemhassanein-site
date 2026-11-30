@@ -81,7 +81,7 @@
 }
 
 @media (hover: hover) {
-  .summary:hover .icon {
+  :where(html:not([data-scrolling])) .summary:hover .icon {
     color: var(--ink);
   }
 }

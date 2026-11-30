@@ -57,9 +57,9 @@
   .check { font-size: .8125rem; }
 }
 @media (hover: hover) {
-  .call:hover { background: #f8f8f5; border-color: #cbcac4; box-shadow: inset 0 0 0 1px #0c0c0b14; }
-  .call:hover .arrowWindow { opacity: 1; }
-  .check:hover { text-decoration-color: currentColor; }
+  :where(html:not([data-scrolling])) .call:hover { background: #f8f8f5; border-color: #cbcac4; box-shadow: inset 0 0 0 1px #0c0c0b14; }
+  :where(html:not([data-scrolling])) .call:hover .arrowWindow { opacity: 1; }
+  :where(html:not([data-scrolling])) .check:hover { text-decoration-color: currentColor; }
 }
 .call:focus-visible .arrowWindow { opacity: 1; }
 .call:active { background: #e4e3dd; border-color: #cbcac4; transition-duration: var(--dur-press); }

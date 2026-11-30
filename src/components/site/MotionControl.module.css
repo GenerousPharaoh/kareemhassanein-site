@@ -7,4 +7,4 @@
 .switch[aria-checked='true'] .track { justify-content: flex-end; }
 .switch[aria-disabled='true'] { cursor: default; }
 .switch:focus-visible { outline: 2px solid var(--focus); outline-offset: 5px; border-radius: 3px; }
-@media (hover: hover) { .switch:not([aria-disabled='true']):hover > span:first-child { text-decoration: underline; text-underline-offset: .25em; } }
+@media (hover: hover) { :where(html:not([data-scrolling])) .switch:not([aria-disabled='true']):hover > span:first-child { text-decoration: underline; text-underline-offset: .25em; } }

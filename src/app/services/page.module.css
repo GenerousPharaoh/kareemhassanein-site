@@ -70,7 +70,7 @@
 }
 
 @media (hover: hover) {
-  .link:hover {
+  :where(html:not([data-scrolling])) .link:hover {
     text-decoration-color: currentColor;
   }
 }

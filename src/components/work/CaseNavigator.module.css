@@ -79,7 +79,7 @@
 }
 
 @media (hover: hover) {
-  .links a:hover {
+  :where(html:not([data-scrolling])) .links a:hover {
     color: #eeede8;
   }
 }

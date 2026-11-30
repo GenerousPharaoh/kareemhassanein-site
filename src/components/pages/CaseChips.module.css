@@ -69,11 +69,11 @@
 }
 
 @media (hover: hover) {
-  .chip:hover {
+  :where(html:not([data-scrolling])) .chip:hover {
     box-shadow: inset 0 0 0 1px var(--ink);
   }
 
-  .chip:hover .arrow {
+  :where(html:not([data-scrolling])) .chip:hover .arrow {
     color: var(--ink);
   }
 }

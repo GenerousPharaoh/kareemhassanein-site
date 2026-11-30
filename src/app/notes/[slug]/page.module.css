@@ -353,11 +353,11 @@
 }
 
 @media (hover: hover) {
-  .back:hover {
+  :where(html:not([data-scrolling])) .back:hover {
     color: var(--ink);
   }
 
-  .contentsLink:hover {
+  :where(html:not([data-scrolling])) .contentsLink:hover {
     color: var(--ink);
     border-left-color: var(--ink);
   }

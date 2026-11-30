@@ -155,11 +155,11 @@
 }
 
 @media (hover: hover) {
-  .summary:hover .icon {
+  :where(html:not([data-scrolling])) .summary:hover .icon {
     box-shadow: inset 0 0 0 1px var(--ink);
   }
 
-  .link:hover {
+  :where(html:not([data-scrolling])) .link:hover {
     text-decoration-color: currentColor;
   }
 }

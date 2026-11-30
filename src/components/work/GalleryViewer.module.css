@@ -202,13 +202,13 @@
 }
 
 @media (hover: hover) {
-  .retry:hover { background: #eeede8; color: #0c0c0b; }
-  .thumb:hover { opacity: 1; border-color: #eeede880; }
-  .control:hover {
+  :where(html:not([data-scrolling])) .retry:hover { background: #eeede8; color: #0c0c0b; }
+  :where(html:not([data-scrolling])) .thumb:hover { opacity: 1; border-color: #eeede880; }
+  :where(html:not([data-scrolling])) .control:hover {
     background: #eeede8;
     color: #0c0c0b;
   }
-  .textButton:hover {
+  :where(html:not([data-scrolling])) .textButton:hover {
     text-decoration: underline;
     text-underline-offset: .3em;
   }

@@ -46,7 +46,7 @@
 }
 
 @media (hover: hover) {
-  .all:hover {
+  :where(html:not([data-scrolling])) .all:hover {
     color: var(--ink);
   }
 }
@@ -149,12 +149,12 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .tile:hover .arrow {
+  :where(html:not([data-scrolling])) .tile:hover .arrow {
     background: var(--tile-ink);
     color: var(--tile-ground);
   }
 
-  .tile:hover .link {
+  :where(html:not([data-scrolling])) .tile:hover .link {
     text-decoration-line: underline;
   }
 }

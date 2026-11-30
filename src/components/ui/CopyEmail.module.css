@@ -96,11 +96,11 @@
 }
 
 @media (hover: hover) {
-  .address:hover {
+  :where(html:not([data-scrolling])) .address:hover {
     text-decoration-color: currentColor;
   }
 
-  .copy:hover:not(:active):not([data-copied]) {
+  :where(html:not([data-scrolling])) .copy:hover:not(:active):not([data-copied]) {
     background: color-mix(in srgb, currentColor 12%, transparent);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 28%, transparent);
   }

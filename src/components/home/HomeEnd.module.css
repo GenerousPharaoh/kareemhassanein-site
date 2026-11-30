@@ -125,7 +125,7 @@
 }
 
 @media (hover: hover) {
-  .primary:hover {
+  :where(html:not([data-scrolling])) .primary:hover {
     background: color-mix(in srgb, var(--ink) 92%, var(--paper));
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--paper) 24%, transparent);
   }
@@ -158,7 +158,7 @@
 }
 
 @media (hover: hover) {
-  .secondary:hover {
+  :where(html:not([data-scrolling])) .secondary:hover {
     text-decoration-color: currentColor;
   }
 }

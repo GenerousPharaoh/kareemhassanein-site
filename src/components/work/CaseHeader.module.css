@@ -154,7 +154,7 @@
 }
 
 @media (hover: hover) {
-  .back:hover {
+  :where(html:not([data-scrolling])) .back:hover {
     text-decoration: underline;
     text-underline-offset: .3em;
   }

@@ -28,8 +28,8 @@ export function Offer() {
     const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 80%', once: true } });
     tl.fromTo(el.querySelector('[data-rule]'), { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: 'expo.out' }, 0).fromTo(
       el.querySelectorAll('[data-up]'),
-      { y: 24, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.8, ease: 'expo.out', stagger: 0.06 },
+      { y: 22 },
+      { y: 0, duration: 0.7, ease: 'expo.out', stagger: 0.05 },
       0.08,
     );
   });
@@ -90,7 +90,7 @@ export function Close() {
     const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 75%', once: true } });
     tl.fromTo(el.querySelectorAll('[data-rule]'), { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: 'expo.out', stagger: 0.07 }, 0)
       .fromTo(el.querySelector('[data-big]'), { yPercent: 105 }, { yPercent: 0, duration: 0.85, ease: 'expo.out' }, 0.06)
-      .fromTo(el.querySelectorAll('[data-up]'), { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.75, ease: 'expo.out', stagger: 0.06 }, 0.18);
+      .fromTo(el.querySelectorAll('[data-up]'), { y: 18 }, { y: 0, duration: 0.7, ease: 'expo.out', stagger: 0.05 }, 0.12);
   });
 
   return (

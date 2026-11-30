@@ -120,7 +120,7 @@
 }
 
 @media (hover: hover) {
-  .featureAlt:hover {
+  :where(html:not([data-scrolling])) .featureAlt:hover {
     text-decoration-color: currentColor;
   }
 }

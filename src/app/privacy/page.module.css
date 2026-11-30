@@ -68,7 +68,7 @@
 }
 
 @media (hover: hover) {
-  .mail:hover {
+  :where(html:not([data-scrolling])) .mail:hover {
     text-decoration-color: currentColor;
   }
 }

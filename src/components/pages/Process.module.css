@@ -61,4 +61,4 @@
 @media (prefers-reduced-motion: reduce) {
   .drawing .scene, .drawing .indexLink { transition: none; }
 }
-@media (hover: hover) { .indexLink:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 4%, transparent); } .more:hover { text-decoration-color: currentColor; } }
+@media (hover: hover) { :where(html:not([data-scrolling])) .indexLink:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 4%, transparent); } :where(html:not([data-scrolling])) .more:hover { text-decoration-color: currentColor; } }

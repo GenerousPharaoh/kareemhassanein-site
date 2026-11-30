@@ -87,11 +87,11 @@
 }
 
 @media (hover: hover) {
-  .offerLink:hover {
+  :where(html:not([data-scrolling])) .offerLink:hover {
     background: rgba(255, 255, 255, .035);
     border-top-color: var(--ink);
   }
-  .offerLink:hover .indexArrow { color: var(--ink); }
+  :where(html:not([data-scrolling])) .offerLink:hover .indexArrow { color: var(--ink); }
 }
 
 @media (min-width: 960px) {
@@ -140,7 +140,7 @@
 .processLink svg { width: 16px; height: 16px; }
 
 @media (hover: hover) {
-  .processLink:hover { text-decoration-color: currentColor; }
+  :where(html:not([data-scrolling])) .processLink:hover { text-decoration-color: currentColor; }
 }
 
 .note {

@@ -12,8 +12,9 @@ type Props = {
 } & Omit<HTMLAttributes<HTMLElement>, 'children' | 'className'>;
 
 /**
- * A block whose children come up one after another as it enters the screen: quick, once. The element
- * itself keeps its class and layout; only its children move.
+ * A block whose children come up one after another as it enters the screen: quick, once, and always
+ * fully drawn (movement only, no fade). The element itself keeps its class and layout; only its
+ * children move.
  */
 export function Rise({ children, className, as: Tag = 'div', items, ...rest }: Props) {
   // One ref for whichever element this renders
@@ -24,8 +25,8 @@ export function Rise({ children, className, as: Tag = 'div', items, ...rest }: P
     if (alreadyShown(el)) return;
     getGsap().gsap.fromTo(
       items ? el.querySelectorAll(items) : el.children,
-      { y: 30, opacity: 0.01 },
-      { y: 0, opacity: 1, duration: 0.7, ease: 'expo.out', stagger: 0.06, clearProps: 'transform,opacity', scrollTrigger: { trigger: el, start: 'top 88%', once: true } },
+      { y: 24 },
+      { y: 0, duration: 0.6, ease: 'expo.out', stagger: 0.05, clearProps: 'transform', scrollTrigger: { trigger: el, start: 'top 90%', once: true } },
     );
   });
   return (

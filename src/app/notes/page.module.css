@@ -174,10 +174,10 @@
 }
 
 @media (hover: hover) {
-  .link:hover .title {
+  :where(html:not([data-scrolling])) .link:hover .title {
     color: var(--ink-2);
   }
-  .link:hover .read {
+  :where(html:not([data-scrolling])) .link:hover .read {
     text-decoration-color: currentColor;
   }
 }

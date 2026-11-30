@@ -91,5 +91,5 @@
 }
 
 @media (hover: hover) {
-  .link:hover .go { text-decoration: underline; text-underline-offset: .3em; }
+  :where(html:not([data-scrolling])) .link:hover .go { text-decoration: underline; text-underline-offset: .3em; }
 }

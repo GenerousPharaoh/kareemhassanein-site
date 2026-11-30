@@ -100,11 +100,11 @@
 }
 
 @media (hover: hover) {
-  .link:hover .figure {
+  :where(html:not([data-scrolling])) .link:hover .figure {
     color: var(--signal);
   }
 
-  .link:hover .label {
+  :where(html:not([data-scrolling])) .link:hover .label {
     color: var(--ink);
   }
 }
