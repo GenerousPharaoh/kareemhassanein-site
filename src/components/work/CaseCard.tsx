@@ -61,7 +61,7 @@ export function CaseCard({ c, variant = 'feature' }: Props) {
         <BrowserFrame domain={c.domain} className={styles.desk}>
           <div className={styles.clip}>
             {deskLoop ? (
-              <LoopVideo loop={deskLoop} className={styles.deskLoop} />
+              <LoopVideo loop={deskLoop} className={styles.deskLoop} hold={deskLoop.once} />
             ) : (
               <Picture
                 media={c.plate.desktop}

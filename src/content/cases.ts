@@ -431,7 +431,8 @@ export const CASES: CaseStudy[] = [
       desktop: still('wedding/hero--desktop', 'Wedding site opening: the couple photographed in a gold-ruled frame above their names and the date.'),
       phone: still('wedding/hero--phone', 'The wedding site on a phone.'),
     },
-    hero: loop('wedding/opening--desktop', 'The opening: the couple’s photograph settles into its frame.'),
+    // Shown as its still: the opening is only the photograph settling in
+    hero: { ...loop('wedding/opening--desktop', 'Wedding site opening: the couple photographed in a gold-ruled frame above their names and the date.'), hold: true },
     loops: [
       loop('wedding/itinerary--desktop', 'The Machu Picchu itinerary, pinned while its days pass by.'),
       loop('wedding/home-scroll--phone', 'On a phone, from the photograph into the welcome and their story.'),

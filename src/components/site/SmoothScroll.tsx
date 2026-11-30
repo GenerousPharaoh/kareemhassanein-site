@@ -19,10 +19,9 @@ export function SmoothScroll() {
   // Scrolling moves the page under a resting pointer. Until the pointer itself moves again, html carries
   // data-scrolling and every hover style holds back (each :hover rule in the stylesheets is written
   // under :where(html:not([data-scrolling])), so nothing lights up by itself when the page stops).
-  // While the page is actually moving, html also carries data-scroll-moving and the page ignores the
-  // pointer (globals.css): rows and buttons gliding under a resting cursor would otherwise light up and
-  // go out one after another, which reads as the content flickering. It clears a moment after the last
-  // scroll event, so a click once the page has settled lands as usual.
+  // While the page is actually moving, html also carries data-scroll-moving, cleared a moment after the
+  // last scroll event: a pointer that moves during the glide does not bring hover back, only one that
+  // moves once the page is at rest.
   useEffect(() => {
     const root = document.documentElement;
     let settle = 0;

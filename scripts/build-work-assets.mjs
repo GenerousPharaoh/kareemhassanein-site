@@ -44,6 +44,29 @@ function seamless(input, output, maxBytes) {
   return true;
 }
 
+/**
+ * A recording that plays once (a site's opening, a drawing that draws itself) starts from a blank or
+ * covered screen and ends on the finished page, and its still is the finished page. Started as it is,
+ * it cuts from that page to its first frame. Here the finished frame is held for a moment at the start
+ * and dissolved into the opening, so playback begins on exactly what the still shows.
+ */
+const LEAD_HOLD = 0.35;
+const LEAD_FADE = 0.45;
+function ledIn(input, output, maxBytes) {
+  if (seconds(input) < 1.5) return false;
+  const last = path.join(os.tmpdir(), `kh-last-${process.pid}.png`);
+  execFileSync(ffmpeg, ['-y', '-loglevel', 'error', '-sseof', '-0.08', '-i', input, '-update', '1', '-frames:v', '1', last]);
+  const graph =
+    `[0:v]fps=30,format=yuv420p,setsar=1[still];[1:v]fps=30,format=yuv420p,setsar=1[main];` +
+    `[still][main]xfade=transition=fade:duration=${LEAD_FADE}:offset=${LEAD_HOLD},format=yuv420p[out]`;
+  for (let crf = 22; crf <= 34; crf += 2) {
+    execFileSync(ffmpeg, ['-y', '-loglevel', 'error', '-loop', '1', '-framerate', '30', '-t', String(LEAD_HOLD + LEAD_FADE), '-i', last, '-i', input, '-filter_complex', graph, '-map', '[out]', '-c:v', 'libx264', '-preset', 'slow', '-crf', String(crf), '-profile:v', 'high', '-movflags', '+faststart', '-an', output]);
+    if (fs.statSync(output).size <= maxBytes) break;
+  }
+  fs.unlinkSync(last);
+  return true;
+}
+
 /** The first frame of a recording, as a JPEG buffer. */
 function firstFrame(file) {
   const tmp = path.join(os.tmpdir(), `kh-poster-${process.pid}.jpg`);
@@ -138,16 +161,17 @@ for (const [slug, cfg] of Object.entries(ASSETS)) {
     }
     const output = path.join(dir, `${name}.mp4`);
     const phone = name.includes('--phone');
-    // An opening sequence plays once and keeps the capture's own still (its settled last frame).
-    // Everything else repeats, so it is joined end to start and its still is the frame it starts on.
+    // An opening sequence plays once: it is led in from its own finished frame. Everything else repeats,
+    // so it is joined end to start. Either way the still is the frame the file starts on.
     const joined = !opts.once && seamless(input, output, 1.7 * 1024 * 1024);
-    if (!joined) await writeWithRetry(() => fs.copyFileSync(input, output));
-    const poster = joined ? firstFrame(output) : fs.readFileSync(input.replace('.mp4', '--poster.jpg'));
+    const led = Boolean(opts.once) && ledIn(input, output, 1.7 * 1024 * 1024);
+    if (!joined && !led) await writeWithRetry(() => fs.copyFileSync(input, output));
+    const poster = joined || led ? firstFrame(output) : fs.readFileSync(input.replace('.mp4', '--poster.jpg'));
     const pm = await sharp(poster).metadata();
     const pw = Math.min(pm.width, phone ? 780 : 1600);
     await writeWithRetry(() => sharp(poster).resize({ width: pw }).webp({ quality: 80 }).toFile(path.join(dir, `${name}-poster.webp`)));
     data.loops[`${slug}/${name}`] = { w: pw, h: Math.round((pm.height * pw) / pm.width), bytes: fs.statSync(output).size, ...(opts.once ? { once: true } : {}) };
-    console.log(slug, name, joined ? 'loop (joined)' : 'loop');
+    console.log(slug, name, joined ? 'loop (joined)' : led ? 'opening (led in)' : 'loop');
   }
 }
 

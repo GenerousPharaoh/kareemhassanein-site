@@ -26,12 +26,7 @@ export function Offer() {
     const el = root.current!;
     if (alreadyShown(el)) return;
     const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 80%', once: true } });
-    tl.fromTo(el.querySelector('[data-rule]'), { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: 'expo.out' }, 0).fromTo(
-      el.querySelectorAll('[data-up]'),
-      { y: 22 },
-      { y: 0, duration: 0.7, ease: 'expo.out', stagger: 0.05 },
-      0.08,
-    );
+    tl.fromTo(el.querySelectorAll('[data-up]'), { y: 22 }, { y: 0, duration: 0.7, ease: 'expo.out', stagger: 0.05 }, 0);
   });
 
   return (
@@ -88,9 +83,9 @@ export function Close() {
     const el = root.current!;
     if (alreadyShown(el)) return;
     const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 75%', once: true } });
-    tl.fromTo(el.querySelectorAll('[data-rule]'), { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: 'expo.out', stagger: 0.07 }, 0)
-      .fromTo(el.querySelector('[data-big]'), { yPercent: 105 }, { yPercent: 0, duration: 0.85, ease: 'expo.out' }, 0.06)
-      .fromTo(el.querySelectorAll('[data-up]'), { y: 18 }, { y: 0, duration: 0.7, ease: 'expo.out', stagger: 0.05 }, 0.12);
+    // Always drawn: the heading and the line under it rise a short way, nothing waits hidden
+    tl.fromTo(el.querySelector('[data-big]'), { y: 20 }, { y: 0, duration: 0.7, ease: 'expo.out' }, 0)
+      .fromTo(el.querySelectorAll('[data-up]'), { y: 18 }, { y: 0, duration: 0.7, ease: 'expo.out', stagger: 0.05 }, 0.06);
   });
 
   return (

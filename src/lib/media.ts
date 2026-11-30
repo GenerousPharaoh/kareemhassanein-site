@@ -20,6 +20,8 @@ export type Loop = {
   device: Device;
   /** A page's opening sequence: it plays once and holds its last frame, since repeating reads as the page reloading. */
   once?: boolean;
+  /** Never played: shown as its still (an opening that is only a picture fading in). */
+  hold?: boolean;
 };
 
 const deviceOf = (key: string): Device => (key.includes('--phone') ? 'phone' : 'desktop');

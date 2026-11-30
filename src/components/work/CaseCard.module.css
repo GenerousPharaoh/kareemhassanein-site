@@ -165,7 +165,7 @@
   aspect-ratio: 16 / 10;
 }
 
-.deskLoop video {
+.deskLoop :is(video, img) {
   height: 100%;
   object-fit: cover;
   object-position: 50% 20%;

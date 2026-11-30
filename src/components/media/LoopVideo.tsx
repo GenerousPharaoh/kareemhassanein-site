@@ -5,14 +5,19 @@ import type { Loop } from '@/lib/media';
 import { prefersReducedMotion, subscribeMotionPreference } from '@/lib/useReducedMotion';
 import styles from './LoopVideo.module.css';
 
-type Props = { loop: Loop; className?: string };
+type Props = {
+  loop: Loop;
+  className?: string;
+  /** Show the still and never play: for a site's opening on an index card, where it would look like the site reloading. */
+  hold?: boolean;
+};
 
 /**
  * A silent loop: the poster shows first, the video loads and plays only while on screen,
  * pauses when it leaves, and follows the site's shared Motion setting. A site's opening
  * sequence (loop.once) plays once and holds its last frame.
  */
-export function LoopVideo({ loop, className }: Props) {
+export function LoopVideo({ loop, className, hold = false }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -46,6 +51,15 @@ export function LoopVideo({ loop, className }: Props) {
       v.pause();
     };
   }, []);
+
+  if (hold || loop.hold) {
+    return (
+      <div className={`${styles.wrap} ${className ?? ''}`} data-device={loop.device}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className={styles.video} src={loop.poster} width={loop.w} height={loop.h} alt={loop.label} loading="lazy" decoding="async" />
+      </div>
+    );
+  }
 
   return (
     <div className={`${styles.wrap} ${className ?? ''}`} data-device={loop.device}>
