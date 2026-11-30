@@ -14,7 +14,7 @@ import styles from './page.module.css';
 export const metadata = pageMeta({
   title: 'A first look at your site',
   description:
-    'Paste your site address to see what Google sees, how it opens on a phone, where booking goes, what is counted, and words a college or law society may question.',
+    'Paste your site address to see what Google sees, how it opens on a phone, where booking goes, what is counted, and words a regulator may question.',
   path: '/look',
 });
 
@@ -26,7 +26,7 @@ const LOOKS_FOR = [
   { title: 'On a phone', text: 'The phone layout, the weight of the first page, images with no set size, the main heading, and how fast the server answers.' },
   { title: 'Booking or intake', text: 'Where Book goes and whether it goes anywhere, whether the phone number is tappable, and the privacy policy beside your forms.' },
   { title: 'What is counted', text: 'Analytics and Tag Manager, a tag that stopped collecting in 2023, a tag manager loading twice, and conversions that fire on a click.' },
-  { title: 'Wording', text: 'The words colleges and law societies tend to question.' },
+  { title: 'Wording', text: 'The words a regulator may question.' },
 ];
 
 const hostOf = (url: string) => {
@@ -69,7 +69,7 @@ export default async function LookPage({ searchParams }: Props) {
               <br />I read the page the way the check begins.
             </>
           }
-          lede="What Google sees, how it opens on a phone, where booking goes, what is being counted and the words a college or law society may question, in a few seconds, from the page itself."
+          lede="What Google sees, how it opens on a phone, where booking goes, what is being counted and the words a regulator may question, in a few seconds, from the page itself."
           measure="wide"
         >
           <LookForm initial={url} track="look" large autoFocus={!url} onPage />

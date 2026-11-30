@@ -113,7 +113,7 @@ export default function AboutPage() {
           <div className={styles.whyBody} data-reveal>
             <p>
               Working in healthcare has shown me how people choose a practice, how booking works at the front desk,
-              and how much happens between an enquiry and an appointment. Law firms have their own version of that path.
+              and how much happens between an enquiry and an appointment. Every business has its own version of that path.
               I learn yours before changing anything.
             </p>
             <p>

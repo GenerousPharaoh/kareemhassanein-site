@@ -12,9 +12,9 @@ export const PRICING_FAQ: FaqItem[] = [
     a: ['The price is for the result, not the hours. A slow week costs you nothing extra, and a quick one is not padded out.'],
   },
   {
-    q: 'Why are larger practices quoted?',
+    q: 'Why are larger businesses quoted?',
     a: [
-      'The prices here are set for one location and a small team. Group practices, several locations and larger firms have more to set up and more riding on it, so I quote them after the first call.',
+      'The prices here are set for one location and a small team. Businesses with several locations or larger teams have more to set up and more riding on it, so I quote them after the first call.',
     ],
   },
   {

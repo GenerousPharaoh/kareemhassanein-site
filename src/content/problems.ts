@@ -64,7 +64,7 @@ export const PROBLEMS: Problem[] = [
   },
   {
     id: 'wording',
-    say: 'Our wording might not pass the college or the law society.',
+    say: 'Our wording might not pass our regulator.',
     offer: 'fixes',
     include: 'A wording pass',
     note: 'Endorphins had wording a college would flag. It was rewritten to the standard, and the colleges are named in text rather than shown as logos.',
@@ -72,9 +72,9 @@ export const PROBLEMS: Problem[] = [
   },
   {
     id: 'pages',
-    say: 'The service or practice-area pages are out of date.',
+    say: 'The service pages are out of date.',
     offer: 'sprint',
-    include: 'Service or practice area pages rebuilt',
+    include: 'Service pages rebuilt',
     note: 'KinetiKare’s sixty condition pages were rebuilt in the order a patient needs them, every citation checked against its source.',
     cases: ['kinetikare', 'tax-relief-counsel'],
   },

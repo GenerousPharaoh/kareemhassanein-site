@@ -72,7 +72,7 @@ export default function ServicesPage() {
       <Hero
         label="Services"
         title={<>Websites, search <em>and ads.</em></>}
-        lede="I design and build websites and online stores, manage search and advertising, and connect forms, booking and tracking. You can hire me for one project or for ongoing work."
+        lede="I design and build websites, online stores and personal portfolios, manage search and advertising, and connect forms, booking and tracking. You can hire me for one project or for ongoing work."
         track="services-hero"
       />
 
