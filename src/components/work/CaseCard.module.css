@@ -1,262 +1,158 @@
 .card {
-  --pad: clamp(24px, 3.6vw, 56px);
+  --pad: clamp(15px, 1.8vw, 26px);
+  --focus: var(--case-focus);
   position: relative;
   isolation: isolate;
   display: grid;
-  gap: 40px;
+  grid-template-rows: auto auto 1fr;
+  gap: clamp(14px, 1.4vw, 20px);
   height: 100%;
   padding: var(--pad);
-  border-radius: 16px;
-  background: var(--case-ground);
+  border-radius: clamp(16px, 1.6vw, 22px);
   color: var(--case-ink);
-  --focus: var(--case-focus);
+  background: var(--case-ground);
+  box-shadow: inset 0 0 0 1px var(--case-rule);
 }
 
-.card:has(.link:focus-visible) {
-  outline: 2px solid var(--focus);
-  outline-offset: 5px;
-}
-
-.text {
+.head {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr);
-  gap: 14px 48px;
-  align-items: start;
+  align-content: start;
+  gap: 6px;
+  padding-right: 54px;
 }
 
-.kind {
-  grid-column: 1;
+.kind,
+.services,
+.status {
   color: var(--case-muted);
-  font-size: .875rem;
+  font-size: .8125rem;
+  line-height: 1.45;
 }
 
 .name {
-  grid-column: 1;
-  max-width: 15ch;
-  font: 500 clamp(2.6rem, 5.2vw, 5.5rem)/.96 var(--font-display);
-  letter-spacing: -.055em;
+  font: 550 clamp(1.45rem, 1.08rem + 1.1vw, 2.25rem) / 1.08 var(--font-display);
+  letter-spacing: -.038em;
 }
 
 .link {
   color: inherit;
   text-decoration: none;
+  text-underline-offset: .14em;
+  text-decoration-thickness: .055em;
+}
+
+.link::after {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  border-radius: inherit;
+  content: '';
 }
 
 .link:focus-visible {
   outline: none;
 }
 
-.link::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border-radius: 16px;
-}
-
-.summary {
-  grid-column: 2;
-  grid-row: 1 / 3;
-  align-self: end;
-  max-width: 40ch;
-  font-size: clamp(1rem, 1.45vw, 1.25rem);
-  line-height: 1.5;
-}
-
-.services {
-  grid-column: 1;
-  color: var(--case-muted);
-  font-size: .8125rem;
-  line-height: 1.6;
-}
-
-.status {
-  grid-column: 2;
-  align-self: end;
-  color: var(--case-muted);
-  font-size: .8125rem;
-}
-
-/* What I found here: hidden until the list is read by what I found, then under the summary */
-.found {
-  grid-column: 1 / -1;
-  display: none;
-  list-style: none;
-  margin-top: 6px;
-  border-top: 1px solid var(--case-rule);
-}
-
-.found::before {
-  content: 'What I found';
-  display: block;
-  padding-top: 12px;
-  font-size: .8125rem;
-  color: var(--case-muted);
-}
-
-.found li {
-  display: grid;
-  grid-template-columns: 10px minmax(0, 1fr);
-  gap: 12px;
-  align-items: start;
-  padding-block: 8px;
-  max-width: 60ch;
-  font-size: .9375rem;
-  line-height: 1.5;
-}
-
-.foundMark {
-  width: 10px;
-  height: 10px;
-  margin-top: .42em;
-  border-radius: 50%;
-  background: var(--case-accent);
-}
-
-.more {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 18px;
-  border-top: 1px solid var(--case-rule);
-  font-size: .9375rem;
+.link:focus-visible::after {
+  outline: 2px solid var(--focus);
+  outline-offset: -4px;
 }
 
 .arrow {
-  width: 28px;
-  height: 28px;
-  transform: rotate(-35deg);
+  position: absolute;
+  top: var(--pad);
+  right: var(--pad);
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--case-rule);
+  transition: color var(--dur-hover) var(--ease-colour), background-color var(--dur-hover) var(--ease-colour);
 }
 
-.exhibit {
-  min-width: 0;
+.arrow svg {
+  width: 20px;
+  height: 20px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :where(html:not([data-scrolling])) .card:hover .arrow {
+    color: var(--case-ground);
+    background: var(--case-ink);
+  }
+
+  :where(html:not([data-scrolling])) .card:hover .link {
+    text-decoration-line: underline;
+  }
 }
 
 .media {
   position: relative;
-  z-index: 2;
-  width: min(1120px, 92%);
-  margin-inline: auto;
-  padding: 0 12% 5% 0;
-  pointer-events: none;
-  transform-origin: 50% 80%;
+  align-self: start;
+  overflow: clip;
+  min-width: 0;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--case-ground) 93%, var(--case-ink));
+  padding: clamp(10px, 1.15vw, 17px) 7% 0 3%;
 }
 
-.media button {
-  pointer-events: auto;
+.browser {
+  margin-bottom: -3%;
+  border-radius: 8px 8px 0 0;
+  box-shadow: 0 0 0 1px var(--case-rule), 0 14px 36px -20px #0007;
 }
 
-.desk {
-  position: relative;
+.browser img {
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top;
 }
 
 .phone {
   position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 23%;
+  right: 3%;
+  bottom: -9%;
+  width: clamp(61px, 20%, 125px);
 }
 
-.clip {
-  overflow: hidden;
+.body {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding-block: 1px 2px;
 }
 
-.deskLoop {
-  aspect-ratio: 16 / 10;
+.summary {
+  max-width: 54ch;
+  line-height: 1.5;
 }
 
-.deskLoop :is(video, img) {
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 20%;
+.status {
+  justify-self: start;
+  margin-top: 3px;
+  padding: 4px 9px;
+  border: 1px solid var(--case-rule);
+  border-radius: 24px;
 }
 
-.deskLoop button {
-  right: auto;
-  left: 12px;
+.found {
+  display: none;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--case-rule);
+  list-style: none;
+  font-size: .875rem;
+  line-height: 1.5;
 }
 
-.card[data-variant='compact'] {
-  gap: 28px;
+.found::before {
+  content: 'What I found';
+  color: var(--case-muted);
+  font-size: .8125rem;
 }
 
-.card[data-variant='compact'] .text {
-  grid-template-columns: 1fr;
-  gap: 14px;
-}
-
-.card[data-variant='compact'] .text > * {
-  grid-column: 1;
-  grid-row: auto;
-}
-
-.card[data-variant='compact'] .name {
-  font-size: clamp(2rem, 3.5vw, 3.5rem);
-}
-
-.card[data-variant='compact'] .summary {
-  font-size: 1rem;
-}
-
-.card[data-variant='compact'] .media {
-  width: 100%;
-}
-
-.card[data-tone='dark'] .desk {
-  box-shadow: 0 0 0 1px #ffffff20, 0 32px 70px -35px #0009;
-}
-
-.card[data-tone='dark'] .phone > * {
-  box-shadow: 0 0 0 1px #ffffff30, 0 28px 52px -24px #0009;
-}
-
-@media (max-width: 760px) {
-  .card {
-    gap: 28px;
-    padding: 24px 20px;
-    border-radius: 12px;
-  }
-  .text {
-    grid-template-columns: 1fr;
-    gap: 14px;
-  }
-  .text > * {
-    grid-column: 1;
-    grid-row: auto;
-  }
-  .name {
-    max-width: 14ch;
-    font-size: clamp(2.35rem, 9vw, 4rem);
-  }
-  .kind {
-    font-size: .8125rem;
-  }
-  .summary {
-    font-size: 1rem;
-  }
-  .services {
-    font-size: .75rem;
-  }
-  .media {
-    width: 100%;
-    padding: 0;
-  }
-  .phone {
-    display: none;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .arrow {
-    transition: transform var(--dur-ui) var(--ease-out);
-  }
-  .clip img, .clip video {
-    transition: transform var(--dur-move) var(--ease-out);
-  }
-}
-
-@media (hover: hover) {
-  :where(html:not([data-scrolling])) .card:hover .media button {
-    opacity: 1;
-  }
+.found li {
+  max-width: 60ch;
 }

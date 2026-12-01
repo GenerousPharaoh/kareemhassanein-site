@@ -1,5 +1,0 @@
-/* Each card stops at --stop and the next one passes over it. */
-.stack[data-stacking] > li {
-  position: sticky;
-  top: var(--stop, 80px);
-}

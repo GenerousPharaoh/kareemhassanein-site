@@ -58,6 +58,7 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
         ...(hasContext ? [{ id: 'case-short', label: 'Context' }] : []),
         { id: 'case-screens', label: 'Website' },
         { id: 'case-shipped', label: c.shippedLabel ?? 'Project scope' },
+        ...(c.pairs.length ? [{ id: 'case-before-after', label: 'Before and after' }] : []),
       ]} />
 
       {hasContext ? (

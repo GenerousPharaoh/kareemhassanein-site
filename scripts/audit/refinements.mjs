@@ -1,4 +1,4 @@
-// Exercise the viewer, selection marker and shared case transition. No emails are sent.
+// Exercise the viewer, case filters and shared case transition. No emails are sent.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -42,12 +42,9 @@ try {
     await sector.click();
     await page.waitForTimeout(650);
     assert.equal(await sector.getAttribute('aria-pressed'), 'true');
-    const markerAligned = await page.locator('[data-work-filter] [aria-hidden="true"]').evaluate((marker) => {
-      const selected = marker.parentElement.querySelector('[aria-pressed="true"]');
-      const a = marker.getBoundingClientRect(), b = selected.getBoundingClientRect();
-      return Math.abs(a.left - b.left) < 1 && Math.abs(a.width - b.width) < 1;
-    });
-    assert.ok(markerAligned);
+    assert.equal(new URL(page.url()).searchParams.get('filter'), 'clinics');
+    assert.equal(await page.getByRole('button', { name: 'What I found' }).getAttribute('aria-expanded'), 'false');
+    assert.equal(await page.locator('[data-case-card]:visible').count(), 3);
     await page.screenshot({ path: path.join(out, `filter-${width}.png`) });
     await page.getByRole('button', { name: 'All cases', exact: true }).click();
     await page.waitForTimeout(650);
@@ -56,7 +53,9 @@ try {
     await page.waitForTimeout(1100);
     if (width === 1440) {
       const before = await card.boundingBox();
-      await card.hover();
+      const top = Math.max(80, before.y);
+      const bottom = Math.min(890, before.y + before.height);
+      await page.mouse.move(before.x + before.width / 2, (top + bottom) / 2);
       await page.waitForTimeout(400);
       const after = await card.boundingBox();
       assert.ok(Math.abs(before.y - after.y) < 1 && Math.abs(before.width - after.width) < 1);
@@ -71,7 +70,7 @@ try {
     assert.ok(!await page.evaluate(() => window.__transitionError));
     assert.equal(await page.locator('[data-shared-case]').count(), 0);
     await page.screenshot({ path: path.join(out, `case-arrival-${width}.png`) });
-    pass(`${width}: filter selection alignment and shared project arrival`);
+    pass(`${width}: shareable clinic filter and shared project arrival`);
 
     const zoom = page.locator('a[data-zoom]').first();
     await zoom.click();
