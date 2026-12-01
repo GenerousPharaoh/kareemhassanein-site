@@ -389,7 +389,14 @@
   .header[data-open] .cta { visibility: hidden; }
   .header[data-scrolled]::before { border-bottom: 1px solid var(--hdr-rule); }
 }
-@media (min-width: 360px) and (max-width: 959px) { .cta { display: inline-flex; } }
+@media (max-width: 959px) {
+  .cta { display: inline-flex; }
+}
+
+@media (max-width: 359px) {
+  .mark { grid-template-columns: 34px; }
+  .markName { display: none; }
+}
 
 .sheetNav {
   display: flex;
@@ -398,19 +405,37 @@
 }
 
 .sheetLink {
-  padding: 12px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 54px;
+  padding: 8px 14px;
   border-bottom: 1px solid rgba(238, 237, 232, 0.08);
-  font: 500 clamp(2.1rem, 9.5vw, 3rem) / 1.05 var(--font-display);
-  letter-spacing: -0.04em;
+  border-radius: 7px 7px 0 0;
+  font: 500 clamp(1.7rem, 6vw, 2.5rem) / 1.06 var(--font-display);
+  letter-spacing: -.035em;
   text-decoration: none;
   transition: color var(--dur-press) var(--ease-colour);
 }
 
 .sheetLink[aria-current='page'] {
-  text-decoration: underline;
-  text-decoration-color: var(--muted);
-  text-decoration-thickness: 2px;
-  text-underline-offset: .14em;
+  background: color-mix(in srgb, var(--ivory) 8%, transparent);
+}
+
+.sheetLink::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin-right: 3px;
+  border-top: 1px solid;
+  border-right: 1px solid;
+  transform: rotate(45deg);
+  color: var(--hdr-muted);
+}
+
+.sheetLink[aria-current='page']::after {
+  color: var(--ivory);
 }
 
 .sheetLink:active {
@@ -419,12 +444,15 @@
 
 .sheetFoot {
   display: grid;
-  gap: 12px;
-  padding-top: 28px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 14px 10px;
+  padding-top: 20px;
 }
 
 .sheetCta {
   display: flex;
+  grid-column: 1 / -1;
   align-items: center;
   justify-content: center;
   min-height: 52px;
@@ -442,36 +470,47 @@
   transform: scale(0.985);
 }
 
+.sheetContact {
+  min-width: 0;
+}
+
 .sheetEmail {
   display: grid;
-  justify-items: center;
+  justify-items: start;
   gap: 2px;
   min-height: 48px;
   padding: 6px 0;
   text-decoration: none;
   color: var(--ivory);
+  overflow-wrap: anywhere;
 }
 .sheetEmail > span { font-weight: 500; }
 .sheetEmail small { font-size: var(--t-small); color: var(--muted); }
 
 .sheetNote {
-  text-align: center;
   font-size: var(--t-small);
+  line-height: 1.35;
   color: var(--muted);
+}
+
+@media (max-width: 375px) {
+  .sheetFoot {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+
+  .sheetCta {
+    justify-self: stretch;
+  }
 }
 
 @media (max-height: 500px) and (max-width: 959px) {
   .sheetNav { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
-  .sheetLink { font-size: 1.7rem; padding-block: 9px; }
+  .sheetLink { font-size: 1.5rem; min-height: 44px; }
   .sheetFoot { grid-column: 2; grid-row: 1 / 7; align-self: start; padding-top: 14px; }
 }
 
-/* First load: the header settles in with the reel */
 @media (prefers-reduced-motion: no-preference) {
-  .inner {
-    animation: header-in 0.7s var(--ease-out) 0.15s both;
-  }
-
   .skip {
     transition: transform var(--dur-hover) var(--ease-in);
   }
@@ -487,15 +526,8 @@
     transition: translate 360ms var(--menu-ease), rotate 360ms var(--menu-ease);
   }
 
-  /* Surface and navigation arrive together. The parent fade keeps the text from double-fading. */
-  /* The surface is there almost at once; its contents are what arrive */
   .sheet[data-phase='open'] {
     animation: menu-surface-in 140ms var(--menu-ease) both;
-  }
-
-  .sheet[data-phase='open'] :is(.sheetLink, .sheetFoot) {
-    animation: menu-item-in 520ms var(--ease-out) both;
-    animation-delay: calc(40ms + var(--i, 0) * 45ms);
   }
 
   .sheet[data-phase='closing'] {
@@ -516,23 +548,9 @@
   }
 }
 
-@keyframes header-in {
-  from {
-    opacity: 0.01;
-    transform: translateY(-10px);
-  }
-}
-
 @keyframes menu-surface-in {
   from {
     opacity: 0;
-  }
-}
-
-@keyframes menu-item-in {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
   }
 }
 

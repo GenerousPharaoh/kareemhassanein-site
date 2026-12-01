@@ -1,5 +1,3 @@
-import { enter } from '@/components/pages/enter';
-import { PageHead } from '@/components/pages/PageHead';
 import { RequestForm, type Topic } from '@/components/pages/RequestForm';
 import { OFFERS } from '@/content/offers';
 import { SITE } from '@/content/site';
@@ -24,20 +22,18 @@ const CHECK_NOTE = `I walk your whole path from search to booked, then send a re
 export function BookView({ initialTopic }: { initialTopic: Topic }) {
   return (
     <div className={`container ${styles.layout}`}>
-      <PageHead
-        className={styles.head}
-        label="Book a call"
-        title="Tell me what you have in mind."
-        lede="A few lines about what you want to build or improve are enough. I read every request myself."
-      />
+      <header className={styles.head}>
+        <h1>Tell me what you have in mind.</h1>
+        <p className="t-lede">A few lines about what you want to build or improve are enough. I read every request myself.</p>
+      </header>
 
-      <section className={styles.formCol} aria-label="Send a request" data-enter style={enter(1)}>
+      <section className={styles.formCol} aria-label="Send a request">
         <div className={`paper ${styles.card}`} data-form-card="" data-theme="light">
           <RequestForm initialTopic={initialTopic} checkPrice={CHECK_PRICE} checkNote={CHECK_NOTE} email={SITE.email} />
         </div>
       </section>
 
-      <aside className={styles.aside} aria-labelledby="next-title" data-enter style={enter(2)}>
+      <aside className={styles.aside} aria-labelledby="next-title">
         <div className={styles.next}>
           <h2 id="next-title" className={styles.asideTitle}>
             What happens next

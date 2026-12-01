@@ -3,7 +3,7 @@ import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Disclosure } from '@/components/ui/Disclosure';
 import type { Offer } from '@/content/offers';
 import { SITE } from '@/content/site';
-import { enterAt, splitPrice } from './style';
+import { splitPrice } from './style';
 import styles from './Offers.module.css';
 
 function Price({ price, large = false }: { price: string; large?: boolean }) {
@@ -39,14 +39,11 @@ function Includes({ items }: { items: string[] }) {
   );
 }
 
-/**
- * The website check, set apart as the way in. On wide screens its top shows in the first screen, so
- * it enters after the hero above it (the hero's label, title, lede, actions and facts are 0 to 4).
- */
+/** The website check, set apart from the ongoing and larger project offers. */
 export function CheckOffer({ offer }: { offer: Offer }) {
   const id = `offer-${offer.id}`;
   return (
-    <article className={`paper ${styles.feature}`} id={offer.id} aria-labelledby={id} data-enter style={enterAt(5)} data-theme="light">
+    <article className={`paper ${styles.feature}`} id={offer.id} aria-labelledby={id} data-theme="light">
       <div className={styles.featureMain}>
         <h2 id={id} className={styles.featureName}>
           {offer.name}

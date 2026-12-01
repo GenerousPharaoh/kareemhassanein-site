@@ -94,7 +94,7 @@ export default function Home() {
           ' ads and tracking for businesses and personal projects.',
         ]}
         body="I’m Kareem Hassanein. I’ve worked in healthcare for 13 years, across different roles."
-        link={{ href: '/about', label: 'More about me' }}
+        links={[{ href: '/services', label: 'Services' }, { href: '/about', label: 'More about me' }]}
       />
       <Compare pairs={compared} title="Before and after" />
       <Offer />

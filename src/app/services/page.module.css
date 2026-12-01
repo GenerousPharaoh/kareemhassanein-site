@@ -1,10 +1,103 @@
-/* Three kinds of work, each a wide tile on the colours of the client it was done for */
+.overview {
+  display: grid;
+  gap: clamp(22px, 3vw, 42px);
+  padding-block: clamp(24px, 4vw, 56px) clamp(18px, 2vw, 28px);
+}
+
+.head {
+  display: grid;
+  gap: 16px 56px;
+}
+
+.heading,
+.summary {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: clamp(10px, 1.7vw, 18px);
+}
+
+.headline {
+  max-width: 14ch;
+  font: 560 clamp(2.6rem, 5vw, 5.5rem) / .96 var(--font-display);
+  font-stretch: 96%;
+  letter-spacing: -.05em;
+  text-wrap: balance;
+}
+
+.summary p {
+  max-width: 51ch;
+}
+
+.toc {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-block: 1px solid var(--rule);
+}
+
+.toc a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px clamp(9px, 1.5vw, 22px);
+  font-size: clamp(.8125rem, 1.18vw, 1rem);
+  font-weight: 500;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.toc a:nth-child(even) {
+  border-inline-start: 1px solid var(--rule);
+}
+
+.toc a:nth-child(n + 3) {
+  border-block-start: 1px solid var(--rule);
+}
+
+.toc a:focus-visible {
+  outline-offset: -3px;
+}
+
+.toc svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+
+@media (hover: hover) {
+  :where(html:not([data-scrolling])) .toc a:hover {
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
+  }
+}
+
+@media (min-width: 900px) {
+  .head {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .toc {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, .72fr);
+  }
+
+  .toc a:nth-child(n) {
+    border-block-start: 0;
+    border-inline-start: 0;
+  }
+
+  .toc a + a {
+    border-inline-start: 1px solid var(--rule);
+  }
+}
+
+/* Three kinds of work, each on the colours of the featured project. */
 .services {
   display: grid;
   gap: clamp(14px, 1.6vw, 24px);
-  /* The hero's own foot is sized for a hero that ends the screen; here the tiles follow at once */
-  margin-top: calc(-1 * clamp(28px, 4.6vw, 68px));
-  padding-block: 0 clamp(56px, 6.5vw, 104px);
+  padding-bottom: clamp(32px, 4vw, 64px);
 }
 
 .service {
@@ -18,7 +111,7 @@
   background: var(--case-ground);
   color: var(--case-ink);
   box-shadow: inset 0 0 0 1px var(--case-rule);
-  scroll-margin-top: calc(var(--header-h) + 24px);
+  scroll-margin-top: 8px;
 }
 
 .service[data-tone='dark'] {

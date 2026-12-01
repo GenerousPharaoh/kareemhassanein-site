@@ -1,7 +1,6 @@
 import { pageMeta } from '@/lib/meta';
 import Link from 'next/link';
 import { ButtonLink } from '@/components/ui/ButtonLink';
-import { DisplayTitle } from '@/components/ui/DisplayTitle';
 import { CloseCall } from '@/components/sales/CloseCall';
 import { Faq } from '@/components/sales/Faq';
 import { CheckOffer, OfferRow } from '@/components/sales/Offers';
@@ -29,16 +28,19 @@ export default function PricingPage() {
         <div className={`container ${styles.overview}`}>
           <div className={styles.intro}>
             <p className="t-label">Pricing</p>
-            <DisplayTitle id="pricing-title" className={styles.title}>Know the cost before anything starts.</DisplayTitle>
+            <h1 id="pricing-title" className={styles.title}>Know the cost before anything starts.</h1>
             <p className={styles.lede}>Five ways to work with me, each at a fixed price. Start from what is wrong, or read the list.</p>
-            <ButtonLink href={SITE.bookingHref} variant="text" arrow track="pricing-hero-call">Book a 20-minute call</ButtonLink>
+            <div className={styles.actions}>
+              <ButtonLink href={SITE.bookingHref} variant="text" arrow track="pricing-hero-call">Book a 20-minute call</ButtonLink>
+              <a href="#problem-first" className={styles.problemLink}>Start from the problem</a>
+            </div>
           </div>
-          <div className={styles.index}>
+          <div className={`paper ${styles.index}`}>
             <nav aria-label="Compare offers">
-              {OFFERS.map((offer, i) => {
+              {OFFERS.map((offer) => {
                 const price = splitPrice(offer.price);
                 return (
-                  <Link key={offer.id} href={`#${offer.id}`} className={styles.offerLink} data-enter style={{ ['--i' as string]: i + 2 }}>
+                  <a key={offer.id} href={`#${offer.id}`} className={styles.offerLink}>
                     <span className={styles.offerName}>{offer.name}</span>
                     <span className={styles.indexPrice}>
                       {price.from ? <span className={styles.priceQualifier}>from </span> : null}
@@ -48,7 +50,7 @@ export default function PricingPage() {
                     <svg className={styles.indexArrow} viewBox="0 0 16 16" aria-hidden="true">
                       <path d="M8 2.5v10M4 8.5l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.4" />
                     </svg>
-                  </Link>
+                  </a>
                 );
               })}
             </nav>

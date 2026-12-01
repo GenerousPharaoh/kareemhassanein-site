@@ -12,10 +12,10 @@ type Piece = string | { text: string; still: Still; label: string };
 type Props = {
   pieces: Piece[];
   body: string;
-  link: { href: string; label: string };
+  links: { href: string; label: string }[];
 };
 
-export function Statement({ pieces, body, link }: Props) {
+export function Statement({ pieces, body, links }: Props) {
   return (
     <section className={`paper ${s.statement}`} aria-labelledby="who-h" data-theme="light">
       <div className={`container ${s.grid}`}>
@@ -40,12 +40,16 @@ export function Statement({ pieces, body, link }: Props) {
         </h2>
         <div className={s.caption}>
           <p className={s.body}>{body}</p>
-          <Link href={link.href} className={s.more}>
-            {link.label}
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 12h13m-5-6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </Link>
+          <div className={s.links}>
+            {links.map((link) => (
+              <Link key={link.href} href={link.href} className={s.more}>
+                {link.label}
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 12h13m-5-6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
     </section>

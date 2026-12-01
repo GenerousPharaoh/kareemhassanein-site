@@ -1,11 +1,3 @@
-import type { CSSProperties } from 'react';
-
-/** CSS custom properties as an inline style. */
-export const cssVars = (vars: Record<string, string | number>) => vars as CSSProperties;
-
-/** The stagger index for a first-screen `data-enter` entrance. */
-export const enterAt = (i: number) => cssVars({ '--i': i });
-
 export { paletteVars } from '@/lib/palette';
 
 /**

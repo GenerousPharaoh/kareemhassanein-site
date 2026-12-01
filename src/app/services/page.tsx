@@ -2,12 +2,13 @@ import Link from 'next/link';
 import { BrowserFrame } from '@/components/media/Frames';
 import { LoopVideo } from '@/components/media/LoopVideo';
 import { Picture } from '@/components/media/Picture';
+import { ButtonLink } from '@/components/ui/ButtonLink';
 import { CloseCall } from '@/components/sales/CloseCall';
-import { Hero } from '@/components/sales/Hero';
 import { pickLoop, pickStill, requireCase } from '@/components/sales/pick';
 import { PriceLine } from '@/components/sales/PriceLine';
 import { paletteVars } from '@/components/sales/style';
 import type { CaseStudy } from '@/content/cases';
+import { SITE } from '@/content/site';
 import type { Loop, Still } from '@/lib/media';
 import { pageMeta } from '@/lib/meta';
 import { toneOf } from '@/lib/palette';
@@ -30,6 +31,12 @@ type Service = {
 };
 
 const isLoop = (media: Loop | Still): media is Loop => 'poster' in media;
+
+const Down = () => (
+  <svg viewBox="0 0 16 16" aria-hidden="true">
+    <path d="M8 3v9m-3.5-3.5L8 12l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
 
 export default function ServicesPage() {
   const store = requireCase('techniques-combat');
@@ -68,17 +75,33 @@ export default function ServicesPage() {
 
   return (
     <>
-      <Hero
-        label="Services"
-        title={<>Websites, search <em>and ads.</em></>}
-        lede="I design and build websites, online stores and personal portfolios, manage search and advertising, and connect forms, booking and tracking. You can hire me for one project or for ongoing work."
-        track="services-hero"
-      />
+      <div className={`container ${styles.overview}`}>
+        <header className={styles.head}>
+          <div className={styles.heading}>
+            <p className="t-label">Services</p>
+            <h1 className={styles.headline}>Websites, search and ads.</h1>
+          </div>
+          <div className={styles.summary}>
+            <p className="t-lede">
+              I design and build websites, online stores and personal portfolios, manage search and advertising, and connect forms, booking and tracking. You can hire me for one project or for ongoing work.
+            </p>
+            <ButtonLink href={SITE.bookingHref} variant="text" arrow track="services-hero-book">
+              Book a 20-minute call
+            </ButtonLink>
+          </div>
+        </header>
+        <nav className={styles.toc} aria-label="Services on this page">
+          {services.map((service) => (
+            <a key={service.id} href={`#${service.id}`}>{service.title}<Down /></a>
+          ))}
+          <a href="#service-prices">What it costs<Down /></a>
+        </nav>
+      </div>
 
       <div className={`container ${styles.services}`}>
         {services.map((service) => (
           <section key={service.id} id={service.id} className={styles.service} aria-labelledby={`${service.id}-title`} style={paletteVars(service.from.palette)} data-tone={toneOf(service.from.palette)}>
-            <div className={styles.copy} data-reveal>
+            <div className={styles.copy}>
               <h2 id={`${service.id}-title`} className={styles.title}>{service.title}</h2>
               <p className={styles.body}>{service.body}</p>
               <p className={styles.detail}>{service.detail}</p>

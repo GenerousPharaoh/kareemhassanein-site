@@ -306,26 +306,27 @@ export function Header({ lightTops = [] }: { lightTops?: string[] }) {
         }}
       >
         <nav aria-label="Menu" className={`container ${styles.sheetNav}`} onClick={onSheetClick}>
-          {MENU.map((item, i) => (
+          {MENU.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               className={styles.sheetLink}
-              style={{ ['--i' as string]: i }}
               aria-current={isActive(item.href) ? 'page' : undefined}
             >
               {item.label}
             </Link>
           ))}
-          <div className={styles.sheetFoot} style={{ ['--i' as string]: MENU.length }}>
-            <Link href={SITE.bookingHref} className={styles.sheetCta} data-track="menu-book">
+          <div className={styles.sheetFoot}>
+            <Link href={SITE.bookingHref} className={styles.sheetCta} data-track="menu-book" aria-current={isActive(SITE.bookingHref) ? 'page' : undefined}>
               Book a 20-minute call
             </Link>
-            <a href={`mailto:${SITE.email}`} className={styles.sheetEmail}>
-              <span>Write to me</span>
-              <small>{SITE.email}</small>
-            </a>
-            <p className={styles.sheetNote}>{SITE.reply}</p>
+            <div className={styles.sheetContact}>
+              <a href={`mailto:${SITE.email}`} className={styles.sheetEmail}>
+                <span>Write to me</span>
+                <small>{SITE.email}</small>
+              </a>
+              <p className={styles.sheetNote}>{SITE.reply}</p>
+            </div>
             <MotionControl />
           </div>
         </nav>
