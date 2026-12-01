@@ -51,6 +51,7 @@ export function accentText(p: Palette): string {
  * ground opts in with `--focus: var(--case-focus)`.
  */
 export function paletteVars(p: Palette): CSSProperties {
+  const dark = toneOf(p) === 'dark';
   return {
     '--case-ground': p.ground,
     '--case-ink': p.ink,
@@ -58,6 +59,7 @@ export function paletteVars(p: Palette): CSSProperties {
     '--case-rule': p.rule,
     '--case-accent': p.accent,
     '--case-accent-text': accentText(p),
-    '--case-focus': toneOf(p) === 'dark' ? 'var(--focus-on-dark)' : 'var(--focus-on-light)',
+    '--case-focus': dark ? 'var(--focus-on-dark)' : 'var(--focus-on-light)',
+    '--frame-placeholder': dark ? 'color-mix(in srgb, var(--case-ground) 92%, var(--case-ink))' : '#fff',
   } as CSSProperties;
 }

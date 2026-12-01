@@ -95,6 +95,12 @@
   backdrop-filter: none;
 }
 
+@media (max-width: 959px) {
+  .header::before {
+    transition: background-color var(--dur-ui) var(--ease-colour);
+  }
+}
+
 /* While the menu is open, the header and the sheet are one solid sheet */
 .header[data-open]::before {
   opacity: 1;

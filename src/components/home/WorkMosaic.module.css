@@ -229,6 +229,10 @@
   --focus: var(--focus-on-light);
 }
 
+.tile[data-tone='dark'] {
+  --frame-placeholder: var(--tile-ground);
+}
+
 .text {
   display: grid;
   gap: 6px;
