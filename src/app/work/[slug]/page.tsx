@@ -47,7 +47,9 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const c = caseBySlug(slug);
   if (!c) notFound();
-  const next = CASES[(CASES.indexOf(c) + 1) % CASES.length];
+  const index = CASES.indexOf(c);
+  const next = CASES[(index + 1) % CASES.length];
+  const previous = CASES[(index + CASES.length - 1) % CASES.length];
   const contextNote = c.note && !c.pairs.length ? c.note : undefined;
   const hasContext = Boolean(c.context || contextNote);
 
@@ -98,7 +100,7 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
 
       <Pairs pairs={c.pairs} note={c.note} />
 
-      <NextCase c={next} />
+      <NextCase c={next} previous={previous} />
 
       <CloseCall
         track="case"

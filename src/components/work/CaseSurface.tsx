@@ -9,9 +9,9 @@ import styles from './CaseSurface.module.css';
 
 type Props = { c: CaseStudy; preview?: boolean };
 
-// Preview: 60% of the two-column band from 960px, capped at 840px; full width below it.
-const PREVIEW_DESKTOP = '(min-width: 1600px) 765px, (min-width: 960px) calc(50.8vw - 35px), (min-width: 900px) calc(91vw - 58px), calc(91vw - 36px)';
-const PREVIEW_PHONE = '(min-width: 1600px) 184px, (min-width: 960px) max(99px, calc(12.2vw - 8px)), (min-width: 492px) calc(21.9vw - 9px), 99px';
+// The browser sits in 58% of the preview's padded grid on desktop.
+const PREVIEW_DESKTOP = '(min-width: 1696px) 758px, (min-width: 960px) calc(47vw - 40px), (min-width: 900px) calc(86vw - 60px), calc(86vw - 43px)';
+const PREVIEW_PHONE = '(min-width: 1696px) 184px, (min-width: 960px) max(99px, calc(11vw - 8px)), (min-width: 510px) calc(21vw - 11px), 99px';
 
 /** The same composition in a case header and its incoming preview. A linked preview is still. */
 export function CaseSurface({ c, preview = false }: Props) {
