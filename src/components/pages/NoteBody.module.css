@@ -13,7 +13,6 @@
 .h2 {
   display: grid;
   gap: 10px;
-  scroll-margin-top: calc(var(--header-h) + 28px);
 }
 
 .body > .h2 {

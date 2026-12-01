@@ -5,7 +5,7 @@
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 2.15;
   overflow: hidden;
   border-radius: 22px;
   isolation: isolate;
@@ -20,15 +20,14 @@
 .phone {
   position: absolute;
   left: 50%;
-  top: 13%;
-  width: 62%;
-  margin-left: -31%;
-  transform-origin: 50% 100%;
+  top: 12%;
+  width: min(62%, 168px);
+  translate: -50% 0;
 }
 
 /* The second phone stands lower, so the pair reads as two sites rather than one repeated */
 .half + .half .phone {
-  top: 27%;
+  top: 25%;
 }
 
 .half:first-child {

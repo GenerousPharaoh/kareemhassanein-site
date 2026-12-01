@@ -1,5 +1,4 @@
-// Notes are stored as typed blocks so the page can typeset them, build the contents
-// list and count the reading time from the words themselves.
+// Notes are stored as typed blocks so the page can typeset them and build the contents list.
 //
 // Inline text supports two marks: **strong** and [a link](/path).
 
@@ -34,30 +33,3 @@ export type Note = {
   check: string;
   body: Block[];
 };
-
-const MARKS = /\*\*(.+?)\*\*|\[(.+?)\]\((.+?)\)/g;
-
-/** The text without its inline marks. */
-export const plain = (text: string) => text.replace(MARKS, (_m, strong: string | undefined, label: string | undefined) => strong ?? label ?? '');
-
-const blockText = (b: Block): string[] => {
-  switch (b.type) {
-    case 'ul':
-    case 'ol':
-      return b.items;
-    case 'callout':
-      return [b.label, b.text];
-    default:
-      return [b.text];
-  }
-};
-
-export function wordCount(note: Note): number {
-  const all = [note.title, note.summary, ...note.body.flatMap(blockText)].map(plain).join(' ');
-  return all.split(/\s+/).filter(Boolean).length;
-}
-
-/** Minutes at an unhurried reading pace, never less than one. */
-export const readingMinutes = (note: Note) => Math.max(1, Math.round(wordCount(note) / 220));
-
-export const MARK_PATTERN = MARKS;

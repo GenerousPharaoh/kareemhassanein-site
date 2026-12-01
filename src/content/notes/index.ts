@@ -3,7 +3,6 @@ import { newPatientsSource } from './new-patients-from-website-and-ads';
 import type { Note } from './types';
 
 export type { Block, Note } from './types';
-export { plain, readingMinutes, wordCount } from './types';
 
 /** Newest first. */
 export const NOTES: Note[] = [googleAdsLeads, newPatientsSource];

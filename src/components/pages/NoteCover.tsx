@@ -2,7 +2,6 @@ import { PhoneFrame } from '@/components/media/Frames';
 import { Picture } from '@/components/media/Picture';
 import type { CaseStudy } from '@/content/cases';
 import { paletteVars } from '@/lib/palette';
-import { NoteCoverMotion } from './NoteCoverMotion';
 import styles from './NoteCover.module.css';
 
 type Props = {
@@ -21,16 +20,16 @@ type Props = {
  */
 export function NoteCover({ slug, cases, sizes, priority = false, className }: Props) {
   return (
-    <NoteCoverMotion slug={slug} className={className}>
+    <div className={`${styles.cover} ${className ?? ''}`} style={{ viewTransitionName: `note-cover-${slug}` }} aria-hidden="true">
       {cases.map((c) => (
         <div key={c.slug} className={styles.half} style={paletteVars(c.palette)}>
-          <div className={styles.phone} data-phone>
+          <div className={styles.phone}>
             <PhoneFrame>
               <Picture media={{ ...c.plate.phone, alt: '' }} sizes={sizes} priority={priority} />
             </PhoneFrame>
           </div>
         </div>
       ))}
-    </NoteCoverMotion>
+    </div>
   );
 }
