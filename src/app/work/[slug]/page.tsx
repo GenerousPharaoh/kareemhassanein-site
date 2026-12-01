@@ -54,7 +54,7 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
   return (
     <article className={styles.page} style={paletteVars(c.palette)}>
       <CaseHeader c={c} />
-      <CaseNavigator name={c.short} sections={[
+      <CaseNavigator sections={[
         ...(hasContext ? [{ id: 'case-short', label: 'Context' }] : []),
         { id: 'case-screens', label: 'Website' },
         { id: 'case-shipped', label: c.shippedLabel ?? 'Project scope' },

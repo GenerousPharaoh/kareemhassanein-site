@@ -59,12 +59,14 @@
   transition-timing-function: var(--ease-in-out);
 }
 
-/* Reading down the page, the header steps out of the way; any scroll up brings it back */
-.header[data-tucked] {
-  transform: translateY(-100%);
-  transition:
-    color var(--dur-ui) var(--ease-colour),
-    transform 0.5s var(--ease-in-out);
+/* The compact header keeps booking and the menu in reach on touch layouts. */
+@media (min-width: 960px) {
+  .header[data-tucked]:not(:focus-within) {
+    transform: translateY(-100%);
+    transition:
+      color var(--dur-ui) var(--ease-colour),
+      transform 0.5s var(--ease-in-out);
+  }
 }
 
 /*
