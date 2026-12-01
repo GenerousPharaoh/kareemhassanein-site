@@ -25,7 +25,7 @@ async function context(options={}) {
       t.ready.then(()=>{
         record.ready=performance.now()-at;
         record.hidden=[...document.querySelectorAll('[data-enter], [data-display] span')].filter(el=>parseFloat(getComputedStyle(el).opacity)<.99).length;
-        record.animations=document.getAnimations().map(a=>a.animationName||'').filter(n=>/ink-arrive|portrait-open|^enter$/.test(n));
+        record.animations=document.getAnimations().map(a=>a.animationName||'').filter(n=>/ink-arrive|^enter$/.test(n));
       }).catch(()=>record.cancelled=true);
       t.finished.then(()=>record.finished=performance.now()-at).catch(()=>{});
       return t;

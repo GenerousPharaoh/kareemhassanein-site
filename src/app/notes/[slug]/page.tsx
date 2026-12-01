@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Picture } from '@/components/media/Picture';
 import { CaseCard } from '@/components/pages/CaseCard';
 import { ContentsSpy } from '@/components/pages/ContentsSpy';
 import { enter } from '@/components/pages/enter';
@@ -15,7 +14,6 @@ import { caseBySlug } from '@/content/cases';
 import { NOTES, noteBySlug, readingMinutes, type Block } from '@/content/notes';
 import { OFFERS } from '@/content/offers';
 import { SITE } from '@/content/site';
-import { still } from '@/lib/media';
 import styles from './page.module.css';
 
 export const dynamicParams = false;
@@ -34,7 +32,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 const check = OFFERS.find((o) => o.id === 'check');
-const avatar = still('site/portrait', '');
 
 type Heading = Extract<Block, { type: 'h2' }>;
 
@@ -90,19 +87,14 @@ export default async function NotePage({ params }: Props) {
           <p className={`t-lede ${styles.standfirst}`} data-enter style={enter(2)}>
             {note.summary}
           </p>
-          <div className={styles.byline} data-enter style={enter(3)}>
-            <span className={styles.avatar} aria-hidden="true">
-              <Picture media={avatar} sizes="88px" />
+          <p className={styles.byline} data-enter style={enter(3)}>
+            <span className={styles.author}>{SITE.name}</span>
+            <span className={styles.when}>
+              <time dateTime={note.month}>{note.monthLabel}</time>
+              <span aria-hidden="true"> · </span>
+              {minutes} min read
             </span>
-            <span className={styles.bylineText}>
-              <span className={styles.author}>{SITE.name}</span>
-              <span className={styles.when}>
-                <time dateTime={note.month}>{note.monthLabel}</time>
-                <span aria-hidden="true"> · </span>
-                {minutes} min read
-              </span>
-            </span>
-          </div>
+          </p>
         </div>
         {/* The same cover as on the notes list, so opening the note carries it here */}
         <NoteCover slug={note.slug} cases={cases} className={styles.cover} sizes="(min-width: 960px) 150px, 30vw" priority />

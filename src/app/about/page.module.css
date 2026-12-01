@@ -1,19 +1,11 @@
-/* Hero: who he is, beside his portrait. Phones: words, portrait, facts. */
-
 .hero {
   display: grid;
-  grid-template-areas: 'copy' 'portrait' 'facts';
-  gap: clamp(24px, 3vw, 32px);
+  gap: clamp(28px, 5vw, 84px);
   padding-top: clamp(32px, 4vw, 56px);
   padding-bottom: clamp(40px, 4.5vw, 64px);
 }
 
-.opening .hero {
-  max-width: 1120px;
-}
-
 .heroCopy {
-  grid-area: copy;
   display: grid;
   align-content: start;
   justify-items: start;
@@ -35,28 +27,34 @@
 .titleLine { display: block; white-space: nowrap; }
 
 .facts {
-  grid-area: facts;
-  width: 100%;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: var(--gap);
+  align-content: start;
+  align-self: end;
+  max-width: 36rem;
   margin: 0;
 }
 
 .fact {
   display: grid;
-  align-content: start;
-  gap: 4px;
-  padding: 16px 0 18px;
+  grid-template-columns: minmax(80px, 1fr) minmax(0, 2.45fr);
+  align-items: baseline;
+  row-gap: 4px;
+  column-gap: clamp(12px, 2vw, 26px);
+  padding-block: 14px;
   border-top: 1px solid var(--rule);
-  min-width: 0;
 }
 
 .fact dt {
-  padding-bottom: 6px;
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.fact:last-child {
+  border-bottom: 1px solid var(--rule);
 }
 
 .fact dd {
+  grid-column: 2;
   margin: 0;
   line-height: 1.4;
 }
@@ -72,30 +70,13 @@
   color: var(--muted);
 }
 
-.portrait {
-  grid-area: portrait;
-  margin: 0;
-  width: min(64vw, 280px);
-  max-width: 100%;
-  justify-self: center;
-}
-
 @media (min-width: 960px) {
   .hero {
-    grid-template-columns: minmax(0, 1fr) 320px;
-    grid-template-areas: 'copy portrait'
-      'facts facts';
-    grid-template-rows: auto auto;
-    column-gap: 48px;
-    row-gap: 32px;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
   }
-  .facts {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    column-gap: 24px;
-  }
-  .portrait {
-    width: min(100%, 320px);
-    align-self: center;
+
+  .hero .title {
+    font-size: clamp(4rem, 6.6vw, 6.75rem);
   }
 }
 
@@ -207,31 +188,5 @@
 @media (max-width: 760px) {
   .hero .title {
     font-size: clamp(2.5rem, 10.5vw, 4rem);
-  }
-}
-
-/* The portrait opens from the foot up as the page arrives, settling as it does */
-@media (prefers-reduced-motion: no-preference) {
-  :global(html:not([data-route-arrival])) .portrait {
-    animation: portrait-open 900ms var(--ease-out) 120ms both;
-  }
-
-  :global(html:not([data-route-arrival])) .portrait :global(img) {
-    animation: portrait-settle 1300ms var(--ease-out) 120ms both;
-  }
-}
-
-@keyframes portrait-open {
-  from {
-    clip-path: inset(100% 0 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-@keyframes portrait-settle {
-  from {
-    transform: scale(1.14) translateY(4%);
   }
 }

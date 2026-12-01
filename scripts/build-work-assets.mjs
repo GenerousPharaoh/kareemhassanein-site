@@ -175,15 +175,6 @@ for (const [slug, cfg] of Object.entries(ASSETS)) {
   }
 }
 
-// The portrait used on the homepage, the about page, the footer and the notes: his own studio
-// photograph, cut out and cropped above the waist
-if (!only || only === 'site') {
-  const src = path.join(CAPTURES, 'site', 'kareem-waist-up.png');
-  fs.mkdirSync(path.join(OUT, 'site'), { recursive: true });
-  data.stills['site/portrait'] = await encode(src, null, [480, 960, 1440], path.join(OUT, 'site', 'portrait'));
-  console.log('site portrait');
-}
-
 const sortObj = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)));
 const out = { stills: sortObj(data.stills), ba: sortObj(data.ba), loops: sortObj(data.loops) };
 await writeWithRetry(() => fs.writeFileSync(

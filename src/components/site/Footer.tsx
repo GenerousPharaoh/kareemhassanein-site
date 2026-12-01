@@ -1,8 +1,6 @@
 import Link from 'next/link';
 import { CopyEmail } from '@/components/ui/CopyEmail';
 import { FOOTER_NAV, SITE } from '@/content/site';
-import { PORTRAIT } from '@/content/portrait';
-import { Picture } from '@/components/media/Picture';
 import styles from './Footer.module.css';
 import { MotionControl } from './MotionControl';
 
@@ -12,10 +10,7 @@ export function Footer() {
       <div className={`paper ${styles.sheet}`}>
       <div className={styles.top}>
         <div className={styles.contact}>
-          <div className={styles.identity}>
-            <Picture media={PORTRAIT} sizes="60px" className={styles.portrait} />
-            <p>{SITE.name}<span>{SITE.location}</span></p>
-          </div>
+          <p className={styles.identity}>{SITE.name}<span>{SITE.location}</span></p>
           <h2 className={styles.title}><a href={`mailto:${SITE.email}`}>Write to me<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 32 32 8M8 8h24v24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg></a></h2>
           <CopyEmail className={styles.email} />
           <p className={styles.reply}>{SITE.reply}.</p>

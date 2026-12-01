@@ -9,27 +9,21 @@
 
 .grid {
   display: grid;
-  grid-template-columns: clamp(100px, 28vw, 160px) minmax(0, 1fr);
-  grid-template-areas: 'copy copy' 'portrait caption';
-  align-items: center;
-  gap: 28px 16px;
+  gap: clamp(24px, 4vw, 72px);
   padding-top: clamp(40px, 4.5vw, 64px);
   /* Room for the next sheet, which rises over this one's foot */
   padding-bottom: calc(clamp(40px, 4.5vw, 64px) + var(--sheet-r));
 }
 
-.copy {
-  grid-area: copy;
-  display: grid;
-  align-content: start;
-  gap: 28px;
+.text {
+  font: 500 clamp(1.75rem, 1.18rem + 2.2vw, 3.4rem) / 1.14 var(--font-display);
+  letter-spacing: -0.035em;
+  max-width: 25ch;
+  text-wrap: pretty;
 }
 
-.text {
-  font: 500 clamp(1.75rem, 1.05rem + 2.05vw, 3.15rem) / 1.14 var(--font-display);
-  letter-spacing: -0.035em;
-  max-width: 21ch;
-  text-wrap: pretty;
+.inline {
+  white-space: nowrap;
 }
 
 /* A small picture of the work, set into the line like a word: the same height and corners for
@@ -39,7 +33,7 @@
   vertical-align: middle;
   height: 0.8em;
   width: calc(0.8em * var(--ratio, 2));
-  margin: 0 0.06em;
+  margin-inline: 0.18em 0.06em;
   border-radius: 0.16em;
   overflow: hidden;
   transform: translateY(-0.07em);
@@ -83,7 +77,6 @@
 .more svg {
   width: 18px;
   height: 18px;
-  transition: transform 0.5s var(--ease-out);
 }
 
 @media (hover: hover) {
@@ -93,46 +86,24 @@
   }
 }
 
-/* On phones, the portrait and biography form one compact byline. */
-.portrait {
-  grid-area: portrait;
-  justify-self: start;
-  width: 100%;
-  margin: 0;
-}
-
 .caption {
-  grid-area: caption;
   display: grid;
   gap: 8px;
+  align-self: end;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
 }
 
-/* Larger screens: the sentence starts on the same edge as every other section, at a set measure,
-   with the portrait beside it rather than out at the far edge; spare width falls to the right. */
-@media (min-width: 900px) {
+@media (min-width: 960px) {
   .grid {
-    grid-template-columns: minmax(0, max-content) 280px;
-    grid-template-areas: 'copy portrait' 'caption portrait';
-    justify-content: start;
-    align-items: start;
-    gap: 24px clamp(48px, 5vw, 80px);
+    grid-template-columns: minmax(0, 2.35fr) minmax(230px, 1fr);
   }
 
   .text {
-    max-width: 20.5em;
-  }
-
-  .copy {
-    align-self: start;
-    padding-bottom: 0;
-  }
-
-  .portrait {
-    display: block;
-    width: min(100%, 280px);
+    max-width: 29ch;
   }
 
   .caption {
-    gap: 12px;
+    max-width: 32ch;
   }
 }

@@ -7,7 +7,6 @@ import { WorkMosaic, type MosaicItem } from '@/components/home/WorkMosaic';
 import { pickLoop, pickStill, requireCase } from '@/components/sales/pick';
 import { CASES } from '@/content/cases';
 import { SITE } from '@/content/site';
-import { PORTRAIT } from '@/content/portrait';
 import { still, type Still } from '@/lib/media';
 import { pageMeta } from '@/lib/meta';
 import { toneOf } from '@/lib/palette';
@@ -86,17 +85,16 @@ export default function Home() {
       </div>
       <Statement
         pieces={[
-          'I build and run websites ',
-          { still: still('tax-relief-counsel/chip-headline', ''), label: 'The Tax Relief Counsel headline' },
-          ', Google profiles ',
-          { still: still('endorphins/chip-map', ''), label: 'Endorphins on Google Maps' },
-          ', booking or intake ',
-          { still: still('endorphins/chip-book', ''), label: 'The Endorphins Book Appointment button' },
-          ', ads and tracking for businesses and personal projects.',
+          'I build and run ',
+          { text: 'websites', still: still('tax-relief-counsel/chip-headline', ''), label: 'The Tax Relief Counsel headline' },
+          ' ',
+          { text: 'Google profiles', still: still('endorphins/chip-map', ''), label: 'Endorphins on Google Maps' },
+          ' booking or ',
+          { text: 'intake', still: still('endorphins/chip-book', ''), label: 'The Endorphins Book Appointment button' },
+          ' ads and tracking for businesses and personal projects.',
         ]}
         body="I’m Kareem Hassanein. I’ve worked in healthcare for 13 years, across different roles."
         link={{ href: '/about', label: 'More about me' }}
-        portrait={PORTRAIT}
       />
       <Compare pairs={compared} title="Before and after" />
       <Offer />

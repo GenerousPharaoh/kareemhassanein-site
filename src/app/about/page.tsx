@@ -1,12 +1,10 @@
 import { DisplayTitle } from '@/components/ui/DisplayTitle';
 import { Disclosure } from '@/components/ui/Disclosure';
-import { PortraitFrame } from '@/components/media/PortraitFrame';
 import { CaseChips } from '@/components/pages/CaseChips';
 import { CloseBand } from '@/components/pages/CloseBand';
 import { Process } from '@/components/pages/Process';
 import { enter } from '@/components/pages/enter';
 import { pageMeta } from '@/lib/meta';
-import { PORTRAIT as portrait } from '@/content/portrait';
 import styles from './page.module.css';
 
 export const metadata = pageMeta({
@@ -80,14 +78,7 @@ export default function AboutPage() {
             the work myself: strategy, design, build, tracking and ads, with one person to deal with throughout.
           </p>
         </div>
-        <figure className={styles.portrait}>
-          <PortraitFrame
-            media={portrait}
-            sizes="(min-width: 960px) 263px, min(52.5vw, 230px)"
-            priority
-          />
-        </figure>
-        <dl className={styles.facts} data-enter style={enter(3)}>
+        <dl className={styles.facts}>
           {FACTS.map((f) => (
             <div key={f.term} className={styles.fact}>
               <dt className="t-label">{f.term}</dt>

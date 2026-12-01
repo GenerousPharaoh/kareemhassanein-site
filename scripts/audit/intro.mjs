@@ -1,5 +1,5 @@
 // Measure and photograph the homepage introduction (the light sheet after the work list) at several
-// window sizes: its left edge against the sections around it, text width, portrait size, section height.
+// window sizes: its left edge against the sections around it, text width and section height.
 // Usage: node scripts/audit/intro.mjs [--name=label] [--base=URL]   Writes output/look/intro-<label>/<WxH>.jpg
 import fs from 'node:fs';
 import path from 'node:path';
@@ -32,7 +32,7 @@ for (const [w, h] of sizes) {
     const sec = document.getElementById('who-h').closest('section');
     const r = (el) => el && el.getBoundingClientRect();
     const text = r(document.getElementById('who-h'));
-    const fig = r(sec.querySelector('figure'));
+    const bio = r(sec.querySelector('p'));
     const s = r(sec);
     const left = (sel) => Math.round(r(document.querySelector(sel))?.left ?? -1);
     // Range of the text's rendered lines
@@ -46,7 +46,7 @@ for (const [w, h] of sizes) {
       textRight: Math.round(Math.max(...[...range.getClientRects()].map((x) => x.right))),
       lines,
       fontPx: parseFloat(getComputedStyle(document.getElementById('who-h')).fontSize),
-      portrait: { left: Math.round(fig.left), right: Math.round(fig.right), w: Math.round(fig.width), h: Math.round(fig.height), top: Math.round(fig.top - s.top) },
+      bio: { left: Math.round(bio.left), width: Math.round(bio.width), top: Math.round(bio.top - s.top) },
       textTop: Math.round(text.top - s.top),
       edges: { header: left('body > header a'), workTitle: left('main h2'), pathHeading: left('[class*="_heading"]') },
       sectionTop: Math.round(s.top + window.scrollY),

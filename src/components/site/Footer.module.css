@@ -2,12 +2,8 @@
 .sheet { border-radius: 24px; padding: clamp(24px, 4.5vw, 72px); padding-bottom: 12px; }
 .top { display: grid; gap: 44px; }
 .contact { display: grid; justify-items: start; align-content: start; }
-.identity { display: flex; align-items: center; gap: 16px; margin-bottom: 32px; }
-.portrait { width: 60px; height: 72px; overflow: hidden; border-radius: 7px; background: #d9dbd7; }
-/* Head and shoulders of the waist-up photograph */
-.portrait img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; scale: 1.45; transform-origin: 50% 6%; }
-.identity p { display: grid; gap: 3px; font-size: .9375rem; font-weight: 500; line-height: 1.35; }
-.identity p span { color: var(--muted); font-size: .8125rem; font-weight: 400; }
+.identity { display: grid; gap: 3px; margin-bottom: clamp(20px, 2.4vw, 32px); font-size: 1rem; font-weight: 600; line-height: 1.35; }
+.identity span { color: var(--muted); font-size: .875rem; font-weight: 400; }
 .title { font: 500 clamp(2.7rem, 5.7vw, 6rem)/.98 var(--font-display); letter-spacing: -.055em; margin-bottom: 22px; }
 .title a { display: inline-flex; align-items: center; gap: clamp(14px, 2vw, 32px); text-decoration: none; }
 .title svg { width: .58em; height: .58em; }
