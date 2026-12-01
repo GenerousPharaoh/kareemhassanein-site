@@ -18,13 +18,10 @@ export const metadata = pageMeta({
   path: '/',
 });
 
-// Selected work: six projects in three rows, a wide tile (the site in a browser, its phone over the
-// corner) beside a narrow one (the site on a phone). Dark and light grounds alternate across the rows.
-// A ground too close to the page's own black is lifted so the tile still has an edge.
+// The Shopify project leads the gallery. The supporting rows mix browser and phone views.
 const SELECTED: Array<{ slug: string; name: string; shape: 'wide' | 'narrow'; loop: string; phone?: string; ground?: string }> = [
   { slug: 'tax-relief-counsel', name: 'Tax Relief Counsel', shape: 'wide', loop: 'home-scroll--desktop', phone: 'home-hero--phone' },
   { slug: 'endorphins', name: 'Endorphins', shape: 'narrow', loop: 'home-scroll--phone' },
-  { slug: 'techniques-combat', name: 'Techniques Combat', shape: 'narrow', loop: 'hero-film--phone' },
   { slug: 'kinetikare', name: 'KinetiKare', shape: 'wide', loop: 'hero-drift--desktop', phone: 'home-hero--phone' },
   { slug: 'physiomax', name: 'PhysioMax', shape: 'wide', loop: 'treat-chart--desktop', phone: 'home-hero--phone' },
   { slug: 'travel-journal', name: 'A travel journal', shape: 'narrow', loop: 'travels-scroll--phone' },
@@ -34,6 +31,7 @@ const SELECTED: Array<{ slug: string; name: string; shape: 'wide' | 'narrow'; lo
 const COMPARED = ['endorphins', 'tax-relief-counsel', 'techniques-combat', 'physiomax'];
 
 export default function Home() {
+  const featured = requireCase('techniques-combat');
   // The scene: every screen of the work, desktop and phone, on its client's colour. Each client's
   // screens are spaced out with its phone screens, then the clients are dealt in turn, so neighbours
   // in a row always come from different clients.
@@ -81,7 +79,19 @@ export default function Home() {
     <>
       <div className={s.opening}>
         <Horizon tiles={scene} name={SITE.name} line={SITE.heroLine} bookingHref={SITE.bookingHref} />
-        <WorkMosaic items={selected} />
+        <WorkMosaic
+          feature={{
+            slug: featured.slug,
+            name: featured.name,
+            kind: featured.kindLabel,
+            intro: featured.intro,
+            domain: featured.domain,
+            palette: featured.palette,
+            loop: featured.hero,
+            phone: pickStill(featured, 'product--phone'),
+          }}
+          items={selected}
+        />
       </div>
       <Statement
         pieces={[

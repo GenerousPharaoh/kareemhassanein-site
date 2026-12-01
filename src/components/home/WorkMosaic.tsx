@@ -3,7 +3,9 @@ import type { CSSProperties } from 'react';
 import { BrowserFrame, PhoneFrame } from '@/components/media/Frames';
 import { LoopVideo } from '@/components/media/LoopVideo';
 import { Picture } from '@/components/media/Picture';
+import type { Palette } from '@/content/cases';
 import type { Loop, Still } from '@/lib/media';
+import { paletteVars } from '@/lib/palette';
 import s from './WorkMosaic.module.css';
 
 export type MosaicItem = {
@@ -24,25 +26,46 @@ export type MosaicItem = {
   phone?: Still;
 };
 
+type FeaturedItem = Pick<MosaicItem, 'slug' | 'name' | 'kind' | 'domain' | 'loop'> & {
+  intro: string;
+  palette: Palette;
+  phone: Still;
+};
+
 const Arrow = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M5 12h13m-5-6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 
-/**
- * Selected work: each project on its own colours, with the site itself playing. The tiles alternate
- * wide and narrow, a browser beside a phone, and each one is a single link to its case study.
- * Nothing answers the pointer by moving; a tile's arrow fills and its name is underlined.
- */
-export function WorkMosaic({ items, title = 'Selected work', allHref = '/work' }: { items: MosaicItem[]; title?: string; allHref?: string }) {
+export function WorkMosaic({ feature, items }: { feature: FeaturedItem; items: MosaicItem[] }) {
   return (
     <section id="selected-work" className={s.work} aria-labelledby="work-h" data-theme="dark">
       <div className={`container ${s.inner}`}>
         <div className={s.head}>
-          <h2 id="work-h" className={s.title}>{title}</h2>
-          <Link href={allHref} className={s.all}>All case studies<Arrow /></Link>
+          <h2 id="work-h" className={s.title}>Selected work</h2>
+          <Link href="/work" className={s.all}>All case studies<Arrow /></Link>
         </div>
+        <article className={s.feature} style={paletteVars(feature.palette)} data-case-card>
+          <div className={s.featureMedia} data-case-preview={feature.slug}>
+            <BrowserFrame domain={feature.domain} className={s.featureBrowser}>
+              <LoopVideo loop={feature.loop} />
+            </BrowserFrame>
+            <PhoneFrame className={s.featurePhone}>
+              <Picture media={feature.phone} sizes="(min-width: 1400px) 208px, (min-width: 760px) 16vw, 27vw" />
+            </PhoneFrame>
+          </div>
+          <div className={s.featureCaption}>
+            <div className={s.featureLabel}>
+              <p>{feature.kind}</p>
+              <h3 className={s.featureName}>
+                <Link href={`/work/${feature.slug}`} className={s.link}>{feature.name}</Link>
+              </h3>
+            </div>
+            <p className={s.featureIntro}>{feature.intro}</p>
+            <span className={s.featureArrow} aria-hidden="true"><Arrow /></span>
+          </div>
+        </article>
         <ul className={s.grid}>
           {items.map((item) => (
             <li key={item.slug} className={s.cell} data-shape={item.shape}>
