@@ -3,6 +3,7 @@ import { Disclosure } from '@/components/ui/Disclosure';
 import { CaseChips } from '@/components/pages/CaseChips';
 import { CloseBand } from '@/components/pages/CloseBand';
 import { Process } from '@/components/pages/Process';
+import { ProcessPreview } from '@/components/pages/ProcessPreview';
 import { enter } from '@/components/pages/enter';
 import { pageMeta } from '@/lib/meta';
 import styles from './page.module.css';
@@ -119,7 +120,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <Process steps={STEPS} />
+      <Process steps={STEPS} preview={<ProcessPreview />} />
 
       <section className={`section sheet-up ${styles.hireBand}`} aria-labelledby="hire-title">
         <div className={`container ${styles.hire}`}>
