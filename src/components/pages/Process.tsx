@@ -1,32 +1,32 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, useState, type ReactNode } from 'react';
-import { useProcessScroll } from './useProcessScroll';
+import { useRef, useState } from 'react';
+import { ProcessIllustration } from './ProcessIllustration';
+import { useProcessDrawing } from './useProcessDrawing';
 import s from './Process.module.css';
 
 export type ProcessStep = { name: string; text: string; link?: { href: string; label: string } };
 
-export function Process({ steps, preview }: { steps: ProcessStep[]; preview: ReactNode }) {
+export function Process({ steps }: { steps: ProcessStep[] }) {
   const root = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
-  useProcessScroll(root, setActive);
+  useProcessDrawing(root, setActive);
 
   return (
     <section ref={root} className={`paper sheet-up ${s.section}`} aria-labelledby="how-title" data-process>
       <div className="container">
-        <div className={s.heading}>
-          <h2 id="how-title" className="t-h2">I work in four steps.</h2>
-          <Link href="/work/endorphins" className={s.example}>Endorphins case study <span aria-hidden="true">↗</span></Link>
-        </div>
+        <h2 id="how-title" className={`t-h2 ${s.heading}`}>I work in four steps.</h2>
         <div className={s.layout}>
           <div className={s.drawing} data-process-drawing data-active={active}>
-            {preview}
-            <nav className={s.index} aria-label="How I work">
-              {steps.map((step, i) => (
-                <a key={step.name} href={`#process-${i + 1}`} aria-current={i === active ? 'step' : undefined} className={s.indexLink}>{step.name}</a>
-              ))}
-            </nav>
+            <div className={s.frame}>
+              <ProcessIllustration />
+              <nav className={s.index} aria-label="How I work">
+                {steps.map((step, i) => (
+                  <a key={step.name} href={`#process-${i + 1}`} aria-current={i === active ? 'step' : undefined} className={s.indexLink}>{step.name}</a>
+                ))}
+              </nav>
+            </div>
           </div>
           <ol className={s.steps}>
             {steps.map((step, i) => (

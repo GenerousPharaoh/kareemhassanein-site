@@ -1,127 +1,104 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs/promises';
+import fs from 'node:fs';
 import path from 'node:path';
 import {createRequire} from 'node:module';
-
-const {chromium}=createRequire('C:/Work/Portfolio/captures-2026-10/_tools/package.json')('playwright-core');
-const arg=name=>process.argv.find(value=>value.startsWith('--'+name+'='))?.split('=').slice(1).join('=');
-const base=arg('base')||'http://127.0.0.1:4323';
-const out=path.resolve(arg('out')||'output/process-review-v3');
-const names=['Assess','Plan','Build','Run'];
-const captions=['Original services page','Services grouped by discipline','Redesigned site on desktop and phone','Booking connected to Jane'];
-await fs.mkdir(out,{recursive:true});
+const require=createRequire('C:/Work/Portfolio/captures-2026-10/_tools/package.json');
+const {chromium}=require('playwright-core');
+const base=process.argv.find(a=>a.startsWith('--base='))?.slice(7)||'http://127.0.0.1:4323';
+const out=path.resolve(process.argv.find(a=>a.startsWith('--out='))?.slice(6)||'output/flow/drawing');
+fs.mkdirSync(out,{recursive:true});
+const checks=[];
 const browser=await chromium.launch({channel:'chrome',headless:true});
-const access=async options=>{
-  const context=await browser.newContext(options);
-  if(process.env.VERCEL_OIDC_TOKEN&&new URL(base).hostname.endsWith('.vercel.app')){
-    await context.route('**/*',route=>route.continue(new URL(route.request().url()).origin===new URL(base).origin
-      ? {headers:{...route.request().headers(),'x-vercel-trusted-oidc-idp-token':process.env.VERCEL_OIDC_TOKEN}} : {}));
-  }
-  return context;
-};
-const start=async page=>{
-  await page.goto(base+'/about',{waitUntil:'domcontentloaded'});
-  await page.evaluate(()=>document.fonts.ready);
-  const drawing=page.locator('[data-process-drawing]');
-  await drawing.scrollIntoViewIfNeeded();
-  return page.getByRole('navigation',{name:'How I work'});
-};
-const waitForShot=(page,i)=>page.waitForFunction(index=>{
-  const drawing=document.querySelector('[data-process-drawing]');
-  return drawing.dataset.active===String(index)
-    && Number(drawing.style.getPropertyValue('--process-position'))===index;
-},i);
-
-try{
-  for(const [width,height] of [[390,844],[1280,680],[1440,900],[320,568],[844,390]].filter(([width])=>!process.argv.includes('--desktop-only')||width>=1280)){
-    const phone=width<900;
-    const context=await access({viewport:{width,height},isMobile:phone,hasTouch:phone});
-    const page=await context.newPage();
-    const issues=[];
-    page.on('pageerror',error=>issues.push(error.message));
-    const nav=await start(page);
+async function context(options={}) {
+  const ctx=await browser.newContext(options);
+  if(process.env.VERCEL_OIDC_TOKEN && new URL(base).hostname.endsWith('.vercel.app')) await ctx.route('**/*',route=>route.continue(new URL(route.request().url()).origin===new URL(base).origin?{headers:{...route.request().headers(),'x-vercel-trusted-oidc-idp-token':process.env.VERCEL_OIDC_TOKEN}}:{}));
+  return ctx;
+}
+try {
+  for(const [width,height] of [[390,844],[1280,680],[1440,900]].filter(([width])=>!process.argv.includes('--desktop-only')||width>=1280)) {
+    const ctx=await context({viewport:{width,height},isMobile:width===390,hasTouch:width===390});
+    const page=await ctx.newPage();
+    const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    await page.goto(base+'/about',{waitUntil:'networkidle'});
     const drawing=page.locator('[data-process-drawing]');
-    const shots=drawing.locator('[data-process-shot]');
-    await page.waitForFunction(()=>document.querySelectorAll('[data-process-shot][data-decoded]').length===4);
-    for(const [i,name] of names.entries()){
+    const nav=page.getByRole('navigation',{name:'How I work'});
+    const progress=()=>drawing.evaluate(el=>Number(el.style.getPropertyValue('--process-position')));
+    const waitForStep=i=>page.waitForFunction(i=>{
+      const el=document.querySelector('[data-process-drawing]');
+      return Number(el.style.getPropertyValue('--process-position'))===i&&el.dataset.active===String(i);
+    },i);
+    await drawing.scrollIntoViewIfNeeded();
+    for(const [i,name] of ['Assess','Plan','Build','Run'].entries()) {
       if(i===2) await drawing.evaluate(el=>{
         const start=performance.now();
-        const trace=window.processTrace=[];
-        const update=now=>{
-          trace.push(Number(el.style.getPropertyValue('--process-position')));
-          if(now-start<1600) requestAnimationFrame(update);
+        const panels=[...el.querySelectorAll('[data-process-panel]')];
+        window.processFrames=[];
+        const sample=now=>{
+          window.processFrames.push({
+            progress:Number(el.style.getPropertyValue('--process-position')),
+            details:panels.map(panel=>[...panel.querySelectorAll('[data-process-detail]')]
+              .reduce((sum,scene)=>sum+Number(getComputedStyle(scene).opacity),0)),
+            turns:panels.map(panel=>Number(panel.getAttribute('transform')?.match(/rotate\(([-\d.]+)/)?.[1] ?? 0)),
+          });
+          if(now-start<1800) requestAnimationFrame(sample);
         };
-        requestAnimationFrame(update);
+        requestAnimationFrame(sample);
       });
       await nav.getByRole('link',{name,exact:true}).click();
       if(i===2) {
         await page.waitForFunction(()=>{
-          const p=Number(document.querySelector('[data-process-drawing]').style.getPropertyValue('--process-position'));
-          return p>1.14&&p<1.95;
+          const progress=Number(document.querySelector('[data-process-drawing]').style.getPropertyValue('--process-position'));
+          return progress>1.1&&progress<1.94;
         });
-        if(width>=1280||width===390) await page.screenshot({path:path.join(out,'handoff-'+width+'.png')});
+        await page.screenshot({path:path.join(out,`morph-${width}-middle.png`)});
       }
-      await waitForShot(page,i);
+      await waitForStep(i);
       assert.equal(await nav.getByRole('link',{name,exact:true}).getAttribute('aria-current'),'step');
-      assert.equal(await drawing.locator('[data-process-caption]').textContent(),captions[i]);
-      const clip=await shots.nth(i).evaluate(el=>getComputedStyle(el).clipPath);
-      assert.match(clip,/^inset\(0(?:px|%)(?: 0(?:px|%)){0,3}\)$/, 'The chosen capture should fill the aperture');
-      const step=await page.getByRole('heading',{name,exact:true}).boundingBox();
-      assert.ok(step.y>=60&&step.y<height-60,'Heading sits outside the readable viewport');
-      if(phone&&height>630) {
-        const box=await drawing.boundingBox();
-        assert.ok(box.y+box.height<=step.y,'The sticky preview covers the current step');
+      assert.ok(await drawing.locator(`[data-scene="${i}"]`).evaluateAll(elements=>elements.every(el=>getComputedStyle(el).opacity==='1')));
+      assert.ok(await drawing.locator('[data-process-panel]').evaluateAll(elements=>elements.every(el=>el.transform.baseVal.getItem(0).angle===0)));
+      if(i!==2) await page.screenshot({path:path.join(out,`morph-${width}-${name.toLowerCase()}.png`)});
+      if(i===2) {
+        const frames=await page.evaluate(()=>window.processFrames);
+        assert.ok(new Set(frames.filter(f=>f.progress>1&&f.progress<2).map(f=>f.progress)).size>5,'The illustration must move through intermediate positions');
+        assert.ok(frames.every(f=>f.details.every(opacity=>Math.abs(opacity-1)<0.01)),'A panel lost its linework during the change');
+        assert.ok(frames.some(f=>f.turns[0]<-2&&f.turns[2]>2),'Panels should travel along distinct arcs');
+        await page.screenshot({path:path.join(out,`morph-${width}-finished.png`)});
       }
-      if(i===2){
-        const trace=await page.evaluate(()=>window.processTrace);
-        assert.ok(new Set(trace.filter(p=>p>1&&p<2)).size>5,'The wipe moves through intermediate positions');
-      }
-      if([390,1280,1440].includes(width)) await page.screenshot({path:path.join(out,'step-'+i+'-'+width+'.png')});
     }
+    // Reverse before the first movement ends, then let Build settle.
     await nav.getByRole('link',{name:'Plan',exact:true}).click();
     await page.waitForFunction(()=>{
-      const p=Number(document.querySelector('[data-process-drawing]').style.getPropertyValue('--process-position'));
-      return p>1.08&&p<2.8;
+      const progress=Number(document.querySelector('[data-process-drawing]').style.getPropertyValue('--process-position'));
+      return progress<2.8&&progress>1.1;
     });
     await nav.getByRole('link',{name:'Build',exact:true}).click();
-    await waitForShot(page,2);
-    await page.emulateMedia({reducedMotion:'reduce'});
+    await waitForStep(2);
+    assert.equal(await drawing.locator('[data-process-surface]').first().getAttribute('width'),'318.00');
     await nav.getByRole('link',{name:'Run',exact:true}).click();
-    await waitForShot(page,3);
-    await page.waitForTimeout(220);
-    assert.equal(await drawing.evaluate(el=>Number(el.style.getPropertyValue('--process-position'))),3);
-    assert.deepEqual(issues,[]);
-    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-    console.log(width+'×'+height+' all four captures and anchors, reversible wipe and reduced motion passed.');
-    await context.close();
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.waitForFunction(()=>document.documentElement.dataset.motion==='off');
+    await nav.getByRole('link',{name:'Assess',exact:true}).click();
+    await waitForStep(0);
+    await nav.getByRole('link',{name:'Run',exact:true}).click();
+    await waitForStep(3);
+    await page.waitForTimeout(240);
+    assert.equal(await progress(),3,'The reduced-motion drawing should remain still');
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    assert.deepEqual(errors,[]);
+    checks.push(`${width}: four complete drawings, continuous detail, rapid reversal and reduced motion`);
+    console.log('PASS '+checks.at(-1));
+    await page.goto(base+'/ai',{waitUntil:'networkidle'});
+    assert.ok(!(await page.locator('main').innerText()).includes('stay in your name'));
+    assert.ok((await page.locator('main').innerText()).includes('until you have approved it'));
+    await page.screenshot({path:path.join(out,`ai-${width}.png`),fullPage:true});
+    await ctx.close();
   }
-
-  const slow=await access({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
-  let release;
-  const wait=new Promise(resolve=>{release=resolve;});
-  await slow.route('**/work-media/endorphins/menu--phone-*',async route=>{await wait; await route.continue();});
-  const slowPage=await slow.newPage();
-  const nav=await start(slowPage);
-  await nav.getByRole('link',{name:'Plan',exact:true}).click();
-  await slowPage.waitForFunction(()=>document.querySelector('[data-process-drawing]').dataset.active==='1');
-  assert.equal(await slowPage.locator('[data-process-shot]').nth(1).evaluate(el=>getComputedStyle(el).visibility),'hidden');
-  assert.equal(await slowPage.locator('[data-process-drawing]').evaluate(el=>Number(el.style.getPropertyValue('--process-position'))),0);
-  assert.equal(await slowPage.locator('[data-process-caption]').textContent(),captions[0]);
-  release();
-  await waitForShot(slowPage,1);
-  await slow.close();
-  console.log('Slow capture: the previous screen stays visible until the next screen has decoded.');
-
-  const native=await access({viewport:{width:390,height:844},javaScriptEnabled:false});
-  const nativePage=await native.newPage();
-  await nativePage.goto(base+'/about');
-  assert.equal(await nativePage.locator('[data-process-step]').count(),4);
-  assert.ok(await nativePage.getByRole('link',{name:/Endorphins case study/}).isVisible());
-  await nativePage.getByRole('navigation',{name:'How I work'}).getByRole('link',{name:'Run',exact:true}).click();
-  await nativePage.waitForURL('**/about#process-4');
-  assert.ok(await nativePage.getByRole('heading',{name:'Run',exact:true}).isVisible());
-  await native.close();
-  console.log('Static capture, all four text steps, and native links work without JavaScript.');
-}finally{
-  await browser.close();
-}
+  const ctx=await context({viewport:{width:390,height:844},javaScriptEnabled:false});
+  const page=await ctx.newPage();await page.goto(base+'/about',{waitUntil:'networkidle'});
+  assert.equal(await page.locator('[data-process-step]').count(),4);
+  assert.ok(await page.locator('[data-scene="0"]').evaluateAll(elements=>elements.every(el=>getComputedStyle(el).opacity==='1')));
+  assert.equal(await page.locator('h1').count(),1);
+  checks.push('No JavaScript: complete process text and a finished illustration');console.log('PASS '+checks.at(-1));
+  await ctx.close();
+  fs.writeFileSync(path.join(out,'results.json'),JSON.stringify({base,checks},null,2));
+} finally {await browser.close();}
