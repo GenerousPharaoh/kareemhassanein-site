@@ -7,7 +7,6 @@ import { Hero } from '@/components/sales/Hero';
 import { pickLoop, pickStill, requireCase } from '@/components/sales/pick';
 import { PriceLine } from '@/components/sales/PriceLine';
 import { paletteVars } from '@/components/sales/style';
-import { Exhibit } from '@/components/work/Exhibit';
 import type { CaseStudy } from '@/content/cases';
 import type { Loop, Still } from '@/lib/media';
 import { pageMeta } from '@/lib/meta';
@@ -90,14 +89,14 @@ export default function ServicesPage() {
                 </svg>
               </Link>
             </div>
-            <Exhibit className={styles.exhibit}>
-              <figure className={styles.stage} data-exhibit>
+            <div className={styles.exhibit}>
+              <figure className={styles.stage}>
                 <BrowserFrame domain={service.from.domain} className={styles.browser}>
                   {isLoop(service.media) ? <LoopVideo loop={service.media} /> : <Picture media={service.media} sizes="(min-width: 900px) 52vw, 92vw" />}
                 </BrowserFrame>
                 <figcaption className="sr-only">{`From ${service.from.name}.`}</figcaption>
               </figure>
-            </Exhibit>
+            </div>
           </section>
         ))}
       </div>

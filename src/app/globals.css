@@ -385,27 +385,6 @@ ol {
 /* Internal navigation has one composed arrival, not another round of delayed entrances. */
 html[data-route-arrival] [data-enter] { animation: none; }
 
-/*
-  A page's first screen of client work rises into place as the page opens. It runs from the first
-  frame, in CSS, like the other first-screen entrances: a scripted entrance would start only once the
-  scripts had loaded, after the screen had already been drawn at rest, and make it jump. Flat movement
-  only, so the picture stays sharp while it moves.
-*/
-@media (prefers-reduced-motion: no-preference) {
-  html:not([data-route-arrival]) [data-exhibit-arrive] [data-exhibit] {
-    animation: exhibit-arrive 640ms cubic-bezier(0.3, 0.55, 0.3, 1) 40ms backwards;
-  }
-}
-
-@keyframes exhibit-arrive {
-  from {
-    transform: translateY(26px);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
-
 @keyframes enter {
   from {
     opacity: 0.01;

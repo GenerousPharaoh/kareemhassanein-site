@@ -5,7 +5,6 @@ import type { CaseStudy } from '@/content/cases';
 import { isWindow } from './layout';
 import { toneOf } from './palette';
 import styles from './CaseHeader.module.css';
-import { Exhibit } from './Exhibit';
 import { CaseSurface } from './CaseSurface';
 
 const enter = (i: number) => ({ ['--i' as string]: i });
@@ -56,11 +55,11 @@ export function CaseHeader({ c }: { c: CaseStudy }) {
           </div>
         </div>
       </div>
-      <Exhibit className={`container ${styles.plateWrap}`} arrive>
-      <div data-exhibit data-case-hero data-case-preview={c.slug}>
+      <div className={`container ${styles.plateWrap}`}>
+      <div data-case-hero data-case-preview={c.slug}>
         <CaseSurface c={c} />
       </div>
-      </Exhibit>
+      </div>
     </header>
   );
 }

@@ -62,17 +62,9 @@
 }
 .identity { --name-size: min(10.4vw, 16.5svh, 176px, (100vw - var(--gutter-l) - var(--gutter-r)) / 9.3); }
 
-/* Each word rises out of its own line */
-.mask {
-  display: inline-block;
-  overflow: clip;
-  padding: .06em .03em .16em;
-  margin: -.06em -.03em -.16em;
-  vertical-align: top;
-}
 .word {
   display: inline-block;
-  will-change: transform;
+  vertical-align: top;
 }
 
 .line {
@@ -103,14 +95,6 @@
   background: #000;
   opacity: 0;
   pointer-events: none;
-}
-
-/* Before the opening runs (and if the script never does) the words wait; layout.tsx expires this */
-@media (prefers-reduced-motion: no-preference) {
-  :global(html[data-motion='on']:not([data-route-arrival]):not([data-opening-expired])) .hero[data-hero-opening] .identity {
-    opacity: 0;
-    visibility: hidden;
-  }
 }
 
 @media (max-width: 760px) {

@@ -7,7 +7,6 @@ import { Picture } from '@/components/media/Picture';
 import { ratio } from './layout';
 import { paletteVars, toneOf } from './palette';
 import styles from './CaseCard.module.css';
-import { Exhibit } from './Exhibit';
 import { Rise } from '@/components/ui/Rise';
 
 type Props = {
@@ -18,8 +17,7 @@ type Props = {
 
 /**
  * A case on its own palette ground. The heading's link stretches over the whole card;
- * the media sits above it with pointer events passed through, so the loop's pause button
- * stays reachable while a tap anywhere else opens the case.
+ * the media sits above it with pointer events passed through.
  */
 export function CaseCard({ c, variant = 'feature' }: Props) {
   // A loop of the whole window plays in the browser frame. A loop of a slice of a page
@@ -56,8 +54,8 @@ export function CaseCard({ c, variant = 'feature' }: Props) {
           </ul>
         ) : null}
       </Rise>
-      <Exhibit className={styles.exhibit}>
-      <div className={styles.media} data-exhibit data-case-preview={c.slug}>
+      <div className={styles.exhibit}>
+      <div className={styles.media} data-case-preview={c.slug}>
         <BrowserFrame domain={c.domain} className={styles.desk}>
           <div className={styles.clip}>
             {deskLoop ? (
@@ -87,7 +85,7 @@ export function CaseCard({ c, variant = 'feature' }: Props) {
           </div>
         </PhoneFrame>
       </div>
-      </Exhibit>
+      </div>
       <span className={styles.more} aria-hidden="true">
         Read the case
         <svg viewBox="0 0 16 16" className={styles.arrow}>

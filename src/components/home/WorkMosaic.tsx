@@ -3,7 +3,6 @@ import type { CSSProperties } from 'react';
 import { BrowserFrame, PhoneFrame } from '@/components/media/Frames';
 import { LoopVideo } from '@/components/media/LoopVideo';
 import { Picture } from '@/components/media/Picture';
-import { Exhibit } from '@/components/work/Exhibit';
 import type { Loop, Still } from '@/lib/media';
 import s from './WorkMosaic.module.css';
 
@@ -47,10 +46,9 @@ export function WorkMosaic({ items, title = 'Selected work', allHref = '/work' }
         <ul className={s.grid}>
           {items.map((item) => (
             <li key={item.slug} className={s.cell} data-shape={item.shape}>
-              <Exhibit className={s.exhibit}>
+              <div className={s.exhibit}>
                 <article
                   className={s.tile}
-                  data-exhibit
                   data-tone={item.tone}
                   data-shape={item.shape}
                   style={{ ['--tile-ground' as string]: item.ground, ['--tile-ink' as string]: item.ink, ['--tile-muted' as string]: item.muted } as CSSProperties}
@@ -81,7 +79,7 @@ export function WorkMosaic({ items, title = 'Selected work', allHref = '/work' }
                     )}
                   </div>
                 </article>
-              </Exhibit>
+              </div>
             </li>
           ))}
         </ul>

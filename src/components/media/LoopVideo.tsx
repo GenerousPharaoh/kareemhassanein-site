@@ -8,74 +8,112 @@ import styles from './LoopVideo.module.css';
 type Props = {
   loop: Loop;
   className?: string;
-  /** Show the still and never play: for a site's opening on an index card, where it would look like the site reloading. */
+  /** Use the still on cards where a site's opening would look like the site reloading. */
   hold?: boolean;
+  priority?: boolean;
 };
 
-/**
- * A silent loop: the poster shows first, the video loads and plays only while on screen,
- * pauses when it leaves, and follows the site's shared Motion setting. A site's opening
- * sequence (loop.once) plays once and holds its last frame.
- */
-export function LoopVideo({ loop, className, hold = false }: Props) {
+const START_RATIO = 0.25;
+const KEEP_RATIO = 0.1;
+const START_DELAY = 200;
+
+export function LoopVideo({ loop, className, hold = false, priority = false }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
+  const stillOnly = hold || loop.hold;
+  const src = `${loop.src}?v=${loop.v}`;
+  const poster = `${loop.poster}?v=${loop.v}`;
 
   useEffect(() => {
-    const v = ref.current;
-    if (!v) return;
-    let inView = false;
-    let disposed = false;
-    const canPlay = () => !disposed && inView && !document.hidden && !prefersReducedMotion();
-    const syncPlayback = () => {
-      if (canPlay()) {
-        if (v.preload !== 'auto') v.preload = 'auto';
-        // An opening that has played stays on its last frame when it comes back into view.
-        if (v.paused && !v.ended) void v.play().then(() => { if (!canPlay()) v.pause(); }).catch(() => {});
-      } else if (!v.paused) v.pause();
-    };
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        inView = entry.isIntersecting && entry.intersectionRatio >= 0.25;
-        syncPlayback();
-      },
-      { threshold: 0.25 }
-    );
-    io.observe(v);
-    const unsubscribe = subscribeMotionPreference(syncPlayback);
-    document.addEventListener('visibilitychange', syncPlayback);
-    return () => {
-      disposed = true;
-      io.disconnect();
-      unsubscribe();
-      document.removeEventListener('visibilitychange', syncPlayback);
-      v.pause();
-    };
-  }, []);
+    const video = ref.current;
+    if (!video) return;
 
-  if (hold || loop.hold) {
-    return (
-      <div className={`${styles.wrap} ${className ?? ''}`} data-device={loop.device}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className={styles.video} src={`${loop.poster}?v=${loop.v}`} width={loop.w} height={loop.h} alt={loop.label} loading="lazy" decoding="async" />
-      </div>
-    );
-  }
+    let ratio = 0;
+    let startTimer: number | undefined;
+    let frame: number | undefined;
+    const showFrame = () => {
+      frame = undefined;
+      video.dataset.frame = '';
+    };
+    const onPlaying = () => {
+      if (frame !== undefined || video.hasAttribute('data-frame')) return;
+      // Keep the still visible until the browser has a frame to paint over it.
+      if (typeof video.requestVideoFrameCallback === 'function') {
+        frame = video.requestVideoFrameCallback(showFrame);
+      } else {
+        showFrame();
+      }
+    };
+    const resetFrame = () => {
+      if (frame !== undefined) video.cancelVideoFrameCallback(frame);
+      frame = undefined;
+      delete video.dataset.frame;
+    };
+    const canStart = () => !document.hidden && !prefersReducedMotion() && ratio >= START_RATIO;
+    const sync = () => {
+      if (!video.paused && (document.hidden || prefersReducedMotion() || ratio < KEEP_RATIO)) video.pause();
+      if (!canStart()) {
+        window.clearTimeout(startTimer);
+        startTimer = undefined;
+        return;
+      }
+      if (startTimer !== undefined || !video.paused || video.ended || video.error) return;
+      startTimer = window.setTimeout(() => {
+        startTimer = undefined;
+        if (!canStart()) return;
+        if (!video.hasAttribute('src')) video.src = src;
+        void video.play().catch(() => {});
+      }, START_DELAY);
+    };
+    // The lower pause threshold keeps playback steady at the edge of the viewport.
+    const observer = new IntersectionObserver(([entry]) => {
+      ratio = entry.intersectionRatio;
+      sync();
+    }, { threshold: [KEEP_RATIO, START_RATIO] });
+    observer.observe(video);
+    video.addEventListener('playing', onPlaying);
+    video.addEventListener('error', resetFrame);
+    document.addEventListener('visibilitychange', sync);
+    const unsubscribe = subscribeMotionPreference(sync);
+
+    return () => {
+      window.clearTimeout(startTimer);
+      observer.disconnect();
+      unsubscribe();
+      document.removeEventListener('visibilitychange', sync);
+      video.removeEventListener('playing', onPlaying);
+      video.removeEventListener('error', resetFrame);
+      resetFrame();
+      video.pause();
+    };
+  }, [src, stillOnly]);
 
   return (
     <div className={`${styles.wrap} ${className ?? ''}`} data-device={loop.device}>
-      <video
-        ref={ref}
-        className={styles.video}
-        src={`${loop.src}?v=${loop.v}`}
-        poster={`${loop.poster}?v=${loop.v}`}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        className={styles.poster}
+        src={poster}
         width={loop.w}
         height={loop.h}
-        muted
-        loop={!loop.once}
-        playsInline
-        preload="none"
-        aria-label={loop.label}
+        alt={loop.label}
+        loading={priority ? 'eager' : 'lazy'}
+        fetchPriority={priority ? 'high' : undefined}
+        decoding="async"
       />
+      {!stillOnly && (
+        <video
+          key={src}
+          ref={ref}
+          className={styles.video}
+          width={loop.w}
+          height={loop.h}
+          muted
+          loop={!loop.once}
+          playsInline
+          preload="none"
+          aria-hidden="true"
+        />
+      )}
     </div>
   );
 }

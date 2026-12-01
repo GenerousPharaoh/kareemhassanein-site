@@ -26,7 +26,7 @@ export function HeroLoop({ c }: { c: CaseStudy }) {
   const caption = c.mediaNotes?.[loop.src.replace('/work-media/', '')];
   return (
     <div className={`container ${styles.heroWrap}`}>
-      <figure className={styles.hero} style={shape(ratio(loop))} data-reveal>
+      <figure className={styles.hero} style={shape(ratio(loop))}>
         {isWindow(loop) ? (
           <BrowserFrame domain={c.domain} className={styles.frame}>
             <LoopVideo loop={loop} />
@@ -97,7 +97,7 @@ export function Gallery({ c }: { c: CaseStudy }) {
             {rows.map((row) => {
               const total = row.reduce((sum, s) => sum + ratio(s.media), 0);
               return (
-                <div key={row.map((s) => s.media.src).join()} className={styles.row} data-solo={row.length === 1 || undefined} data-reveal>
+                <div key={row.map((s) => s.media.src).join()} className={styles.row} data-solo={row.length === 1 || undefined}>
                   {row.map((s) => (
                     <ShotFigure key={s.media.src} shot={s} share={ratio(s.media) / total} solo={row.length === 1} caption={captionFor(s.media)} />
                   ))}

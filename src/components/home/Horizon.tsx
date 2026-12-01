@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef } from 'react';
 import { prefersReducedMotion, subscribeMotionPreference } from '@/lib/useReducedMotion';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { getGsap, useGsap } from '@/lib/gsap';
@@ -26,7 +26,6 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
  */
 export function Horizon({ tiles, name, line, bookingHref }: Props) {
   const root = useRef<HTMLElement>(null);
-  const [opening, setOpening] = useState(true);
   const finishOpening = useRef<(() => void) | null>(null);
   const started = useRef(false);
   const words = name.split(' ');
@@ -55,7 +54,6 @@ export function Horizon({ tiles, name, line, bookingHref }: Props) {
     const firstRun = !started.current;
     started.current = true;
     const allowOpening = firstRun && !reduce && window.scrollY < 40 && !html.hasAttribute('data-route-arrival') && !html.hasAttribute('data-opening-expired');
-    el.setAttribute('data-arrival-running', '');
 
     let scene: HorizonGL | null = null;
     try {
@@ -73,12 +71,7 @@ export function Horizon({ tiles, name, line, bookingHref }: Props) {
     } catch {
       scene = null;
     }
-    if (!scene) {
-      el.setAttribute('data-no-scene', '');
-      setOpening(false);
-      return () => { canvas.remove(); el.removeAttribute('data-no-scene'); el.removeAttribute('data-arrival-running'); };
-    }
-    el.setAttribute('data-scene-ready', '');
+    if (!scene) return () => canvas.remove();
 
     // The view the scene draws: the opening's camera with a slow sway of the eye on top
     const intro = allowOpening ? { ...START } : { pitch: 0, roll: 0, lift: 0, boost: 0, exposure: 1, wave: 1 };
@@ -121,19 +114,19 @@ export function Horizon({ tiles, name, line, bookingHref }: Props) {
     const ro = new ResizeObserver(() => { size(); compose(); scene!.render(view); draw(); });
     ro.observe(el);
     ro.observe(title);
-    void document.fonts.ready.then(() => { size(); draw(); });
+    let disposed = false;
+    void document.fonts.ready.then(() => {
+      if (!disposed) { size(); draw(); }
+    });
 
-    if (reduce) {
-      setOpening(false);
-      return () => {
-        cancelAnimationFrame(queued);
-        ro.disconnect();
-        scene!.dispose();
-        canvas.remove();
-        el.removeAttribute('data-scene-ready');
-        el.removeAttribute('data-arrival-running');
-      };
-    }
+    const disposeScene = () => {
+      disposed = true;
+      cancelAnimationFrame(queued);
+      ro.disconnect();
+      scene!.dispose();
+      canvas.remove();
+    };
+    if (reduce) return disposeScene;
 
     // Scrolling moves the camera along the rows (back again when scrolling up)
     const m = { scrollV: 0 };
@@ -173,83 +166,56 @@ export function Horizon({ tiles, name, line, bookingHref }: Props) {
     });
 
     let arrival: gsap.core.Timeline | null = null;
+    let waitForTiles: gsap.core.Tween | undefined;
     if (allowOpening) {
-      el.setAttribute('data-opening-phase', 'wait');
-      const identity = el.querySelector<HTMLElement>('[data-hero-identity]')!;
-      const letters = el.querySelectorAll<HTMLElement>('[data-word]');
-      const rest = el.querySelectorAll<HTMLElement>('[data-hero-rest]');
-      let closed = false;
-      const settle = () => {
-        if (closed) return;
-        closed = true;
-        arrival?.kill();
+      finishOpening.current = () => {
+        if (!arrival) return;
+        waitForTiles?.kill();
+        arrival.kill();
         arrival = null;
         gsap.to(intro, { pitch: 0, roll: 0, lift: 0, boost: 0, exposure: 1, wave: 1, duration: 0.5, ease: 'power2.out', overwrite: true });
-        gsap.set([identity, ...letters, ...rest], { clearProps: 'opacity,visibility,transform' });
-        el.setAttribute('data-opening-phase', 'ready');
-        el.removeAttribute('data-hero-opening');
-        setOpening(false);
       };
-      finishOpening.current = settle;
-      gsap.set(identity, { autoAlpha: 1 });
-      gsap.set(letters, { yPercent: 140, rotate: 2.5 }); // far enough below that the tilt cannot lift a corner into view
-      gsap.set(rest, { autoAlpha: 0, y: 18 });
-      // Hold on the bare stage until most screens have arrived (or a moment has passed); any that
-      // arrive later light up in place as the camera lifts
-      arrival = gsap.timeline({ onComplete: settle, paused: true })
-        .call(() => el.setAttribute('data-opening-phase', 'camera'), [], 0)
+      // The title stays fixed while the camera and client screens come into view.
+      arrival = gsap.timeline({ onComplete: () => { arrival = null; }, paused: true })
         .to(intro, { exposure: 1, duration: 0.6, ease: 'power2.out' }, 0)
         .to(intro, { wave: 1, duration: 2.3, ease: 'none' }, 0)
         .to(intro, { boost: 0, duration: 2.7, ease: 'power2.out' }, 0)
-        .to(intro, { pitch: 0, roll: 0, lift: 0, duration: 2.3, ease: 'power3.inOut' }, 0.1)
-        .call(() => el.setAttribute('data-opening-phase', 'name'), [], 1.45)
-        .to(letters, { yPercent: 0, rotate: 0, duration: 1.1, ease: 'expo.out', stagger: 0.09 }, 1.45)
-        .to(rest, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.09 }, 1.8);
+        .to(intro, { pitch: 0, roll: 0, lift: 0, duration: 2.3, ease: 'power3.inOut' }, 0.1);
       const begun = performance.now();
       const ready = () => {
-        if (closed || !arrival) return;
+        if (!arrival) return;
         const { loaded, total } = scene!.progress();
         if (loaded >= total * 0.6 || performance.now() - begun > 600) arrival.play();
-        else gsap.delayedCall(0.06, ready);
+        else waitForTiles = gsap.delayedCall(0.06, ready);
       };
       ready();
-    } else {
-      finishOpening.current = () => setOpening(false);
-      setOpening(false);
     }
 
     return () => {
-      cancelAnimationFrame(queued);
+      waitForTiles?.kill();
       arrival?.kill();
       finishOpening.current = null;
       gsap.ticker.remove(step);
       io.disconnect();
-      ro.disconnect();
       document.removeEventListener('visibilitychange', sync);
-      scene!.dispose();
-      canvas.remove();
-      el.removeAttribute('data-scene-ready');
-      el.removeAttribute('data-arrival-running');
-      el.removeAttribute('data-opening-phase');
+      disposeScene();
     };
   });
 
   return (
-    <section ref={root} className={s.hero} aria-labelledby="hero-title" data-theme="dark" data-hero-opening={opening || undefined}>
+    <section ref={root} className={s.hero} aria-labelledby="hero-title" data-theme="dark">
       <div className={s.shade} aria-hidden="true" />
-      <div className={s.identity} data-hero-identity>
+      <div className={s.identity}>
         <h1 id="hero-title" className={s.name} aria-label={name} data-hero-name>
           {words.map((word, i) => (
             <Fragment key={word}>
-              <span className={s.mask} aria-hidden="true">
-                <span className={s.word} data-word>{word}</span>
-              </span>
+              <span className={s.word} aria-hidden="true">{word}</span>
               {i < words.length - 1 ? ' ' : ''}
             </Fragment>
           ))}
         </h1>
-        <p className={s.line} data-hero-rest>{line}</p>
-        <div className={s.actions} data-hero-rest>
+        <p className={s.line}>{line}</p>
+        <div className={s.actions}>
           <ButtonLink href={bookingHref} arrow track="hero-book">Book a call</ButtonLink>
           <ButtonLink href="#selected-work" variant="text" track="hero-work">Selected work<span aria-hidden="true">↓</span></ButtonLink>
         </div>

@@ -231,7 +231,7 @@
 }
 
 /* Every browser shows the same 16:10 window, whatever the recording's own shape */
-.browser video {
+.browser :is(img, video) {
   aspect-ratio: 16 / 10;
   object-fit: cover;
   object-position: 50% 0;
