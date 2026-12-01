@@ -4,13 +4,14 @@
 .layout {
   --art-height: clamp(132px, 25svh, 164px);
   --index-height: 48px;
-  --pin-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 8px);
+  --pin-top: calc(var(--header-h) + env(safe-area-inset-top, 0px));
   --step-anchor: calc(var(--art-height) + var(--index-height) + env(safe-area-inset-top, 0px) + 20px);
   display: grid;
   gap: 24px;
 }
 
 .drawing {
+  --process-accent: var(--focus-on-light);
   position: sticky;
   top: var(--pin-top);
   z-index: 2;
@@ -42,6 +43,10 @@ rect.support,
 .inset { fill: color-mix(in srgb, var(--ink) 7%, var(--card)); stroke: var(--rule); }
 .surface { fill: var(--card); }
 .solid { fill: currentColor; stroke: none; }
+.guide { stroke: var(--process-accent); stroke-width: 1.2; opacity: .26; }
+.trace { stroke: var(--process-accent); stroke-width: 2.65; }
+.markerRing { fill: var(--card); stroke: var(--process-accent); stroke-width: 1.1; }
+.markerDot { fill: var(--process-accent); stroke: none; }
 
 .index {
   position: relative;
@@ -58,7 +63,7 @@ rect.support,
   width: 25%;
   height: 2px;
   translate: calc(var(--process-position, 0) * 100%) 0;
-  background: var(--ink);
+  background: var(--process-accent);
   pointer-events: none;
 }
 

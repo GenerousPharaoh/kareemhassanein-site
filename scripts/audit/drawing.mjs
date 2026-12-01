@@ -23,6 +23,13 @@ try {
     const drawing=page.locator('[data-process-drawing]');
     const nav=page.getByRole('navigation',{name:'How I work'});
     const progress=()=>drawing.evaluate(el=>Number(el.style.getPropertyValue('--process-position')));
+    const marker=()=>drawing.locator('[data-process-marker]').getAttribute('transform');
+    const markerError=()=>drawing.evaluate(el=>{
+      const trace=el.querySelector('[data-process-trace]');
+      const point=trace.getPointAtLength(trace.getTotalLength());
+      const position=el.querySelector('[data-process-marker]').transform.baseVal.getItem(0).matrix;
+      return Math.hypot(point.x-position.e,point.y-position.f);
+    });
     const waitForStep=i=>page.waitForFunction(i=>{
       const el=document.querySelector('[data-process-drawing]');
       return Number(el.style.getPropertyValue('--process-position'))===i&&el.dataset.active===String(i);
@@ -32,11 +39,13 @@ try {
       if(i===2) await drawing.evaluate(el=>{
         const start=performance.now();
         const details=[...el.querySelectorAll('[data-process-detail="0"]')];
+        const marker=el.querySelector('[data-process-marker]');
         window.processFrames=[];
         const sample=now=>{
           window.processFrames.push({
             progress:Number(el.style.getPropertyValue('--process-position')),
             details:details.reduce((sum,scene)=>sum+Number(getComputedStyle(scene).opacity),0),
+            marker:marker.getAttribute('transform'),
           });
           if(now-start<1800) requestAnimationFrame(sample);
         };
@@ -51,12 +60,14 @@ try {
         await page.screenshot({path:path.join(out,`morph-${width}-middle.png`)});
       }
       await waitForStep(i);
+      assert.ok(await markerError()<0.1,'The moving point must stay attached to the traced path');
       assert.equal(await nav.getByRole('link',{name,exact:true}).getAttribute('aria-current'),'step');
       assert.ok(await drawing.locator(`[data-scene="${i}"]`).evaluateAll(elements=>elements.every(el=>getComputedStyle(el).opacity==='1')));
       if(i===2) {
         const frames=await page.evaluate(()=>window.processFrames);
         assert.ok(new Set(frames.filter(f=>f.progress>1&&f.progress<2).map(f=>f.progress)).size>5,'The illustration must move through intermediate positions');
         assert.ok(frames.every(f=>Math.abs(f.details-1)<0.01),'The illustration lost its linework during the change');
+        assert.ok(new Set(frames.filter(f=>f.progress>1&&f.progress<2).map(f=>f.marker)).size>5,'The route must travel continuously through the handoff');
         await page.screenshot({path:path.join(out,`morph-${width}-finished.png`)});
       }
     }
@@ -76,8 +87,11 @@ try {
     await waitForStep(0);
     await nav.getByRole('link',{name:'Run',exact:true}).click();
     await waitForStep(3);
+    const still=await marker();
     await page.waitForTimeout(240);
     assert.equal(await progress(),3,'The reduced-motion drawing should remain still');
+    assert.equal(await marker(),still);
+    assert.ok(await markerError()<0.1);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     assert.deepEqual(errors,[]);
     checks.push(`${width}: four complete drawings, continuous detail, rapid reversal and reduced motion`);

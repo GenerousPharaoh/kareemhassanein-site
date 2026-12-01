@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import { processTrace } from './processTrace';
 import { PROCESS_SURFACES } from './useProcessDrawing';
 import s from './Process.module.css';
 
@@ -31,12 +32,15 @@ const scenes = [
 ];
 
 export function ProcessIllustration() {
+  const start = processTrace(0, 0, 0, 0);
   return (
     <div className={s.canvas} aria-hidden="true">
       <svg viewBox="0 0 440 290" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
         <path className={s.support} data-process-support="0" d="M94 96H162Q184 96 184 118V174Q184 199 209 199H338" />
         <rect className={s.support} data-process-support="1" x="71" y="24" width="298" height="238" rx="12" />
         <path className={s.support} data-process-support="3" d="M111 74H325Q374 74 374 122V176Q374 226 325 226H111Q68 226 68 176V122Q68 74 111 74Z" />
+        <path className={s.guide} data-process-guide d={start.guide} />
+        <path className={s.trace} data-process-trace d={start.trace} />
 
         {PROCESS_SURFACES[0].map(([x, y, width, height, rx], surface) => (
           <g key={surface}>
@@ -49,7 +53,11 @@ export function ProcessIllustration() {
           </g>
         ))}
 
-        <path className={s.support} data-process-support="3" d="m110 67 10 7-10 7m223 138-10 7 10 7M174 201h92m-81-11 14-10 17 5 16-14 18 3" />
+        <path className={s.support} data-process-support="3" d="m110 67 10 7-10 7m223 138-10 7 10 7M172 210h112" />
+        <g className={s.marker} data-process-marker transform={`translate(${start.marker.join(' ')})`}>
+          <circle r="8" className={s.markerRing} />
+          <circle r="4.5" className={s.markerDot} />
+        </g>
       </svg>
     </div>
   );
