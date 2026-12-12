@@ -78,8 +78,44 @@
   margin-top: clamp(56px, 7vw, 104px);
 }
 
+.phoneHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  min-height: 44px;
+}
+.phoneControls { display: flex; gap: 8px; }
+.phoneControls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--case-rule);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--case-ink);
+  cursor: pointer;
+  transition: border-color var(--dur-hover) var(--ease-colour);
+}
+.phoneControls button:disabled { opacity: .35; cursor: default; }
+.phoneControls svg {
+  width: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+@media (hover: hover) {
+  :where(html:not([data-scrolling])) .phoneControls button:enabled:hover { border-color: currentColor; }
+}
+@media (min-width: 760px) {
+  .phoneControls { display: none; }
+  .phoneHead { min-height: 0; }
+}
+
 .subtitle {
-  margin-bottom: 22px;
   font: 450 1rem/1.4 var(--font-body);
   letter-spacing: 0;
   text-transform: none;

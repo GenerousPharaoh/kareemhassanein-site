@@ -70,3 +70,86 @@
 }
 
 .approval { grid-column: 1 / -1; padding-top: 12px; max-width: 64ch; font-size: .9375rem; color: var(--muted); }
+
+.example {
+  --focus: var(--case-focus);
+  min-width: 0;
+  color: var(--case-ink);
+  background: var(--case-ground);
+  padding: clamp(18px, 2.25vw, 40px);
+  padding-bottom: 12px;
+  border-radius: var(--sheet-r);
+  display: grid;
+  gap: clamp(14px, 1.5vw, 26px);
+}
+
+.exampleLink {
+  display: grid;
+  gap: 16px;
+  text-decoration: none;
+  border-radius: var(--radius-s);
+}
+
+.exampleTitle, .chapters, .chapters a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.exampleTitle { justify-content: space-between; }
+.exampleTitle h2 {
+  font: 550 clamp(2rem, 3vw, 3.65rem)/1 var(--font-display);
+  letter-spacing: -.045em;
+}
+.exampleTitle span {
+  color: var(--case-muted);
+  font-size: var(--t-small);
+}
+.exampleLink p { line-height: 1.42; font-size: clamp(1rem, 1.27vw, 1.1875rem); text-wrap: pretty; }
+.preview { width: 92%; margin: 0 auto; }
+.chapters {
+  border-top: 1px solid var(--case-rule);
+  flex-wrap: wrap;
+  column-gap: 20px;
+  row-gap: 0;
+  padding-top: 4px;
+  justify-content: space-between;
+}
+.chapters a {
+  min-height: 44px;
+  color: var(--case-ink);
+  font-size: .9375rem;
+  text-decoration: none;
+  font-weight: 520;
+}
+.chapters svg { width: 16px; }
+@media (min-width: 940px) {
+  .top {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    align-items: center;
+    gap: clamp(40px, 5vw, 84px);
+    padding-top: clamp(24px, 3vw, 56px);
+  }
+  .top > header [data-display][data-measure] { font-size: clamp(2.65rem, 4.84vw, 5.6rem); line-height: 1; }
+  .split { grid-column: 1 / -1; }
+}
+@media (max-width: 939px) {
+  .top > header [data-display][data-measure] { font-size: clamp(1.9rem, 9vw, 4.5rem); }
+  .preview { width: 100%; }
+}
+@media (max-width: 560px), (min-width: 940px) and (max-width: 1039px) {
+  .chapters { display: grid; grid-template-columns: auto auto; gap: 0 10px; }
+  .chapters a { font-size: .875rem; gap: 4px; }
+  .chapters a:first-child { grid-column: 1 / -1; justify-content: space-between; border-bottom: 1px solid var(--case-rule); }
+}
+@media (max-width: 359px) {
+  .chapters { grid-template-columns: 1fr; }
+  .chapters a { justify-content: space-between; }
+}
+@media (hover: hover) {
+  :where(html:not([data-scrolling])) .exampleLink:hover h2,
+  :where(html:not([data-scrolling])) .chapters a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: .24em;
+  }
+}

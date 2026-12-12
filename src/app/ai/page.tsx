@@ -1,3 +1,8 @@
+import Link from 'next/link';
+import { requireCase } from '@/components/sales/pick';
+import { CaseSurface } from '@/components/work/CaseSurface';
+import { folioSections } from '@/components/work/FolioStory';
+import { paletteVars } from '@/lib/palette';
 import { CloseBand } from '@/components/pages/CloseBand';
 import { enter } from '@/components/pages/enter';
 import { pageMeta } from '@/lib/meta';
@@ -22,6 +27,7 @@ const ME = [
 ];
 
 export default function AiPage() {
+  const folio = requireCase('folio');
   return (
     <>
       <div className={`container ${styles.top}`}>
@@ -36,6 +42,29 @@ export default function AiPage() {
           }
           lede="AI tools write and check code, draft text and run tests for me. I review and test every change myself before it goes live."
         />
+
+        <section className={styles.example} aria-labelledby="folio" style={paletteVars(folio.palette)} data-case-card>
+          <Link className={styles.exampleLink} href="/work/folio" aria-labelledby="folio">
+            <div className={styles.exampleTitle}>
+              <h2 id="folio">{folio.name}</h2>
+              <span>{folio.kindLabel}</span>
+            </div>
+            <div className={styles.preview} data-case-preview="folio" aria-hidden="true">
+              <CaseSurface c={folio} preview />
+            </div>
+            <p>{folio.intro}</p>
+          </Link>
+          <nav className={styles.chapters} aria-labelledby="folio">
+            {[{ id: '', label: 'Read the case' }, ...folioSections].map(({ id, label }) => (
+              <Link key={id} href={id ? `/work/folio#${id}` : '/work/folio'}>
+                {label}
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </Link>
+            ))}
+          </nav>
+        </section>
 
         {/* The tools' rows come up, then mine */}
         <Rise as="section" items="li" className={styles.split} aria-labelledby="split-title" data-enter style={enter(3)}>

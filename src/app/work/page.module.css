@@ -20,6 +20,7 @@
 
 .group {
   display: grid;
+  min-width: 0;
   gap: 16px;
 }
 
@@ -44,6 +45,8 @@
   color: var(--muted);
   font-size: .875rem;
 }
+
+.item { container-type: inline-size; }
 
 .projects {
   display: grid;
@@ -74,10 +77,11 @@
   }
 }
 
-@media (min-width: 1024px) {
-  .beyond .projects {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+/* Give a focused search its results alongside the screens. Lead personal work with the app. */
+@media (min-width: 880px) {
+  :global([data-layout="detail"]) .businessProjects,
+  :global([data-layout="findings"]) .businessProjects { grid-template-columns: minmax(0, 1fr); }
+  .beyond .item:first-child { grid-column: 1 / -1; }
 }
 
 @media (min-width: 1200px) {

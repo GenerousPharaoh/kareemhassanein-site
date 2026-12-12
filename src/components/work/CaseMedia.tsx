@@ -8,6 +8,7 @@ import { isStrip, isWindow, phoneRowSizes, ratio, rowSizes, shotRows, type Shot 
 import { toneOf } from './palette';
 import styles from './CaseMedia.module.css';
 import { GalleryViewer } from './GalleryViewer';
+import { PhoneGallery } from './PhoneGallery';
 
 const shape = (r: number) => ({ ['--r' as string]: r }) as CSSProperties;
 const fullSrc = (media: Still) => `${media.src}-${media.widths[media.widths.length - 1]}.webp`;
@@ -107,14 +108,11 @@ export function Gallery({ c, title }: { c: CaseStudy; title: string }) {
           </div>
         ) : null}
         {phones.length ? (
-          <div className={styles.phones}>
-            <h3 className={styles.subtitle}>Mobile</h3>
-            <ul className={styles.phoneRow} aria-label="Phone screens">
-              {phones.map((m) => (
-                <PhoneFigure key={m.src} media={m} sizes={phoneRowSizes(phones.length)} caption={captionFor(m)} />
-              ))}
-            </ul>
-          </div>
+          <PhoneGallery>
+            {phones.map((m) => (
+              <PhoneFigure key={m.src} media={m} sizes={phoneRowSizes(phones.length)} caption={captionFor(m)} />
+            ))}
+          </PhoneGallery>
         ) : null}
       </div>
     </section>

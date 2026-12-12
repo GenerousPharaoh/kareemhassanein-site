@@ -156,3 +156,66 @@
 .found li {
   max-width: 60ch;
 }
+
+/* Pull the selected finding above the summary, even when the screens stack. */
+:global([data-layout="findings"]) .body { grid-row: 2; }
+:global([data-layout="findings"]) .found {
+  order: -1;
+  border: 0;
+  padding: 0;
+  margin: 0 0 6px;
+  font-size: 1rem;
+}
+:global([data-layout="findings"]) .summary {
+  border-top: 1px solid var(--case-rule);
+  padding-top: 12px;
+  color: var(--case-muted);
+  font-size: .9375rem;
+}
+.chapters {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0 18px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--case-rule);
+  margin-top: 8px;
+}
+.chapters a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 5px;
+  color: var(--case-ink);
+  font-size: .875rem;
+  font-weight: 530;
+  text-decoration: none;
+}
+.chapters svg { width: 15px; }
+
+@media (hover: hover) {
+  :where(html:not([data-scrolling])) .chapters a:hover { text-decoration: underline; text-underline-offset: .25em; }
+}
+
+/* When there is room, keep the title, the evidence and the full screen together. */
+@container (min-width: 800px) {
+  article.card[data-case-card] {
+    --pad: clamp(24px, 2.7cqi, 44px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, .95fr);
+    grid-template-rows: auto 1fr;
+    gap: 16px clamp(36px, 4.5cqi, 72px);
+    grid-row: span 3;
+    align-content: center;
+  }
+  .name { font-size: clamp(1.9rem, 3.1cqi, 3.25rem); }
+  .head { padding-right: 56px; min-height: 54px; }
+  .arrow { right: calc(50% + 1cqi); }
+  .body { grid-area: 2 / 1; }
+  .media { grid-area: 1 / 2 / 3 / 3; align-self: center; }
+  :global([data-layout="findings"]) .found { font-size: clamp(1rem, 1.45cqi, 1.25rem); }
+  .chapters { margin-top: 20px; column-gap: 28px; }
+  .chapters a { font-size: 1rem; }
+}

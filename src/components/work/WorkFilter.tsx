@@ -40,6 +40,7 @@ export function WorkFilter({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState('');
   const findingSelected = PLACES.some((place) => place.id === filter);
   const expanded = findingsOpen ?? findingSelected;
+  const layout = findingSelected ? 'findings' : filter === 'firms' || filter === 'stores' ? 'detail' : 'grid';
 
   const choose = (id: FilterId) => {
     if (id === filter) return;
@@ -81,7 +82,7 @@ export function WorkFilter({ children }: { children: ReactNode }) {
         </div>
         <p className="sr-only" role="status">{status}</p>
       </div>
-      <div className={styles.results} data-filter={filter}>{children}</div>
+      <div className={styles.results} data-filter={filter} data-layout={layout}>{children}</div>
     </>
   );
 }
