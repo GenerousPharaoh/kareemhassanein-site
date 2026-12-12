@@ -12,8 +12,8 @@ export type SceneTile = { base: string; device: 'desktop' | 'phone'; ratio: numb
 
 type Props = { tiles: SceneTile[]; name: string; line: string; bookingHref: string };
 
-/** Where the camera starts: looking down at the screens, a little higher, turned slightly. */
-const START = { pitch: -44, roll: -5, lift: 0.4, boost: 3.6, exposure: 0, wave: 0 };
+/** Keep both banks in frame as the camera moves through the opening rows. */
+const START = { pitch: -6, roll: -1.6, lift: 0.12, boost: 2.3, exposure: 0, wave: 0 };
 /** Forward speed at rest, in world units a second, and the sideways drift of the rows. */
 const CRUISE = 0.3;
 const DRIFT = 0.14;
@@ -21,8 +21,8 @@ const DRIFT = 0.14;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 /**
- * The opening: the camera starts low over a floor of client screens, lifts its eyes to the horizon,
- * where the rows of screens on the floor and the ceiling meet, and the name settles on that line.
+ * The name stays fixed at the horizon. Above and below it the screens
+ * unfold into the path of the camera and fold away as the work rises.
  */
 export function Horizon({ tiles, name, line, bookingHref }: Props) {
   const root = useRef<HTMLElement>(null);
@@ -89,8 +89,7 @@ export function Horizon({ tiles, name, line, bookingHref }: Props) {
 
     // The view the scene draws: the opening's camera with a slow sway of the eye on top
     const intro = allowOpening ? { ...START } : { pitch: 0, roll: 0, lift: 0, boost: 0, exposure: 1, wave: 1 };
-    const view: HorizonView = { pitch: 0, roll: 0, lift: 0, exposure: 1, travel: 0, drift: 0, wave: 1 };
-    let exit = 0;
+    const view: HorizonView = { pitch: 0, roll: 0, lift: 0, exposure: 1, travel: 0, drift: 0, wave: 1, exit: 0 };
     let clock = 0;
     const compose = () => {
       view.pitch = intro.pitch + Math.sin(clock * 0.21) * 0.45;
@@ -159,7 +158,7 @@ export function Horizon({ tiles, name, line, bookingHref }: Props) {
 
     let inView = true;
     const sync = () => {
-      const on = inView && !document.hidden && exit < 1;
+      const on = inView && !document.hidden && view.exit < 1;
       if (on === ticking) return;
       ticking = on;
       if (on) {
@@ -175,7 +174,7 @@ export function Horizon({ tiles, name, line, bookingHref }: Props) {
     // As the work list rises over the scene, it dims (scrolling already carries the camera forward)
     gsap.fromTo(el.querySelector('[data-dim]'), { opacity: 0 }, {
       opacity: 0.7, ease: 'none',
-      scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: true, onUpdate: (self) => { exit = self.progress; sync(); draw(); } },
+      scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: true, onUpdate: (self) => { view.exit = self.progress; sync(); draw(); } },
     });
 
     let arrival: gsap.core.Timeline | null = null;
@@ -192,10 +191,10 @@ export function Horizon({ tiles, name, line, bookingHref }: Props) {
       };
       // The title stays fixed while the camera and client screens come into view.
       arrival = gsap.timeline({ onComplete: () => { el.removeAttribute('data-opening'); arrival = null; }, paused: true })
-        .to(intro, { exposure: 1, duration: 0.6, ease: 'power2.out' }, 0)
-        .to(intro, { wave: 1, duration: 2.3, ease: 'none' }, 0)
-        .to(intro, { boost: 0, duration: 2.7, ease: 'power2.out' }, 0)
-        .to(intro, { pitch: 0, roll: 0, lift: 0, duration: 2.3, ease: 'power3.inOut' }, 0.1);
+        .to(intro, { exposure: 1, duration: 0.4, ease: 'power2.out' }, 0)
+        .to(intro, { wave: 1, duration: 1.9, ease: 'none' }, 0)
+        .to(intro, { boost: 0, duration: 2.15, ease: 'power2.out' }, 0)
+        .to(intro, { pitch: 0, roll: 0, lift: 0, duration: 1.8, ease: 'power2.inOut' }, 0);
       const begun = performance.now();
       const ready = () => {
         if (!arrival) return;

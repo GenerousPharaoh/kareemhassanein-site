@@ -1,8 +1,10 @@
 'use client';
 
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
-import { prefersReducedMotion } from '@/lib/useReducedMotion';
+import { flushSync } from 'react-dom';
+import { prefersReducedMotion, subscribeMotionPreference } from '@/lib/useReducedMotion';
 import { getLenis } from '@/components/site/SmoothScroll';
+import { moveCapture, type GalleryMotion } from './galleryMotion';
 import s from './GalleryViewer.module.css';
 
 export type ZoomItem = { key: string; src: string; thumbnail: string; alt: string; caption?: string; width: number; height: number };
@@ -16,20 +18,24 @@ export function GalleryViewer({ items, children }: { items: ZoomItem[]; children
   const [failed, setFailed] = useState<number | null>(null);
   const [direction, setDirection] = useState(0);
   const [loaded, setLoaded] = useState('');
+  const [preview, setPreview] = useState<string>();
   const dialog = useRef<HTMLDialogElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLAnchorElement | null>(null);
+  const motion = useRef<GalleryMotion | undefined>(undefined);
+  const closing = useRef(false);
   const requested = useRef(0);
   const shown = useRef<number | null>(null);
   const run = useRef(0);
   const gesture = useRef<{ x: number; y: number } | null>(null);
+  const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
   const swiped = useRef(false);
   const uid = useId();
   const open = index !== null;
   const item = index !== null ? items[index] : null;
 
-  const close = () => {
+  const dismiss = () => {
     run.current += 1;
     shown.current = null;
     setPending(null);
@@ -37,7 +43,43 @@ export function GalleryViewer({ items, children }: { items: ZoomItem[]; children
     setError('');
     setIndex(null);
   };
+  const close = () => {
+    if (closing.current) return;
+    closing.current = true;
+    run.current += 1;
+    if (motion.current?.reverseOpening?.(dismiss)) return;
+    motion.current?.cancel();
+    const source = opener.current?.dataset.zoom === item?.key ? opener.current : null;
+    motion.current = moveCapture(dialog.current!, viewport.current!, source, dismiss);
+  };
+
+  const zoom = (event?: MouseEvent<HTMLButtonElement>) => {
+    if (closing.current || (swiped.current && event?.detail)) return;
+    const area = viewport.current!;
+    const button = area.querySelector('button')!;
+    const before = button.getBoundingClientRect();
+    motion.current?.cancel();
+    const x = event?.detail ? (event.clientX - before.left) / before.width : 0.5;
+    const y = event?.detail ? (event.clientY - before.top) / before.height : 0.5;
+    // Lay out the full capture first, then centre the selected pixel before
+    // painting. Native scrolling clamps at the edges and owns touch panning.
+    flushSync(() => setExpanded(!expanded));
+    area.scrollTo({
+      left: expanded ? 0 : button.offsetWidth * x - area.clientWidth / 2,
+      top: expanded ? 0 : button.offsetHeight * y - area.clientHeight / 2,
+      behavior: 'instant',
+    });
+    if (prefersReducedMotion() || !button.animate) return;
+    const after = button.getBoundingClientRect();
+    const animation = button.animate([
+      { transform: `translate(${before.left - after.left}px, ${before.top - after.top}px) scale(${before.width / after.width})` },
+      { transform: 'none' },
+    ], { duration: 320, easing: 'cubic-bezier(.2,.75,.2,1)' });
+    motion.current = { cancel: () => animation.cancel() };
+  };
+
   const choose = async (next: number, retry = false) => {
+    if (closing.current) return;
     if (next === requested.current && !retry && failed !== next) return;
     const arrival = next === shown.current ? 0 : next > requested.current ? 1 : -1;
     requested.current = next;
@@ -54,7 +96,11 @@ export function GalleryViewer({ items, children }: { items: ZoomItem[]; children
       if (run.current !== mine || shown.current === null) return;
       setDirection(arrival);
       setLoaded(items[next].src);
-      setExpanded(false);
+      if (next !== shown.current) {
+        motion.current?.cancel();
+        setExpanded(false);
+        setPreview(undefined);
+      }
       shown.current = next;
       setIndex(next);
       setPending(null);
@@ -95,7 +141,15 @@ export function GalleryViewer({ items, children }: { items: ZoomItem[]; children
     const resumeScroll = !!lenis && !lenis.isStopped;
     lenis?.stop();
     el.showModal();
+    motion.current = moveCapture(el, viewport.current!, opener.current);
+    const unsubscribe = subscribeMotionPreference(() => {
+      if (!prefersReducedMotion()) return;
+      motion.current?.cancel();
+      if (closing.current) dismiss();
+    });
     return () => {
+      unsubscribe();
+      motion.current?.cancel();
       run.current += 1;
       shown.current = null;
       el.close();
@@ -122,6 +176,8 @@ export function GalleryViewer({ items, children }: { items: ZoomItem[]; children
     const next = items.findIndex((candidate) => candidate.key === link.dataset.zoom);
     if (next < 0) return;
     event.preventDefault();
+    closing.current = false;
+    setPreview(link.querySelector('img')?.currentSrc);
     opener.current = link;
     shown.current = next;
     setDirection(0);
@@ -133,7 +189,10 @@ export function GalleryViewer({ items, children }: { items: ZoomItem[]; children
 
   return <div onClick={onClick}>
     {children}
-    <dialog ref={dialog} className={s.dialog} data-lenis-prevent aria-labelledby={`${uid}-caption`} onClose={() => { if (!dialog.current?.open) close(); }} onClick={(event) => { if (event.target === event.currentTarget) close(); }} onKeyDown={(event) => {
+    <dialog ref={dialog} className={s.dialog} data-lenis-prevent aria-labelledby={`${uid}-caption`}
+      onCancel={(event) => { event.preventDefault(); close(); }}
+      onClose={() => { if (!dialog.current?.open) dismiss(); }}
+      onClick={(event) => { if (event.target === event.currentTarget) close(); }} onKeyDown={(event) => {
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); move(event.key === 'ArrowLeft' ? -1 : 1); }
       if (event.key === 'Home' || event.key === 'End') { event.preventDefault(); void choose(event.key === 'Home' ? 0 : items.length - 1); }
     }}>
@@ -143,6 +202,7 @@ export function GalleryViewer({ items, children }: { items: ZoomItem[]; children
           <button type="button" className={s.control} onClick={close} aria-label="Close image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6" /></svg></button>
         </div>
         <div ref={viewport} className={s.viewport} data-expanded={expanded || undefined} aria-busy={pending !== null} onPointerDown={(event) => {
+          if (!event.isPrimary || event.button !== 0) return;
           if (event.pointerType !== 'mouse' && !expanded) gesture.current = { x: event.clientX, y: event.clientY };
           swiped.current = false;
         }} onPointerUp={(event) => {
@@ -152,13 +212,29 @@ export function GalleryViewer({ items, children }: { items: ZoomItem[]; children
           const dx = event.clientX - start.x;
           if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(event.clientY - start.y) * 1.5) { swiped.current = true; move(dx < 0 ? 1 : -1); }
         }} onPointerCancel={() => { gesture.current = null; }}>
-          <button type="button" className={s.imageButton} style={{ '--capture-width': `${item.width}px` } as CSSProperties} aria-label={expanded ? 'Fit image to screen' : 'View image at full size'} aria-pressed={expanded} onClick={() => {
-            if (swiped.current) { swiped.current = false; return; }
-            setExpanded((value) => !value);
-          }}>
+          <button type="button" className={s.imageButton}
+            style={{ '--capture-width': `${item.width}px`, '--capture-ratio': item.width / item.height } as CSSProperties}
+            aria-label={expanded ? 'Fit image to screen' : 'View image at full size'} aria-pressed={expanded} onClick={zoom}
+            onPointerDown={(event) => {
+              if (!expanded || event.pointerType !== 'mouse' || event.button !== 0 || closing.current) return;
+              motion.current?.cancel();
+              const area = viewport.current!;
+              drag.current = { x: event.clientX, y: event.clientY, left: area.scrollLeft, top: area.scrollTop };
+              event.currentTarget.setPointerCapture(event.pointerId);
+            }}
+            onPointerMove={(event) => {
+              const start = drag.current;
+              if (!start || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
+              const dx = event.clientX - start.x;
+              const dy = event.clientY - start.y;
+              if (!swiped.current && Math.hypot(dx, dy) < 4) return;
+              swiped.current = true;
+              viewport.current!.scrollTo({ left: start.left - dx, top: start.top - dy, behavior: 'instant' });
+            }}
+            onLostPointerCapture={() => { drag.current = null; }}>
             {/* A small version fills the same space while the full capture arrives. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={item.thumbnail} alt="" width={item.width} height={item.height} className={s.placeholder} aria-hidden="true" />
+            <img src={preview || item.thumbnail} alt="" width={item.width} height={item.height} className={s.placeholder} aria-hidden="true" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img key={item.src} src={loaded === item.src ? item.src : undefined} alt={item.alt} width={item.width} height={item.height} className={s.image} data-ready={loaded === item.src || undefined} onError={() => {
               if (shown.current !== index) return;
@@ -178,7 +254,7 @@ export function GalleryViewer({ items, children }: { items: ZoomItem[]; children
           </div>
           <div className={s.foot}>
             <button type="button" className={s.textButton} onClick={() => move(-1)}><span aria-hidden="true">←</span> Previous screen</button>
-            <button type="button" className={s.textButton} aria-pressed={expanded} onClick={() => setExpanded((value) => !value)}>{expanded ? 'Fit to screen' : 'Full size'}</button>
+            <button type="button" className={s.textButton} aria-pressed={expanded} onClick={() => zoom()}>{expanded ? 'Fit to screen' : 'Full size'}</button>
             <button type="button" className={s.textButton} onClick={() => move(1)}>Next screen <span aria-hidden="true">→</span></button>
           </div>
         </div>

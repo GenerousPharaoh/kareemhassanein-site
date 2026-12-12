@@ -47,11 +47,11 @@
 
 .feature {
   --focus: var(--case-focus);
+  --wash: radial-gradient(ellipse at 56% 80%, color-mix(in srgb, var(--case-accent) 11%, transparent), transparent 40%);
   position: relative;
   display: grid;
   min-width: 0;
   color: var(--case-ink);
-  background: radial-gradient(ellipse at 56% 80%, color-mix(in srgb, var(--case-accent) 11%, transparent), transparent 40%), var(--case-ground);
   border-radius: clamp(16px, 1.6vw, 24px);
   overflow: clip;
   isolation: isolate;
@@ -66,11 +66,14 @@
   pointer-events: none;
 }
 
-.feature[data-pending] {
+.feature[data-pending], .feature[data-outgoing] {
   position: absolute;
   inset: 0;
-  visibility: hidden;
+  min-height: 0;
+  pointer-events: none;
 }
+.feature[data-pending] { visibility: hidden; }
+.feature[data-top] { z-index: 1; }
 
 /* A wide shot of the work runs straight to the edge. The phone straddles
    the seam, leaving the actual design and the project text unobstructed. */
@@ -78,7 +81,7 @@
   min-width: 0;
   touch-action: pan-y pinch-zoom;
   position: relative;
-
+  background: var(--case-ground);
 }
 
 .art { display: block; position: absolute; inset: 0; }
@@ -98,6 +101,12 @@
   bottom: 7%;
 }
 .phone :is(img, video) { aspect-ratio: 390 / 844; object-fit: cover; object-position: top; }
+
+.panel {
+  min-width: 0;
+  display: grid;
+  background: var(--wash), var(--case-ground);
+}
 
 .caption {
   display: grid;
@@ -166,6 +175,7 @@
   gap: 0 clamp(10px, 1.1vw, 18px);
 }
 .choice {
+  --thumbnail-h: clamp(52px, min(5.7vw, 9.2svh), 96px);
   position: relative;
   flex-direction: column;
   align-items: stretch;
@@ -183,24 +193,46 @@
 }
 .choice img {
   width: 100%;
-  height: clamp(52px, min(5.7vw, 9.2svh), 96px);
+  height: var(--thumbnail-h);
   object-fit: cover;
   object-position: 50% 29%;
   border-radius: 7px;
   outline: 1px solid var(--rule);
 }
 .choice:is([aria-pressed="true"], [data-loading]) { color: var(--ink); font-weight: 620; }
-.choice[aria-pressed="true"] img { outline: 2px solid var(--ink); outline-offset: 2px; }
 .choice[data-loading] img { outline: 1px dashed var(--ink); outline-offset: 2px; }
+.marker {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--thumbnail-h);
+  border-radius: 7px;
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@media (max-width: 1099px) {
+  .marker { display: none; }
+  .choice[aria-pressed="true"] img { outline: 2px solid var(--ink); outline-offset: 2px; }
+}
 
 @media (min-width: 900px) {
   .feature {
     grid-template-columns: 61% minmax(0, 1fr);
     min-height: clamp(355px, min(33vw, 58svh), 530px);
   }
-  .media { container-type: size; }
+  /* The two masks share one continuous field of colour at rest. */
+  .media {
+    container-type: size;
+    background: var(--wash) left / calc(100% / .61) 100% no-repeat var(--case-ground);
+  }
   .phone { width: min(22%, 40cqh); }
   .caption { padding-block: clamp(20px, 3.8svh, 46px); }
+  .panel {
+    background-size: calc(100% / .39) 100%;
+    background-position: right;
+  }
 }
 @media (min-width: 900px) and (max-width: 1099px) {
   .caption { padding-inline: 22px; gap: 14px; }
@@ -215,9 +247,10 @@
 }
 @media (max-width: 899px) {
   .media { aspect-ratio: 1.86; }
-  .caption { min-height: 218px; }
   .art { right: 4%; }
   .caption {
+    /* Hold the index steady when the project description wraps. */
+    min-height: 14.75rem;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: 12px 20px;
@@ -236,6 +269,9 @@
     font-size: .9375rem;
   }
   .choice img { width: 56px; height: 36px; object-fit: cover; }
+}
+@media (min-width: 560px) and (max-width: 699px) {
+  .caption { min-height: 16.625rem; }
 }
 @media (max-width: 559px) {
   .head h2 { font-size: clamp(1.28rem, 6.25vw, 1.8rem); font-stretch: 100%; }
@@ -263,9 +299,4 @@
   }
   :where(html:not([data-scrolling])) .choice:hover { color: #fff; }
   :where(html:not([data-scrolling])) .choice:hover img { outline-color: var(--ink); }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  :global(html:not([data-motion="off"])) .feature:not([data-pending]) .art { animation: settle .55s var(--ease-out); }
-  @keyframes settle { from { transform: translateX(-2%); } }
 }

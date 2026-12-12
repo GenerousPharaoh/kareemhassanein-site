@@ -8,19 +8,21 @@
   margin: 0;
   padding: max(18px, env(safe-area-inset-top)) max(32px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(32px, env(safe-area-inset-left));
   border: 0;
-  background: #0c0c0bf5;
+  overflow: hidden;
+  background: #0c0c0b;
   color: #eeede8;
   --focus: #fff;
   color-scheme: dark;
 }
 
 .dialog::backdrop {
-  background: #0c0c0b;
+  background: transparent;
 }
 
 .viewer {
   height: 100%;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 18px;
 }
@@ -70,8 +72,9 @@
 .viewport {
   display: grid;
   place-items: center;
+  container-type: size;
   min-height: 0;
-  overflow: auto;
+  overflow: clip;
   overscroll-behavior: contain;
   touch-action: pan-y pinch-zoom;
   border-radius: 6px;
@@ -81,24 +84,28 @@
 .imageButton {
   position: relative;
   display: block;
+  width: min(100%, 100cqh * var(--capture-ratio));
+  aspect-ratio: var(--capture-ratio);
   max-width: 100%;
   min-width: 0;
   min-height: 0;
-  height: 100%;
   margin: 0;
   padding: 0;
   border: 0;
   background: transparent;
   cursor: zoom-in;
+  transform-origin: top left;
+  user-select: none;
 }
 
 .image {
-  position: relative;
+  position: absolute;
+  inset: 0;
   opacity: 0;
-  width: auto;
+  width: 100%;
   height: 100%;
-  max-width: 100%;
   object-fit: contain;
+  pointer-events: none;
 }
 .image[data-ready] { opacity: 1; }
 .placeholder { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
@@ -106,22 +113,25 @@
 
 .viewport[data-expanded] {
   display: block;
+  /* Block layout also honours justify-items. Anchor the oversized image
+     at its first pixel so both halves stay in the scrollable area. */
+  place-items: start;
+  overflow: auto;
   touch-action: auto;
+}
+
+.viewport[data-flight] {
+  position: relative;
+  overflow: visible;
+  z-index: 1;
 }
 
 .viewport[data-expanded] .imageButton {
   width: max(100%, var(--capture-width));
   max-width: none;
-  height: auto;
-  cursor: zoom-out;
+  cursor: grab;
 }
-
-.viewport[data-expanded] .image {
-  width: 100%;
-  height: auto;
-  max-height: none;
-  max-width: none;
-}
+.viewport[data-expanded] .imageButton:active { cursor: grabbing; }
 
 .foot {
   display: flex;
@@ -179,28 +189,19 @@
   cursor: pointer;
 }
 
-.control:focus-visible, .textButton:focus-visible, .imageButton:focus-visible {
+.control:focus-visible, .textButton:focus-visible, .viewport:has(.imageButton:focus-visible) {
   outline: 2px solid #fff;
   outline-offset: 3px;
 }
+.imageButton:focus-visible { outline-offset: -4px; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .dialog[open] {
-    animation: viewer-in 300ms var(--ease-out);
-  }
   .image[data-ready] { animation: screen-in 320ms var(--ease-out) both; }
 }
 
 @keyframes screen-in {
   from { translate: calc(var(--image-direction, 0) * 18px) 0; }
   to { translate: 0 0; }
-}
-
-@keyframes viewer-in {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
 }
 
 @media (hover: hover) {

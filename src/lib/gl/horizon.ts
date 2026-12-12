@@ -29,8 +29,9 @@ export type HorizonView = {
   travel: number;
   /** Sideways distance each row has drifted, in world units (alternate rows go the other way) */
   drift: number;
-  /** How far the screens have switched on, from the nearest rows (0) out to the horizon (1) */
+  /** The opening travels out from the vanishing point. Scrolling folds the near rows back. */
   wave: number;
+  exit: number;
 };
 
 const ROWS = 10;
@@ -53,19 +54,19 @@ uniform mat4 uView;
 uniform float uTravel;
 uniform float uDrift;
 uniform float uH; // floor below and ceiling above the eye
+uniform float uWave;
+uniform float uExit;
 out vec2 vCorner;
-out float vOn;
+out float vLight;
 out vec2 vSize;
 out vec3 vGround;
 out float vDepth;
 out float vPlane;
-out float vSeed;
 const float SPAN = ${SPAN.toFixed(4)};
 const float PITCH = ${PITCH.toFixed(4)};
 const float NEAR = ${NEAR.toFixed(4)};
 const float TILE_H = ${TILE_H.toFixed(4)};
-const float TS = ${Math.sin(TILT).toFixed(5)};
-const float TC = ${Math.cos(TILT).toFixed(5)};
+const float TILT = ${TILT.toFixed(5)};
 const float W = ${ROW_W.toFixed(4)};
 void main() {
   float row = aTile.y;
@@ -76,19 +77,32 @@ void main() {
   // Alternate rows drift opposite ways; each row wraps across its own width
   float dir = mod(row, 2.0) < 0.5 ? 1.0 : -1.0;
   float x = mod(aTile.x + dir * uDrift * (0.8 + 0.25 * mod(row, 3.0)) + W * 0.5, W) - W * 0.5;
+
+  // A single phase per screen keeps its edges rigid. The wave reaches the
+  // inner screens of each row first, then rolls out to the wings.
+  float front = 1.0 - smoothstep(1.0, 11.0, d);
+  float wing = clamp(abs(x) / max(d, 2.0), 0.0, 1.0);
+  float delay = 0.36 * front + 0.14 * wing + 0.02 * aMeta.a;
+  float open = smoothstep(delay, delay + 0.48, uWave);
+  float retreat = 0.2 * (1.0 - front);
+  float fold = open * (1.0 - 0.68 * smoothstep(retreat, retreat + 0.65, uExit));
+
+  // Rotate about the near horizontal edge as the two banks separate.
+  // Both normals face the viewer throughout, including when folded flat.
+  float tilt = mix(0.045, TILT, fold);
+  float hinge = uH * mix(0.60, 1.0, fold);
   float lx = (aCorner.x - 0.5) * w;
   float lv = aCorner.y * TILE_H;
-  vec3 p = vec3(x + lx, plane * (-uH + lv * TS), -(d + lv * TC));
+  vec3 p = vec3(x + lx, plane * (-hinge + lv * sin(tilt)), -(d + lv * cos(tilt)));
   vec4 view = uView * vec4(p, 1.0);
   gl_Position = uProj * view;
   vCorner = aCorner;
   vSize = vec2(w, TILE_H);
   vGround = aMeta.rgb;
-  vSeed = aMeta.a;
   vDepth = -view.z;
   vPlane = plane;
-  // When this screen switches on in the opening: nearer rows first, a little scattered
-  vOn = (d - NEAR) / SPAN * 0.85 + aMeta.a * 0.15;
+  // Front light on the rotating face, normalized to the resting angle.
+  vLight = 0.36 + 0.64 * sin(tilt) / sin(TILT);
 }
 `;
 
@@ -99,10 +113,8 @@ in vec2 vSize;
 in vec3 vGround;
 in float vDepth;
 in float vPlane;
-in float vSeed;
-in float vOn;
+in float vLight;
 uniform sampler2D uTex;
-uniform float uWave;
 uniform float uImgAspect;
 uniform float uLoaded;   // 0 until this image has arrived, then fades to 1
 uniform float uExposure;
@@ -135,15 +147,11 @@ void main() {
 
   vec3 ground = vGround;
   vec3 unlit = mix(uStage, ground, 0.16);
-  // Switching on: the screen lights from dark through a brief brightness to its picture
-  float k = clamp((uWave * 1.25 - vOn) / 0.14, 0.0, 1.0);
-  k = k * k * (3.0 - 2.0 * k);
-  vec3 screen = mix(unlit, img * 0.94, uLoaded * k) + k * (1.0 - k) * 0.55;
+  vec3 screen = mix(unlit, img * 0.94, uLoaded);
   // A faint sheen across the glass
   float sheen = smoothstep(0.35, 1.0, q.y + (q.x - 0.5) * 0.35) * 0.05;
   screen += sheen;
-  // Until it switches on, the whole screen, frame included, is dark glass
-  vec3 col = mix(mix(unlit, ground * 0.9, uLoaded * k), screen, ia);
+  vec3 col = mix(mix(unlit, ground * 0.9, uLoaded), screen, ia) * vLight;
   // The light comes from below: the ceiling rows sit a little darker than the floor
   col *= vPlane > 0.0 ? 1.0 : 0.92;
 
@@ -192,7 +200,7 @@ export class HorizonGL {
     this.dpr = dpr;
     this.stage = hex(stage);
     this.program = this.link();
-    for (const name of ['uProj', 'uView', 'uTravel', 'uDrift', 'uH', 'uWave', 'uTex', 'uImgAspect', 'uLoaded', 'uExposure', 'uStage', 'uFog']) {
+    for (const name of ['uProj', 'uView', 'uTravel', 'uDrift', 'uH', 'uWave', 'uExit', 'uTex', 'uImgAspect', 'uLoaded', 'uExposure', 'uStage', 'uFog']) {
       this.u[name] = gl.getUniformLocation(this.program, name);
     }
     gl.enable(gl.DEPTH_TEST);
@@ -377,6 +385,7 @@ export class HorizonGL {
     gl.uniform1f(this.u.uDrift, v.drift);
     gl.uniform1f(this.u.uExposure, v.exposure);
     gl.uniform1f(this.u.uWave, v.wave);
+    gl.uniform1f(this.u.uExit, v.exit);
     gl.uniform3fv(this.u.uStage, this.stage);
     gl.uniform2f(this.u.uFog, this.fog[0], this.fog[1]);
     gl.uniform1f(this.u.uH, this.planeH);
@@ -384,7 +393,7 @@ export class HorizonGL {
     gl.activeTexture(gl.TEXTURE0);
     let fading = false;
     for (const g of this.groups) {
-      const t = g.loadedAt < 0 ? 0 : Math.min(1, (now - g.loadedAt) / 450);
+      const t = g.loadedAt < 0 ? 0 : Math.max(0, Math.min(1, (now - g.loadedAt) / 450));
       if (g.loadedAt >= 0 && t < 1) fading = true;
       gl.uniform1f(this.u.uLoaded, t * t * (3 - 2 * t));
       gl.uniform1f(this.u.uImgAspect, g.aspect);
