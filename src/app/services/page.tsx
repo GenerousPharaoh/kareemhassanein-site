@@ -100,7 +100,7 @@ export default function ServicesPage() {
 
       <div className={`container ${styles.services}`}>
         {services.map((service) => (
-          <section key={service.id} id={service.id} className={styles.service} aria-labelledby={`${service.id}-title`} style={paletteVars(service.from.palette)} data-tone={toneOf(service.from.palette)}>
+          <section key={service.id} id={service.id} className={styles.service} data-case-card aria-labelledby={`${service.id}-title`} style={paletteVars(service.from.palette)} data-tone={toneOf(service.from.palette)}>
             <div className={styles.copy}>
               <h2 id={`${service.id}-title`} className={styles.title}>{service.title}</h2>
               <p className={styles.body}>{service.body}</p>
@@ -114,10 +114,21 @@ export default function ServicesPage() {
             </div>
             <div className={styles.exhibit}>
               <figure className={styles.stage}>
-                <BrowserFrame domain={service.from.domain} className={styles.browser}>
-                  {isLoop(service.media) ? <LoopVideo loop={service.media} /> : <Picture media={service.media} sizes="(min-width: 900px) 52vw, 92vw" />}
-                </BrowserFrame>
-                <figcaption className="sr-only">{`From ${service.from.name}.`}</figcaption>
+                <figcaption>
+                  <Link href={`/work/${service.from.slug}`} className={styles.caseLink}>
+                    {service.from.name}
+                    <span>Read the case
+                      <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </span>
+                  </Link>
+                </figcaption>
+                <div data-case-preview={service.from.slug}>
+                  <BrowserFrame domain={service.from.domain} className={styles.browser}>
+                    {isLoop(service.media) ? <LoopVideo loop={service.media} /> : <Picture media={service.media} sizes="(min-width: 900px) 52vw, 92vw" />}
+                  </BrowserFrame>
+                </div>
               </figure>
             </div>
           </section>

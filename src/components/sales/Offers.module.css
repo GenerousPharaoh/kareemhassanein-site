@@ -236,3 +236,13 @@
     gap: 28px;
   }
 }
+
+@media (max-width: 400px) {
+  .feature {
+    padding: clamp(16px, 5vw, 20px);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .featureMain, .featureSide { grid-template-columns: minmax(0, 1fr); }
+  .featureName { font-size: clamp(1.7rem, 8vw, 2rem); }
+  .featureAction > a { max-width: 100%; white-space: normal; }
+}

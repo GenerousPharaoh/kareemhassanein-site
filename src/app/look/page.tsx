@@ -20,6 +20,14 @@ export const metadata = pageMeta({
 
 export const maxDuration = 20;
 
+const symbols = [
+  'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6',
+  'M8 2h8q2 0 2 2v16q0 2-2 2H8q-2 0-2-2V4q0-2 2-2Zm3 17h2',
+  'M3 6q0-2 2-2h14q2 0 2 2v13q0 2-2 2H5q-2 0-2-2ZM7 2v4m10-4v4M3 9h18m-13 6 2.5 2.5L16 12',
+  'M3 3v18h18M8 16v-5m5 5V5m5 11V8',
+  'M4 4h16m-8 0v13m-4 0h8M4 20h16',
+];
+
 // What the look reads, in the order the check walks the path
 const LOOKS_FOR = [
   { title: 'What Google sees', text: 'The title and description, the canonical address, whether crawlers are let in, the structured data, and a link to your Google profile.' },
@@ -72,32 +80,38 @@ export default async function LookPage({ searchParams }: Props) {
           lede="What Google sees, how it opens on a phone, where booking goes, what is being counted and the words a regulator may question, in a few seconds, from the page itself."
           measure="wide"
         >
-          <LookForm initial={url} track="look" large autoFocus={!url} onPage />
+          <LookForm initial={url} track="look" large onPage />
         </PageHead>
+        {!url && (
+          <>
+            <section className={`paper ${styles.looksFor}`} aria-labelledby="looks-for" data-enter style={enter(4)}>
+              <h2 id="looks-for" className={styles.looksForTitle}>
+                What it reads
+              </h2>
+              <ul className={styles.list}>
+                {LOOKS_FOR.map((item, index) => (
+                  <li key={item.title} className={styles.item}>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d={symbols[index]} />
+                    </svg>
+                    <h3 className={styles.itemTitle}>{item.title}</h3>
+                    <p className={styles.itemText}>{item.text}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <p className={styles.further}>
+              The website check goes where a script cannot: your Google profile itself, the booking path on a real phone, what the ad account counts, and a
+              recorded walkthrough with a fixed price beside each fix.
+            </p>
+          </>
+        )}
       </div>
 
-      {url ? (
+      {url && (
         <Suspense key={url} fallback={<Looking host={hostOf(url)} />}>
           <Result url={url} />
         </Suspense>
-      ) : (
-        <section className={`container ${styles.looksFor}`} aria-labelledby="looks-for" data-enter style={enter(4)}>
-          <h2 id="looks-for" className={styles.looksForTitle}>
-            What it reads
-          </h2>
-          <ul className={styles.list}>
-            {LOOKS_FOR.map((item) => (
-              <li key={item.title} className={styles.item}>
-                <h3 className={styles.itemTitle}>{item.title}</h3>
-                <p className={styles.itemText}>{item.text}</p>
-              </li>
-            ))}
-          </ul>
-          <p className={styles.further}>
-            The website check goes where a script cannot: your Google profile itself, the booking path on a real phone, what the ad account counts, and a
-            recorded walkthrough with a fixed price beside each fix.
-          </p>
-        </section>
       )}
 
       <CloseBand

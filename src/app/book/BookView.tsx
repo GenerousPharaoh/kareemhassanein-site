@@ -1,3 +1,4 @@
+import { CopyEmail } from '@/components/ui/CopyEmail';
 import { RequestForm, type Topic } from '@/components/pages/RequestForm';
 import { OFFERS } from '@/content/offers';
 import { SITE } from '@/content/site';
@@ -40,7 +41,10 @@ export function BookView({ initialTopic }: { initialTopic: Topic }) {
           </h2>
           <p>I reply within one business day to arrange a call or confirm the website check. Any paid work is agreed before it starts.</p>
         </div>
-
+        <div className={styles.next}>
+          <h2 className={styles.asideTitle}>Write to me</h2>
+          <CopyEmail />
+        </div>
       </aside>
     </div>
   );
