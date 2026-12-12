@@ -180,6 +180,7 @@
 @media (max-width: 719px) {
   .grid { grid-template-columns: minmax(0, 1fr); gap: 34px; }
   .project:first-child .art { height: 57vw; }
+  .project[data-project='folio'] .art { aspect-ratio: 1.05; }
   .caption {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;

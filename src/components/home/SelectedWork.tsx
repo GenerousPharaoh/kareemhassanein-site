@@ -3,14 +3,15 @@ import { LoopVideo } from '@/components/media/LoopVideo';
 import { pickLoop, requireCase } from '@/components/sales/pick';
 import { GalleryViewer, type ZoomItem } from '@/components/work/GalleryViewer';
 import { projectScreens, screenNote, zoomItem } from '@/components/work/projectScreens';
+import reels from '@/content/home-reels.json';
 import type { Loop } from '@/lib/media';
 import s from './SelectedWork.module.css';
 
 const phone = '(max-width: 600px)';
 const projects = [
   { slug: 'kinetikare', photo: 'kinetikare' },
-  { slug: 'techniques-combat', photo: 'techniques', clip: 'film-strip--desktop' },
-  { slug: 'folio', photo: 'folio', clip: 'pay--phone' },
+  { slug: 'techniques-combat', photo: 'techniques' },
+  { slug: 'folio', photo: 'folio' },
 ];
 
 function Arrow() {
@@ -38,19 +39,34 @@ function Inspect({ item, compact }: { item: ZoomItem; compact?: boolean }) {
   );
 }
 
-function Project({ slug, photo, clip }: typeof projects[number]) {
+function reel(name: keyof typeof reels, label: string, device: Loop['device']): Loop {
+  const path = `/identity/reels/${name}`;
+  return { ...reels[name], src: path + '.mp4', poster: path + '.webp', label, device };
+}
+
+function Project({ slug, photo }: typeof projects[number]) {
   const c = requireCase(slug);
   const detail = projectScreens(c);
   const lead = photo === 'kinetikare';
-  const recording = clip ? pickLoop(c, clip) : c.hero;
-  const alternate = lead ? { media: phone, loop: pickLoop(c, 'hero-drift--phone') } : undefined;
-  const covers = lead
-    ? [zoomItem(c.plate.desktop, c.intro), zoomItem(c.plate.phone, c.intro)]
-    : [posterItem(recording, screenNote(c, recording) ?? c.intro)];
+  const app = photo === 'folio';
+  const strip = photo === 'techniques' ? pickLoop(c, 'film-strip--desktop') : undefined;
+  const recording = strip
+    ? reel('shop', strip.label, 'desktop')
+    : app ? reel('shortlist', c.plate.phone.alt, 'phone') : reel('atlas', c.hero.label, 'desktop');
+  const alternate = lead
+    ? { media: phone, loop: reel('atlas-phone', pickLoop(c, 'hero-drift--phone').label, 'phone') }
+    : undefined;
+
+  const desktop = zoomItem(c.plate.desktop, c.intro);
+  const mobile = zoomItem(c.plate.phone, c.intro);
+  const covers = strip
+    ? [posterItem(recording, screenNote(c, strip) ?? c.intro)]
+    : app ? [mobile] : [desktop, mobile];
+  const features = app ? [detail.phone, detail.desktop] : [detail.desktop, detail.phone];
   const screens = [
     ...covers,
-    ...[detail.desktop, detail.phone].map(screen => zoomItem(screen, screenNote(c, screen) ?? detail.title)),
-    ...(lead ? [] : [zoomItem(c.plate.desktop, c.intro), zoomItem(c.plate.phone, c.intro)]),
+    ...features.map(screen => zoomItem(screen, screenNote(c, screen) ?? detail.title)),
+    ...(strip ? [desktop, mobile] : app ? [desktop] : []),
   ];
   const widths = lead ? [960, 1440, 2022] : [768, 1536];
   const asset = (width: number) => `/identity/${photo}-${width}.webp`;
