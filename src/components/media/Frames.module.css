@@ -30,6 +30,13 @@
   white-space: nowrap;
 }
 
+.url:has(svg) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding-block: 4.5px;
+}
+
 .viewport :where(img, video) {
   display: block;
   width: 100%;

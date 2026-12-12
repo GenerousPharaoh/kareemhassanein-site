@@ -74,6 +74,12 @@
   }
 }
 
+@media (min-width: 1024px) {
+  .beyond .projects {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 @media (min-width: 1200px) {
   :global([data-filter='all']) .businessProjects {
     grid-template-columns: repeat(6, minmax(0, 1fr));

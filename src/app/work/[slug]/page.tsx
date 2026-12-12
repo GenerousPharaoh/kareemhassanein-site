@@ -51,6 +51,7 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
   const next = CASES[(index + 1) % CASES.length];
   const previous = CASES[(index + CASES.length - 1) % CASES.length];
   const contextNote = c.note && !c.pairs.length ? c.note : undefined;
+  const screensLabel = c.kind === 'app' ? 'Web app' : 'Website';
   const hasContext = Boolean(c.context || contextNote);
 
   return (
@@ -58,7 +59,7 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
       <CaseHeader c={c} />
       <CaseNavigator sections={[
         ...(hasContext ? [{ id: 'case-short', label: 'Context' }] : []),
-        { id: 'case-screens', label: 'Website' },
+        { id: 'case-screens', label: screensLabel },
         { id: 'case-shipped', label: c.shippedLabel ?? 'Project scope' },
         ...(c.pairs.length ? [{ id: 'case-before-after', label: 'Before and after' }] : []),
       ]} />
@@ -74,7 +75,7 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
 
       {heroInHeader(c) ? null : <HeroLoop c={c} />}
 
-      <Gallery c={c} />
+      <Gallery c={c} title={screensLabel} />
 
       {c.measured?.length || c.credit ? (
         <div className={`container ${styles.story} ${styles.after}`}>

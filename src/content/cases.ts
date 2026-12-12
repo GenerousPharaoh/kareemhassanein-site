@@ -16,7 +16,7 @@ export type CaseStudy = {
   name: string;
   short: string;
   group: 'practices' | 'beyond';
-  kind: 'law' | 'clinic' | 'own-practice' | 'store' | 'brand' | 'event';
+  kind: 'law' | 'clinic' | 'own-practice' | 'store' | 'brand' | 'event' | 'app';
   kindLabel: string;
   /** Sector pages that show this case. */
   sectors: Array<'firms' | 'clinics' | 'stores'>;
@@ -305,6 +305,50 @@ export const CASES: CaseStudy[] = [
       still('kinetikare/page-map--phone', 'A condition page’s section map on a phone.'),
       still('kinetikare/menu--phone', 'The menu on a phone, with the conditions by body region.'),
       still('kinetikare/heel--phone', 'The plantar fasciitis page on a phone.'),
+    ],
+    pairs: [],
+  },
+  {
+    slug: 'folio',
+    name: 'Folio',
+    short: 'Folio',
+    group: 'beyond',
+    kind: 'app',
+    kindLabel: 'Private web app',
+    sectors: [],
+    services: ['App design', 'Development', 'Automation'],
+    domain: '',
+    status: 'All examples use fictional data',
+    palette: { ground: '#d8e9fa', ink: '#102e48', muted: '#3d5871', rule: 'rgba(16,46,72,0.18)', accent: '#005cb9' },
+    intro: 'Folio checks job postings each morning and shows how the requirements match the applicant’s experience.',
+    context: 'I built Folio so an applicant could check why a job made the shortlist. In this example, the resumé confirms that the applicant planned shifts at two warehouses. The posting also asks for experience with union schedules, a detail the resumé leaves out.',
+    shipped: [
+      'Daily checks of employers’ job boards',
+      'A ranked shortlist with the work history behind each match',
+      'Side-by-side comparisons of pay ranges and rankings',
+      'Resumé reviews and draft cover letters based on confirmed experience',
+      'Application tracking from the first draft to interviews and offers',
+    ],
+    mediaNotes: {
+      'folio/evidence--desktop.mp4': 'The original resumé entry opens beside the job requirements.',
+      'folio/comparison--desktop': 'The applicant can compare the same two jobs by pay or by how closely they match the resumé.',
+      'folio/profile--desktop': 'The applicant decides which details can go into a letter, which stay internal and which stay private.',
+      'folio/pay--phone.mp4': 'The best match ranks third by pay.',
+    },
+    plate: {
+      desktop: still('folio/home-hero--desktop', 'Folio’s morning shortlist beside a chart of posted pay ranges.'),
+      phone: still('folio/home-hero--phone', 'The top match on a phone in dark mode, with the reason it fits and a gap in the resumé.'),
+    },
+    hero: loop('folio/today--desktop', 'Beside the morning shortlist, the pay chart changes from salary order to best match.'),
+    loops: [
+      loop('folio/evidence--desktop', 'The warehouse scheduling entry expands beside the list of jobs to show how the applicant planned shifts.'),
+      loop('folio/pay--phone', 'The pay chart on a phone switches between salary and fit.'),
+    ],
+    stills: [
+      still('folio/comparison--desktop', 'Posted pay ranges for two planning jobs on the same scale.'),
+      still('folio/profile--desktop', 'The profile lists work experience with a separate privacy setting for each entry.'),
+      still('folio/role--phone', 'The operations planning job on a phone, with its pay range, deadline and requirements.'),
+      still('folio/applications--phone', 'Applications grouped by stage on a phone, with deadlines and links to draft letters.'),
     ],
     pairs: [],
   },

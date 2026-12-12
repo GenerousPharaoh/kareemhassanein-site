@@ -62,7 +62,7 @@ export default function WorkPage() {
             <h2 id="work-beyond" className={styles.groupTitle}>
               Personal projects
             </h2>
-            <p className={styles.groupLine} data-group-line>A travel journal and a wedding.</p>
+            <p className={styles.groupLine} data-group-line>A job search app, a travel journal and a wedding.</p>
           </div>
           <ul className={styles.projects}>
             {BEYOND_CASES.map((c) => (

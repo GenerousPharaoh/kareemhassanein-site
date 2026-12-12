@@ -1,12 +1,20 @@
 import type { ReactNode } from 'react';
 import styles from './Frames.module.css';
 
-/** A quiet browser window: a slim bar with the site's address, nothing else. */
+/** Private projects pass an empty domain to keep their address out of the page. */
 export function BrowserFrame({ domain, children, className }: { domain?: string; children: ReactNode; className?: string }) {
   return (
     <div className={`${styles.browser} ${className ?? ''}`} data-browser-frame>
       <div className={styles.bar} aria-hidden="true">
-        {domain ? <span className={styles.url}>{domain}</span> : null}
+        {domain ? <span className={styles.url}>{domain}</span> : (
+          <span className={styles.url}>
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <rect x="2.75" y="7" width="10.5" height="7.5" rx="2" />
+              <path d="M5 7V4.5a3 3 0 0 1 6 0V7" />
+            </svg>
+            Private
+          </span>
+        )}
       </div>
       <div className={styles.viewport}>{children}</div>
     </div>

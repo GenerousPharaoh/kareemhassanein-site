@@ -73,7 +73,7 @@ function PhoneFigure({ media, sizes, caption }: { media: Loop | Still; sizes: st
  * The work on screen, in the case's palette: desktop captures in rows that share a height,
  * then the phone captures in a row of phones (a swipeable strip on small screens).
  */
-export function Gallery({ c }: { c: CaseStudy }) {
+export function Gallery({ c, title }: { c: CaseStudy; title: string }) {
   // A still of the same strip the hero loop already plays (Endorphins' discipline index) would repeat it.
   const repeatsHero = (s: Still) => isStrip(s) && isStrip(c.hero) && Math.abs(ratio(s) - ratio(c.hero)) < 0.1;
   const shots: Shot[] = [
@@ -90,7 +90,7 @@ export function Gallery({ c }: { c: CaseStudy }) {
     <section className={styles.band} data-tone={toneOf(c.palette)} data-theme={toneOf(c.palette)} aria-labelledby="case-screens">
       <div className="container">
         <h2 id="case-screens" className={styles.title}>
-          Website
+          {title}
         </h2>
         {rows.length ? (
           <div className={styles.rows}>
