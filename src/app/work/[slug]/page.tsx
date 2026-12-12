@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { CaseHeader, heroInHeader } from '@/components/work/CaseHeader';
 import { Gallery, HeroLoop } from '@/components/work/CaseMedia';
+import { FolioStory, folioSections } from '@/components/work/FolioStory';
 import { CloseCall } from '@/components/work/CloseCall';
 import { NextCase } from '@/components/work/NextCase';
 import { Pairs } from '@/components/work/Pairs';
@@ -52,19 +53,20 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
   const previous = CASES[(index + CASES.length - 1) % CASES.length];
   const contextNote = c.note && !c.pairs.length ? c.note : undefined;
   const screensLabel = c.kind === 'app' ? 'Web app' : 'Website';
+  const isFolio = c.slug === 'folio';
   const hasContext = Boolean(c.context || contextNote);
 
   return (
     <article className={styles.page} style={paletteVars(c.palette)}>
       <CaseHeader c={c} />
       <CaseNavigator sections={[
-        ...(hasContext ? [{ id: 'case-short', label: 'Context' }] : []),
+        ...(isFolio ? folioSections : hasContext ? [{ id: 'case-short', label: 'Context' }] : []),
         { id: 'case-screens', label: screensLabel },
         { id: 'case-shipped', label: c.shippedLabel ?? 'Project scope' },
         ...(c.pairs.length ? [{ id: 'case-before-after', label: 'Before and after' }] : []),
       ]} />
 
-      {hasContext ? (
+      {isFolio ? <FolioStory /> : hasContext ? (
         <div className={`container ${styles.story} ${styles.first}`}>
           <StoryBlock id="case-short" label="Project context">
             {c.context ? <p className={styles.summary}>{c.context}</p> : null}

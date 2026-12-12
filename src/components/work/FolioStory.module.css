@@ -1,0 +1,361 @@
+.story {
+  --navy: var(--case-ink);
+  --blue: var(--case-accent-text);
+  --ice: var(--case-ground);
+  --coral: #ffad95;
+  --inset: clamp(18px, 2.35vw, 36px);
+}
+
+.chapter {
+  display: grid;
+  align-items: start;
+  gap: 32px;
+  padding-block: clamp(48px, 5.5vw, 86px);
+}
+
+.chapter + .chapter {
+  border-top: 1px solid var(--rule);
+}
+
+.copy {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  max-width: 61ch;
+}
+
+.copy h2 {
+  margin-bottom: 6px;
+  font: 530 clamp(2rem, 3.55vw, 3.75rem) / 1.06 var(--font-display);
+  letter-spacing: -.045em;
+}
+
+.copy p {
+  font-size: clamp(1.025rem, .9rem + .35vw, 1.225rem);
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.copy p:first-of-type {
+  color: var(--ink);
+}
+
+@media (min-width: 920px) {
+  .chapter {
+    grid-template-columns: minmax(0, .88fr) minmax(0, 1.18fr);
+    gap: clamp(48px, 7vw, 124px);
+  }
+}
+
+/* The three views share one folder and reserve the height of the longest example. */
+.folder {
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+  border: 0;
+  color: var(--navy);
+}
+
+.tabs {
+  display: flex;
+  gap: 3px;
+}
+
+.tabs label {
+  flex: 1;
+  max-width: 160px;
+  position: relative;
+  cursor: pointer;
+}
+
+.tabs span {
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  padding: 6px 3px;
+  border-radius: 13px 13px 0 0;
+  background: #233749;
+  color: #e3f0fd;
+  font-size: clamp(.8125rem, .775rem + .16vw, .9375rem);
+  font-weight: 550;
+  transition: background-color 160ms, color 160ms;
+}
+
+.tabs input:checked + span {
+  background: #f4f8fd;
+  color: var(--navy);
+}
+
+.tabs input:focus-visible + span {
+  outline: 2px solid currentColor;
+  outline-offset: -5px;
+}
+
+.sheet {
+  border-radius: 0 0 16px 16px;
+  overflow: clip;
+  background: #f4f8fd;
+}
+
+.role {
+  padding: 22px var(--inset) 18px;
+}
+
+.role span,
+.examples dt,
+.decision h4 {
+  font-size: .875rem;
+  font-weight: 580;
+  line-height: 1.4;
+}
+
+.role span {
+  color: var(--blue);
+}
+
+.role h3,
+.listHead h3 {
+  font-size: clamp(1.25rem, 1rem + .72vw, 1.75rem);
+  letter-spacing: -.035em;
+  line-height: 1.16;
+}
+
+.role h3 {
+  margin-top: 5px;
+}
+
+.examples {
+  display: grid;
+}
+
+.examples dl {
+  margin: 0;
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  visibility: hidden;
+}
+
+.folder:has([value="match"]:checked) .match,
+.folder:has([value="edit"]:checked) .edit,
+.folder:has([value="letter"]:checked) .letter {
+  visibility: visible;
+}
+
+.examples dl > div {
+  padding: 16px var(--inset);
+  border-top: 1px solid var(--case-rule);
+}
+
+.examples dt {
+  color: var(--case-muted);
+}
+
+.examples dd {
+  margin: 5px 0 0;
+  line-height: 1.48;
+}
+
+.examples mark {
+  color: var(--navy);
+  background: var(--ice);
+  white-space: nowrap;
+  box-shadow: 0 0 0 2px var(--ice);
+  border-radius: 2px;
+}
+
+.examples .response {
+  color: white;
+  background: var(--navy);
+  padding-block: 20px 23px;
+}
+
+.response dt {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 8px;
+  color: var(--coral);
+}
+
+@media (min-width: 560px) {
+  .sheet {
+    border-top-right-radius: 16px;
+  }
+}
+
+/* Ranking changes are illustrative and last only for this visit. */
+.demo {
+  --focus: var(--case-focus);
+  color: var(--navy);
+  background: #f4f8fd;
+  border-radius: 16px;
+  overflow: clip;
+}
+
+.listHead,
+.ranking li,
+.choices {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.listHead {
+  justify-content: space-between;
+  padding: 22px var(--inset) 18px;
+}
+
+.listHead span,
+.ranking li > div span {
+  display: block;
+  color: var(--case-muted);
+  font-size: .875rem;
+  line-height: 1.4;
+}
+
+.ranking {
+  list-style: none;
+  display: grid;
+  grid-auto-rows: 1fr;
+}
+
+.ranking li {
+  padding: 14px var(--inset);
+  border-top: 1px solid var(--case-rule);
+  --bar: #708ca4;
+}
+
+.ranking li[data-featured] {
+  background: #e1efff;
+  --bar: var(--blue);
+}
+
+.ranking li > div:first-child {
+  flex: 1;
+}
+
+.ranking strong {
+  font-weight: 590;
+}
+
+.track {
+  width: 30%;
+  background: #c9daeb;
+  border-radius: 3px;
+}
+
+.track div {
+  height: 7px;
+  border-radius: inherit;
+  background: var(--bar);
+}
+
+.score {
+  min-width: 2ch;
+  text-align: right;
+  font-size: 1.25rem;
+  font-weight: 580;
+  font-variant-numeric: tabular-nums;
+  color: var(--navy);
+}
+
+.decision {
+  background: var(--navy);
+  color: #fff;
+  padding: 20px var(--inset) 24px;
+}
+
+.prompt { display: grid; }
+.prompt > div { grid-area: 1 / 1; }
+.prompt [aria-hidden="true"] { visibility: hidden; }
+
+.decision h4 {
+  color: var(--coral);
+}
+
+.decision p {
+  margin-top: 6px;
+  line-height: 1.5;
+}
+
+.choices {
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.choices button {
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: 24px;
+  border: 1px solid #a0b7c9;
+  background: transparent;
+  font-size: .9375rem;
+  font-weight: 550;
+  line-height: 1.2;
+  cursor: pointer;
+  --focus: #fff;
+}
+
+.choices button:first-child {
+  background: var(--ice);
+  border-color: transparent;
+  color: var(--navy);
+}
+
+@media (max-width: 539px) {
+  .listHead span {
+    font-size: .8125rem;
+    text-align: right;
+  }
+  .ranking li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px 12px;
+  }
+  .track {
+    width: 100%;
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .track div { height: 5px; }
+  .choices { gap: 7px; }
+  .choices button { padding-inline: 11px; font-size: .875rem; }
+}
+
+@media (max-width: 379px) {
+  .story { --inset: 15px; }
+  .listHead, .role { padding-block: 16px; }
+  .examples dl > div, .ranking li { padding-block: 11px; }
+  .examples dd, .decision p { font-size: .9375rem; }
+  .decision { padding-block: 16px; }
+  .choices { margin-top: 12px; }
+}
+
+@media (hover: hover) {
+  :where(html:not([data-scrolling])) .tabs label:hover input:not(:checked) + span {
+    background: #334f69;
+  }
+  :where(html:not([data-scrolling])) .choices button:hover {
+    background: #2a4c69;
+  }
+  :where(html:not([data-scrolling])) .choices button:first-child:hover {
+    background: white;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .track div { transition: width 440ms var(--ease-out); }
+  .ranking[data-stage="review"] > :first-child,
+  .ranking[data-stage="retired"] > :first-child {
+    animation: rise 420ms var(--ease-out);
+  }
+  .ranking[data-stage="review"] > :nth-child(2),
+  .ranking[data-stage="retired"] > :nth-child(2) {
+    animation: fall 420ms var(--ease-out);
+  }
+}
+
+@keyframes rise { from { transform: translateY(100%); } }
+@keyframes fall { from { transform: translateY(-100%); } }
