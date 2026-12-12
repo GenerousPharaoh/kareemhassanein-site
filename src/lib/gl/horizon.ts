@@ -38,8 +38,8 @@ const PITCH = 1.9; // depth from one row to the next
 const NEAR = -1.6; // rows wrap to the far end once they are this far behind the camera
 const SPAN = ROWS * PITCH;
 const TILE_H = 1;
-const TILT = (48 * Math.PI) / 180; // screens lean back from the floor (and hang from the ceiling) at this angle
-const GAP = 0.3;
+const TILT = (57 * Math.PI) / 180; // screens lean back from the floor (and hang from the ceiling) at this angle
+const GAP = 0.24;
 const ROW_W = 54; // each row repeats its screens across this width, wider than the view at the far fog
 const FOV_Y = 74;
 
@@ -145,7 +145,7 @@ void main() {
   // Until it switches on, the whole screen, frame included, is dark glass
   vec3 col = mix(mix(unlit, ground * 0.9, uLoaded * k), screen, ia);
   // The light comes from below: the ceiling rows sit a little darker than the floor
-  col *= vPlane > 0.0 ? 1.0 : 0.8;
+  col *= vPlane > 0.0 ? 1.0 : 0.92;
 
   // Distance fades in gradually, then completes before the rows wrap at the far end
   float fog = max(1.0 - exp(-max(vDepth - uFog.x, 0.0) * 0.21), smoothstep(uFog.y, uFog.y + 3.5, vDepth));
@@ -176,7 +176,8 @@ export class HorizonGL {
   private disposed = false;
   private stage: [number, number, number];
   private buffers: WebGLBuffer[] = [];
-  private pending: (() => void)[] = [];
+  private pending: { group: Group; bmp: ImageBitmap }[] = [];
+  private requests = new AbortController();
   /** Called when an image arrives, so a paused scene can draw again */
   onLoad: (() => void) | null = null;
 
@@ -274,13 +275,13 @@ export class HorizonGL {
       const group: Group = { tex, vao, count: per[i].length / 8, aspect: t.device === 'phone' ? 0.46 : t.ratio, loadedAt: -1 };
       this.groups.push(group);
 
-      void fetch(t.src)
+      void fetch(t.src, { signal: this.requests.signal })
         .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))))
         .then((b) => createImageBitmap(b))
         .then((bmp) => {
           if (this.disposed) return bmp.close();
           // Uploads wait for the next frame, a couple at a time, so a burst of arrivals cannot stall one
-          this.pending.push(() => this.upload(group, bmp));
+          this.pending.push({ group, bmp });
           this.onLoad?.();
         })
         .catch(() => {});
@@ -317,8 +318,8 @@ export class HorizonGL {
     this.horizonY = horizonPx / this.height;
     // Tall screens stand the planes farther apart, so the nearest rows are not oversized
     const aspect = this.width / this.height;
-    this.planeH = aspect < 0.8 ? 3.1 : 2.2;
-    this.fog = aspect < 0.8 ? [2.4, 13] : [1.9, 12.5];
+    this.planeH = aspect < 0.8 ? 2.85 : 2.05;
+    this.fog = aspect < 0.8 ? [3.25, 12] : [2.65, 12];
     // Assigning a canvas its size clears it, even to the size it already has: only when it changes
     const w = Math.round(this.width * this.dpr);
     const h = Math.round(this.height * this.dpr);
@@ -332,7 +333,10 @@ export class HorizonGL {
   /** True while any image is still waiting or fading in, so a still scene keeps drawing. */
   render(v: HorizonView, now = performance.now()) {
     const gl = this.gl;
-    for (let k = 0; k < 2 && this.pending.length; k++) this.pending.shift()!();
+    for (let k = 0; k < 2 && this.pending.length; k++) {
+      const { group, bmp } = this.pending.shift()!;
+      this.upload(group, bmp);
+    }
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.useProgram(this.program);
 
@@ -394,6 +398,9 @@ export class HorizonGL {
 
   dispose() {
     this.disposed = true;
+    this.requests.abort();
+    for (const { bmp } of this.pending) bmp.close();
+    this.pending = [];
     const gl = this.gl;
     for (const g of this.groups) {
       gl.deleteTexture(g.tex);

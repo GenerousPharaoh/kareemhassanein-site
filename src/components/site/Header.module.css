@@ -15,6 +15,10 @@
     transform 0.6s var(--ease-out);
 }
 
+.header[data-home]:not([data-scrolled]):not([data-open]) {
+  --hdr-muted: rgb(238 237 232 / .82);
+}
+
 /* Route snapshots already animate the page. Do not tween the header's theme at the same time. */
 :global(html[data-route-changing]) .header,
 :global(html[data-route-changing]) .header *,

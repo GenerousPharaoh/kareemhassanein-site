@@ -262,6 +262,14 @@
 .bandText {
   font: 500 var(--t-mega) / 1 var(--font-display);
   letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.bandText span { white-space: nowrap; }
+
+@media (max-width: 440px) {
+  .bandRow { gap: 14px; }
+  .bandText { font-size: clamp(1.875rem, (100vw - 104px) / 6.55, var(--t-mega)); }
 }
 
 .bandArrow {

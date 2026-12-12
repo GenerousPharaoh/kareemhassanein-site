@@ -96,7 +96,7 @@ export function Close() {
             <span className={s.rule} data-rule aria-hidden="true" />
             <span className={s.bandMask}>
               <span className={s.bandRow} data-big>
-                <span className={s.bandText}>Book a 20-minute call</span>
+                <span className={s.bandText}>Book a <span>20-minute</span> call</span>
                 <span className={s.bandArrow} aria-hidden="true">
                   <Arrow />
                 </span>

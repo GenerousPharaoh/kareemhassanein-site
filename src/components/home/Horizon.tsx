@@ -69,8 +69,10 @@ export function Horizon({ tiles, name, line, bookingHref }: Props) {
       if (HorizonGL.supported(canvas)) {
         // Displays at 150% and above get the larger screen images, so the nearest rows stay sharp
         const big = window.innerWidth * (window.devicePixelRatio || 1) > 1700;
+        const pageWidth = mobile ? 320 : big ? 960 : 640;
+        const phoneWidth = mobile ? 160 : big ? 320 : 240;
         const list: HorizonTile[] = tiles.map((t) => ({
-          src: `${t.base}-${t.device === 'phone' ? 320 : big ? 960 : 640}.webp`,
+          src: `${t.base}-${t.device === 'phone' ? phoneWidth : pageWidth}.webp`,
           ratio: t.ratio,
           ground: t.ground,
           device: t.device,

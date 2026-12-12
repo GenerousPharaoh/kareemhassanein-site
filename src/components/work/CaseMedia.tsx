@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { CaseStudy } from '@/content/cases';
 import { BrowserFrame, PhoneFrame, ScreenFrame } from '@/components/media/Frames';
+import { DevicePicker } from '@/components/media/DevicePicker';
 import { LoopVideo } from '@/components/media/LoopVideo';
 import { Picture } from '@/components/media/Picture';
 import type { Loop, Still } from '@/lib/media';
@@ -9,12 +10,12 @@ import { toneOf } from './palette';
 import styles from './CaseMedia.module.css';
 import { GalleryViewer } from './GalleryViewer';
 import { PhoneGallery } from './PhoneGallery';
+import { projectScreens, screenNote, zoomItem } from './projectScreens';
 
 const shape = (r: number) => ({ ['--r' as string]: r }) as CSSProperties;
-const fullSrc = (media: Still) => `${media.src}-${media.widths[media.widths.length - 1]}.webp`;
 
 function ZoomCapture({ media, children }: { media: Still; children: ReactNode }) {
-  return <a href={fullSrc(media)} target="_blank" rel="noopener" className={styles.zoom} data-zoom={media.src} aria-label={`Enlarge image: ${media.alt}`}>
+  return <a href={zoomItem(media).src} target="_blank" rel="noopener" className={styles.zoom} data-zoom={media.src} aria-label={`Enlarge image: ${media.alt}`}>
     {children}<span className={styles.zoomMark} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg></span>
   </a>;
 }
@@ -24,7 +25,7 @@ function ZoomCapture({ media, children }: { media: Still; children: ReactNode })
 /** The case's best moment, large, near the top of the story. */
 export function HeroLoop({ c }: { c: CaseStudy }) {
   const loop = c.hero;
-  const caption = c.mediaNotes?.[loop.src.replace('/work-media/', '')];
+  const caption = screenNote(c, loop);
   return (
     <div className={`container ${styles.heroWrap}`}>
       <figure className={styles.hero} style={shape(ratio(loop))}>
@@ -61,61 +62,94 @@ function PhoneFigure({ media, sizes, caption }: { media: Loop | Still; sizes: st
   return (
     <li className={styles.phoneItem}>
       <figure className={styles.phoneFigure}>
-        <PhoneFrame className={styles.phoneFrame}>
-          {isLoop ? <LoopVideo loop={media} /> : <ZoomCapture media={media}><Picture media={media} sizes={sizes} /></ZoomCapture>}
-        </PhoneFrame>
+        {isLoop ? (
+          <PhoneFrame className={styles.phoneFrame}><LoopVideo loop={media} /></PhoneFrame>
+        ) : (
+          <ZoomCapture media={media}>
+            <PhoneFrame className={styles.phoneFrame}><Picture media={media} sizes={sizes} /></PhoneFrame>
+          </ZoomCapture>
+        )}
         {caption ? <figcaption className={styles.caption}>{caption}</figcaption> : null}
       </figure>
     </li>
   );
 }
 
-/**
- * The work on screen, in the case's palette: desktop captures in rows that share a height,
- * then the phone captures in a row of phones (a swipeable strip on small screens).
- */
+/** Two sizes of the same feature. Narrow screens can switch between them without leaving the page. */
+function Feature({ c, title, feature }: { c: CaseStudy; title: string; feature: ReturnType<typeof projectScreens> }) {
+  const { desktop, phone } = feature;
+  const note = screenNote(c, desktop) ?? screenNote(c, phone);
+  return (
+    <div className={styles.feature} style={shape(ratio(desktop))}>
+      <div className={styles.focusCopy}>
+        <h2 id="screens-heading" className={styles.title}>{title}</h2>
+        <h3>{feature.title}</h3>
+        {note && <p>{note}</p>}
+        <DevicePicker name="case-device" />
+      </div>
+      <div className={styles.focusScreens}>
+        <ScreenFrame className={styles.focusDesktop}>
+          <ZoomCapture media={desktop}><Picture media={desktop} sizes="(min-width: 1100px) min(55vw, 880px), (min-width: 700px) 72vw, calc(100vw - 40px)" /></ZoomCapture>
+        </ScreenFrame>
+        <div className={styles.focusPhone}>
+          <ZoomCapture media={phone}>
+            <PhoneFrame className={styles.phoneFrame}>
+              <Picture media={phone} sizes="(max-width: 699px) 260px, min(21vw, 268px)" />
+            </PhoneFrame>
+          </ZoomCapture>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function Gallery({ c, title }: { c: CaseStudy; title: string }) {
+  const feature = projectScreens(c);
+  const rest = c.stills.filter((screen) => screen !== feature.desktop && screen !== feature.phone);
   // A still of the same strip the hero loop already plays (Endorphins' discipline index) would repeat it.
   const repeatsHero = (s: Still) => isStrip(s) && isStrip(c.hero) && Math.abs(ratio(s) - ratio(c.hero)) < 0.1;
   const shots: Shot[] = [
     ...c.loops.filter((l) => l.device === 'desktop').map((media) => ({ kind: 'loop' as const, media })),
-    ...c.stills.filter((s) => s.device === 'desktop' && !repeatsHero(s)).map((media) => ({ kind: 'still' as const, media })),
+    ...rest.filter((s) => s.device === 'desktop' && !repeatsHero(s)).map((media) => ({ kind: 'still' as const, media })),
   ];
-  const phones: Array<Loop | Still> = [...c.loops.filter((l) => l.device === 'phone'), ...c.stills.filter((s) => s.device === 'phone')];
+  const phones: Array<Loop | Still> = [...c.loops.filter((l) => l.device === 'phone'), ...rest.filter((s) => s.device === 'phone')];
   const rows = shotRows(shots);
-  const captionFor = (media: Loop | Still) => c.mediaNotes?.[media.src.replace('/work-media/', '')];
-  if (!rows.length && !phones.length) return null;
+  const captionFor = (media: Loop | Still) => screenNote(c, media);
+  const items = [
+    zoomItem(feature.desktop, captionFor(feature.desktop) ?? feature.title),
+    zoomItem(feature.phone, captionFor(feature.phone) ?? feature.title),
+    ...rows.flat().flatMap((shot) => shot.kind === 'still' ? [zoomItem(shot.media, captionFor(shot.media))] : []),
+    ...phones.flatMap((media) => 'poster' in media ? [] : [zoomItem(media, captionFor(media))]),
+  ];
 
   return (
-    <GalleryViewer items={shots.filter((shot) => shot.kind === 'still').map((shot) => shot.media as Still).concat(phones.filter((media): media is Still => !('poster' in media))).map((media) => ({ key: media.src, src: fullSrc(media), thumbnail: `${media.src}-${media.widths[0]}.avif`, alt: media.alt, caption: captionFor(media), width: media.w, height: media.h }))}>
-    <section className={styles.band} data-tone={toneOf(c.palette)} data-theme={toneOf(c.palette)} aria-labelledby="case-screens">
-      <div className="container">
-        <h2 id="case-screens" className={styles.title}>
-          {title}
-        </h2>
-        {rows.length ? (
-          <div className={styles.rows}>
-            {rows.map((row) => {
-              const total = row.reduce((sum, s) => sum + ratio(s.media), 0);
-              return (
-                <div key={row.map((s) => s.media.src).join()} className={styles.row} data-solo={row.length === 1 || undefined}>
-                  {row.map((s) => (
-                    <ShotFigure key={s.media.src} shot={s} share={ratio(s.media) / total} solo={row.length === 1} caption={captionFor(s.media)} />
-                  ))}
-                </div>
-              );
-            })}
-          </div>
-        ) : null}
-        {phones.length ? (
-          <PhoneGallery>
-            {phones.map((m) => (
-              <PhoneFigure key={m.src} media={m} sizes={phoneRowSizes(phones.length)} caption={captionFor(m)} />
-            ))}
-          </PhoneGallery>
-        ) : null}
-      </div>
-    </section>
+    <GalleryViewer items={items}>
+      <section className={styles.band} data-tone={toneOf(c.palette)} data-theme={toneOf(c.palette)} aria-labelledby="screens-heading" id="case-screens">
+        <div className="container">
+          <Feature c={c} title={title} feature={feature} />
+          {rows.length ? (
+            <div className={styles.rows}>
+              {rows.map((row) => {
+                const total = row.reduce((sum, s) => sum + ratio(s.media), 0);
+                return (
+                  <div key={row.map((s) => s.media.src).join()} className={styles.row} data-solo={row.length === 1 || undefined}>
+                    {row.map((s) => (
+                      <ShotFigure key={s.media.src} shot={s} share={ratio(s.media) / total} solo={row.length === 1} caption={captionFor(s.media)} />
+                    ))}
+                  </div>
+                );
+              })}
+            </div>
+          ) : null}
+          {phones.length ? (
+            <PhoneGallery>
+              {phones.map((m) => (
+                <PhoneFigure key={m.src} media={m} sizes={phoneRowSizes(phones.length)} caption={captionFor(m)} />
+              ))}
+            </PhoneGallery>
+          ) : null}
+        </div>
+      </section>
     </GalleryViewer>
   );
 }

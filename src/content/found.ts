@@ -3,17 +3,8 @@
 // stays the one source. The work page filters by these, and the first look points to them.
 import { caseBySlug } from './cases';
 
-export type PlaceId = 'ads' | 'booking' | 'tracking' | 'site' | 'search';
-
-export type Place = { id: PlaceId; label: string; status: string };
-
-export const PLACES: Place[] = [
-  { id: 'ads', label: 'In the ad account', status: 'Showing cases where the problem was in the ad account.' },
-  { id: 'booking', label: 'In the booking system', status: 'Showing cases where the problem was in the booking system.' },
-  { id: 'tracking', label: 'In the tracking', status: 'Showing cases where the problem was in the tracking.' },
-  { id: 'site', label: 'On the site itself', status: 'Showing cases where the problem was on the site itself.' },
-  { id: 'search', label: 'In search', status: 'Showing cases where the problem was in search.' },
-];
+import { PLACES, type PlaceId } from './workFilters';
+export { PLACES, type PlaceId } from './workFilters';
 
 const WHERE: Record<PlaceId, Array<[slug: string, startsWith: string]>> = {
   ads: [

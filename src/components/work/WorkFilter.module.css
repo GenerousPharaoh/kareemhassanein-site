@@ -68,11 +68,37 @@
   }
 }
 
-@media (min-width: 880px) {
-  .toggle {
-    margin-inline-start: auto;
-  }
+.groups {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
 }
+@media (max-width: 879px) {
+  .groups { margin-left: 0; }
+  .options { gap: 4px 2px; }
+}
+@media (max-width: 560px) {
+  .groups { width: 100%; }
+  .options { justify-content: center; }
+  .options .chip { padding-inline: clamp(10px, 3.9vw, 21px); }
+  .toggle { flex: 1; justify-content: space-between; padding-inline: 14px; }
+  .findings:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .findings .chip { font-size: .8125rem; padding-block: 7px; line-height: 1.25; }
+}
+
+/* Each project carries its concrete examples. Suppress empty sections as well as empty cards. */
+.results[data-filter="websites"] :is([data-sectors], [data-group]):not(:has([data-area="websites"])),
+.results[data-filter="interactive-tools"] :is([data-sectors], [data-group]):not(:has([data-area="interactive-tools"])),
+.results[data-filter="search-and-ads"] :is([data-sectors], [data-group]):not(:has([data-area="search-and-ads"])),
+.results[data-filter="enquiries-and-booking"] :is([data-sectors], [data-group]):not(:has([data-area="enquiries-and-booking"])),
+.results[data-layout="service"] [data-group-line] { display: none; }
+.results[data-filter="websites"] [data-area="websites"],
+.results[data-filter="interactive-tools"] [data-area="interactive-tools"],
+.results[data-filter="search-and-ads"] [data-area="search-and-ads"],
+.results[data-filter="enquiries-and-booking"] [data-area="enquiries-and-booking"] { display: block; }
 
 /* Filtering: cards carry data-sectors, sections carry data-group */
 

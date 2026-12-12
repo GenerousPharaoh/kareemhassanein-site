@@ -4,10 +4,9 @@ import s from '@/components/home/Home.module.css';
 import { Horizon, type SceneTile } from '@/components/home/Horizon';
 import { Statement } from '@/components/home/Statement';
 import { WorkMosaic, type MosaicItem } from '@/components/home/WorkMosaic';
-import { pickLoop, pickStill, requireCase } from '@/components/sales/pick';
-import { CASES } from '@/content/cases';
+import { pickLoop, requireCase } from '@/components/sales/pick';
+import { projectScreens, screenNote, zoomItem } from '@/components/work/projectScreens';
 import { SITE } from '@/content/site';
-import { still, type Still } from '@/lib/media';
 import { pageMeta } from '@/lib/meta';
 
 export const metadata = pageMeta({
@@ -25,46 +24,45 @@ const SELECTED = [
 
 function featuredProject(slug: string): MosaicItem {
   const c = requireCase(slug);
-  const phone = slug === 'techniques-combat' ? pickStill(c, 'product--phone')
-    : slug === 'endorphins' ? pickLoop(c, 'home-scroll--phone')
+  const detail = projectScreens(c);
+  const phone = slug === 'endorphins' ? pickLoop(c, 'home-scroll--phone')
     : slug === 'travel-journal' ? pickLoop(c, 'travels-scroll--phone')
-    : c.plate.phone;
+    : slug === 'techniques-combat' ? detail.phone : c.plate.phone;
   return {
     slug, name: c.name, short: c.short, intro: c.intro, kind: c.kindLabel,
-    palette: c.palette, domain: c.domain, phone,
+    palette: c.palette, phone,
     desktop: slug === 'endorphins' ? c.plate.desktop : c.hero,
+    detail: detail.title,
+    screens: [detail.desktop, detail.phone, c.plate.desktop, c.plate.phone].map((screen, i) =>
+      zoomItem(screen, screenNote(c, screen) ?? (i < 2 ? detail.title : c.intro))),
     thumbnail: c.plate.desktop.src.replace('/work-media/', '/work-media/wall/') + '-320.webp',
   };
 }
 
-// Before and after: the first pair of each redesign, in this order.
+// Compare each rebuilt home page at both sizes when a phone capture exists.
 const COMPARED = ['endorphins', 'tax-relief-counsel', 'techniques-combat', 'physiomax'];
 
 export default function Home() {
-  // The scene: every screen of the work, desktop and phone, on its client's colour. Each client's
-  // screens are spaced out with its phone screens, then the clients are dealt in turn, so neighbours
-  // in a row always come from different clients.
-  const pools = CASES.map((c, ci) => {
-    const tile = (st: Still): SceneTile => ({
-      base: st.src.replace('/work-media/', '/work-media/wall/'), device: st.device, ratio: st.w / st.h, ground: c.palette.ground,
-    });
-    const screens = [c.plate.desktop, c.plate.phone, ...c.stills].filter((st, i, all) => all.findIndex((o) => o.src === st.src) === i);
-    const wide = screens.filter((st) => st.device === 'desktop' && st.w / st.h >= 1.35 && st.w / st.h <= 2).map(tile);
-    const tall = screens.filter((st) => st.device === 'phone').map(tile);
-    const pool: SceneTile[] = [];
-    for (let k = 0; wide.length || tall.length; k++) pool.push(((tall.length && (k + ci) % 3 === 2) || !wide.length ? tall : wide).shift()!);
-    return pool;
-  });
-  const scene: SceneTile[] = [];
-  for (let i = 0; pools.some((p) => p[i]); i++) pools.forEach((p) => p[i] && scene.push(p[i]));
-
+  // Deal one image from each project before returning to the same client.
+  // Use the covers and one real task instead of uploading the entire gallery.
   const selected = SELECTED.map(featuredProject);
+  const rows = SELECTED.map((slug, i) => {
+    const c = requireCase(slug);
+    const detail = projectScreens(c);
+    const wide = [c.plate.desktop, detail.desktop].filter((st) => st.w / st.h >= 1.35);
+    const tall = i % 2 ? c.plate.phone : detail.phone;
+    return [wide[0], tall, wide[1]].map((st): SceneTile | null => st ? {
+      base: st.src.replace('/work-media/', '/work-media/wall/'), device: st.device,
+      ratio: st.w / st.h, ground: c.palette.ground,
+    } : null);
+  });
+  const scene = [0, 1, 2].flatMap((n) => rows.map((row, i) => row[(i + n) % 3])).filter((t) => t !== null);
 
   const compared: ComparePair[] = COMPARED.map((slug) => {
     const c = requireCase(slug);
     const pair = c.pairs[0];
     if (!pair) throw new Error(`${slug} has no before-and-after pair`);
-    return { id: c.slug, name: c.short, label: pair.label, before: pair.before, after: pair.after };
+    return { id: c.slug, name: c.short, desktop: pair, phone: c.pairs.find((p) => p.after.device === 'phone') };
   });
 
   return (
@@ -73,19 +71,7 @@ export default function Home() {
         <Horizon tiles={scene} name={SITE.name} line={SITE.heroLine} bookingHref={SITE.bookingHref} />
         <WorkMosaic items={selected} />
       </div>
-      <Statement
-        pieces={[
-          'I build and run ',
-          { text: 'websites', still: still('tax-relief-counsel/chip-headline', ''), label: 'The Tax Relief Counsel headline' },
-          ' ',
-          { text: 'Google profiles', still: still('endorphins/chip-map', ''), label: 'Endorphins on Google Maps' },
-          ' booking or ',
-          { text: 'intake', still: still('endorphins/chip-book', ''), label: 'The Endorphins Book Appointment button' },
-          ' ads and tracking for businesses and personal projects.',
-        ]}
-        body="I’m Kareem Hassanein. I’ve worked in healthcare for 13 years, across different roles."
-        links={[{ href: '/services', label: 'Services' }, { href: '/about', label: 'More about me' }]}
-      />
+      <Statement />
       <Compare pairs={compared} title="Before and after" />
       <Offer />
       <Close />

@@ -88,8 +88,9 @@ export function GalleryViewer({ items, children }: { items: ZoomItem[]; children
     if (!el) return;
     const root = document.documentElement;
     const before = { overflow: root.style.overflow, gutter: root.style.scrollbarGutter };
+    // Reserve space only when the page actually has a non-overlay scrollbar.
+    if (window.innerWidth > root.clientWidth) root.style.scrollbarGutter = 'stable';
     root.style.overflow = 'hidden';
-    root.style.scrollbarGutter = 'stable';
     const lenis = getLenis();
     const resumeScroll = !!lenis && !lenis.isStopped;
     lenis?.stop();

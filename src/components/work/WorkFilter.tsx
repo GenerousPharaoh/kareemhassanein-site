@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useSyncExternalStore, type ReactNode } from 'react';
-import { PLACES, type PlaceId } from '@/content/found';
+import { PLACES, SERVICE_AREAS, type PlaceId, type ServiceId } from '@/content/workFilters';
+import { ServiceContext } from './CasePreview';
 import styles from './WorkFilter.module.css';
 
 const SECTORS = [
@@ -12,10 +13,14 @@ const SECTORS = [
   { id: 'beyond', label: 'Personal projects', status: 'Showing personal projects.' },
 ] as const;
 
-type FilterId = (typeof SECTORS)[number]['id'] | PlaceId;
+type FilterId = (typeof SECTORS)[number]['id'] | PlaceId | ServiceId;
 const FILTER_KEY = '__khWorkFilter';
 const FILTER_EVENT = 'work-filter-change';
-const FILTERS = [...SECTORS, ...PLACES];
+const FILTERS = [...SECTORS, ...PLACES, ...SERVICE_AREAS];
+const groups = [
+  { id: 'services', label: 'Services', choices: SERVICE_AREAS },
+  { id: 'findings', label: 'What I found', choices: PLACES },
+] as const;
 const initialFilter = (): FilterId => 'all';
 
 function savedFilter(): FilterId {
@@ -36,11 +41,12 @@ function subscribeFilter(changed: () => void) {
 /** Filter the server-rendered projects and keep the choice in the address and browser history. */
 export function WorkFilter({ children }: { children: ReactNode }) {
   const filter = useSyncExternalStore(subscribeFilter, savedFilter, initialFilter);
-  const [findingsOpen, setFindingsOpen] = useState<boolean>();
+  const [open, setOpen] = useState<string | null>();
   const [status, setStatus] = useState('');
-  const findingSelected = PLACES.some((place) => place.id === filter);
-  const expanded = findingsOpen ?? findingSelected;
-  const layout = findingSelected ? 'findings' : filter === 'firms' || filter === 'stores' ? 'detail' : 'grid';
+  const active = groups.find((group) => group.choices.some(({ id }) => id === filter))?.id;
+  const expanded = open === undefined ? active : open;
+  const layout = active === 'findings' ? 'findings' : active === 'services' ? 'service'
+    : filter === 'firms' || filter === 'stores' ? 'detail' : 'grid';
 
   const choose = (id: FilterId) => {
     if (id === filter) return;
@@ -49,7 +55,9 @@ export function WorkFilter({ children }: { children: ReactNode }) {
     else url.searchParams.set('filter', id);
     window.history.replaceState({ ...window.history.state, [FILTER_KEY]: id }, '', url);
     window.dispatchEvent(new Event(FILTER_EVENT));
-    setStatus(FILTERS.find((item) => item.id === id)?.status ?? '');
+    if (SECTORS.some((sector) => sector.id === id)) setOpen(undefined);
+    const item = FILTERS.find((entry) => entry.id === id);
+    if (item) setStatus('status' in item ? item.status : item.label);
   };
 
   const chip = ({ id, label }: { id: FilterId; label: string }) => (
@@ -63,26 +71,32 @@ export function WorkFilter({ children }: { children: ReactNode }) {
       <div className={`container ${styles.bar}`} data-work-filter>
         <div className={styles.options} role="group" aria-label="Filter case studies">
           {SECTORS.map(chip)}
-          <button
-            type="button"
-            className={styles.toggle}
-            aria-expanded={expanded}
-            aria-controls="work-findings"
-            data-selected={findingSelected || undefined}
-            onClick={() => setFindingsOpen(!expanded)}
-          >
-            What I found
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
+          <div className={styles.groups}>
+            {groups.map((group) => (
+              <button key={group.id} type="button" className={styles.toggle}
+                aria-expanded={expanded === group.id}
+                aria-controls={`work-${group.id}`}
+                data-selected={active === group.id || undefined}
+                onClick={() => setOpen(expanded === group.id ? null : group.id)}>
+                {group.label}
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+            ))}
+          </div>
         </div>
-        <div id="work-findings" className={styles.findings} role="group" aria-label="What I found" hidden={!expanded}>
-          {PLACES.map(chip)}
-        </div>
+        {groups.map((group) => (
+          <div key={group.id} id={`work-${group.id}`} role="group" aria-label={group.label}
+            className={styles.findings} hidden={expanded !== group.id}>
+            {group.choices.map(chip)}
+          </div>
+        ))}
         <p className="sr-only" role="status">{status}</p>
       </div>
-      <div className={styles.results} data-filter={filter} data-layout={layout}>{children}</div>
+      <div className={styles.results} data-filter={filter} data-layout={layout}>
+        <ServiceContext value={active === 'services' ? filter : null}>{children}</ServiceContext>
+      </div>
     </>
   );
 }

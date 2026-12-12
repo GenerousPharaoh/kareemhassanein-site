@@ -80,7 +80,7 @@
   }
 
   .toc {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, .72fr);
+    grid-template-columns: 1.25fr 1fr 1.17fr 1.4fr .93fr;
   }
 
   .toc a:nth-child(n) {
@@ -93,7 +93,20 @@
   }
 }
 
-/* Three kinds of work, each on the colours of the featured project. */
+@media (max-width: 899px) {
+  .toc a:last-child { grid-column: 1 / -1; }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-self: end;
+  gap: 0 22px;
+  align-items: center;
+}
+.actions a + a { color: var(--case-muted); font-size: .9375rem; }
+
+/* Each service uses the colours of its featured project. */
 .services {
   display: grid;
   gap: clamp(14px, 1.6vw, 24px);
@@ -205,9 +218,9 @@
     padding-bottom: clamp(24px, 3.2vw, 48px);
   }
 
-  .link {
-    align-self: end;
-  }
+  .service:nth-child(even) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .service:nth-child(even) .exhibit { grid-area: 1 / 1; }
+  .service:nth-child(even) .copy { grid-column: 2; }
 
   .exhibit {
     align-self: end;

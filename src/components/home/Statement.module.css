@@ -1,4 +1,3 @@
-/* A light sheet that rises over the work list */
 .statement {
   position: relative;
   z-index: 3;
@@ -9,107 +8,119 @@
 
 .grid {
   display: grid;
-  gap: clamp(24px, 4vw, 72px);
-  padding-top: clamp(40px, 4.5vw, 64px);
-  /* Room for the next sheet, which rises over this one's foot */
-  padding-bottom: calc(clamp(40px, 4.5vw, 64px) + var(--sheet-r));
+  gap: clamp(28px, 4.4vw, 80px);
+  padding-top: clamp(36px, 4.5vw, 76px);
+  padding-bottom: calc(clamp(36px, 4.5vw, 76px) + var(--sheet-r));
 }
-
+.copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(24px, 3.6vw, 64px);
+}
 .text {
-  font: 500 clamp(1.75rem, 1.18rem + 2.2vw, 3.4rem) / 1.14 var(--font-display);
-  letter-spacing: -0.035em;
-  max-width: 25ch;
+  font: 510 clamp(1.75rem, 1rem + 2.2vw, 3.5rem)/1.08 var(--font-display);
+  letter-spacing: -.042em;
+  max-width: 26ch;
   text-wrap: pretty;
 }
-
-.inline {
-  white-space: nowrap;
-}
-
-/* A small picture of the work, set into the line like a word: the same height and corners for
-   all three, centred on the capitals, its width following the picture */
-.chip {
-  display: inline-block;
-  vertical-align: middle;
-  height: 0.8em;
-  width: calc(0.8em * var(--ratio, 2));
-  margin-inline: 0.18em 0.06em;
-  border-radius: 0.16em;
-  overflow: hidden;
-  transform: translateY(-0.07em);
-  box-shadow: 0 0 0 1px rgba(12, 12, 11, 0.1), 0 0.14em 0.42em -0.2em rgba(12, 12, 11, 0.4);
-}
-
-.chipImg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-}
-
-.chipImg picture,
-.chipImg img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.body {
-  max-width: 44ch;
-  font-size: 1rem;
-  line-height: 1.55;
-  color: var(--muted);
-}
-
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 16px;
-}
-
-.more {
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  font-weight: 500;
-  text-decoration: none;
-  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 8px) / 100% 1px no-repeat;
-  transition: background-size 0.6s var(--ease-out);
-}
-
-.more svg {
-  width: 18px;
-  height: 18px;
-}
-
-@media (hover: hover) {
-  :where(html:not([data-scrolling])) .more:hover {
-    background-size: 0% 1px;
-    background-position: 100% calc(100% - 8px);
-  }
-}
-
 .caption {
   display: grid;
-  gap: 8px;
-  align-self: end;
+  gap: 9px;
   padding-top: 16px;
   border-top: 1px solid var(--rule);
 }
+.caption p {
+  max-width: 49ch;
+  font-size: clamp(1rem, 1.3vw, 1.1875rem);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.links, .links a {
+  display: flex;
+  align-items: center;
+}
+.links {
+  flex-wrap: wrap;
+  gap: 0 22px;
+}
+.links a {
+  gap: 9px;
+  min-height: 44px;
+  font-weight: 510;
+  text-decoration-color: var(--rule);
+  text-underline-offset: .32em;
+}
+.links svg { width: 18px; }
 
-@media (min-width: 960px) {
-  .grid {
-    grid-template-columns: minmax(0, 2.35fr) minmax(230px, 1fr);
-  }
-
-  .text {
-    max-width: 29ch;
-  }
-
-  .caption {
-    max-width: 32ch;
-  }
+/* A close view of three very different interfaces. Keep the chart at the
+   original phone ratio, the drifting plates and stamp sheet in tighter crops. */
+.details {
+  display: grid;
+  grid-template-columns: 1fr 1.88fr;
+  grid-template-rows: 1fr 1fr;
+  gap: clamp(8px, 1vw, 16px);
+  aspect-ratio: 1.36;
+  align-self: center;
+  width: 100%;
+  max-width: 760px;
+}
+.details a {
+  position: relative;
+  overflow: hidden;
+  border-radius: clamp(9px, 1.1vw, 18px);
+  box-shadow: 0 0 0 1px var(--rule-soft);
+}
+.details a > :first-child {
+  position: absolute;
+  inset: 0;
+}
+.pay { grid-row: 1 / -1; }
+.pay :is(img, video) {
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.details .plates > div {
+  width: 264%;
+  left: -41%;
+  bottom: auto;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.stamps { background: #f8f4ea; }
+.details .stamps img {
+  position: absolute;
+  width: 107%;
+  max-width: none;
+  left: -3.5%;
+  top: 50%;
+  transform: translateY(-59%);
+  clip-path: inset(21% 0 3% 0);
+}
+.details svg {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  width: 32px;
+  padding: 6px;
+  border-radius: 50%;
+  background: #101010e6;
+  color: white;
+  box-shadow: 0 0 0 1px #ffffff47;
+  rotate: -45deg;
+}
+@media (min-width: 900px) {
+  .grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.14fr); }
+}
+@media (max-width: 899px) {
+  .grid { max-width: 740px; }
+  .text { max-width: 34ch; }
+}
+@media (max-width: 559px) {
+  .details svg { width: 24px; padding: 4px; right: 5px; bottom: 5px; }
+}
+@media (hover: hover) {
+  :where(html:not([data-scrolling])) .links a:hover { text-decoration-color: currentColor; }
+  :where(html:not([data-scrolling])) .details a:hover svg { background: #fff; color: var(--ink); }
 }

@@ -13,8 +13,8 @@
   isolation: isolate;
   overflow: hidden;
   border-radius: 12px;
-  background: #fff;
-  touch-action: pan-y;
+  background: var(--frame-placeholder, #252524);
+  touch-action: pan-y pinch-zoom;
   cursor: ew-resize;
   user-select: none;
   -webkit-user-select: none;
@@ -64,9 +64,9 @@
   position: absolute;
   top: 50%;
   left: 0;
-  width: 40px;
-  height: 40px;
-  margin: -20px 0 0 -20px;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -95,15 +95,18 @@
 .tag {
   position: absolute;
   top: 12px;
-  font: 500 11px/1 var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: 550 12px/1 var(--font-body);
   padding: 6px 8px;
   border-radius: 6px;
   background: rgba(14, 15, 17, 0.72);
   color: #fff;
   pointer-events: none;
   transition: opacity var(--dur-hover) var(--ease-colour);
+}
+
+.stage[data-edge]:not([data-dragging]) .divider,
+.stage[data-edge]:not([data-dragging]) .tag {
+  visibility: hidden;
 }
 
 .tagBefore {
@@ -156,4 +159,13 @@
   .stage[data-dragging] .handle {
     scale: none;
   }
+}
+
+/* The two captures are still readable when the drag control cannot run. */
+@media (scripting: none) {
+  .stage { display: grid; cursor: auto; gap: 8px; touch-action: auto; }
+  .stage .after { position: static; clip-path: none; grid-area: 2 / 1; }
+  .before, .tagBefore { grid-area: 1 / 1; }
+  .tagAfter { grid-area: 2 / 1; }
+  .range, .divider { display: none; }
 }

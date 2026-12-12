@@ -10,6 +10,8 @@
   border: 0;
   background: #0c0c0bf5;
   color: #eeede8;
+  --focus: #fff;
+  color-scheme: dark;
 }
 
 .dialog::backdrop {
@@ -190,8 +192,8 @@
 }
 
 @keyframes screen-in {
-  from { opacity: .2; translate: calc(var(--image-direction, 0) * 18px) 0; }
-  to { opacity: 1; translate: 0 0; }
+  from { translate: calc(var(--image-direction, 0) * 18px) 0; }
+  to { translate: 0 0; }
 }
 
 @keyframes viewer-in {

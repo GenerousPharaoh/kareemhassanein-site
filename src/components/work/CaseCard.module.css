@@ -109,6 +109,9 @@
   object-position: top;
 }
 
+/* Some of the task captures are wider than a standard homepage. */
+:global([data-layout="service"]) .browser img { aspect-ratio: 1.84; }
+
 .phone {
   position: absolute;
   right: 3%;
@@ -157,6 +160,24 @@
   max-width: 60ch;
 }
 
+.scope {
+  display: none;
+  font-weight: 450;
+  font-size: clamp(1rem, 1.35vw, 1.1875rem);
+  line-height: 1.35;
+  letter-spacing: -.016em;
+  max-width: 40ch;
+  margin-top: 7px;
+  color: var(--case-ink);
+  text-wrap: pretty;
+}
+:global([data-layout="service"]) .head { padding-right: 0; }
+:global([data-layout="service"]) :is(.name,.kind) { padding-right: 54px; }
+:global([data-layout="service"]) .summary {
+  color: var(--case-muted);
+  font-size: .9375rem;
+}
+
 /* Pull the selected finding above the summary, even when the screens stack. */
 :global([data-layout="findings"]) .body { grid-row: 2; }
 :global([data-layout="findings"]) .found {
@@ -200,7 +221,7 @@
 }
 
 /* When there is room, keep the title, the evidence and the full screen together. */
-@container (min-width: 800px) {
+@container project (min-width: 800px) {
   article.card[data-case-card] {
     --pad: clamp(24px, 2.7cqi, 44px);
     display: grid;

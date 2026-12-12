@@ -62,6 +62,8 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
       <CaseNavigator sections={[
         ...(isFolio ? folioSections : hasContext ? [{ id: 'case-short', label: 'Context' }] : []),
         { id: 'case-screens', label: screensLabel },
+        ...(c.measured?.length ? [{ id: 'case-measured', label: 'Results' }] : []),
+        ...(c.found?.length ? [{ id: 'case-found', label: 'Initial review' }] : []),
         { id: 'case-shipped', label: c.shippedLabel ?? 'Project scope' },
         ...(c.pairs.length ? [{ id: 'case-before-after', label: 'Before and after' }] : []),
       ]} />

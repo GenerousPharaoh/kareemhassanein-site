@@ -46,8 +46,6 @@
   font-size: .875rem;
 }
 
-.item { container-type: inline-size; }
-
 .projects {
   display: grid;
   gap: clamp(16px, 1.8vw, 26px);
@@ -77,11 +75,28 @@
   }
 }
 
-/* Give a focused search its results alongside the screens. Lead personal work with the app. */
+/* Only full rows use size containment. On paired cards it would break the
+   shared grid tracks and stagger the previews when a title wraps. */
 @media (min-width: 880px) {
   :global([data-layout="detail"]) .businessProjects,
   :global([data-layout="findings"]) .businessProjects { grid-template-columns: minmax(0, 1fr); }
-  .beyond .item:first-child { grid-column: 1 / -1; }
+
+  :global([data-layout="detail"]) .businessProjects .item,
+  :global([data-layout="findings"]) .businessProjects .item,
+  .beyond .item:first-child,
+  :global([data-filter="enquiries-and-booking"]) .beyond .item:last-child,
+  :global([data-filter="websites"]) .businessProjects .item:last-child,
+  :global([data-filter="clinics"]) .businessProjects .item:nth-last-child(2),
+  :global([data-filter="interactive-tools"]) .businessProjects .item:nth-last-child(2) {
+    grid-column: 1 / -1;
+    container: project / inline-size;
+  }
+}
+@media (min-width: 880px) and (max-width: 1199px) {
+  :global([data-filter="all"]) .businessProjects .item:last-child {
+    grid-column: 1 / -1;
+    container: project / inline-size;
+  }
 }
 
 @media (min-width: 1200px) {

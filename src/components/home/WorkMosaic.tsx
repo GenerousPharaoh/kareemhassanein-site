@@ -2,12 +2,14 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { BrowserFrame, PhoneFrame } from '@/components/media/Frames';
+import { PhoneFrame } from '@/components/media/Frames';
 import { LoopVideo } from '@/components/media/LoopVideo';
 import { Picture } from '@/components/media/Picture';
+import { GalleryViewer, type ZoomItem } from '@/components/work/GalleryViewer';
 import { paletteVars } from '@/lib/palette';
 import type { Palette } from '@/content/cases';
 import type { Loop, Still } from '@/lib/media';
+import { preparePreview } from './preparePreview';
 import s from './WorkMosaic.module.css';
 
 export type MosaicItem = {
@@ -17,7 +19,8 @@ export type MosaicItem = {
   intro: string;
   kind: string;
   palette: Palette;
-  domain: string;
+  detail: string;
+  screens: ZoomItem[];
   desktop: Loop | Still;
   phone: Loop | Still;
   thumbnail: string;
@@ -54,26 +57,23 @@ export function WorkMosaic({ items }: { items: MosaicItem[] }) {
   const current = Math.max(0, items.findIndex(({ slug }) => slug === selected));
   const [pending, setPending] = useState<number | null>(null);
   const next = useRef<HTMLElement>(null);
+  const index = useRef<HTMLDivElement>(null);
+  const gesture = useRef<{ x: number; y: number } | null>(null);
+  const choose = (i: number) => setPending(i === current ? null : i);
   const [failed, setFailed] = useState<number | null>(null);
 
   // An index entry stays a direct case link on a failed connection or without JavaScript.
   // Hold the previous pair of screens until both new frames can be painted together.
   useEffect(() => {
     if (pending === null || !next.current) return;
-    let cancelled = false;
-    const images = Array.from(next.current.querySelectorAll('img'));
-    for (const image of images) image.loading = 'eager';
-    void Promise.all(images.map((image) => image.decode())).then(() => {
-      if (cancelled) return;
+    return preparePreview(next.current, () => {
       window.history.replaceState({ ...window.history.state, [KEY]: items[pending].slug }, '');
       window.dispatchEvent(new Event(CHANGE));
       setPending(null);
-    }).catch(() => {
-      if (cancelled) return;
+    }, () => {
       setFailed(pending);
       setPending(null);
     });
-    return () => { cancelled = true; };
   }, [items, pending]);
 
   return (
@@ -92,40 +92,78 @@ export function WorkMosaic({ items }: { items: MosaicItem[] }) {
                 <article key={item.slug} ref={preparing ? next : undefined} className={s.feature}
                   data-case-card data-pending={preparing || undefined} inert={preparing}
                   style={paletteVars(item.palette)}>
-                  <div className={s.media} data-case-preview={item.slug}>
-                    <div className={s.art}>
-                      <BrowserFrame domain={item.domain} className={s.browser}>
-                        <Screen media={item.desktop} />
-                      </BrowserFrame>
-                      <PhoneFrame className={s.phone}>
-                        <Screen media={item.phone} />
-                      </PhoneFrame>
-                    </div>
+                  <div className={s.media} data-case-preview={item.slug}
+                    onPointerDown={(e) => {
+                      if (e.isPrimary && e.pointerType !== 'mouse') gesture.current = { x: e.clientX, y: e.clientY };
+                    }}
+                    onPointerMove={(e) => {
+                      const start = gesture.current;
+                      if (!start || !e.isPrimary) return;
+                      const dx = Math.abs(e.clientX - start.x);
+                      // After a horizontal gesture, the tap belongs to the stage, not the case link.
+                      if (dx > 10 && dx > Math.abs(e.clientY - start.y)) e.currentTarget.setPointerCapture(e.pointerId);
+                    }}
+                    onPointerCancel={() => { gesture.current = null; }}
+                    onPointerUp={(e) => {
+                      const start = gesture.current;
+                      gesture.current = null;
+                      if (!start || !e.isPrimary || selected === null) return;
+                      const dx = e.clientX - start.x;
+                      if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(e.clientY - start.y) * 1.5) return;
+                      choose((current + (dx < 0 ? 1 : -1) + items.length) % items.length);
+                    }}>
+                    <Link href={`/work/${item.slug}`} className={s.art} aria-label={item.name} tabIndex={-1}>
+                      <div className={s.browser} data-browser-frame><Screen media={item.desktop} /></div>
+                      <PhoneFrame className={s.phone}><Screen media={item.phone} /></PhoneFrame>
+                    </Link>
                   </div>
                   <div className={s.caption}>
-                    <div>
+                    <div className={s.description}>
                       <p className={s.kind}>{item.kind}</p>
-                      <h3><Link href={`/work/${item.slug}`} className={s.link}>{item.name}</Link></h3>
+                      <h3>{item.name}</h3>
+                      <p className={s.intro}>{item.intro}</p>
                     </div>
-                    <p className={s.intro}>{item.intro}</p>
-                    <span className={s.arrow}><Arrow /></span>
+                    <GalleryViewer items={item.screens}>
+                      <a className={s.detail} href={item.screens[0].src} data-zoom={item.screens[0].key}
+                        target="_blank" rel="noopener" aria-haspopup="dialog">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <circle cx="10.5" cy="10.5" r="7" /><path d="m16 16 5 5M7.5 10.5h6m-3-3v6" />
+                        </svg>
+                        <span>{item.detail}</span>
+                      </a>
+                    </GalleryViewer>
+                    <Link href={`/work/${item.slug}`} className={s.link} aria-label={`Read the case: ${item.name}`}>
+                      Read the case<Arrow />
+                    </Link>
                   </div>
                 </article>
               );
             })}
           </div>
-          <div className={s.index} role="group" aria-label="Choose a site">
+          <div className={s.index} ref={index} role="group" aria-label="Choose a project" onKeyDown={(e) => {
+            if (e.altKey || e.metaKey || e.ctrlKey) return;
+            const controls = Array.from(index.current!.querySelectorAll<HTMLElement>('a,button'));
+            const from = controls.indexOf(e.target as HTMLElement);
+            if (from < 0) return;
+            const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+            const to = e.key === 'Home' ? 0 : e.key === 'End' ? controls.length - 1
+              : step ? (from + step + controls.length) % controls.length : -1;
+            if (to < 0) return;
+            e.preventDefault();
+            controls[to].focus({ preventScroll: true });
+            if (controls[to].tagName === 'BUTTON') choose(to);
+          }}>
             {items.map((item, i) => {
               const label = <>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={item.thumbnail} width="80" height="50" loading="lazy" decoding="async" alt="" />
+                <img src={item.thumbnail} width="160" height="100" loading="lazy" decoding="async" alt="" />
                 <span>{item.short}</span>
               </>;
               return selected === null || failed === i
                 ? <a key={item.slug} href={`/work/${item.slug}`} className={s.choice}>{label}</a>
                 : <button key={item.slug} type="button" className={s.choice} aria-pressed={i === current}
                     aria-controls="project-screen" data-loading={pending === i || undefined}
-                    onClick={() => setPending(i === current ? null : i)}>
+                    onClick={() => choose(i)}>
                     {label}
                   </button>;
             })}

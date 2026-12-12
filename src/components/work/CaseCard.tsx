@@ -1,18 +1,16 @@
 import Link from 'next/link';
 import type { CaseStudy } from '@/content/cases';
 import { foundIn, placesOf } from '@/content/found';
-import { BrowserFrame, PhoneFrame } from '@/components/media/Frames';
-import { Picture } from '@/components/media/Picture';
+import { CasePreview } from './CasePreview';
+import { areaExamples } from './areaExamples';
 import { folioSections } from './FolioStory';
 import { paletteVars } from './palette';
 import styles from './CaseCard.module.css';
 
-const DESKTOP_SIZES = '(min-width: 1696px) 675px, (min-width: 880px) calc(46vw - 64px), calc(92vw - 66px)';
-const PHONE_SIZES = '(min-width: 1200px) 125px, (min-width: 880px) 9vw, 17vw';
-
 /** A linked project preview with its own colours and both screen sizes. */
 export function CaseCard({ c, priority = false }: { c: CaseStudy; priority?: boolean }) {
   const places = placesOf(c.slug);
+  const examples = areaExamples(c);
 
   return (
     <article className={styles.card} data-case-card style={paletteVars(c.palette)}>
@@ -21,6 +19,9 @@ export function CaseCard({ c, priority = false }: { c: CaseStudy; priority?: boo
         <h3 className={styles.name}>
           <Link href={`/work/${c.slug}`} className={styles.link}>{c.name}</Link>
         </h3>
+        {examples.map(({ id, line }) => (
+          <p key={id} className={styles.scope} data-area={id}>{line}</p>
+        ))}
         <span className={styles.arrow} aria-hidden="true">
           <svg viewBox="0 0 20 20">
             <path d="M4.5 10h10.75m-4.5-4.5 4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" />
@@ -28,12 +29,8 @@ export function CaseCard({ c, priority = false }: { c: CaseStudy; priority?: boo
         </span>
       </div>
       <div className={styles.media} data-case-preview={c.slug}>
-        <BrowserFrame domain={c.domain} className={styles.browser}>
-          <Picture media={c.plate.desktop} sizes={DESKTOP_SIZES} priority={priority} />
-        </BrowserFrame>
-        <PhoneFrame className={styles.phone}>
-          <Picture media={c.plate.phone} sizes={PHONE_SIZES} />
-        </PhoneFrame>
+        <CasePreview cover={c.plate} domain={c.domain} priority={priority}
+          examples={examples.map(({ id, screens }) => ({ id, screens }))} />
       </div>
       <div className={styles.body}>
         <p className={styles.summary}>{c.intro}</p>

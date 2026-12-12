@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useRef } from 'react';
+import { useId, useLayoutEffect, useRef } from 'react';
 import type { PointerEvent } from 'react';
 import type { Still } from '@/lib/media';
 import { Picture } from './Picture';
@@ -16,24 +16,52 @@ type Props = {
   eager?: boolean;
   /** Write the label under the picture; off where it is already written beside it. */
   caption?: boolean;
+  /** Drive a second viewport with the same divider. */
+  position?: number;
+  onSlide?: (value: number) => void;
 };
 
 type Drag = { id: number; x: number; y: number; on: boolean };
+
+function nearLabel(value: number, limits: { before: number; after: number }) {
+  return value < limits.before ? 'before' : value > limits.after ? 'after' : '';
+}
 
 /**
  * Drag the line (or tap where it should go, or use the arrow keys) to wipe between the old page
  * and the new one. The stage takes the pointer; the range input underneath carries keyboard and
  * screen-reader access only, so the two never pull the line in different directions.
  */
-export function BeforeAfter({ before, after, label, sizes = '(min-width: 1240px) 760px, 92vw', eager = false, caption = true }: Props) {
+export function BeforeAfter({ before, after, label, sizes = '(min-width: 1240px) 760px, 92vw', eager = false, caption = true, position, onSlide }: Props) {
   const stage = useRef<HTMLDivElement>(null);
   const range = useRef<HTMLInputElement>(null);
   const drag = useRef<Drag | null>(null);
   const id = useId();
+  const limits = useRef({ before: 0, after: 100 });
+  const valueShown = useRef(50);
+
+  // The hidden device has no width. Measure its labels when the screen is
+  // revealed, and keep these limits off the pointer-move path.
+  useLayoutEffect(() => {
+    const st = stage.current;
+    if (!st) return;
+    const tags = st.querySelectorAll<HTMLElement>('[data-tag]');
+    const observer = new ResizeObserver(() => {
+      const width = st.clientWidth;
+      if (!width) return;
+      const before = 100 * (tags[0].offsetLeft + tags[0].offsetWidth + 10) / width;
+      const after = 100 * (tags[1].offsetLeft - 10) / width;
+      limits.current = { before, after };
+      st.dataset.near = nearLabel(valueShown.current, limits.current);
+    });
+    observer.observe(st);
+    tags.forEach((tag) => observer.observe(tag));
+    return () => observer.disconnect();
+  }, []);
 
   // The position lives in a CSS variable set directly, so the line keeps up with a finger
   // without waiting for React to render.
-  const show = (value: number) => {
+  const paint = (value: number) => {
     const st = stage.current;
     const input = range.current;
     if (!st || !input) return;
@@ -41,13 +69,18 @@ export function BeforeAfter({ before, after, label, sizes = '(min-width: 1240px)
     st.style.setProperty('--pos', `${v}%`);
     input.value = String(Math.round(v));
     input.setAttribute('aria-valuetext', `${Math.round(v)}% before shown`);
-    // Each label steps aside while the line passes over it, so it never sits on the wrong picture.
-    const box = st.getBoundingClientRect();
-    const x = (v / 100) * box.width;
-    const tags = st.querySelectorAll<HTMLElement>('[data-tag]');
-    const beforeEnd = tags[0].offsetLeft + tags[0].offsetWidth + 10;
-    const afterStart = tags[1].offsetLeft - 10;
-    st.dataset.near = x < beforeEnd ? 'before' : x > afterStart ? 'after' : '';
+    valueShown.current = v;
+    st.dataset.near = nearLabel(v, limits.current);
+  };
+
+  useLayoutEffect(() => {
+    if (position !== undefined && position !== valueShown.current) paint(position);
+  }, [position]);
+
+  const show = (value: number) => {
+    const v = Math.max(0, Math.min(100, value));
+    paint(v);
+    onSlide?.(v);
   };
 
   const fromX = (clientX: number) => {
@@ -61,7 +94,7 @@ export function BeforeAfter({ before, after, label, sizes = '(min-width: 1240px)
   };
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || !e.isPrimary) return;
     const mouse = e.pointerType === 'mouse';
     drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, on: mouse };
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -96,6 +129,7 @@ export function BeforeAfter({ before, after, label, sizes = '(min-width: 1240px)
   return (
     <figure className={styles.figure} data-device={after.device}>
       <div
+        data-edge={position === 0 || position === 100 || undefined}
         ref={stage}
         className={styles.stage}
         style={{ ['--pos' as string]: '50%' }}
@@ -106,7 +140,7 @@ export function BeforeAfter({ before, after, label, sizes = '(min-width: 1240px)
         onLostPointerCapture={(e) => end(e.currentTarget)}
       >
         <Picture media={before} sizes={sizes} eager={eager} className={styles.before} />
-        <div className={styles.after} aria-hidden="true">
+        <div className={styles.after}>
           <Picture media={after} sizes={sizes} eager={eager} />
         </div>
         <span className={styles.divider} aria-hidden="true">
