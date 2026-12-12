@@ -43,6 +43,15 @@ export function Horizon({ tiles, name, line, bookingHref }: Props) {
   useGsap(root, ({ reduce, mobile }) => {
     const { gsap } = getGsap();
     const el = root.current!;
+    // Keep the same view for still visits without uploading a wall of textures.
+    const still = () => {
+      el.setAttribute('data-still', '');
+      return () => el.removeAttribute('data-still');
+    };
+    if (reduce) {
+      started.current = true;
+      return still();
+    }
     // A fresh canvas for every run: a context handed back on cleanup cannot be used again
     const canvas = document.createElement('canvas');
     canvas.className = s.scene;
@@ -53,7 +62,7 @@ export function Horizon({ tiles, name, line, bookingHref }: Props) {
     const html = document.documentElement;
     const firstRun = !started.current;
     started.current = true;
-    const allowOpening = firstRun && !reduce && window.scrollY < 40 && !html.hasAttribute('data-route-arrival') && !html.hasAttribute('data-opening-expired');
+    const allowOpening = firstRun && window.scrollY < 40 && !html.hasAttribute('data-route-arrival') && !html.hasAttribute('data-opening-expired');
 
     let scene: HorizonGL | null = null;
     try {
@@ -71,7 +80,10 @@ export function Horizon({ tiles, name, line, bookingHref }: Props) {
     } catch {
       scene = null;
     }
-    if (!scene) return () => canvas.remove();
+    if (!scene) {
+      canvas.remove();
+      return still();
+    }
 
     // The view the scene draws: the opening's camera with a slow sway of the eye on top
     const intro = allowOpening ? { ...START } : { pitch: 0, roll: 0, lift: 0, boost: 0, exposure: 1, wave: 1 };
@@ -79,9 +91,8 @@ export function Horizon({ tiles, name, line, bookingHref }: Props) {
     let exit = 0;
     let clock = 0;
     const compose = () => {
-      const sway = reduce ? 0 : 1;
-      view.pitch = intro.pitch + Math.sin(clock * 0.21) * 0.45 * sway;
-      view.roll = intro.roll + Math.sin(clock * 0.17 + 1.3) * 0.3 * sway;
+      view.pitch = intro.pitch + Math.sin(clock * 0.21) * 0.45;
+      view.roll = intro.roll + Math.sin(clock * 0.17 + 1.3) * 0.3;
       view.lift = intro.lift;
       view.exposure = intro.exposure;
       view.wave = intro.wave;
@@ -98,7 +109,7 @@ export function Horizon({ tiles, name, line, bookingHref }: Props) {
     scene.render(view);
 
     let ticking = false;
-    // Outside the running loop (reduced motion, or covered), draw on demand until images settle
+    // Outside the running loop (covered), draw on demand until images settle
     let queued = 0;
     const draw = () => {
       if (ticking || queued) return;
@@ -126,7 +137,7 @@ export function Horizon({ tiles, name, line, bookingHref }: Props) {
       scene!.dispose();
       canvas.remove();
     };
-    if (reduce) return disposeScene;
+
 
     // Scrolling moves the camera along the rows (back again when scrolling up)
     const m = { scrollV: 0 };
@@ -168,7 +179,9 @@ export function Horizon({ tiles, name, line, bookingHref }: Props) {
     let arrival: gsap.core.Timeline | null = null;
     let waitForTiles: gsap.core.Tween | undefined;
     if (allowOpening) {
+      el.setAttribute('data-opening', '');
       finishOpening.current = () => {
+        el.removeAttribute('data-opening');
         if (!arrival) return;
         waitForTiles?.kill();
         arrival.kill();
@@ -176,7 +189,7 @@ export function Horizon({ tiles, name, line, bookingHref }: Props) {
         gsap.to(intro, { pitch: 0, roll: 0, lift: 0, boost: 0, exposure: 1, wave: 1, duration: 0.5, ease: 'power2.out', overwrite: true });
       };
       // The title stays fixed while the camera and client screens come into view.
-      arrival = gsap.timeline({ onComplete: () => { arrival = null; }, paused: true })
+      arrival = gsap.timeline({ onComplete: () => { el.removeAttribute('data-opening'); arrival = null; }, paused: true })
         .to(intro, { exposure: 1, duration: 0.6, ease: 'power2.out' }, 0)
         .to(intro, { wave: 1, duration: 2.3, ease: 'none' }, 0)
         .to(intro, { boost: 0, duration: 2.7, ease: 'power2.out' }, 0)
@@ -194,6 +207,7 @@ export function Horizon({ tiles, name, line, bookingHref }: Props) {
     return () => {
       waitForTiles?.kill();
       arrival?.kill();
+      el.removeAttribute('data-opening');
       finishOpening.current = null;
       gsap.ticker.remove(step);
       io.disconnect();
@@ -204,6 +218,7 @@ export function Horizon({ tiles, name, line, bookingHref }: Props) {
 
   return (
     <section ref={root} className={s.hero} aria-labelledby="hero-title" data-theme="dark">
+      <noscript><div className={s.still} aria-hidden="true" /></noscript>
       <div className={s.shade} aria-hidden="true" />
       <div className={s.identity}>
         <h1 id="hero-title" className={s.name} aria-label={name} data-hero-name>

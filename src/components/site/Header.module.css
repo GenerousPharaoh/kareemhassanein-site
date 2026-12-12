@@ -158,7 +158,9 @@
 .mark {
   display: grid;
   align-content: center;
-  gap: 1px;
+  grid-template-columns: 34px auto;
+  align-items: center;
+  gap: 1px 9px;
   min-height: 44px;
   margin-right: auto;
   text-decoration: none;
@@ -174,7 +176,8 @@
   font: 600 1rem / 1.15 var(--font-display);
   letter-spacing: -0.02em;
 }
-.monogram { display: none; }
+.monogram { display: flex; align-items: center; justify-content: center; width: 34px; height: 38px; border: 1px solid var(--hdr-rule); border-radius: 9px; font: 600 1rem/.8 var(--font-display); letter-spacing: -.09em; }
+.monogram span:last-child { margin-top: 8px; }
 
 .markLine {
   display: none;
@@ -188,6 +191,7 @@
 .header[data-home] .markLine { display: none; }
 
 @media (min-width: 1100px) {
+  .header:not([data-home]) .mark { grid-template-rows: auto auto; }
   .markLine {
     display: block;
   }
@@ -388,9 +392,7 @@
 /* A compact identity and two explicit actions, without an extra asset request. */
 @media (max-width: 959px) {
   .inner { gap: 8px; }
-  .mark { grid-template-columns: 34px auto; align-items: center; column-gap: 9px; flex: none; }
-  .monogram { display: flex; align-items: center; justify-content: center; width: 34px; height: 38px; border: 1px solid var(--hdr-rule); border-radius: 9px; font: 600 1rem/.8 var(--font-display); letter-spacing: -.09em; }
-  .monogram span:last-child { margin-top: 8px; }
+  .mark { flex: none; }
   .markName { font-size: .8125rem; line-height: 1.13; letter-spacing: -.025em; }
   .markName > span { display: block; }
   .cta { margin-left: 0; padding: 0 13px; font-size: .75rem; flex: none; }
@@ -417,7 +419,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 54px;
+  min-height: clamp(44px, 6.3svh, 58px);
   padding: 8px 14px;
   border-bottom: 1px solid rgba(238, 237, 232, 0.08);
   border-radius: 7px 7px 0 0;
@@ -515,7 +517,7 @@
 @media (max-height: 500px) and (max-width: 959px) {
   .sheetNav { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
   .sheetLink { font-size: 1.5rem; min-height: 44px; }
-  .sheetFoot { grid-column: 2; grid-row: 1 / 7; align-self: start; padding-top: 14px; }
+  .sheetFoot { grid-column: 2; grid-row: 1 / 9; align-self: start; padding-top: 14px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -568,7 +570,15 @@
   }
 }
 
+.header .motion { display: none; }
 @media (min-width: 960px) {
+  .header .motion { display: inline-flex; }
+  .header .motion:has([aria-disabled="true"]) { display: none; }
+  .inner { gap: clamp(8px, 1vw, 16px); }
+  .cta { margin-left: 0; flex: none; }
+  .header:not([data-home]) .monogram { grid-row: 1 / -1; }
+  .markName, .markLine { grid-column: 2; }
+  .link { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
   .nav {
     display: flex;
   }
@@ -581,6 +591,13 @@
   .sheet {
     display: none;
   }
+}
+
+@media (min-width: 960px) and (max-width: 1139px) {
+  .link { padding-inline: 7px; font-size: .875rem; }
+  .link::before { inset-inline: 7px; }
+  .cta { padding-inline: 13px; }
+  .markName { font-size: .9375rem; }
 }
 
 @media (hover: hover) {

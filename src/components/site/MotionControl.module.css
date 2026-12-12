@@ -8,3 +8,15 @@
 .switch[aria-disabled='true'] { cursor: default; }
 .switch:focus-visible { outline: 2px solid var(--focus); outline-offset: 5px; border-radius: 3px; }
 @media (hover: hover) { :where(html:not([data-scrolling])) .switch:not([aria-disabled='true']):hover > span:first-child { text-decoration: underline; text-underline-offset: .25em; } }
+
+.switch[data-compact] {
+  width: 44px;
+  justify-content: center;
+  border: 1px solid var(--hdr-rule);
+  border-radius: 50%;
+  color: var(--hdr-ink);
+  transition: border-color var(--dur-ui) var(--ease-colour);
+}
+@media (hover: hover) {
+  :where(html:not([data-scrolling])) .switch[data-compact]:not([aria-disabled]):hover { border-color: currentColor; }
+}

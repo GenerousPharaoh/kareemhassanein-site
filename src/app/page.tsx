@@ -9,7 +9,6 @@ import { CASES } from '@/content/cases';
 import { SITE } from '@/content/site';
 import { still, type Still } from '@/lib/media';
 import { pageMeta } from '@/lib/meta';
-import { toneOf } from '@/lib/palette';
 
 export const metadata = pageMeta({
   title: `${SITE.name} · ${SITE.descriptor}`,
@@ -18,20 +17,30 @@ export const metadata = pageMeta({
   path: '/',
 });
 
-// The Shopify project leads the gallery. The supporting rows mix browser and phone views.
-const SELECTED: Array<{ slug: string; name: string; shape: 'wide' | 'narrow'; loop: string; phone?: string; ground?: string }> = [
-  { slug: 'tax-relief-counsel', name: 'Tax Relief Counsel', shape: 'wide', loop: 'home-scroll--desktop', phone: 'home-hero--phone' },
-  { slug: 'endorphins', name: 'Endorphins', shape: 'narrow', loop: 'home-scroll--phone' },
-  { slug: 'kinetikare', name: 'KinetiKare', shape: 'wide', loop: 'hero-drift--desktop', phone: 'home-hero--phone' },
-  { slug: 'physiomax', name: 'PhysioMax', shape: 'wide', loop: 'treat-chart--desktop', phone: 'home-hero--phone' },
-  { slug: 'travel-journal', name: 'A travel journal', shape: 'narrow', loop: 'travels-scroll--phone' },
+// Keep the storefront film first and give every case a place in the project index.
+const SELECTED = [
+  'techniques-combat', 'folio', 'tax-relief-counsel', 'endorphins',
+  'kinetikare', 'physiomax', 'travel-journal', 'wedding',
 ];
+
+function featuredProject(slug: string): MosaicItem {
+  const c = requireCase(slug);
+  const phone = slug === 'techniques-combat' ? pickStill(c, 'product--phone')
+    : slug === 'endorphins' ? pickLoop(c, 'home-scroll--phone')
+    : slug === 'travel-journal' ? pickLoop(c, 'travels-scroll--phone')
+    : c.plate.phone;
+  return {
+    slug, name: c.name, short: c.short, intro: c.intro, kind: c.kindLabel,
+    palette: c.palette, domain: c.domain, phone,
+    desktop: slug === 'endorphins' ? c.plate.desktop : c.hero,
+    thumbnail: c.plate.desktop.src.replace('/work-media/', '/work-media/wall/') + '-320.webp',
+  };
+}
 
 // Before and after: the first pair of each redesign, in this order.
 const COMPARED = ['endorphins', 'tax-relief-counsel', 'techniques-combat', 'physiomax'];
 
 export default function Home() {
-  const featured = requireCase('techniques-combat');
   // The scene: every screen of the work, desktop and phone, on its client's colour. Each client's
   // screens are spaced out with its phone screens, then the clients are dealt in turn, so neighbours
   // in a row always come from different clients.
@@ -49,24 +58,7 @@ export default function Home() {
   const scene: SceneTile[] = [];
   for (let i = 0; pools.some((p) => p[i]); i++) pools.forEach((p) => p[i] && scene.push(p[i]));
 
-  const selected: MosaicItem[] = SELECTED.map((item) => {
-    const c = requireCase(item.slug);
-    const ground = item.ground ?? c.palette.ground;
-    return {
-      slug: c.slug,
-      name: item.name,
-      kind: c.kindLabel,
-      href: `/work/${c.slug}`,
-      domain: c.domain,
-      ground,
-      ink: c.palette.ink,
-      muted: c.palette.muted,
-      tone: toneOf({ ...c.palette, ground }),
-      shape: item.shape,
-      loop: pickLoop(c, item.loop),
-      phone: item.phone ? pickStill(c, item.phone) : undefined,
-    };
-  });
+  const selected = SELECTED.map(featuredProject);
 
   const compared: ComparePair[] = COMPARED.map((slug) => {
     const c = requireCase(slug);
@@ -79,19 +71,7 @@ export default function Home() {
     <>
       <div className={s.opening}>
         <Horizon tiles={scene} name={SITE.name} line={SITE.heroLine} bookingHref={SITE.bookingHref} />
-        <WorkMosaic
-          feature={{
-            slug: featured.slug,
-            name: featured.name,
-            kind: featured.kindLabel,
-            intro: featured.intro,
-            domain: featured.domain,
-            palette: featured.palette,
-            loop: featured.hero,
-            phone: pickStill(featured, 'product--phone'),
-          }}
-          items={selected}
-        />
+        <WorkMosaic items={selected} />
       </div>
       <Statement
         pieces={[

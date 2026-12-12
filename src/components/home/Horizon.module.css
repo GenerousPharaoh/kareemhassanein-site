@@ -15,6 +15,18 @@
   background: var(--stage);
 }
 
+.hero[data-still],
+.still {
+  background: var(--stage) url('/work-media/horizon-wide.webp') center 40% / cover no-repeat;
+}
+
+.still { position: absolute; inset: 0; }
+
+@media (max-aspect-ratio: 4/5) {
+  .hero[data-still],
+  .still { background-image: url('/work-media/horizon-phone.webp'); }
+}
+
 .scene {
   position: absolute;
   inset: 0;
@@ -30,11 +42,23 @@
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(rgba(12, 12, 11, .82), rgba(12, 12, 11, .35) calc(var(--header-h) + 40px), rgba(12, 12, 11, 0) calc(var(--header-h) + 120px)),
-    radial-gradient(ellipse 52% 30% at 50% calc(var(--hz) + 5%), rgba(12, 12, 11, .82), rgba(12, 12, 11, .55) 50%, rgba(12, 12, 11, 0)),
+    linear-gradient(rgba(12, 12, 11, .94), rgba(12, 12, 11, .6) calc(var(--header-h) + 40px), rgba(12, 12, 11, 0) calc(var(--header-h) + 120px)),
+    radial-gradient(ellipse 55% 31% at 50% calc(var(--hz) + 7%), rgba(12, 12, 11, .82), rgba(12, 12, 11, .55) 50%, rgba(12, 12, 11, 0)),
     radial-gradient(ellipse 85% 80% at 50% 50%, rgba(12, 12, 11, 0) 58%, rgba(12, 12, 11, .5));
 }
 
+/* Keep the moving foreground screens behind the type until the horizon settles. */
+.identity::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -28% 0;
+  background: linear-gradient(transparent, rgb(12 12 11 / .64) 30% 72%, transparent);
+  opacity: 0;
+  transition: opacity .55s ease-out;
+  pointer-events: none;
+}
+.hero[data-opening] .identity::before { opacity: 1; }
 .identity {
   --ink: #f1efe9;
   --paper: var(--stage);
@@ -116,8 +140,8 @@
   .actions > a { font-size: .9375rem; }
   .shade {
     background:
-      linear-gradient(rgba(12, 12, 11, .82), rgba(12, 12, 11, .35) calc(var(--header-h) + 30px), rgba(12, 12, 11, 0) calc(var(--header-h) + 90px)),
-      radial-gradient(ellipse 80% 22% at 50% calc(var(--hz) + 6%), rgba(12, 12, 11, .8), rgba(12, 12, 11, .5) 55%, rgba(12, 12, 11, 0)),
+      linear-gradient(rgba(12, 12, 11, .94), rgba(12, 12, 11, .6) calc(var(--header-h) + 30px), rgba(12, 12, 11, 0) calc(var(--header-h) + 90px)),
+      radial-gradient(ellipse 86% 28% at 50% calc(var(--hz) + 8%), rgba(12, 12, 11, .8), rgba(12, 12, 11, .5) 55%, rgba(12, 12, 11, 0)),
       radial-gradient(ellipse 110% 80% at 50% 50%, rgba(12, 12, 11, 0) 60%, rgba(12, 12, 11, .45));
   }
 }

@@ -11,8 +11,8 @@ import { MotionControl } from './MotionControl';
 import styles from './Header.module.css';
 
 const NOTES = { href: '/notes', label: 'Notes' };
-const MENU = [{ href: '/', label: 'Home' }, ...NAV, NOTES];
-const DESKTOP = [...NAV, NOTES];
+const DESKTOP = [...NAV, NOTES, { href: '/ai', label: 'How I use AI' }, { href: '/look', label: 'First look' }];
+const MENU = [{ href: '/', label: 'Home' }, ...DESKTOP];
 
 /** The phone menu: shut, open, or on its way out (it stays in place for its short exit). */
 type Phase = 'closed' | 'open' | 'closing';
@@ -262,6 +262,7 @@ export function Header({ lightTops = [] }: { lightTops?: string[] }) {
             </Link>
           ))}
         </nav>
+        <MotionControl compact className={styles.motion} />
         <Link href={SITE.bookingHref} className={styles.cta} data-track="header-book" aria-current={pathname.startsWith('/book') ? 'page' : undefined}>
           <span className={styles.ctaText}>Book a call</span>
         </Link>
