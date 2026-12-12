@@ -1,4 +1,3 @@
-import { Compare, type ComparePair } from '@/components/home/Compare';
 import { Close, Offer } from '@/components/home/HomeEnd';
 import s from '@/components/home/Home.module.css';
 import { Horizon, type SceneTile } from '@/components/home/Horizon';
@@ -39,9 +38,6 @@ function featuredProject(slug: string): MosaicItem {
   };
 }
 
-// Compare each rebuilt home page at both sizes when a phone capture exists.
-const COMPARED = ['endorphins', 'tax-relief-counsel', 'techniques-combat', 'physiomax'];
-
 export default function Home() {
   // Deal one image from each project before returning to the same client.
   // Use the covers and one real task instead of uploading the entire gallery.
@@ -58,13 +54,6 @@ export default function Home() {
   });
   const scene = [0, 1, 2].flatMap((n) => rows.map((row, i) => row[(i + n) % 3])).filter((t) => t !== null);
 
-  const compared: ComparePair[] = COMPARED.map((slug) => {
-    const c = requireCase(slug);
-    const pair = c.pairs[0];
-    if (!pair) throw new Error(`${slug} has no before-and-after pair`);
-    return { id: c.slug, name: c.short, desktop: pair, phone: c.pairs.find((p) => p.after.device === 'phone') };
-  });
-
   return (
     <>
       <div className={s.opening}>
@@ -72,7 +61,6 @@ export default function Home() {
         <WorkMosaic items={selected} />
       </div>
       <Statement />
-      <Compare pairs={compared} title="Before and after" />
       <Offer />
       <Close />
     </>

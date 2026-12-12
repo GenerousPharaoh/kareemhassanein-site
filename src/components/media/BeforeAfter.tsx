@@ -12,13 +12,6 @@ type Props = {
   label: string;
   /** Rendered width hint for both images. */
   sizes?: string;
-  /** Load both images immediately when the reader selects a comparison. */
-  eager?: boolean;
-  /** Write the label under the picture; off where it is already written beside it. */
-  caption?: boolean;
-  /** Drive a second viewport with the same divider. */
-  position?: number;
-  onSlide?: (value: number) => void;
 };
 
 type Drag = { id: number; x: number; y: number; on: boolean };
@@ -32,7 +25,7 @@ function nearLabel(value: number, limits: { before: number; after: number }) {
  * and the new one. The stage takes the pointer; the range input underneath carries keyboard and
  * screen-reader access only, so the two never pull the line in different directions.
  */
-export function BeforeAfter({ before, after, label, sizes = '(min-width: 1240px) 760px, 92vw', eager = false, caption = true, position, onSlide }: Props) {
+export function BeforeAfter({ before, after, label, sizes = '(min-width: 1240px) 760px, 92vw' }: Props) {
   const stage = useRef<HTMLDivElement>(null);
   const range = useRef<HTMLInputElement>(null);
   const drag = useRef<Drag | null>(null);
@@ -40,8 +33,7 @@ export function BeforeAfter({ before, after, label, sizes = '(min-width: 1240px)
   const limits = useRef({ before: 0, after: 100 });
   const valueShown = useRef(50);
 
-  // The hidden device has no width. Measure its labels when the screen is
-  // revealed, and keep these limits off the pointer-move path.
+  // Measure labels on resize, keeping layout reads off the pointer-move path.
   useLayoutEffect(() => {
     const st = stage.current;
     if (!st) return;
@@ -61,7 +53,7 @@ export function BeforeAfter({ before, after, label, sizes = '(min-width: 1240px)
 
   // The position lives in a CSS variable set directly, so the line keeps up with a finger
   // without waiting for React to render.
-  const paint = (value: number) => {
+  const show = (value: number) => {
     const st = stage.current;
     const input = range.current;
     if (!st || !input) return;
@@ -71,16 +63,6 @@ export function BeforeAfter({ before, after, label, sizes = '(min-width: 1240px)
     input.setAttribute('aria-valuetext', `${Math.round(v)}% before shown`);
     valueShown.current = v;
     st.dataset.near = nearLabel(v, limits.current);
-  };
-
-  useLayoutEffect(() => {
-    if (position !== undefined && position !== valueShown.current) paint(position);
-  }, [position]);
-
-  const show = (value: number) => {
-    const v = Math.max(0, Math.min(100, value));
-    paint(v);
-    onSlide?.(v);
   };
 
   const fromX = (clientX: number) => {
@@ -129,7 +111,6 @@ export function BeforeAfter({ before, after, label, sizes = '(min-width: 1240px)
   return (
     <figure className={styles.figure} data-device={after.device}>
       <div
-        data-edge={position === 0 || position === 100 || undefined}
         ref={stage}
         className={styles.stage}
         style={{ ['--pos' as string]: '50%' }}
@@ -139,9 +120,9 @@ export function BeforeAfter({ before, after, label, sizes = '(min-width: 1240px)
         onPointerCancel={(e) => end(e.currentTarget)}
         onLostPointerCapture={(e) => end(e.currentTarget)}
       >
-        <Picture media={before} sizes={sizes} eager={eager} className={styles.before} />
+        <Picture media={before} sizes={sizes} className={styles.before} />
         <div className={styles.after}>
-          <Picture media={after} sizes={sizes} eager={eager} />
+          <Picture media={after} sizes={sizes} />
         </div>
         <span className={styles.divider} aria-hidden="true">
           <span className={styles.line} />
@@ -173,7 +154,7 @@ export function BeforeAfter({ before, after, label, sizes = '(min-width: 1240px)
           aria-valuetext="50% before shown"
         />
       </div>
-      {caption ? <figcaption className={styles.caption}>{label}</figcaption> : null}
+      <figcaption className={styles.caption}>{label}</figcaption>
     </figure>
   );
 }

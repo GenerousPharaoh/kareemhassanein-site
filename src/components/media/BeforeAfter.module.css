@@ -104,11 +104,6 @@
   transition: opacity var(--dur-hover) var(--ease-colour);
 }
 
-.stage[data-edge]:not([data-dragging]) .divider,
-.stage[data-edge]:not([data-dragging]) .tag {
-  visibility: hidden;
-}
-
 .tagBefore {
   left: 12px;
 }
