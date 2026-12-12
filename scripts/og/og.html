@@ -1,33 +1,41 @@
 <!doctype html>
-<!-- The share image (public/og.png, 1200 by 630). Render with: node scripts/og/render.mjs -->
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,400..700&display=block">
+<title>Kareem Hassanein</title>
 <style>
-  html, body { margin: 0; }
-  body { width: 1200px; height: 630px; background: #0c0c0b; color: #f1efe9; font-family: 'Mona Sans', sans-serif; position: relative; overflow: hidden; }
-  /* Three of the sites, leaning the way the homepage wall leans */
-  .wall { position: absolute; right: -70px; top: -40px; width: 640px; display: grid; gap: 22px; transform: perspective(1400px) rotateY(-22deg) rotateX(8deg) rotate(-3deg); transform-origin: 100% 50%; }
-  .screen { border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 40px 80px -30px rgba(0,0,0,.8); }
-  .screen img { display: block; width: 100%; }
-  .shade { position: absolute; inset: 0; background: linear-gradient(90deg, #0c0c0b 34%, rgba(12,12,11,.86) 52%, rgba(12,12,11,0) 86%); }
-  .wrap { position: absolute; inset: 0; padding: 64px 72px; display: flex; flex-direction: column; justify-content: flex-end; }
-  h1 { margin: 0; font-size: 104px; line-height: .94; font-weight: 600; font-stretch: 118%; letter-spacing: -.058em; }
-  p { margin: 26px 0 0; max-width: 17em; font-size: 31px; line-height: 1.22; font-weight: 400; font-stretch: 108%; letter-spacing: -.018em; color: #d3d4ce; }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    width: 1200px; height: 630px; overflow: hidden;
+    color: #122b3a; background: #f6f4ed;
+    font-family: 'Mona Sans', sans-serif;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 36px; height: 168px;
+  }
+  h1 {
+    width: 718px; height: 69px;
+    mask: url('../../public/identity/kareem-hassanein.svg') center / contain no-repeat;
+    background: currentColor;
+  }
+  p { width: 345px; font-size: 23px; font-weight: 490; line-height: 1.18; letter-spacing: -.033em; text-wrap: balance; }
+  .work { position: relative; }
+  img { width: 100%; display: block; }
+  .screen {
+    position: absolute; left: 28%; top: 15.65%; width: 43.78%; height: 67.4%;
+    border-radius: 1.55% / 2.6%;
+  }
 </style>
 </head>
 <body>
-  <div class="wall">
-    <div class="screen"><img src="../../public/work-media/kinetikare/home-hero--desktop-1600.webp" alt=""></div>
-    <div class="screen"><img src="../../public/work-media/tax-relief-counsel/home-hero--desktop-1600.webp" alt=""></div>
-    <div class="screen"><img src="../../public/work-media/endorphins/home-hero--desktop-1600.webp" alt=""></div>
-  </div>
-  <div class="shade"></div>
-  <div class="wrap">
-    <h1>Kareem<br>Hassanein</h1>
+  <header>
+    <h1 aria-label="Kareem Hassanein"></h1>
     <p>Websites, online stores, booking, search and ads for businesses</p>
+  </header>
+  <div class="work">
+    <img src="../../public/identity/kinetikare-2022.webp" alt="">
+    <img class="screen" src="../../public/work-media/kinetikare/hero-drift--desktop-poster.webp" alt="">
   </div>
 </body>
 </html>

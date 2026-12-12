@@ -19,6 +19,13 @@ function frame(base: DOMRect, box: DOMRect, clip = box) {
   };
 }
 
+// The portfolio magnifier lives in the caption, outside the linked photo.
+export function captureImage(source: HTMLAnchorElement | null) {
+  return source?.hasAttribute('data-screen-zoom')
+    ? source.closest('[data-case-card]')?.querySelector<HTMLImageElement>('[data-browser-frame] img')
+    : source?.querySelector('img');
+}
+
 // Move the actual image button in the top layer. Its poster and decoded
 // capture share the same geometry, including while the full image loads.
 export function moveCapture(dialog: HTMLDialogElement, viewport: HTMLElement, source: HTMLAnchorElement | null, onClose?: () => void) {
@@ -26,7 +33,8 @@ export function moveCapture(dialog: HTMLDialogElement, viewport: HTMLElement, so
     onClose?.();
     return;
   }
-  const photo = source?.querySelector('img')?.getBoundingClientRect();
+  const photo = captureImage(source)?.getBoundingClientRect();
+  const hideSource = source && !source.hasAttribute('data-screen-zoom');
   const match = photo && photo.width && photo.height && photo.right > 0 && photo.left < innerWidth && photo.bottom > 0 && photo.top < innerHeight;
   const timing = {
     duration: match ? (onClose ? 320 : 450) : 180,
@@ -43,11 +51,11 @@ export function moveCapture(dialog: HTMLDialogElement, viewport: HTMLElement, so
     // both positions to keep the exact visible crop when closing at full size.
     viewport.dataset.flight = '';
     const base = button.getBoundingClientRect();
-    source.style.visibility = 'hidden';
+    if (hideSource) source.style.visibility = 'hidden';
     animations.push(
       button.animate([frame(base, photo), frame(base, shown, bounds)], timing),
-      dialog.animate([{ backgroundColor: 'transparent' }, { backgroundColor: '#0c0c0b' }], timing),
-      viewport.animate([{ backgroundColor: 'transparent' }, { backgroundColor: '#070707' }], timing),
+      dialog.animate([{ backgroundColor: 'transparent' }, { backgroundColor: getComputedStyle(dialog).backgroundColor }], timing),
+      viewport.animate([{ backgroundColor: 'transparent' }, { backgroundColor: getComputedStyle(viewport).backgroundColor }], timing),
     );
     for (const bar of dialog.querySelectorAll(`.${s.toolbar}, .${s.bottom}`)) {
       animations.push(bar.animate([{ opacity: 0 }, { opacity: 1 }], timing));
@@ -60,7 +68,7 @@ export function moveCapture(dialog: HTMLDialogElement, viewport: HTMLElement, so
     animations[0].onfinish = null;
     for (const animation of animations) animation.cancel();
     delete viewport.dataset.flight;
-    if (match && source) source.style.removeProperty('visibility');
+    if (match && hideSource) source.style.removeProperty('visibility');
   };
   animations[0].onfinish = onClose ?? clear;
   return {

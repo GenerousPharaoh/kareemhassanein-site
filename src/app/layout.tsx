@@ -37,7 +37,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0c0c0b',
+  themeColor: '#102632',
   viewportFit: 'cover',
 };
 
@@ -57,6 +57,7 @@ const jsonLd = {
       name: SITE.name,
       url: SITE.url,
       email: SITE.email,
+      logo: SITE.url + '/identity/kareem-hassanein.svg',
       description: SITE.descriptor,
       founder: { '@id': SITE.personId },
       areaServed: [
@@ -70,7 +71,7 @@ const jsonLd = {
 
 // The pages that open on a light ground. The header is served in dark type on these, where it used to
 // arrive in the dark stage's colours and change once the scripts started.
-const LIGHT_TOPS = ['/about', ...CASES.filter((c) => toneOf(c.palette) === 'light').map((c) => `/work/${c.slug}`)];
+const LIGHT_TOPS = ['/', '/about', '/work', ...CASES.filter((c) => toneOf(c.palette) === 'light').map((c) => `/work/${c.slug}`)];
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

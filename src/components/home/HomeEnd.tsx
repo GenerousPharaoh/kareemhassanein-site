@@ -73,7 +73,7 @@ export function Offer() {
   );
 }
 
-/** The end of the page: one large way to book, a full-width band whose arrow answers the pointer. */
+/** The end of the page: one large way to book, a full-width band. */
 export function Close() {
   const root = useRef<HTMLElement>(null);
 

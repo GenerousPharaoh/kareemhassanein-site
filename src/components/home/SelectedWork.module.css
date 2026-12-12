@@ -1,0 +1,216 @@
+.work {
+  padding-bottom: clamp(40px, 4.3vw, 74px);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(32px, 3.25vw, 60px) clamp(18px, 1.75vw, 32px);
+}
+
+.project {
+  min-width: 0;
+  --ratio: 1.5;
+  --ground: #462319;
+}
+.project:first-child {
+  grid-column: 1 / -1;
+  --ratio: 2.598972;
+  --ground: #172533;
+}
+.project[data-project='folio'] { --ground: #9eaeba; }
+
+.art {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  aspect-ratio: 3 / 2;
+  background: var(--ground);
+  border-radius: 6px;
+  container-type: size;
+}
+
+.project:first-child .art {
+  aspect-ratio: auto;
+  height: clamp(min(30.5vw, 515px), 57svh, min(38vw, 615px));
+  max-height: 616px;
+}
+
+/* Crop the photograph and its recording together at every viewport. */
+.scene {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100cqw, 100cqh * var(--ratio));
+  aspect-ratio: var(--ratio);
+  translate: -50% -50%;
+}
+.photo { display: block; width: 100%; height: auto; }
+.screen {
+  position: absolute;
+  overflow: hidden;
+  background: var(--ground);
+  isolation: isolate;
+}
+.screen > div,
+.screen picture,
+.screen :is(img, video) { width: 100%; height: 100%; object-fit: fill; }
+
+/* Apertures in the full, uncropped art. */
+.project[data-project='kinetikare'] .screen {
+  left: 28%;
+  top: 15.65%;
+  width: 43.78%;
+  height: 67.4%;
+  border-radius: 1.55% / 2.6%;
+}
+.project[data-project='techniques'] .screen {
+  left: 21.2%;
+  top: 22.1%;
+  width: 57.5%;
+  height: 54.8%;
+  border-radius: 1.65% / 2.6%;
+}
+.project[data-project='folio'] .screen {
+  left: 36.72%;
+  top: 6.47%;
+  width: 26.72%;
+  height: 86.55%;
+  border-radius: 12% / 5.55%;
+}
+
+.screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(122deg, rgb(255 239 213 / 9%), transparent 36%);
+  box-shadow: inset 0 0 2px rgb(0 0 0 / 22%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion='on']:not([data-route-arrival]):not([data-opening-expired])) .project:first-child .scene {
+    animation: settle 1600ms cubic-bezier(.18,.72,.22,1);
+  }
+}
+@keyframes settle {
+  from { transform: scale(1.065); }
+  to { transform: scale(1); }
+}
+
+.caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: clamp(14px, 1.4vw, 22px);
+  gap: 14px;
+}
+
+.label h3 {
+  font: 570 clamp(1.36rem, 1.88vw, 2rem)/1.06 var(--font-display);
+  letter-spacing: -.044em;
+}
+.project:first-child h3 { font-size: clamp(1.62rem, 2.3vw, 2.5rem); }
+.label p {
+  font-size: clamp(.94rem, 1.15vw, 1.14rem);
+  color: var(--muted);
+  line-height: 1.4;
+  letter-spacing: -.012em;
+  margin-top: 6px;
+}
+
+.actions,
+.read,
+.inspect,
+.all {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.read, .inspect, .all {
+  text-decoration: none;
+  min-height: 44px;
+  font-weight: 540;
+  letter-spacing: -.02em;
+  font-size: .94rem;
+}
+.inspect {
+  width: 44px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--ink) 24%, transparent);
+}
+.read {
+  gap: 14px;
+  padding: 0 17px 0 20px;
+  border-radius: 30px;
+  border: 1px solid var(--ink);
+}
+.all {
+  width: fit-content;
+  margin: clamp(36px, 4vw, 64px) auto 0;
+  padding: 0 24px;
+  min-height: 52px;
+  border-radius: 30px;
+  font-size: 1.06rem;
+  background: var(--ink);
+  color: var(--paper);
+}
+.read, .inspect, .all {
+  transition: background-color .2s, color .2s, border-color .2s;
+}
+
+@media (hover: hover) {
+  .project:has(.art:hover) .read,
+  .read:hover,
+  .inspect:hover { background: var(--ink); color: var(--paper); }
+  .all:hover { background: var(--ink-2); }
+}
+
+@media (max-width: 1070px) {
+  .project:first-child .art { height: 45vw; }
+  .actions { gap: 8px; }
+  .project:not(:first-child) .read { width: 44px; padding: 0; }
+  .project:not(:first-child) .read span { display: none; }
+}
+
+@media (max-width: 719px) {
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 34px; }
+  .project:first-child .art { height: 57vw; }
+  .caption {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 9px;
+    padding-top: 10px;
+  }
+  .label { display: contents; }
+  .label h3, .project:first-child h3 { font-size: clamp(1.29rem, 5.35vw, 1.56rem); text-wrap: balance; }
+  .label p { grid-area: 2 / 1 / auto / -1; max-width: 38ch; font-size: .94rem; line-height: 1.38; margin: 0; text-wrap: pretty; }
+  .read { width: 44px; padding: 0; }
+  .read span { display: none; }
+  .actions { gap: 6px; }
+}
+
+.inspect[data-compact='true'] { display: none; }
+
+@media (max-width: 600px) {
+  .inspect[data-compact='true'] { display: flex; }
+  .inspect[data-compact='false'] { display: none; }
+  .project:first-child { --ratio: 1; }
+  .project:first-child .art { height: auto; aspect-ratio: 1.035; }
+  .project[data-project='kinetikare'] .screen {
+    left: 31.88%;
+    top: 7.78%;
+    width: 36.05%;
+    height: 82.45%;
+    border-radius: 10.7% / 4.7%;
+  }
+}
+
+@media (min-width: 1071px) and (min-aspect-ratio: 39 / 20) {
+  .project:first-child .label { display: flex; align-items: center; gap: 2vw; }
+  .project:first-child .label p { margin: 0; }
+}

@@ -2,8 +2,9 @@
   --focus: var(--focus-on-dark);
   --hdr-bg: var(--stage);
   --hdr-ink: var(--ivory);
-  --hdr-muted: rgba(238, 237, 232, 0.62);
+  --hdr-muted: rgba(238, 237, 232, 0.74);
   --hdr-rule: rgba(238, 237, 232, 0.1);
+  --brand-width: clamp(152px, 15vw, 210px);
   --menu-ease: cubic-bezier(.4, 0, .3, 1);
   position: sticky;
   top: 0;
@@ -13,10 +14,6 @@
   transition:
     color var(--dur-ui) var(--ease-colour),
     transform 0.6s var(--ease-out);
-}
-
-.header[data-home]:not([data-scrolled]):not([data-open]) {
-  --hdr-muted: rgb(238 237 232 / .82);
 }
 
 /* Route snapshots already animate the page. Do not tween the header's theme at the same time. */
@@ -37,9 +34,9 @@
 /* Over light sheets the header turns to dark type */
 .header[data-theme='light'] {
   --focus: var(--focus-on-light);
-  --hdr-bg: #e9e8e3;
-  --hdr-ink: #0c0c0b;
-  --hdr-muted: rgba(12, 12, 11, 0.6);
+  --hdr-bg: var(--stock);
+  --hdr-ink: var(--deep-ink);
+  --hdr-muted: #344d58;
   --hdr-rule: rgba(12, 12, 11, 0.12);
 }
 
@@ -49,7 +46,7 @@
   transition-property: transform;
   --hdr-bg: var(--stage);
   --hdr-ink: var(--ivory);
-  --hdr-muted: rgba(238, 237, 232, 0.62);
+  --hdr-muted: rgba(238, 237, 232, 0.74);
   --hdr-rule: rgba(238, 237, 232, 0.1);
   /* A transformed ancestor would trap the fixed phone menu inside the header. */
   transform: none;
@@ -158,46 +155,46 @@
   gap: 24px;
 }
 
-/* The name, with what I do beneath it on wide screens */
 .mark {
-  display: grid;
-  align-content: center;
-  grid-template-columns: 34px auto;
+  display: flex;
   align-items: center;
-  gap: 1px 9px;
-  min-height: 44px;
   margin-right: auto;
+  min-height: 44px;
   text-decoration: none;
-  white-space: nowrap;
   transition: opacity var(--dur-press) var(--ease-colour);
 }
-
-.mark:active {
-  opacity: 0.7;
+.mark:active { opacity: .72; }
+.symbol { position: relative; flex: none; aspect-ratio: 2105 / 200; width: var(--brand-width); }
+.header[data-home] .mark { position: relative; z-index: 1; transition: none; }
+.header[data-home]:not([data-open]):not([data-scrolled]) .mark:not([data-moving]):not(:focus-visible),
+.header[data-home]:not([data-open]) .mark[data-at-top]:not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
 }
-
-.markName {
-  font: 600 1rem / 1.15 var(--font-display);
-  letter-spacing: -0.02em;
+.header[data-home]:not([data-open]) .mark[data-moving]:not(:focus-visible) {
+  pointer-events: none;
 }
-.monogram { display: flex; align-items: center; justify-content: center; width: 34px; height: 38px; border: 1px solid var(--hdr-rule); border-radius: 9px; font: 600 1rem/.8 var(--font-display); letter-spacing: -.09em; }
-.monogram span:last-child { margin-top: 8px; }
-
-.markLine {
-  display: none;
-  font-size: 0.8125rem;
-  line-height: 1.25;
-  color: var(--hdr-muted);
-  transition: color var(--dur-ui) var(--ease-colour);
+.header[data-home]:not([data-open]) .mark[data-moving]:not(:focus-visible) .symbol {
+  transform: var(--flight);
 }
-
-/* The homepage gives this descriptor its own full-size heading. */
-.header[data-home] .markLine { display: none; }
-
-@media (min-width: 1100px) {
-  .header:not([data-home]) .mark { grid-template-rows: auto auto; }
-  .markLine {
+.header[data-home]:not([data-open]) .mark[data-moving]:not(:focus-visible) [data-wordmark] {
+  position: absolute;
+  width: var(--flying-width);
+  top: 0;
+  left: 0;
+}
+.markLine { display: none; }
+@media (min-width: 1220px) {
+  .header:not([data-home]) .markLine {
     display: block;
+    margin-left: 22px;
+    width: 17ch;
+    font-size: .8125rem;
+    line-height: 1.22;
+    letter-spacing: -.01em;
+    color: var(--hdr-muted);
+    text-wrap: balance;
+    transition: color var(--dur-ui) var(--ease-colour);
   }
 }
 
@@ -225,7 +222,8 @@
   left: 11px;
   right: 11px;
   bottom: 7px;
-  height: 1px;
+  height: 2px;
+  border-radius: 2px;
   background: currentColor;
   opacity: 0;
   transition: opacity 180ms var(--ease-colour);
@@ -393,23 +391,19 @@
   touch-action: pan-y;
 }
 
-/* A compact identity and two explicit actions, without an extra asset request. */
+/* The menu and booking link stay visible at phone widths. */
 @media (max-width: 959px) {
   .inner { gap: 8px; }
   .mark { flex: none; }
-  .markName { font-size: .8125rem; line-height: 1.13; letter-spacing: -.025em; }
-  .markName > span { display: block; }
+  .symbol { width: min(100vw - 224px, 195px); }
   .cta { margin-left: 0; padding: 0 13px; font-size: .75rem; flex: none; }
   .header[data-open] .cta { visibility: hidden; }
-  .header[data-scrolled]::before { border-bottom: 1px solid var(--hdr-rule); }
-}
-@media (max-width: 959px) {
   .cta { display: inline-flex; }
 }
 
 @media (max-width: 359px) {
-  .mark { grid-template-columns: 34px; }
-  .markName { display: none; }
+  .symbol { width: min(100vw - 217px, 135px); }
+  .cta { padding-inline: 10px; }
 }
 
 .sheetNav {
@@ -434,7 +428,7 @@
 }
 
 .sheetLink[aria-current='page'] {
-  background: color-mix(in srgb, var(--ivory) 8%, transparent);
+  background: rgb(255 255 255 / .09);
 }
 
 .sheetLink::after {
@@ -575,13 +569,21 @@
 }
 
 .header .motion { display: none; }
+@media (max-width: 959px) {
+  :global(html[data-motion]) .header[data-home]:not([data-scrolled]):not([data-open]):not(:has(.mark:focus-visible)) .motion:not(:has([aria-disabled="true"])) {
+    display: inline-flex;
+    position: absolute;
+    left: var(--gutter-l);
+  }
+}
+@media (min-width: 960px) and (max-width: 1020px) {
+  .header { --brand-width: 141px; }
+}
 @media (min-width: 960px) {
-  .header .motion { display: inline-flex; }
+  :global(html[data-motion]) .header .motion { display: inline-flex; }
   .header .motion:has([aria-disabled="true"]) { display: none; }
-  .inner { gap: clamp(8px, 1vw, 16px); }
+  .inner { --gap-x: clamp(8px, 1vw, 16px); gap: var(--gap-x); }
   .cta { margin-left: 0; flex: none; }
-  .header:not([data-home]) .monogram { grid-row: 1 / -1; }
-  .markName, .markLine { grid-column: 2; }
   .link { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
   .nav {
     display: flex;
@@ -597,11 +599,21 @@
   }
 }
 
+@media (min-width: 960px) {
+  /* Reserve space for the small wordmark from the first paint. */
+  .header[data-home] .mark { margin-right: 0; }
+  .header[data-home] .nav {
+    --inset: 11px;
+    margin-right: auto;
+    translate: calc((var(--brand-width) + var(--gap-x) + var(--inset)) * var(--offset, -1)) 0;
+  }
+  .header[data-home] .mark:focus-visible + .nav { translate: 0 0; }
+}
 @media (min-width: 960px) and (max-width: 1139px) {
+  .header[data-home] .nav { --inset: 7px; }
   .link { padding-inline: 7px; font-size: .875rem; }
   .link::before { inset-inline: 7px; }
   .cta { padding-inline: 13px; }
-  .markName { font-size: .9375rem; }
 }
 
 @media (hover: hover) {
@@ -614,7 +626,7 @@
   }
 
   :where(html:not([data-scrolling])) .cta:hover {
-    background: color-mix(in srgb, var(--hdr-ink) 88%, var(--hdr-bg));
+    background: color-mix(in srgb, var(--hdr-ink) 90%, var(--hdr-bg));
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hdr-bg) 18%, transparent);
   }
 

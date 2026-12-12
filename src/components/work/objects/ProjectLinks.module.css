@@ -1,0 +1,69 @@
+.index {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin-inline: -1%;
+  align-items: end;
+  isolation: isolate;
+}
+
+.project {
+  display: grid;
+  min-width: 0;
+  text-decoration: none;
+  border-radius: 12px;
+  position: relative;
+}
+.study {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+}
+.study img {
+  width: 112%;
+  max-width: none;
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(1px 3px 2px rgb(23 39 59 / .19)) drop-shadow(6px 13px 11px rgb(25 36 56 / .23));
+}
+.project[data-object="kinetikare"] img { width: 104%; }
+.project[data-object="travel-journal"] img { width: 98%; }
+
+.name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(5px, .65vw, 12px);
+  font: 590 clamp(.875rem, 1.38vw, 1.375rem)/1.15 var(--font-display);
+  letter-spacing: -.028em;
+  min-height: 44px;
+  color: #171817;
+  text-decoration: underline;
+  text-underline-offset: .3em;
+  text-decoration-color: transparent;
+  transition: color .18s, text-decoration-color .18s;
+}
+.name svg { color: #345575; width: .92em; height: .92em; flex: none; }
+@media (hover: hover) {
+  :where(html:not([data-scrolling])) .project:hover .name {
+    text-decoration-color: currentColor;
+    color: #345575;
+  }
+}
+.project:focus-visible .name { text-decoration-color: currentColor; }
+
+@media (max-width: 819px) {
+  .index {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px 0;
+    max-width: 555px;
+    margin-inline: auto;
+  }
+  .project { grid-column: span 2; }
+  .project:nth-child(-n + 2) { grid-column: span 3; }
+  .project:nth-child(-n + 2) img { width: min(95%, 205px); }
+  .name { font-size: clamp(.745rem, 3.36vw, 1rem); gap: 4px; }
+}
+@media (max-width: 370px) {
+  .name { font-size: .7rem; gap: 3px; }
+  .index { margin-inline: -10px; }
+}

@@ -4,7 +4,7 @@ import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type Mous
 import { flushSync } from 'react-dom';
 import { prefersReducedMotion, subscribeMotionPreference } from '@/lib/useReducedMotion';
 import { getLenis } from '@/components/site/SmoothScroll';
-import { moveCapture, type GalleryMotion } from './galleryMotion';
+import { captureImage, moveCapture, type GalleryMotion } from './galleryMotion';
 import s from './GalleryViewer.module.css';
 
 export type ZoomItem = { key: string; src: string; thumbnail: string; alt: string; caption?: string; width: number; height: number };
@@ -177,7 +177,7 @@ export function GalleryViewer({ items, children }: { items: ZoomItem[]; children
     if (next < 0) return;
     event.preventDefault();
     closing.current = false;
-    setPreview(link.querySelector('img')?.currentSrc);
+    setPreview(captureImage(link)?.currentSrc);
     opener.current = link;
     shown.current = next;
     setDirection(0);

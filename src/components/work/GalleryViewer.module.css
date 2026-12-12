@@ -9,8 +9,8 @@
   padding: max(18px, env(safe-area-inset-top)) max(32px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(32px, env(safe-area-inset-left));
   border: 0;
   overflow: hidden;
-  background: #0c0c0b;
-  color: #eeede8;
+  background: var(--stage);
+  color: var(--ivory);
   --focus: #fff;
   color-scheme: dark;
 }
@@ -78,7 +78,7 @@
   overscroll-behavior: contain;
   touch-action: pan-y pinch-zoom;
   border-radius: 6px;
-  background: #070707;
+  background: var(--stage-deep);
 }
 
 .imageButton {
@@ -169,10 +169,10 @@
   transition: border-color 180ms, opacity 180ms, background-color 180ms;
 }
 .thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 2px; }
-.thumb[aria-current] { border-color: #eeede8; opacity: 1; background: #eeede81a; }
+.thumb[aria-current] { border-color: var(--ivory); opacity: 1; background: #eeede81a; }
 .thumb[data-pending] { border-color: #8f8e88; opacity: 1; }
 .thumb:focus-visible { outline: 2px solid white; outline-offset: 1px; }
-.error { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; color: #eeede8; text-align: center; padding-block: 8px; font-size: .875rem; }
+.error { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; color: var(--ivory); text-align: center; padding-block: 8px; font-size: .875rem; }
 .retry { min-height: 44px; padding: 0 14px; border: 1px solid #eeede850; border-radius: 999px; background: transparent; color: inherit; cursor: pointer; }
 .retry:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
@@ -205,11 +205,11 @@
 }
 
 @media (hover: hover) {
-  :where(html:not([data-scrolling])) .retry:hover { background: #eeede8; color: #0c0c0b; }
+  :where(html:not([data-scrolling])) .retry:hover { background: var(--ivory); color: var(--stage); }
   :where(html:not([data-scrolling])) .thumb:hover { opacity: 1; border-color: #eeede880; }
   :where(html:not([data-scrolling])) .control:hover {
-    background: #eeede8;
-    color: #0c0c0b;
+    background: var(--ivory);
+    color: var(--stage);
   }
   :where(html:not([data-scrolling])) .textButton:hover {
     text-decoration: underline;

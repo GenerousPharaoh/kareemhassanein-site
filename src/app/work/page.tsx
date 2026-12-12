@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { ProjectLinks } from '@/components/work/objects/ProjectLinks';
 import { CaseCard } from '@/components/work/CaseCard';
 import { CloseCall } from '@/components/work/CloseCall';
 import { WorkFilter } from '@/components/work/WorkFilter';
-import { BEYOND_CASES, PRACTICE_CASES } from '@/content/cases';
+import { BEYOND_CASES, caseBySlug, PRACTICE_CASES } from '@/content/cases';
 import { placesOf } from '@/content/found';
 import { SITE } from '@/content/site';
 import styles from './page.module.css';
@@ -28,6 +29,11 @@ export const metadata: Metadata = {
   },
 };
 
+const projects = ['techniques-combat', 'endorphins', 'kinetikare', 'folio', 'travel-journal'].map((slug) => {
+  const project = caseBySlug(slug)!;
+  return { slug, name: slug === 'techniques-combat' ? project.name : project.short };
+});
+
 export default function WorkPage() {
   return (
     <>
@@ -36,12 +42,17 @@ export default function WorkPage() {
         <style>{'[data-work-filter]{display:none}'}</style>
       </noscript>
 
-      <header className={`container ${styles.intro}`}>
-        <h1 className={styles.title}>Case studies</h1>
-        <p className={styles.lede}>
-          Websites, online stores and digital tools for businesses and personal projects.
-        </p>
-      </header>
+      <div className={styles.cover} data-theme="light">
+        <div className="container">
+          <header className={styles.intro}>
+            <h1 className={styles.title}>Case studies</h1>
+            <p className={styles.lede}>
+              Websites, online stores and digital tools for businesses and personal projects.
+            </p>
+          </header>
+          <ProjectLinks projects={projects} />
+        </div>
+      </div>
 
       <WorkFilter>
         <section className={`container ${styles.group}`} data-group="practices" aria-labelledby="work-practices">
@@ -49,9 +60,9 @@ export default function WorkPage() {
             Businesses
           </h2>
           <ul className={`${styles.projects} ${styles.businessProjects}`}>
-            {PRACTICE_CASES.map((c, i) => (
+            {PRACTICE_CASES.map((c) => (
               <li key={c.slug} className={styles.item} data-sectors={c.sectors.join(' ')} data-places={placesOf(c.slug).join(' ')}>
-                <CaseCard c={c} priority={i === 0} />
+                <CaseCard c={c} priority={false} />
               </li>
             ))}
           </ul>

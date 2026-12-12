@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
+import { objectCommitted, objectNavigation, stopObject } from '@/components/work/objects/bridge';
 import { getLenis } from './SmoothScroll';
 import { prefersReducedMotion, subscribeMotionPreference } from '@/lib/useReducedMotion';
 
@@ -56,6 +57,7 @@ export function PageTransition() {
     const lenis = getLenis();
     lenis?.resize();
     lenis?.scrollTo(window.scrollY, { immediate: true, force: true });
+    objectCommitted(pathname);
     const route = pending.current;
     if (route?.pathname === pathname) {
       if (route.fallback && !prefersReducedMotion()) {
@@ -87,7 +89,7 @@ export function PageTransition() {
     position.current = typeof savedPosition === 'number' ? savedPosition : 0;
     window.history.replaceState({ ...window.history.state, [POSITION]: position.current }, '');
 
-    const begin = (destination: string, navigate?: () => void, direction: 'forward' | 'back' = 'forward', targetPosition?: number, source?: HTMLElement | null) => {
+    const begin = (destination: string, navigate?: () => void, direction: 'forward' | 'back' = 'forward', targetPosition?: number, source?: HTMLElement | null, objectSlug?: string) => {
       window.dispatchEvent(new Event('route-start'));
       arrival.current?.cancel();
       pending.current?.finish();
@@ -98,6 +100,14 @@ export function PageTransition() {
       window.clearTimeout(captureDeadline);
       const lenis = getLenis();
       lenis?.scrollTo(window.scrollY, { immediate: true, force: true });
+
+      if (objectNavigation(currentPath.current, destination, objectSlug, () => {
+        if (navigate) {
+          pending.current = { pathname: destination, position: position.current + 1, finish: () => { pending.current = null; } };
+        } else if (targetPosition !== undefined) position.current = targetPosition;
+        root.dataset.routeArrival = direction;
+        navigate?.();
+      }, !prefersReducedMotion())) return;
 
       if (!document.startViewTransition || typeof ViewTransition === 'undefined' || !('types' in ViewTransition.prototype) || prefersReducedMotion()) {
         root.dataset.routeArrival = direction;
@@ -201,7 +211,7 @@ export function PageTransition() {
         || (url.pathname === '/notes' && currentPath.current.startsWith('/notes/'));
       const preview = link.closest('[data-case-card], [data-case-next]')?.querySelector<HTMLElement>('[data-case-preview]');
       const source = preview && url.pathname === `/work/${preview.dataset.casePreview}` ? preview : null;
-      begin(url.pathname, () => router.push(url.pathname + url.search + url.hash), up ? 'back' : 'forward', undefined, source);
+      begin(url.pathname, () => router.push(url.pathname + url.search + url.hash), up ? 'back' : 'forward', undefined, source, link.dataset.object);
     };
 
     const onPopState = (event: PopStateEvent) => {
@@ -221,6 +231,7 @@ export function PageTransition() {
     return () => {
       document.removeEventListener('click', onClick, true);
       window.removeEventListener('popstate', onPopState, true);
+      stopObject();
       unsubscribePreference();
       pending.current?.finish();
       active?.skipTransition();

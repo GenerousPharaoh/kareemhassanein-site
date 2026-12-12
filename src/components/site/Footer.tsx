@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Mark } from './Mark';
 import { CopyEmail } from '@/components/ui/CopyEmail';
 import { FOOTER_NAV, SITE } from '@/content/site';
 import styles from './Footer.module.css';
@@ -10,7 +11,7 @@ export function Footer() {
       <div className={`paper ${styles.sheet}`}>
       <div className={styles.top}>
         <div className={styles.contact}>
-          <p className={styles.identity}>{SITE.name}<span>{SITE.location}</span></p>
+          <Link href="/" className={styles.identity}><Mark /><span>{SITE.location}</span></Link>
           <h2 className={styles.title}><a href={`mailto:${SITE.email}`}>Write to me<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 32 32 8M8 8h24v24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg></a></h2>
           <CopyEmail className={styles.email} />
           <p className={styles.reply}>{SITE.reply}.</p>

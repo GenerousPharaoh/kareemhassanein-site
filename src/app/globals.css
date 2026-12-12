@@ -1,16 +1,14 @@
-/*
-  A quiet studio frame around loud work: near-black, warm white type, one sharp grotesk (Mona Sans).
-  The colour comes from the client work itself: full-screen loops, and a stage that takes on the
-  colour of whichever project is in view. Light sheets give the page its rhythm.
-  Sizes are set for a 1280 by 680 laptop window first, then phones, then large screens.
-*/
+/* Shared ink, paper and motion. Project screens keep each client’s own palette. */
 :root {
+  --stock: #f6f4ed;
+  --deep-ink: #122b3a;
+  --studio: var(--stock);
   /* Stage */
-  --stage: #0c0c0b;
-  --stage-raised: #161615;
-  --stage-deep: #070707;
-  --ivory: #eeede8;
-  --ivory-2: #cbcac4;
+  --stage: #102632;
+  --stage-raised: #1c3846;
+  --stage-deep: #0b1d27;
+  --ivory: #f6f4ed;
+  --ivory-2: #d2dcd9;
   /* Older components read these names; the system no longer has a brass accent */
   --brass: var(--ivory);
   --brass-hi: #ffffff;
@@ -22,7 +20,7 @@
   --card: var(--stage-raised);
   --ink: var(--ivory);
   --ink-2: var(--ivory-2);
-  --muted: #8f8e88;
+  --muted: #aabdc1;
   --faint: #6d6c67;
   --rule: rgba(238, 237, 232, 0.13);
   --rule-soft: rgba(238, 237, 232, 0.07);
@@ -30,7 +28,7 @@
   --night: var(--stage-deep);
   --night-2: #101010;
   --on-night: var(--ivory);
-  --on-night-muted: #8f8e88;
+  --on-night-muted: #aabdc1;
   --on-night-rule: rgba(238, 237, 232, 0.12);
 
   --signal: var(--ivory);
@@ -243,20 +241,20 @@ ol {
   --focus: var(--focus-on-dark);
 }
 
-/* Light sheets: the same system, inverted, on a warm light grey */
+/* Light sheets: the same system, inverted, on a light ground */
 .paper {
-  background: #e9e8e3;
-  color: #0c0c0b;
-  --paper: #e9e8e3;
-  --paper-2: #deddd7;
+  background: var(--stock);
+  color: var(--deep-ink);
+  --paper: var(--stock);
+  --paper-2: #ebe8df;
   --card: #f3f2ee;
-  --ink: #0c0c0b;
-  --ink-2: #2b2b29;
-  --muted: #5d5c57;
+  --ink: var(--deep-ink);
+  --ink-2: #2c4653;
+  --muted: #506069;
   --faint: #76756f;
   --rule: rgba(12, 12, 11, 0.14);
   --rule-soft: rgba(12, 12, 11, 0.07);
-  --signal: #0c0c0b;
+  --signal: var(--deep-ink);
   --signal-soft: rgba(12, 12, 11, 0.08);
   --brass: #0c0c0b;
   --focus: var(--focus-on-light);
@@ -415,9 +413,9 @@ html[data-motion='off']::view-transition-new(*) { animation: none !important; }
 
 /* Light opening stages have readable navigation before hydration, too. */
 html:not([data-route-arrival]) body:has(main > :first-child[data-theme='light'], main > article > header:first-child[data-theme='light']) > header:not([data-scrolled]):not([data-open]) {
-  --hdr-bg: #e9e8e3;
-  --hdr-ink: #0c0c0b;
-  --hdr-muted: rgba(12, 12, 11, 0.6);
+  --hdr-bg: var(--stock);
+  --hdr-ink: var(--deep-ink);
+  --hdr-muted: #344d58;
   --hdr-rule: rgba(12, 12, 11, 0.12);
 }
 

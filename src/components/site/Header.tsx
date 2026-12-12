@@ -7,6 +7,7 @@ import type { MouseEvent } from 'react';
 import { NAV, SITE } from '@/content/site';
 import { prefersReducedMotion } from '@/lib/useReducedMotion';
 import { getLenis } from './SmoothScroll';
+import { Mark } from './Mark';
 import { MotionControl } from './MotionControl';
 import styles from './Header.module.css';
 
@@ -64,7 +65,8 @@ export function Header({ lightTops = [] }: { lightTops?: string[] }) {
       }
       const dy = y - last;
       if (Math.abs(dy) > 8 || y < 80) {
-        const t = dy > 0 && y > window.innerHeight * 0.7;
+        // Leave the wordmark in place at the first selected project.
+        const t = dy > 0 && y > window.innerHeight * (document.getElementById('selected-work') ? 1 : .7);
         if (t !== tuck) {
           tuck = t;
           setTucked(t);
@@ -246,11 +248,8 @@ export function Header({ lightTops = [] }: { lightTops?: string[] }) {
         Skip to content
       </a>
       <div className={`container ${styles.inner}`}>
-        <Link ref={brand} href="/" className={styles.mark} aria-label={`${SITE.name}, home`}>
-          <span className={styles.monogram} aria-hidden="true"><span>K</span><span>H</span></span>
-          <span className={styles.markName}>
-            <span>Kareem</span>{' '}<span>Hassanein</span>
-          </span>
+        <Link ref={brand} data-home-link href="/" className={styles.mark} aria-label={`${SITE.name}, home`}>
+          <span className={styles.symbol} data-logo-slot><Mark /></span>
           <span className={styles.markLine} aria-hidden="true">
             {SITE.descriptor}
           </span>

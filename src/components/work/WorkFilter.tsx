@@ -68,7 +68,7 @@ export function WorkFilter({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <div className={`container ${styles.bar}`} data-work-filter>
+      <div className={`container ${styles.bar}`} data-work-filter={filter}>
         <div className={styles.options} role="group" aria-label="Filter case studies">
           {SECTORS.map(chip)}
           <div className={styles.groups}>

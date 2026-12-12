@@ -1,7 +1,36 @@
-/* The reel stays pinned while the work list slides up over it; it lets go once the list has covered it */
 .opening {
-  /* How much of the work list shows under the wall before any scroll */
-  --peek: clamp(74px, 5vw + 20px, 102px);
-  position: relative;
-  margin-top: calc(-1 * (var(--header-h) + env(safe-area-inset-top, 0px)));
+  --bar: calc(var(--header-h) + env(safe-area-inset-top, 0px));
+  margin-top: calc(-1 * var(--bar));
+  padding-top: var(--bar);
+}
+
+.mast {
+  display: grid;
+  grid-template-columns: 64% 30%;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--rule);
+  padding-block: clamp(24px, min(2.55vw, 6svh - 16px), 46px);
+}
+
+.name { min-width: 0; }
+.name[data-docked] [data-wordmark] { opacity: 0; }
+
+.line {
+  font: 485 clamp(1.0625rem, 1.66vw, 1.78rem)/1.2 var(--font-display);
+  letter-spacing: -.033em;
+  text-wrap: balance;
+}
+
+@media (max-width: 940px) {
+  .mast { grid-template-columns: 60% 35%; }
+}
+
+@media (max-width: 719px) {
+  .mast {
+    grid-template-columns: 100%;
+    gap: 16px;
+    padding: clamp(24px, 6.8vw, 40px) 0;
+  }
+  .line { font-size: clamp(1.03rem, 4.42vw, 1.35rem); max-width: 32ch; }
 }

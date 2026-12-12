@@ -11,13 +11,15 @@ type Props = {
   /** Use the still on cards where a site's opening would look like the site reloading. */
   hold?: boolean;
   priority?: boolean;
+  /** Art-directed capture, e.g. the phone version of the same feature. */
+  alternate?: { media: string; loop: Loop };
 };
 
 const START_RATIO = 0.25;
 const KEEP_RATIO = 0.1;
 const START_DELAY = 200;
 
-export function LoopVideo({ loop, className, hold = false, priority = false }: Props) {
+export function LoopVideo({ loop, className, hold = false, priority = false, alternate }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
   const stillOnly = hold || loop.hold;
   const src = `${loop.src}?v=${loop.v}`;
@@ -27,6 +29,7 @@ export function LoopVideo({ loop, className, hold = false, priority = false }: P
     const video = ref.current;
     if (!video) return;
 
+    const query = alternate && window.matchMedia(alternate.media);
     let ratio = 0;
     let startTimer: number | undefined;
     let frame: number | undefined;
@@ -60,10 +63,25 @@ export function LoopVideo({ loop, className, hold = false, priority = false }: P
       startTimer = window.setTimeout(() => {
         startTimer = undefined;
         if (!canStart()) return;
-        if (!video.hasAttribute('src')) video.src = src;
+        if (!video.hasAttribute('src')) {
+          const capture = query?.matches && alternate?.loop;
+          if (capture && capture.hold) return;
+          video.loop = !(capture ? capture.once : loop.once);
+          video.src = capture ? `${capture.src}?v=${capture.v}` : src;
+        }
         void video.play().catch(() => {});
       }, START_DELAY);
     };
+    // On rotation, discard the outgoing frame. The matching poster is
+    // already selected by <picture>, even if playback is paused.
+    const switchCapture = () => {
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      resetFrame();
+      sync();
+    };
+    query?.addEventListener('change', switchCapture);
     // The lower pause threshold keeps playback steady at the edge of the viewport.
     const observer = new IntersectionObserver(([entry]) => {
       ratio = entry.intersectionRatio;
@@ -78,6 +96,7 @@ export function LoopVideo({ loop, className, hold = false, priority = false }: P
     return () => {
       window.clearTimeout(startTimer);
       observer.disconnect();
+      query?.removeEventListener('change', switchCapture);
       unsubscribe();
       document.removeEventListener('visibilitychange', sync);
       video.removeEventListener('playing', onPlaying);
@@ -85,21 +104,31 @@ export function LoopVideo({ loop, className, hold = false, priority = false }: P
       resetFrame();
       video.pause();
     };
-  }, [src, stillOnly]);
+  }, [src, stillOnly, alternate, loop.once]);
+
+  const image = (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      className={styles.poster}
+      src={poster}
+      width={loop.w}
+      height={loop.h}
+      alt={loop.label}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : undefined}
+      decoding="async"
+    />
+  );
 
   return (
     <div className={`${styles.wrap} ${className ?? ''}`} data-device={loop.device}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        className={styles.poster}
-        src={poster}
-        width={loop.w}
-        height={loop.h}
-        alt={loop.label}
-        loading={priority ? 'eager' : 'lazy'}
-        fetchPriority={priority ? 'high' : undefined}
-        decoding="async"
-      />
+      {alternate ? (
+        <picture>
+          <source media={alternate.media} width={alternate.loop.w} height={alternate.loop.h}
+            srcSet={`${alternate.loop.poster}?v=${alternate.loop.v}`} />
+          {image}
+        </picture>
+      ) : image}
       {!stillOnly && (
         <video
           key={src}

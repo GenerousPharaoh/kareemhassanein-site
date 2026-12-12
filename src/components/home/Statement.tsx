@@ -1,7 +1,4 @@
 import Link from 'next/link';
-import { LoopVideo } from '@/components/media/LoopVideo';
-import { Picture } from '@/components/media/Picture';
-import { pickLoop, pickStill, requireCase } from '@/components/sales/pick';
 import s from './Statement.module.css';
 
 function Arrow() {
@@ -11,13 +8,9 @@ function Arrow() {
 }
 
 export function Statement() {
-  const folio = requireCase('folio');
-  const practice = requireCase('kinetikare');
-  const journal = requireCase('travel-journal');
-
   return (
-    <section className={`paper ${s.statement}`} aria-labelledby="who-h" data-theme="light">
-      <div className={`container ${s.grid}`}>
+    <section className="paper" aria-labelledby="who-h" data-theme="light">
+      <div className="container">
         <div className={s.copy}>
           <h2 id="who-h" className={s.text}>
             I build and run websites, Google profiles, booking or intake, ads and tracking for businesses and personal projects.
@@ -29,20 +22,6 @@ export function Statement() {
               <Link href="/about">More about me<Arrow /></Link>
             </div>
           </div>
-        </div>
-        <div className={s.details}>
-          <Link href="/work/folio#case-screens" className={s.pay} aria-label={folio.name}>
-            <LoopVideo loop={pickLoop(folio, 'pay--phone')} />
-            <Arrow />
-          </Link>
-          <Link href="/work/kinetikare" className={s.plates} aria-label={practice.name}>
-            <LoopVideo loop={practice.hero} />
-            <Arrow />
-          </Link>
-          <Link href="/work/travel-journal#case-screens" className={s.stamps} aria-label={journal.name}>
-            <Picture media={pickStill(journal, 'stamps--desktop')} sizes="(min-width: 1700px) 640px, (min-width: 960px) 40vw, 80vw" />
-            <Arrow />
-          </Link>
         </div>
       </div>
     </section>

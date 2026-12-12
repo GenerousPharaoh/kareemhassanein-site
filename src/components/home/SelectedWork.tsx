@@ -1,0 +1,110 @@
+import Link from 'next/link';
+import { LoopVideo } from '@/components/media/LoopVideo';
+import { pickLoop, requireCase } from '@/components/sales/pick';
+import { GalleryViewer, type ZoomItem } from '@/components/work/GalleryViewer';
+import { projectScreens, screenNote, zoomItem } from '@/components/work/projectScreens';
+import type { Loop } from '@/lib/media';
+import s from './SelectedWork.module.css';
+
+const phone = '(max-width: 600px)';
+const projects = [
+  { slug: 'kinetikare', photo: 'kinetikare' },
+  { slug: 'techniques-combat', photo: 'techniques', clip: 'film-strip--desktop' },
+  { slug: 'folio', photo: 'folio', clip: 'pay--phone' },
+];
+
+function Arrow() {
+  return <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none">
+    <path d="M4 12h16m-7-7 7 7-7 7" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>;
+}
+
+function posterItem(loop: Loop, caption: string): ZoomItem {
+  const src = `${loop.poster}?v=${loop.v}`;
+  return {
+    key: loop.src, src, thumbnail: src, width: loop.w, height: loop.h,
+    alt: loop.label, caption,
+  };
+}
+
+function Inspect({ item, compact }: { item: ZoomItem; compact?: boolean }) {
+  return (
+    <a className={s.inspect} href={item.src} data-screen-zoom data-zoom={item.key} data-compact={compact}
+      target="_blank" rel="noopener" aria-haspopup="dialog" aria-label={item.alt} title={item.alt}>
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+        <circle cx="10.5" cy="10.5" r="7" /><path d="m16 16 5 5M7.5 10.5h6m-3-3v6" />
+      </svg>
+    </a>
+  );
+}
+
+function Project({ slug, photo, clip }: typeof projects[number]) {
+  const c = requireCase(slug);
+  const detail = projectScreens(c);
+  const lead = photo === 'kinetikare';
+  const recording = clip ? pickLoop(c, clip) : c.hero;
+  const alternate = lead ? { media: phone, loop: pickLoop(c, 'hero-drift--phone') } : undefined;
+  const covers = lead
+    ? [zoomItem(c.plate.desktop, c.intro), zoomItem(c.plate.phone, c.intro)]
+    : [posterItem(recording, screenNote(c, recording) ?? c.intro)];
+  const screens = [
+    ...covers,
+    ...[detail.desktop, detail.phone].map(screen => zoomItem(screen, screenNote(c, screen) ?? detail.title)),
+    ...(lead ? [] : [zoomItem(c.plate.desktop, c.intro), zoomItem(c.plate.phone, c.intro)]),
+  ];
+  const widths = lead ? [960, 1440, 2022] : [768, 1536];
+  const asset = (width: number) => `/identity/${photo}-${width}.webp`;
+  // Prefetching case routes would load their desktop posters on phones.
+  const href = `/work/${slug}`;
+
+  return (
+    <article className={s.project} data-project={photo} data-case-card>
+      <Link href={href} prefetch={false} className={s.art} aria-label={c.name} data-case-preview={slug}>
+        <div className={s.scene}>
+          <picture>
+            {lead && (
+              <source media={phone} width="1254" height="1254" sizes="calc(100vw - 40px)"
+                srcSet={[640, 1000, 1254].map(w => `/identity/kinetikare-portrait-${w}.webp ${w}w`).join(', ')} />
+            )}
+            <img className={s.photo} alt="" width={lead ? 2022 : 1536} height={lead ? 778 : 1024}
+              src={asset(widths[widths.length - 1])}
+              srcSet={widths.map(w => `${asset(w)} ${w}w`).join(', ')}
+              sizes={lead ? '(max-width: 719px) 149vw, (max-width: 1070px) 117vw, (max-width: 1695px) 100vw, 1600px'
+                : '(max-width: 719px) 100vw, (max-width: 1695px) 50vw, 790px'}
+              loading={lead ? 'eager' : 'lazy'} fetchPriority={lead ? 'high' : undefined} decoding="async" />
+          </picture>
+          <div className={s.screen} data-browser-frame>
+            <LoopVideo loop={recording} alternate={alternate} priority={lead} />
+          </div>
+        </div>
+      </Link>
+      <div className={s.caption}>
+        <div className={s.label}>
+          <h3>{c.name}</h3>
+          <p>{lead ? c.intro : c.kindLabel}</p>
+        </div>
+        <div className={s.actions}>
+          <GalleryViewer items={screens}>
+            <Inspect item={covers[0]} compact={lead ? false : undefined} />
+            {lead && <Inspect item={covers[1]} compact />}
+          </GalleryViewer>
+          <Link href={href} prefetch={false} className={s.read} aria-label={`Read the case: ${c.name}`}>
+            <span>Read the case</span><Arrow />
+          </Link>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export function SelectedWork() {
+  return (
+    <section id="selected-work" aria-labelledby="work-h" className={s.work}>
+      <h2 className="sr-only" id="work-h" tabIndex={-1}>Selected work</h2>
+      <div className={s.grid}>
+        {projects.map(project => <Project key={project.slug} {...project} />)}
+      </div>
+      <Link className={s.all} href="/work">All case studies<Arrow /></Link>
+    </section>
+  );
+}
