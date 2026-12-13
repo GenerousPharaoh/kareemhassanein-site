@@ -12,10 +12,10 @@ export function Clinic() {
         </div>
         <div className={s.lid}>
           <div className={s.screen}>
-            <div className={s.guide}>
-              <Image src="/identity/intro/neck-guide.webp" width={1920} height={1200} alt=""
-                unoptimized draggable={false} loading="eager" fetchPriority="high" />
-            </div>
+            <Image className={s.guide} src="/identity/intro/science-ui.webp" width={2208} height={1380}
+              alt="" unoptimized draggable={false} loading="eager" />
+            <Image className={s.plate} src="/identity/intro/spinal-canal.webp" width={1448} height={1086}
+              alt="" unoptimized draggable={false} loading="eager" fetchPriority="high" />
           </div>
         </div>
       </div>

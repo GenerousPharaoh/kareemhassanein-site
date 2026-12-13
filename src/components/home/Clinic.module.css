@@ -5,18 +5,19 @@
   width: var(--screen-width);
   aspect-ratio: 1.536;
   translate: -50% -50%;
-  perspective: calc(var(--screen-width) * 2.85);
-  --depth: calc(var(--screen-width) * .019);
-  --desk: rotateX(74deg);
+  perspective: calc(var(--screen-width) * 4.9);
+  --depth: calc(var(--screen-width) * .017);
+  --desk: rotateX(80deg);
 }
 .machine {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  transform: rotateX(6deg) rotateY(-12deg) rotateZ(-5deg);
+  transform: rotateX(1deg) rotateY(-4deg) rotateZ(-1deg);
 }
-.lid, .screen, .base, .front, .side, .shadow, .guide { position: absolute; }
+.lid, .screen, .base, .front, .side, .shadow, .guide, .plate { position: absolute; }
 .lid {
+  transform-style: preserve-3d;
   inset: 0;
   border-radius: 3.3% 3.3% 1.9% 1.9% / 5% 5% 2% 2%;
   background: linear-gradient(134deg, #17191d, #040509 56%, #1e2126);
@@ -34,13 +35,36 @@
   background: radial-gradient(circle at 35% 30%, #66839a, #071019 33%, #171b25);
   box-shadow: 0 0 0 1px #111;
 }
-.screen { inset: 3.3% 1.85% 4.3%; overflow: hidden; border-radius: 1.5% / 2.25%; background: #0a1625; }
-.guide img { display: block; width: 100%; height: 100%; }
-.screen::after {
-  content: '';
-  position: absolute;
-  inset: 0 -40%;
-  background: linear-gradient(126deg, #c5d1db24, #fbfaf608 45%, transparent 45.35%, #080b1112);
+.screen {
+  inset: 3.3% 1.85% 4.3%;
+  border-radius: 1.5% / 2.25%;
+  background: #191a1e;
+  transform-style: preserve-3d;
+}
+.guide {
+  display: block;
+  left: -50%;
+  top: -50%;
+  width: 200%;
+  height: 200%;
+  max-width: none;
+  border-radius: inherit;
+  transform: scale(.5);
+}
+
+/* One original illustration runs through both shots. Give the compositor
+   a double-size surface for the fine labels when it rotates in depth.
+   The guide's image slot is 698 × 523.5 at (347, 115) on 1104 × 690. */
+.plate {
+  display: block;
+  width: calc(500% / 3);
+  height: 200%;
+  max-width: none;
+  left: calc(-100% / 3);
+  top: -50%;
+  border-radius: 1.35% / 1.8%;
+  --placed: translate(7.8261%, 2.3007%) scale(.38);
+  transform: var(--placed);
 }
 .shadow, .base { inset: 100% -.25% auto; height: 98%; transform-origin: 50% 0; }
 .shadow {
@@ -107,75 +131,45 @@
   box-shadow: 0 calc(var(--depth) * 4) #10141a;
 }
 
-/* One capture of /conditions/neck-pain#science. The 698 × 523.5 figure
-   starts at (481, 116) in a 1280 × 800 viewport. Keep the camera centred
-   on it and uncover the margins of the page as the laptop turns. */
-.guide {
-  --focus-x: 64.84%;
-  --focus-y: 47.22%;
-  inset: 0;
-  transform-origin: var(--focus-x) var(--focus-y);
-  overflow: hidden;
-}
-.guide::after {
-  content: '';
-  position: absolute;
-  left: var(--focus-x);
-  top: var(--focus-y);
-  translate: -50% -50%;
-  width: 54%;
-  height: 64.8%;
-  border-radius: 1.4% / 1.8%;
-  box-shadow: 0 0 0 calc(var(--screen-width) * .4) #191a1e, inset 0 0 4px #191a1e;
-  opacity: 0;
-}
 @media (prefers-reduced-motion: no-preference) {
   :is(:global(html[data-motion="on"]), :global([data-keep-frame])) :global([data-active]) .machine, :global([data-leaving]) .machine {
     animation: pullback var(--tempo) linear both;
   }
   :is(:global(html[data-motion="on"]), :global([data-keep-frame])) :global([data-active]) .guide, :global([data-leaving]) .guide {
-    animation: focusGuide var(--tempo) linear both;
+    animation: openGuide var(--tempo) linear both;
   }
-  :is(:global(html[data-motion="on"]), :global([data-keep-frame])) :global([data-active]) .guide::after, :global([data-leaving]) .guide::after {
-    animation: revealPage var(--tempo) linear both;
+  :is(:global(html[data-motion="on"]), :global([data-keep-frame])) :global([data-active]) .plate, :global([data-leaving]) .plate {
+    animation: placePlate var(--tempo) linear both;
   }
-  :is(:global(html[data-motion="on"]), :global([data-keep-frame])) :global([data-active]) .screen::after, :global([data-leaving]) .screen::after {
-    animation: reflection var(--tempo) linear both;
-  }
-}
-@keyframes reflection {
-  from { transform: translateX(15%); }
-  20% { transform: translateX(9%); animation-timing-function: cubic-bezier(.58,.08,.15,1); }
-  50% { transform: translateX(-17%); animation-timing-function: ease-out; }
-  to { transform: translateX(-8%); }
 }
 @keyframes pullback {
   from {
-    transform: translate(-12%, 6%) rotateX(12deg) rotateY(19deg) rotateZ(6deg) scale(1.04);
-    animation-timing-function: cubic-bezier(.25,.6,.5,.98);
+    transform: translate(-7%, 2%) rotateX(5deg) rotateY(17deg) rotateZ(4deg) scale(.94);
+    animation-timing-function: cubic-bezier(.25,.6,.5,.95);
   }
-  20% {
-    transform: translate(-8%, 4%) rotateX(11deg) rotateY(10deg) rotateZ(3deg) scale(1.09);
-    animation-timing-function: cubic-bezier(.58,.08,.15,1);
+  22% {
+    transform: translate(-4%, 1%) rotateX(4deg) rotateY(9deg) rotateZ(2deg) scale(.99);
+    animation-timing-function: cubic-bezier(.48,.06,.19,1);
   }
-  50% {
-    transform: translate(0, 0) rotateX(6deg) rotateY(-18deg) rotateZ(-6deg) scale(1);
-    animation-timing-function: cubic-bezier(.2,.08,.6,1);
+  52% {
+    transform: translate(1%, 0) rotateX(2deg) rotateY(-12deg) rotateZ(-3deg) scale(.985);
+    animation-timing-function: cubic-bezier(.22,.04,.24,1);
   }
-  to { transform: translate(0, 0) rotateX(6deg) rotateY(-6deg) rotateZ(-2deg) scale(1); }
+  to { transform: translate(0, 0) rotateX(1deg) rotateY(-3deg) rotateZ(-.75deg) scale(1); }
 }
-@keyframes focusGuide {
-  from {
-    transform: translate(calc(50% - var(--focus-x)), calc(50% - var(--focus-y))) scale(1.55);
-    animation-timing-function: ease-out;
-  }
-  23% {
-    transform: translate(calc(50% - var(--focus-x)), calc(50% - var(--focus-y))) scale(1.6);
-    animation-timing-function: cubic-bezier(.52,.02,.14,1);
-  }
-  48%, to { transform: translate(0, 0) scale(1); }
+@keyframes placePlate {
+  from { transform: translate(0, 0) scale(.478); animation-timing-function: ease-out; }
+  24% { transform: translate(0, 0) scale(.5); animation-timing-function: cubic-bezier(.44,.04,.25,1); }
+  45%, to { transform: var(--placed); }
 }
-@keyframes revealPage {
-  from, 25% { opacity: 1; }
-  41%, to { opacity: 0; }
+/* Fade only the surrounding page as the illustration clears the sidebar.
+   The full-resolution plate stays opaque for the whole shot. */
+@keyframes openGuide {
+  from, 33% {
+    opacity: 0;
+    transform: scale(.478);
+    animation-timing-function: cubic-bezier(.21,.05,.25,1);
+  }
+  44% { opacity: 1; }
+  51%, to { transform: scale(.5); opacity: 1; }
 }
