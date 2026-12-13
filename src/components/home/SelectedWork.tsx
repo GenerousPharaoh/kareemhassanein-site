@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Picture } from '@/components/media/Picture';
 import { LoopVideo } from '@/components/media/LoopVideo';
 import { pickLine, pickLoop, pickStill, requireCase } from '@/components/sales/pick';
 import { GalleryViewer, type ZoomItem } from '@/components/work/GalleryViewer';
@@ -12,6 +13,7 @@ const projects = [
   { slug: 'kinetikare', photo: 'kinetikare' },
   { slug: 'techniques-combat', photo: 'techniques' },
   { slug: 'folio', photo: 'folio' },
+  { slug: 'tax-relief-counsel', photo: 'counsel' },
 ];
 
 function Arrow() {
@@ -49,11 +51,15 @@ function Project({ slug, photo }: typeof projects[number]) {
   const detail = projectScreens(c);
   const lead = photo === 'kinetikare';
   const app = photo === 'folio';
+  const counsel = photo === 'counsel';
+  const guide = counsel ? pickStill(c, 'audits-top--phone') : null;
   const strip = photo === 'techniques' ? pickLoop(c, 'film-strip--desktop') : undefined;
-  const recording = strip
+  const recording = counsel ? c.hero : strip
     ? reel('shop', strip.label, 'desktop')
     : app ? reel('shortlist', c.plate.phone.alt, 'phone') : reel('atlas', c.hero.label, 'desktop');
-  const alternate = lead
+  const alternate = counsel
+    ? { media: phone, loop: pickLoop(c, 'home-scroll--phone') }
+    : lead
     ? { media: phone, loop: reel('atlas-phone', pickLoop(c, 'hero-drift--phone').label, 'phone') }
     : undefined;
 
@@ -65,6 +71,7 @@ function Project({ slug, photo }: typeof projects[number]) {
   const features = app ? [detail.phone, detail.desktop] : [detail.desktop, detail.phone];
   const screens = [
     ...covers,
+    ...(guide ? [zoomItem(guide, c.kindLabel)] : []),
     ...features.map(screen => zoomItem(screen, screenNote(c, screen) ?? detail.title)),
     ...(app ? [zoomItem(pickStill(c, 'applications--phone'), pickLine(c.shipped, 'Application tracking')), desktop] : []),
     ...(strip ? [desktop, mobile] : []),
@@ -78,18 +85,22 @@ function Project({ slug, photo }: typeof projects[number]) {
     <article className={s.project} data-project={photo} data-case-card>
       <Link href={href} prefetch={false} className={s.art} aria-label={c.name} data-case-preview={slug}>
         <div className={s.scene}>
-          <picture>
-            {lead && (
-              <source media={phone} width="1254" height="1254" sizes="calc(100vw - 40px)"
-                srcSet={[640, 1000, 1254].map(w => `/identity/kinetikare-portrait-${w}.webp ${w}w`).join(', ')} />
-            )}
-            <img className={s.photo} alt="" width={lead ? 2022 : 1536} height={lead ? 778 : 1024}
-              src={asset(widths[widths.length - 1])}
-              srcSet={widths.map(w => `${asset(w)} ${w}w`).join(', ')}
-              sizes={lead ? '(max-width: 719px) 149vw, (max-width: 1070px) 117vw, (max-width: 1695px) 100vw, 1600px'
-                : '(max-width: 719px) 100vw, (max-width: 1695px) 50vw, 790px'}
-              loading="lazy" decoding="async" />
-          </picture>
+          {guide ? (
+            <div className={s.guide}><Picture media={guide} sizes="(max-width: 600px) 0px, min(16vw, 254px)" /></div>
+          ) : (
+            <picture>
+              {lead && (
+                <source media={phone} width="1254" height="1254" sizes="calc(100vw - 40px)"
+                  srcSet={[640, 1000, 1254].map(w => `/identity/kinetikare-portrait-${w}.webp ${w}w`).join(', ')} />
+              )}
+              <img className={s.photo} alt="" width={lead ? 2022 : 1536} height={lead ? 778 : 1024}
+                src={asset(widths[widths.length - 1])}
+                srcSet={widths.map(w => `${asset(w)} ${w}w`).join(', ')}
+                sizes={lead ? '(max-width: 719px) 149vw, (max-width: 1070px) 117vw, (max-width: 1695px) 100vw, 1600px'
+                  : '(max-width: 719px) 100vw, (max-width: 1695px) 50vw, 790px'}
+                loading="lazy" decoding="async" />
+            </picture>
+          )}
           <div className={s.screen} data-browser-frame>
             <LoopVideo loop={recording} alternate={alternate} />
           </div>
@@ -102,8 +113,8 @@ function Project({ slug, photo }: typeof projects[number]) {
         </div>
         <div className={s.actions}>
           <GalleryViewer items={screens}>
-            <Inspect item={covers[0]} compact={lead ? false : undefined} />
-            {lead && <Inspect item={covers[1]} compact />}
+            <Inspect item={covers[0]} compact={lead || counsel ? false : undefined} />
+            {(lead || counsel) && <Inspect item={covers[1]} compact />}
           </GalleryViewer>
           <Link href={href} prefetch={false} className={s.read} aria-label={`Read the case: ${c.name}`}>
             <span>Read the case</span><Arrow />

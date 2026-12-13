@@ -38,5 +38,6 @@ export const MORE = [
 export const FEATURED = [
   { slug: 'kinetikare', name: 'KinetiKare', detail: 'Physiotherapy · Burlington' },
   { slug: 'techniques-combat', name: 'Techniques Combat', detail: 'Combat sports store · Shopify' },
+  { slug: 'tax-relief-counsel', name: 'Tax Relief Counsel', detail: 'Tax law firm · Washington, D.C.' },
   { slug: 'folio', name: 'Folio', detail: 'Private web app' },
 ] as const;

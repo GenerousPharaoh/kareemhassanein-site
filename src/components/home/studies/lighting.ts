@@ -56,28 +56,35 @@ void main(){
     p.z-=.129;
     scale=.795+.016*(1.-opened);
   }else if(subject==2){
-    // The street and the treatment room have separate camera moves.
-    float away=smoothstep(.36,.455,u);
-    yaw=.74-.56*smoothstep(-.06,.405,u)-.25*away;
-    pitch=.345-.20*smoothstep(-.09,.324,u)+.132*away;
-    scale=.573-.071*away;
-    shift=vec2(.04,-.023+.076*away);
-  }else if(subject>=4){
-    float arc=smoothstep(.401,1.025,u);
-    float enter=1.-ease(smoothstep(.445,.727,u));
-    yaw=1.095-.77*arc;
-    pitch=.438-.228*arc+.025*sin(7.*u);
-    scale=.643+.108*arc-.13*enter;
-    shift=vec2(.02+.046*enter,.043-.047*enter);
+    // One continuous architectural study. Keep the whole sign visible
+    // above the near cutaway as the view turns towards the treatment table.
+    float move=smoothstep(.04,.89,u);
+    yaw=.63-.43*move;
+    pitch=.235-.075*move;
+    scale=.482-.042*move;
+    shift=vec2(.096+.045*move,.225+.035*move);
+  }else if(subject==4||subject==5){
+    float move=smoothstep(.015,.89,u);
+    yaw=.95-.51*move;
+    pitch=.42-.14*move;
+    scale=.465+.081*move;
+    shift=vec2(-.15+.064*move,-.08-.014*move);
     if(subject==5){
       // Reflect across x = -.477. Interpolate the unnormalised ray
       // intersection so the reflected image stays inside the mirror.
       p.x=-.954-p.x;
       n.x=-n.x;
-      vec3 eye=3.62*vec3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch));
+      vec3 eye=8.5*vec3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch));
       float distanceX=eye.x-p.x;
       reflectedWindow=vec3(eye.yz*distanceX+(p.yz-eye.yz)*(eye.x+.477),distanceX);
     }
+  }else if(subject==6){
+    // Arc from the Pacific coast to the Atlantic with the Washington
+    // origin in view throughout the route drawing phase.
+    yaw=-1.985+.48*(1.-start)+1.42*smoothstep(.065,1.17,u);
+    pitch=.56-.39*smoothstep(.02,.92,u);
+    roll=.19-.35*smoothstep(0.,1.,u);
+    scale=.667+.038*start-.014*smoothstep(.27,.88,u);
   }else{
     float focus=smoothstep(.05,.345,u);
     float feed=smoothstep(.38,.79,u);
@@ -107,9 +114,9 @@ void main(){
   n.yz=rotate(pitch)*n.yz;
   p.xy=rotate(roll)*p.xy;
   n.xy=rotate(roll)*n.xy;
-  float w=1.-p.z/(subject==2?8.5:subject>=4?3.62:3.8);
+  float w=1.-p.z/((subject==2||subject==4||subject==5)?8.5:3.8);
   gl_Position=vec4((p.xy*scale+shift*w)*vec2(1.6,2.),-.76*p.z,w);
-  if(subject>=4){
+  if(subject==4||subject==5){
     // Draw the mirror backing behind the virtual image.
     gl_Position.z=colour[int(id.x+.5)].a==19. ? .97*w : -.45*p.z;
   }
@@ -278,7 +285,7 @@ void main(){
     col+=vec3(.38,.76,1.)*(1.-smoothstep(.04,.105,length(ray-vec2(.35,-.52))));
   }
   if(kind==11)col+=vec3(3.,2.86,2.54)*exp(-pow(abs((progress-.36)*55.),2.));
-  if(subject>=4){
+  if(subject==4||subject==5){
     // Project the actual window and its upper sash onto the left wall,
     // the floor and the treatment table in room coordinates.
     vec2 atWindow=local.xy+vec2(.548,.665)*(local.z+.511);
@@ -337,8 +344,26 @@ void main(){
     if(subject==5) col=col*.59+vec3(.012,.019,.023);
     col*=vec3(1.056,.98,.91);
   }
-  float opacity=1.;
-  if(subject==2)opacity=1.-smoothstep(.39,.445,progress);
-  if(subject>=4)opacity=smoothstep(.445,.51,progress);
-  result=vec4(aces(col)*(1.+dust*strength*.55),1.)*opacity;
+  if(subject==6){
+    if(kind==24){
+      // Degree lines wrap the enamel surface at fifteen-degree intervals.
+      vec2 angles=vec2(atan(local.x,local.z),asin(clamp(local.y/.535,-1.,1.)))*3.819719;
+      vec2 width=max(vec2(.001),fwidth(angles));
+      vec2 band=1.-smoothstep(vec2(.002),width*.72+.002,abs(fract(angles+.5)-.5));
+      float grid=max(band.x,band.y);
+      col=base*(.54+1.13*shade)+mix(spec,light(reflected,2.),.81)*(.02+.046*edge);
+      col+=vec3(.03,.072,.114)*(grid*.76+2.4*edge);
+      col+=vec3(.02,.053,.085)*pow(max(0.,n.y),2.);
+    }
+    if(kind==25)col=base*(.36+.77*shade)+spec*.095;
+    if(kind==26){
+      float end=smoothstep(.055,.635,progress);
+      if(tex.x>end)discard;
+      float glow=1.-smoothstep(.0,.093,abs(end-tex.x));
+      col=base*(.64+.84*shade+glow*1.42)+spec*.34;
+    }
+    if(kind==27)col+=base*.49;
+    if(kind==28)col=base*(.54+shade)+.068*spec;
+  }
+  result=vec4(aces(col)*(1.+dust*strength*.55),1.);
 }`;

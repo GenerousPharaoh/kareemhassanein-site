@@ -15,11 +15,13 @@ function region(box: DOMRect, x: number, y: number, w: number, h: number): Frame
   };
 }
 
-/** Only the five objects use these targets. The cards, direct visits and
+/** Only the project objects use these targets. The cards, direct visits and
  * gallery anchors retain their usual scroll and focus behaviour. */
 export async function landingFrame(slug: string): Promise<Frame | null> {
   const hero = document.querySelector<HTMLElement>('[data-case-hero]');
   if (hero?.dataset.casePreview !== slug) return null;
+  // The globe introduces the full case. Its interactive map is further down the page.
+  if (slug === 'tax-relief-counsel') return null;
   if (slug === 'kinetikare' || slug === 'folio') {
     const poster = hero.querySelector<HTMLImageElement>('[data-browser-frame] img');
     const frame = poster?.getBoundingClientRect();

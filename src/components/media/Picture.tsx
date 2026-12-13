@@ -12,7 +12,8 @@ type Props = {
 // Work images can be cached for a day. Use the same revision in the
 // phone, responsive pictures and enlarged gallery so their themes agree.
 export function stillUrl(src: string, width: number, format: 'avif' | 'webp' = 'webp') {
-  const version = src.startsWith('/work-media/folio/') ? '?v=light' : '';
+  const version = src.startsWith('/work-media/folio/') ? '?v=light'
+    : src.startsWith('/work-media/tax-relief-counsel/') ? '?v=47578d9' : '';
   return `${src}-${width}.${format}${version}`;
 }
 

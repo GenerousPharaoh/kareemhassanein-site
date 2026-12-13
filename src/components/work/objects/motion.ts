@@ -26,12 +26,50 @@ function animate(duration: number, draw: (t: number) => void, signal: AbortSigna
   });
 }
 
+// The globe uses the homepage renderer. Begin the lift immediately with
+// its matching poster, even on a cold connection or a low-power device.
+function globeView(source: HTMLImageElement) {
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d')!;
+  const controller = new AbortController();
+  const { signal } = controller;
+  let rotate: ((t: number) => void) | undefined;
+  void import('@/components/home/studies/studio').then(async ({ openStudio }) => {
+    signal.throwIfAborted();
+    const studio = await openStudio(null, signal);
+    const model = await studio.prepare('tax-relief-counsel');
+    signal.throwIfAborted();
+    studio.canvas.width = canvas.width;
+    studio.canvas.height = canvas.height;
+    let start: number | undefined;
+    rotate = (t) => {
+      start ??= t;
+      studio.draw(model, .64 + .36 * (t - start), false);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(studio.canvas, 0, 0);
+    };
+  }).catch(() => controller.abort());
+
+  return {
+    canvas,
+    resize(width: number, height: number) {
+      const ratio = Math.min(devicePixelRatio, 1440 / width);
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+    },
+    draw(_index: number, t: number) { rotate?.(t); },
+    release() { controller.abort(); },
+  };
+}
+
 // The GPU only draws the chosen object. All the other links stay ordinary
 // images, so the page reflows naturally and costs nothing to draw at rest.
-function carry(view: Viewport, index: number, source: HTMLImageElement) {
+function carry(viewport: Viewport, { index, image: source, slug }: { index: number; image: HTMLImageElement; slug: string }) {
+  const globe = slug === 'tax-relief-counsel' ? globeView(source) : null;
+  const view = globe ?? viewport;
   const { canvas } = view;
   const box = source.getBoundingClientRect();
-  const slug = view.pieces[index].name;
   const matched = slug === 'endorphins' || slug === 'techniques-combat';
   const middle = document.documentElement.clientWidth / 2;
   const width = Math.min(innerWidth * (slug === 'endorphins' ? 1.94 : 1.19), innerHeight * 1.07, 1040);
@@ -114,7 +152,7 @@ function carry(view: Viewport, index: number, source: HTMLImageElement) {
     await animate(plates ? 600 : stamp ? 520 : 440, (t) => {
       const u = ease(t);
       if (t > .48) canvas.style.filter = 'none';
-      if (plates) view.draw(index, 1, 0, 1 + t);
+      if (plates) viewport.draw(index, 1, 0, 1 + t);
       place(toX * u, toY * u, 1 + (end - 1) * u, stamp ? u * angle : 0);
       paper.style.opacity = String(1 - ease(unit(t * 1.6)));
       canvas.style.opacity = String(1 - ease(unit(plates || stamp ? (t - .75) * 4 : (t - .42) / .58)));
@@ -131,7 +169,7 @@ function carry(view: Viewport, index: number, source: HTMLImageElement) {
     frame.style.filter = shadow;
     return frame;
   }
-  return { lift, land, snapshot, matched, remove() { source.style.visibility = ''; wrap.remove(); } };
+  return { lift, land, snapshot, matched, remove() { globe?.release(); source.style.visibility = ''; wrap.remove(); } };
 }
 
 export async function mount(stage: HTMLElement, signal: AbortSignal) {
@@ -154,15 +192,16 @@ export async function mount(stage: HTMLElement, signal: AbortSignal) {
   canvas.addEventListener('webglcontextlost', release, { once: true });
   const find = (slug: string) => {
     const index = view.pieces.findIndex(p => p.name === slug);
-    const image = index >= 0 && stage.querySelector<HTMLImageElement>(`[data-object="${slug}"] img`);
-    return image && image.offsetWidth ? { image, index } : null;
+    if (index < 0 && slug !== 'tax-relief-counsel') return null;
+    const image = stage.querySelector<HTMLImageElement>(`[data-object="${slug}"] img`);
+    return image?.offsetWidth && image.naturalWidth ? { image, index, slug } : null;
   };
   const back = returningObject();
   const home = back && find(back.slug);
   if (home) {
     const rect = home.image.getBoundingClientRect();
     if (rect.bottom > 0 && rect.top < innerHeight) {
-      const surface = carry(view, home.index, home.image);
+      const surface = carry(view, home);
       try {
         await animate(470, t => surface.lift(1 - t), signal, surface.matched ? 40 : Infinity);
       } finally {
@@ -178,7 +217,7 @@ export async function mount(stage: HTMLElement, signal: AbortSignal) {
     flying = true;
     // This surface survives the route unmount until its last frame.
     const off = subscribeMotionPreference(() => {});
-    const surface = carry(view, part.index, part.image);
+    const surface = carry(view, part);
     try {
       if (surface.matched) {
         // Fetch and position the case behind the opaque paper while the
@@ -204,7 +243,7 @@ export async function mount(stage: HTMLElement, signal: AbortSignal) {
       const [arrived] = await Promise.all([
         commit(surface.snapshot()),
         animate(plates ? 575 : 235, t => {
-          view.draw(part.index, 1, .29 * Math.sin(Math.PI * t), plates ? unit(t * 1.14) : 0);
+          if (slug !== 'tax-relief-counsel') view.draw(part.index, 1, .29 * Math.sin(Math.PI * t), plates ? unit(t * 1.14) : 0);
         }, navigation),
       ]);
       if (arrived && !navigation.aborted && !prefersReducedMotion()) await surface.land(navigation, await landingFrame(slug));

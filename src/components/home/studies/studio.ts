@@ -1,7 +1,8 @@
 import { vertex, fragment } from './lighting';
 
-const studies = ['kinetikare', 'folio', 'endorphins', 'travel-journal'] as const;
-export type Study = typeof studies[number];
+// The mirror pass uses the slot immediately after its room.
+const subjects = { kinetikare: 0, folio: 1, endorphins: 2, 'travel-journal': 3, 'treatment-room': 4, 'tax-relief-counsel': 6 } as const;
+export type Study = Exclude<keyof typeof subjects, 'treatment-room'>;
 export type Studio = Awaited<ReturnType<typeof openStudio>>;
 
 async function asset(file: string, signal: AbortSignal) {
@@ -10,7 +11,7 @@ async function asset(file: string, signal: AbortSignal) {
   return response;
 }
 
-// One drawing surface serves the four studies. The glove keeps the
+// One drawing surface serves the project studies. The glove keeps the
 // original renderer shared by the case-study links.
 export async function openStudio(target: HTMLCanvasElement | null, signal: AbortSignal) {
   const options: WebGLContextAttributes = {
@@ -98,14 +99,14 @@ export async function openStudio(target: HTMLCanvasElement | null, signal: Abort
     gl.bindVertexArray(null);
     if (gl.getError() !== gl.NO_ERROR) throw new Error('Project buffers');
     return {
-      vao, indices, subject: name === 'treatment-room' ? studies.length : studies.indexOf(name),
+      vao, indices, subject: subjects[name],
       colours: new Float32Array(data, 16, count * 4),
       optics: new Float32Array(data, 16 + count * 16, count * 4),
     };
   }
   async function loadStudy(name: Study) {
     const isClinic = name === 'endorphins';
-    const maps = name === 'kinetikare' ? [0] : isClinic ? [0,2,3,4,5,6] : name === 'travel-journal' ? [0,1,2,4] : [0,1,2];
+    const maps = name === 'kinetikare' || name === 'tax-relief-counsel' ? [0] : isClinic ? [0,2,3,4,5,6] : name === 'travel-journal' ? [0,1,2,4] : [0,1,2];
     const [main, room] = await Promise.all([
       load(name), isClinic ? load('treatment-room') : null, ...maps.map(bindTexture),
     ] as const);
@@ -174,12 +175,13 @@ export async function openStudio(target: HTMLCanvasElement | null, signal: Abort
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniform1f(time, u);
     gl.uniform1f(direction, reverse ? -1 : 1);
-    if (room && u >= .445) {
-      // A separate shot, with the reflection behind the mirror opening.
+    paint(main);
+    if (room) {
+      // The room is a cutaway in front of the elevation. Keep its mirror
+      // depth independent of the much wider building behind it.
+      gl.clear(gl.DEPTH_BUFFER_BIT);
       paint(room, true);
       paint(room);
-    } else {
-      paint(main);
     }
   };
   return { prepare, draw, canvas, release };

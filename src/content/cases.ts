@@ -54,8 +54,8 @@ export const CASES: CaseStudy[] = [
     services: ['Website', 'Interactive tools', 'Intake', 'Tracking', 'Ads'],
     domain: 'taxreliefcounsel.com',
     status: 'Launch pending',
-    palette: { ground: '#1b2740', ink: '#efeae1', muted: '#b6bdca', rule: 'rgba(239,234,225,0.16)', accent: '#d9b48f' },
-    intro: 'Tax information, interactive tools and consultation intake for a law firm.',
+    palette: { ground: '#112b42', ink: '#f4efe6', muted: '#c1cdd3', rule: 'rgba(244,239,230,0.18)', accent: '#e1c6a7' },
+    intro: 'I built a site where visitors can look up an IRS notice by number, compare foreign account reporting options and request a consultation.',
     context: 'Existing page addresses are mapped to the replacement site. Consultation requests use the firm’s existing CRM format, so its intake automations can continue working.',
     found: [
       'Most of the conversions the ad account reported were clicks on the consultation button, not leads.',
@@ -78,7 +78,7 @@ export const CASES: CaseStudy[] = [
       'tax-relief-counsel/consult--desktop': 'Requests are screened before scheduling and delivered in the firm’s existing CRM format.',
     },
     plate: {
-      desktop: still('tax-relief-counsel/home-hero--desktop', 'Tax Relief Counsel home page: the attorney standing against a stone wall beside the headline “Tax Attorney for IRS Audits and Unreported Foreign Accounts”.'),
+      desktop: still('tax-relief-counsel/home-hero--desktop', 'Tax Relief Counsel home page with Ramy Shabana and links to foreign accounts and IRS audits.'),
       phone: still('tax-relief-counsel/home-hero--phone', 'Tax Relief Counsel home page on a phone.'),
     },
     // Where the loop repeats (the work page, the case page) it starts on the settled opening and runs
@@ -86,20 +86,23 @@ export const CASES: CaseStudy[] = [
     hero: loop('tax-relief-counsel/home-scroll--desktop', 'The home page, from its opening down to the practice areas.'),
     loops: [
       loop('tax-relief-counsel/decoder--desktop', 'The notice decoder: choosing a notice shows its deadline and what it means.'),
-      loop('tax-relief-counsel/map--desktop', 'Routes drawing out from Washington to clients abroad.'),
+      loop('tax-relief-counsel/map--desktop', 'The firm’s globe unfolds into a map of routes from Washington, D.C.'),
       loop('tax-relief-counsel/home-scroll--phone', 'The home page on a phone, from the opening down to the practice areas.'),
     ],
     stills: [
-      still('tax-relief-counsel/decoder--desktop', 'The notice decoder with Letter 2205 / 566 chosen, showing its deadline and what it means.'),
+      still('tax-relief-counsel/practice--desktop', 'The directory groups the firm’s services by the problem the visitor faces.'),
+      still('tax-relief-counsel/audits-top--desktop', 'The audit guide with an illustrated summary and links to each section.'),
+      still('tax-relief-counsel/foreign-top--desktop', 'The foreign accounts guide links to a comparison of reporting forms.'),
+      still('tax-relief-counsel/decoder--desktop', 'The notice reader with Letter 2205 / 566 selected.'),
       still('tax-relief-counsel/audits-figure--desktop', 'A figure from the audits page showing the letters of an audit and the response window each one opens.'),
       still('tax-relief-counsel/foreign-figure--desktop', 'A figure from the foreign accounts page: a line of questions that leads to the reporting procedure that applies.'),
       still('tax-relief-counsel/consult--desktop', 'The consultation request form, which screens each request before anyone books.'),
-      still('tax-relief-counsel/practice--desktop', 'The practice areas on the home page, in two groups: IRS audits and appeals, and foreign accounts.'),
-      still('tax-relief-counsel/foreign-top--desktop', 'The foreign accounts page, opening on a summary and its contents.'),
+      still('tax-relief-counsel/reviews--desktop', 'The firm’s introduction alongside a carousel of Google reviews.'),
       still('tax-relief-counsel/attorney--desktop', 'The attorney’s profile page.'),
       still('tax-relief-counsel/decoder--phone', 'The notice decoder on a phone.'),
       still('tax-relief-counsel/consult--phone', 'The consultation request on a phone.'),
       still('tax-relief-counsel/audits-top--phone', 'The IRS audits page on a phone.'),
+      still('tax-relief-counsel/foreign-top--phone', 'The foreign accounts guide on a phone.'),
     ],
     pairs: [
       {

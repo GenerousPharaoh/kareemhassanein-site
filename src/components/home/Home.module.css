@@ -2,11 +2,11 @@
   --edge: max(var(--gutter-l), calc((100vw - 1600px) / 2));
   --inset: max(var(--edge), 6.1vw);
   --top: calc(var(--header-h) + env(safe-area-inset-top, 0px));
-  --art-x: 80.2%;
-  --art-y: 50%;
-  --model-x: 78.85%;
-  --model-y: 50.5%;
-  --model-w: min(51vw, 89svh, max(345px, 112svh - 178px), 1170px);
+  --art-x: 82.9%;
+  --art-y: 52%;
+  --model-x: 82%;
+  --model-y: 54%;
+  --model-w: min(46vw, 78svh, max(325px, 105svh - 186px), 1090px);
   --accent: #ebd3b1;
   --focus: var(--ivory);
   --incoming: 1;
@@ -26,9 +26,7 @@
 .intro[data-scene="folio"] { --accent: #c4ddf3; }
 .intro[data-scene="endorphins"] { --accent: #cfe8c3; }
 .intro[data-scene="travel-journal"] { --accent: #ffd3ad; }
-.intro[data-scene="endorphins"] .track span,
-.world[data-project="endorphins"],
-.backdrop[data-shot="endorphins"] { --tempo: 4.8s; }
+.intro[data-scene="tax-relief-counsel"] { --accent: #f2d4b8; }
 .body {
   position: relative;
   display: flex;
@@ -71,6 +69,10 @@
 .courtyard {
   background: radial-gradient(ellipse 55% 85% at var(--model-x) var(--model-y), #a2b493, #427672 43%, #133638 80%, #0c252c);
 }
+.counsel {
+  background: radial-gradient(ellipse 57% 97% at 78% 47%, #c5ae8b, #686373 43%, #22364c 68%, #0e2333);
+}
+.intro[data-scene="tax-relief-counsel"] .counsel { opacity: 1; }
 .sunset {
   background: radial-gradient(ellipse 54% 80% at var(--model-x) var(--model-y), #d2a173, #9d5746 45%, #5a3332 72%, #2d1e25);
 }
@@ -95,24 +97,32 @@
 }
 .world[data-project="techniques-combat"] { transform-origin: var(--art-x) var(--art-y); }
 .world[data-project="endorphins"] {
-  --model-x: 76.3%;
-  --model-y: 53%;
-  --model-w: min(48.6vw, 86svh, max(345px, 112svh - 200px), 1150px);
+  --model-x: 80.3%;
+  --model-y: 55%;
+  --model-w: min(42vw, 76svh, max(310px, 105svh - 205px), 1020px);
 }
+.world[data-project="tax-relief-counsel"] { --model-x: 83.65%; --model-y: 55.5%; }
+.world[data-project="folio"] { --model-x: 81%; --model-y: 54%; }
+.world[data-project="travel-journal"] { --model-x: 64.5%; --model-y: 55%; }
 
 /* The glass, bezel and polished edge share a single transformed plane.
    In particular, the image isn't clipped by a second rotating element. */
 .backdrop {
-  --tilt: -6deg;
-  --exposure: .96;
+  --tilt: -9deg;
+  --yaw: -17deg;
+  --lift: -2%;
+  --slide: -2%;
+  --turn: 3deg;
+  --exposure: 1;
   --rim: clamp(1px, .145vw, 2.7px);
+  --bar: 4.3%;
   position: absolute;
   z-index: 1;
-  left: 68.4%;
-  top: 45.5%;
-  width: min(48vw, 82svh, 1050px);
+  left: 62%;
+  top: 42%;
+  width: min(38.5vw, 71svh, 875px);
   translate: -50% -50%;
-  transform: perspective(112vw) rotateY(-12deg) rotateX(5deg) rotateZ(var(--tilt));
+  transform: perspective(104vw) rotateY(var(--yaw)) rotateX(6deg) rotateZ(var(--tilt));
   opacity: 0;
   visibility: hidden;
   transition: opacity 275ms ease-in, visibility 0s 280ms;
@@ -138,10 +148,25 @@
     0 1px 0 0 #a8b1b9, 0 3px 0 #49535a, 0 4px 0 #171b1f,
     -4px 19px 28px -10px #01081361, -8px 36px 66px -22px #0009;
 }
-.tablet picture {
-  grid-area: 1 / 1;
+.display {
+  position: relative;
+  aspect-ratio: 1.76;
+  container-type: size;
   min-width: 0;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 2.95% / 5.2%;
+  filter: brightness(var(--exposure));
+  background: #0c2032;
 }
+.display picture + picture {
+  position: absolute;
+  left: 0;
+  top: 0;
+  clip-path: inset(0 0 calc(100% - var(--bar)) 0);
+}
+.backdrop[data-shot="folio"] picture + picture { clip-path: inset(0 83.35% 0 0); }
+.backdrop[data-shot="folio"] .display { aspect-ratio: 1.94; }
 .tablet::before {
   content: '';
   position: absolute;
@@ -154,33 +179,61 @@
     linear-gradient(133deg, transparent 29%, #0612221a 67%, #10172747);
   box-shadow: inset .45px .85px 0 .05px #fff9;
 }
-.backdrop img {
-  border-radius: 2.95% / 4.7%;
-  filter: brightness(var(--exposure));
-}
 .backdrop[data-shot="techniques-combat"] {
-  --exposure: .83;
-  --tilt: -7deg;
-  width: min(38.2vw, 78svh, 905px);
-  left: 75.5%;
-  top: 45.5%;
+  --bar: 4.75%;
+  --exposure: .91;
+  --tilt: 7deg;
+  --yaw: 14deg;
+  --turn: -5deg;
+  --slide: 0%;
+  --lift: 5%;
+  width: min(31vw, 65svh, 780px);
+  left: 73%;
+  top: 40%;
+}
+.backdrop[data-shot="tax-relief-counsel"] {
+  --bar: 4.45%;
+  --tilt: -4deg;
+  --yaw: -12deg;
+  --turn: -4deg;
+  --slide: -1%;
+  --lift: 5%;
+  left: 62%;
+  top: 43%;
+  width: min(38vw, 73svh, 868px);
 }
 .backdrop[data-shot="endorphins"] {
-  --tilt: -5deg;
-  width: min(41vw, 70svh, 970px);
-  top: 41%;
-  left: 64%;
+  --tilt: -10deg;
+  --yaw: -21deg;
+  --slide: -2%;
+  --turn: 6deg;
+  --lift: 6%;
+  width: min(35.4vw, 68svh, 820px);
+  top: 40%;
+  left: 61%;
 }
 .backdrop[data-shot="folio"] {
-  --exposure: .87;
-  --tilt: -5.5deg;
-  top: 44.5%;
+  --exposure: .93;
+  --tilt: 5.8deg;
+  --yaw: 15deg;
+  --turn: -7deg;
+  --slide: -1%;
+  --lift: -2%;
+  top: 42%;
+  left: 65%;
+  width: min(36vw, 69svh, 805px);
 }
 .backdrop[data-shot="travel-journal"] {
-  --exposure: .91;
-  --tilt: -7deg;
-  top: 46%;
-  left: 67.5%;
+  --bar: 7.5%;
+  --exposure: .96;
+  --tilt: 8deg;
+  --yaw: 13deg;
+  --slide: 1%;
+  --turn: -4deg;
+  --lift: -2%;
+  top: 41%;
+  left: 79%;
+  width: min(35vw, 67svh, 805px);
 }
 
 .model {
@@ -199,13 +252,12 @@
   width: 100%;
   height: 100%;
 }
-.room { opacity: 0; }
 .model:has(canvas) img { visibility: hidden; }
 .glove {
   position: absolute;
   left: var(--art-x);
   top: var(--art-y);
-  width: min(72vw, 105svh, 1290px);
+  width: min(65vw, 96svh, 1240px);
   aspect-ratio: 1.25;
   transform: translate(-50%, -50%) rotate(19deg);
   filter: drop-shadow(-15px 34px 22px #17010375);
@@ -324,17 +376,20 @@
   .controls > button:hover { background: var(--ivory); border-color: var(--ivory); color: var(--deep-ink); }
 }
 :global(html:not([data-motion])) .controls { display: none; }
+@media (min-width: 1980px) {
+  .world[data-project="travel-journal"] { --model-x: 67%; }
+}
 @media (max-width: 959px) {
   .deck { gap: 15px; }
 }
 @media (max-width: 620px), (max-width: 760px) and (max-aspect-ratio: 6/5), (max-width: 1100px) and (max-aspect-ratio: 9/10) {
   .open { inset: var(--top) 0 55% 0; }
   .intro {
-    --art-x: 64%;
-    --art-y: 32%;
-    --model-x: 60%;
-    --model-y: min(33.5%, 35svh - 30px - env(safe-area-inset-bottom, 0px));
-    --model-w: min(104vw, 51svh, 76svh - 243px - env(safe-area-inset-bottom, 0px));
+    --art-x: 69%;
+    --art-y: 35%;
+    --model-x: 66%;
+    --model-y: min(36%, 38svh - 37px - env(safe-area-inset-bottom, 0px));
+    --model-w: min(83vw, 43svh, 67svh - 214px - env(safe-area-inset-bottom, 0px));
     --inset: max(var(--gutter-l), 5.3vw);
   }
   .body {
@@ -342,22 +397,25 @@
     min-height: max(560px, 100svh);
     padding: max(39svh, 220px) var(--inset) calc(105px + env(safe-area-inset-bottom, 0px));
   }
-  .world[data-project="folio"] { --model-x: 56%; }
+  .world[data-project="folio"] { --model-x: 62%; --model-y: min(35%, 38svh - 37px); }
+  .world[data-project="tax-relief-counsel"] { --model-x: 68%; --model-y: min(36%, 38svh - 37px); }
+  .world[data-project="travel-journal"] { --model-x: 40%; --model-y: min(35%, 38svh - 41px); }
   .world[data-project="endorphins"] {
-    --model-x: 52.25%;
-    --model-y: min(35%, 36svh - 27px - env(safe-area-inset-bottom, 0px));
-    --model-w: min(98vw, 49svh, 76svh - 254px - env(safe-area-inset-bottom, 0px));
+    --model-x: 61.8%;
+    --model-y: min(36%, 38svh - 37px - env(safe-area-inset-bottom, 0px));
+    --model-w: min(80vw, 42svh, 69svh - 220px - env(safe-area-inset-bottom, 0px));
   }
   .backdrop[data-shot] {
-    width: min(81vw, 48svh);
-    top: max(25.5%, var(--top) + 17.5svh + 12px);
-    max-width: 43svh;
-    left: 46%;
-    transform: perspective(165vw) rotateY(-9deg) rotateX(4deg) rotateZ(var(--tilt));
+    width: min(67vw, 41svh);
+    top: max(22.5%, var(--top) + 15.4svh + 7px);
+    max-width: 39svh;
+    left: 41%;
+    transform: perspective(158vw) rotateY(var(--yaw)) rotateX(4deg) rotateZ(var(--tilt));
   }
-  .backdrop[data-shot="endorphins"] { width: min(76vw, 44svh); left: 44%; top: max(24.5%, var(--top) + 17.5svh + 12px); }
-  .backdrop[data-shot="techniques-combat"] { left: 47.5%; }
-  .glove { width: min(111vw, 54svh); }
+  .backdrop[data-shot="travel-journal"] { left: 59%; }
+  .backdrop[data-shot="tax-relief-counsel"] { width: min(71vw, 40svh); left: 43%; }
+  .glove { width: min(96vw, 47svh); }
+  .counsel { background: radial-gradient(ellipse 99% 48% at 56% 28%, #b49c85, #46566a 55%, #102331); }
   .art { background: radial-gradient(ellipse 80% 38% at 50% var(--model-y), #537989, #204153 56%, #0c2331); }
   .art::after { background: radial-gradient(ellipse 80% 40% at 50% var(--model-y), #8bb7d9, #345d80 56%, #0e263d); }
   .courtyard { background: radial-gradient(ellipse 80% 41% at 50% var(--model-y), #9aad90, #306463 56%, #112e31); }
@@ -391,10 +449,11 @@
   .body { padding-bottom: 78px; }
   .deck { bottom: 12px; }
   .actions { margin-top: 12px; }
-  .intro { --art-y: 30%; --model-y: 30%; --model-w: min(102vw, max(196px, 41svh)); }
+  .intro { --art-y: 30%; --model-y: 30%; --model-w: min(83vw, max(192px, 38svh)); }
   .glove { width: min(111vw, 48svh); }
-  .world[data-project="endorphins"] { --model-w: min(98vw, max(190px, 40svh)); --model-y: 31%; }
-  .backdrop[data-shot] { top: max(27%, var(--top) + 15.6svh + 10px); max-width: 38.5svh; }
+  .world[data-project] { --model-y: 31%; }
+  .world[data-project="endorphins"] { --model-w: min(77vw, max(170px, 36svh)); }
+  .backdrop[data-shot] { top: max(24%, var(--top) + 13svh + 7px); max-width: 32svh; }
   .copy h1 { font-size: clamp(43px, min(15vw, 8.15svh), 56px); }
 }
 @media (max-height: 500px) and (min-width: 610px) {
@@ -424,18 +483,13 @@
   :global(html[data-motion]) .backdrop:is([data-current], [data-outgoing]) .tablet {
     animation: settle var(--tempo) both;
   }
-  :global(html[data-motion]) .backdrop[data-shot="kinetikare"] .tablet {
-    animation-timing-function: ease-in-out;
-    animation-name: drift;
+  :global(html[data-motion]) .backdrop:is([data-current], [data-outgoing]) .display picture:first-child {
+    animation: readPage var(--tempo) cubic-bezier(.48, .02, .28, 1) both;
   }
-  :global(html[data-motion]) .backdrop:is([data-current], [data-outgoing]) picture + picture {
-    animation: roomPage var(--tempo) both;
-  }
-  :global(html[data-motion]) .world:is([data-active], [data-leaving])[data-project="endorphins"] .model img:first-child {
-    animation: street var(--tempo) both;
-  }
-  :global(html[data-motion]) .world:is([data-active], [data-leaving]) .room {
-    animation: cutaway var(--tempo) both;
+  :global(html[data-motion]) .backdrop[data-shot="tax-relief-counsel"]:is([data-current], [data-outgoing]) .display picture:first-child {
+    animation-timing-function: cubic-bezier(.52, 0, .3, 1);
+    animation-delay: .45s;
+    animation-duration: calc(var(--tempo) - .45s);
   }
   :global(html[data-motion]) .light::after { animation: sun 14s ease-in-out alternate infinite; }
   :global(html[data-motion="on"]) .credit a span {
@@ -467,30 +521,22 @@
   from { transform: translate(calc(var(--incoming) * 7%), 4%) rotate(calc(var(--incoming) * 5deg)) scale(.83); }
   to { transform: none; }
 }
-/* Meet the second Endorphins shot while the first model clears the screen. */
-@keyframes roomPage {
-  0%, 37% { opacity: 0; }
-  44.5%, 100% { opacity: 1; }
+/* Scroll exactly the distance between the bottom of the captured page
+   and its display. Hold each end while the surrounding scene changes. */
+@keyframes readPage {
+  0%, 19% { transform: translate3d(0, 0, 0); }
+  92%, 100% { transform: translate3d(0, calc(100cqh - 100%), 0); }
 }
-@keyframes street {
-  0%, 39% { opacity: 1; }
-  44.5%, 100% { opacity: 0; }
-}
-@keyframes cutaway {
-  0%, 44.5% { opacity: 0; }
-  51%, 100% { opacity: 1; }
-}
-@keyframes drift { to { transform: translate3d(.65%, -1.6%, 0) scale(1.024); } }
 @keyframes settle {
   0% {
-    transform: translate3d(calc(-4% * var(--incoming)), 2.8%, 0) scale(.967);
-    animation-timing-function: cubic-bezier(.2, .6, .29, 1);
+    transform: translate3d(calc(-3.5% * var(--incoming)), 4%, 0) rotate(calc(-.6 * var(--turn))) scale(.934);
+    animation-timing-function: cubic-bezier(.18, .64, .23, 1);
   }
-  25% {
-    transform: translate3d(0, 0, 0);
+  24% {
+    transform: none;
     animation-timing-function: ease-in-out;
   }
-  100% { transform: translate3d(.65%, -1.6%, 0) scale(1.024); }
+  100% { transform: translate3d(var(--slide), var(--lift), 0) rotate(var(--turn)) scale(1.035); }
 }
 @keyframes sun { from { transform: translateX(-6%); } to { transform: translateX(8%); } }
 @keyframes enter { from { transform: translateY(.18em); opacity: .55; } }

@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   },
 };
 
-const projects = ['techniques-combat', 'endorphins', 'kinetikare', 'folio', 'travel-journal'].map((slug) => {
+const projects = ['techniques-combat', 'tax-relief-counsel', 'endorphins', 'kinetikare', 'folio', 'travel-journal'].map((slug) => {
   const project = caseBySlug(slug)!;
   return { slug, name: slug === 'techniques-combat' ? project.name : project.short };
 });

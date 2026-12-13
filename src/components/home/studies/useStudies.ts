@@ -7,7 +7,7 @@ type Scene = Study | 'techniques-combat';
 
 // Same phases as the exported fallback images in scripts/objects/hero/posters.mjs.
 const poses: Record<Study, number> = {
-  kinetikare: .058, folio: .84, endorphins: .19, 'travel-journal': .88,
+  kinetikare: .058, folio: .84, endorphins: .63, 'travel-journal': .88, 'tax-relief-counsel': .64,
 };
 
 function session() {
@@ -62,22 +62,12 @@ function session() {
         // still may already be visible. Continue from that exact pose
         // instead of snapping back to the beginning of the animation.
         if (!current && (section.hasAttribute('data-initial') || elapsed > .081)) {
-          if (name === 'endorphins' && elapsed >= .32 && elapsed < .54) {
-            // During the dissolve the posters already follow the clock.
-            arrival = undefined;
-          } else {
-            const room = name === 'endorphins' && elapsed >= .54;
-            arrival = { start: elapsed, pose: room ? .76 : poses[name] };
-          }
+          arrival = { start: elapsed, pose: poses[name] };
         }
         let time = elapsed;
         if (arrival) {
           const { start, pose } = arrival;
-          if (name === 'endorphins' && start < .32) {
-            // Catch up before the tablet switches to the room page.
-            const blend = Math.max(0, (.39 - elapsed) / (.39 - start));
-            time += (pose - start) * blend;
-          } else if (pose > start) {
+          if (pose > start) {
             time = pose + (1 - pose) * ((elapsed - start) / (1 - start));
           } else {
             const blend = Math.max(0, 1 - (elapsed - start) / .33);

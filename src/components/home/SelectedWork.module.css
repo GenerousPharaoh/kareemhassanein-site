@@ -107,6 +107,54 @@
   border-radius: 12% / 5.55%;
 }
 
+/* Close the grid with the firm's desktop site and the mobile audit guide.
+   Keep both at their native aspect ratio as the available width changes. */
+.project[data-project='counsel'] {
+  --ground: #172c41;
+  grid-column: 1 / -1;
+}
+.project[data-project='counsel'] .art {
+  aspect-ratio: 2.35;
+  background:
+    linear-gradient(115deg, #0b1e30a6 11%, transparent 18% 31%, #12263a66 35%, transparent 44% 74%, #061b2c6b 84%),
+    radial-gradient(ellipse 80% 140% at 67% 12%, #7e989b, #27475a 54%, #0e2135);
+}
+.project[data-project='counsel'] .scene {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: center;
+  gap: 4%;
+}
+.project[data-project='counsel'] .screen, .guide {
+  position: relative;
+  width: 55%;
+  aspect-ratio: 1.6;
+  border-radius: 1.6% / 2.56%;
+  overflow: hidden;
+  box-shadow: 0 0 0 .47cqw #091217, 0 0 0 .58cqw #9b9da1, 0 0 0 .68cqw #283340,
+    -1.2cqw 1.8cqw 2.6cqw #06112475, -.2cqw .45cqw 1cqw #080e2180;
+}
+.guide {
+  width: 15.4%;
+  aspect-ratio: 390/844;
+  border-radius: 11.2% / 5.18%;
+}
+.guide img { width: 100%; height: auto; display: block; }
+@media (max-width: 600px) {
+  .project[data-project='counsel'] .art { aspect-ratio: 1; }
+  .project[data-project='counsel'] .screen {
+    width: 39.5%;
+    aspect-ratio: 390/844;
+    border-radius: 11.2% / 5.18%;
+    box-shadow: 0 0 0 1.1cqw #0a1520, 0 0 0 1.35cqw #a9afb7, 0 0 0 1.68cqw #152734,
+      -3cqw 4cqw 7cqw #05101d89;
+  }
+  .guide { display: none; }
+}
+
 .screen::after {
   content: '';
   position: absolute;

@@ -38,7 +38,8 @@ export function ProjectLinks({ projects }: { projects: Project[] }) {
       {projects.map(({ slug, name }) => (
         <Link className={styles.project} key={slug} href={`/work/${slug}`} prefetch={false} data-object={slug}>
           <span className={styles.study}>
-            <Image src={`/objects/${slug}.webp`} width={750} height={600} alt=""
+            <Image src={slug === 'tax-relief-counsel' ? `/objects/hero/${slug}.webp` : `/objects/${slug}.webp`}
+              width={750} height={600} alt=""
               loading="eager" unoptimized draggable={false} />
           </span>
           <span className={styles.name}>

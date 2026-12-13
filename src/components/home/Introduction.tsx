@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Viewport } from '@/components/work/objects/viewport';
 import { MotionControl } from '@/components/site/MotionControl';
 import { useReducedMotion } from '@/lib/useReducedMotion';
@@ -12,8 +12,9 @@ import s from './Home.module.css';
 const scenes = [
   { slug: 'kinetikare', name: 'KinetiKare Physiotherapy', service: 'websites.' },
   { slug: 'techniques-combat', name: 'Techniques Combat', service: 'online stores.' },
-  { slug: 'endorphins', name: 'Endorphins', service: 'websites.' },
+  { slug: 'tax-relief-counsel', name: 'Tax Relief Counsel', service: 'websites.' },
   { slug: 'folio', name: 'Folio', service: 'web apps.' },
+  { slug: 'endorphins', name: 'Endorphins', service: 'websites.' },
   { slug: 'travel-journal', name: 'A travel journal', service: 'websites.' },
 ] as const;
 
@@ -94,9 +95,36 @@ function Glove({ play, active }: { play: boolean; active: boolean }) {
   );
 }
 
-type Backdrops = Record<typeof scenes[number]['slug'], ReactNode>;
+type Project = typeof scenes[number]['slug'];
 
-export function Introduction({ backdrops }: { backdrops: Backdrops }) {
+// Heights of the 640px exports from scripts/objects/hero/screens.mjs.
+// A clipped copy keeps the captured navigation still as the page travels.
+const sheetHeight: Record<Project, number> = {
+  kinetikare: 744, 'techniques-combat': 580, 'tax-relief-counsel': 720,
+  folio: 400, endorphins: 769, 'travel-journal': 462,
+};
+
+function Tablet({ slug }: { slug: Project }) {
+  const path = '/objects/hero/screens/' + slug;
+  const page = (
+    <picture>
+      <img alt="" width={640} height={sheetHeight[slug]} draggable={false}
+        fetchPriority={slug === 'kinetikare' ? 'high' : 'low'}
+        sizes="(max-width: 760px) 68vw, min(38vw, 845px)"
+        srcSet={`${path}-640.webp 640w, ${path}-1280.webp 1280w`} src={path + '-640.webp'} />
+    </picture>
+  );
+  return (
+    <div className={s.tablet}>
+      <div className={s.display}>
+        {page}
+        {slug !== 'endorphins' && page}
+      </div>
+    </div>
+  );
+}
+
+export function Introduction() {
   const root = useRef<HTMLElement>(null);
   const [current, select] = useState(0);
   const [visible, setVisible] = useState(false);
@@ -175,10 +203,11 @@ export function Introduction({ backdrops }: { backdrops: Backdrops }) {
       <div aria-hidden="true" className={s.art}>
         <i className={s.courtyard} />
         <i className={s.sunset} />
+        <i className={s.counsel} />
         {scenes.map(({ slug }, i) => (
           <div key={slug} className={s.backdrop} data-shot={slug}
             data-current={current === i || undefined} data-outgoing={leaving === i || undefined}>
-            <div className={s.tablet}>{backdrops[slug]}</div>
+            <Tablet slug={slug} />
           </div>
         ))}
         {scenes.map(({ slug }, i) => (
@@ -196,10 +225,6 @@ export function Introduction({ backdrops }: { backdrops: Backdrops }) {
                 )}
                 <Image itemProp="contentUrl" src={`/objects/hero/${slug}.webp`} width={1150} height={920}
                   unoptimized alt="" draggable={false} loading="eager" fetchPriority={i ? 'low' : 'high'} />
-                {slug === 'endorphins' && (
-                  <Image className={s.room} src="/objects/hero/treatment-room.webp" width={1150} height={920}
-                    unoptimized alt="" draggable={false} loading="eager" fetchPriority="low" />
-                )}
                 <div data-stage="" />
               </div>
             )}

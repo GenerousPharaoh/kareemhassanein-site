@@ -37,7 +37,16 @@ const files = [
     "D3"
   ]
 ];
-for (const [name, hash, key] of files) {
+const names = ['kinetikare', 'folio', 'endorphins', 'treatment-room', 'travel-journal', 'tax-relief-counsel'];
+const one = process.argv[3];
+if (one && !names.includes(one)) throw new Error(one);
+if (!one || one === 'tax-relief-counsel') {
+  const map = process.env.TRC_MAP || 'C:/Work/Portfolio/captures-2026-12-13/trc/world-dots.svg';
+  const svg = await readFile(map, 'utf8');
+  const points = Array.from(svg.matchAll(/M([\d.]+) ([\d.]+)h0/g), m => m[1] + ' ' + m[2]);
+  await writeFile(join(scratch, 'land-points.txt'), points.join('\n'));
+}
+for (const [name, hash, key] of (!one || one === 'kinetikare' ? files : [])) {
   const path = join(scratch, key + '.obj');
   let data;
   try {
@@ -54,9 +63,6 @@ const exe = join(scratch, process.platform==='win32' ? 'studies.exe' : 'studies'
 const run = (bin, args) => execFileSync(bin, args, {stdio:'inherit', windowsHide:true});
 run(process.env.CXX || 'clang++', ['-std=c++20','-O3','-Wall','-Wextra','-Wpedantic','-Werror','-pthread',
   'scripts/objects/hero/studies.cpp','-o',exe]);
-const names = ['kinetikare', 'folio', 'endorphins', 'treatment-room', 'travel-journal'];
-const one = process.argv[3];
-if (one && !names.includes(one)) throw new Error(one);
 run(exe,one ? [scratch,one] : [scratch]);
 for(const name of one ? [one] : names){
   const body = await readFile(join(scratch,name+'.bin'));

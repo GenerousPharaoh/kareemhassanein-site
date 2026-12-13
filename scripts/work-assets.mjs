@@ -10,34 +10,34 @@ export const EARLIER = 'C:/Work/Portfolio/captures-2026-10';
 export const ASSETS = {
   'tax-relief-counsel': {
     dir: 'trc',
+    captureRoot: 'C:/Work/Portfolio/captures-2026-12-13',
     stills: [
       ['stills/home-hero--desktop.png', 'home-hero--desktop', { ba: true }],
       ['stills/home-hero--phone.png', 'home-hero--phone', { ba: true }],
       ['stills/home-decoder--desktop.png', 'decoder--desktop'],
       ['stills/home-decoder--phone.png', 'decoder--phone'],
-      // The heading, both groups of practice areas and the first row under them
-      ['stills/home-practice--desktop.png', 'practice--desktop', { crop: { left: 0, top: 0, width: 2880, height: 1800 } }],
-      // The headline, for the introduction's "websites"
-      ['stills/home-hero--desktop.png', 'chip-headline', { crop: { left: 110, top: 505, width: 1180, height: 455 } }],
+      ['stills/home-practice--desktop.png', 'practice--desktop'],
+      ['stills/home-reviews--desktop.png', 'reviews--desktop'],
+      ['stills/home-hero--desktop.png', 'chip-headline', { crop: { left: 132, top: 300, width: 1250, height: 900 } }],
       ['stills/home-map--desktop.png', 'map--desktop'],
       ['stills/audits-figure--desktop.png', 'audits-figure--desktop'],
       ['stills/foreign-figure--desktop.png', 'foreign-figure--desktop'],
       ['stills/audits-top--desktop.png', 'audits-top--desktop', { ba: true }],
       ['stills/audits-top--phone.png', 'audits-top--phone'],
       ['stills/foreign-top--desktop.png', 'foreign-top--desktop'],
+      ['stills/foreign-top--phone.png', 'foreign-top--phone'],
       ['stills/consult--desktop.png', 'consult--desktop'],
       ['stills/consult--phone.png', 'consult--phone'],
       ['stills/attorney--desktop.png', 'attorney--desktop'],
-      ['before/old-home-hero--desktop.png', 'old-home-hero--desktop', { ba: true, only: 'ba' }],
-      ['before/old-home-hero--phone.png', 'old-home-hero--phone', { ba: true, only: 'ba' }],
-      ['before/old-audits-top--desktop.png', 'old-audits-top--desktop', { ba: true, only: 'ba' }],
+      ['before/old-home-hero--desktop.png', 'old-home-hero--desktop', { ba: true, only: 'ba', from: CAPTURES }],
+      ['before/old-home-hero--phone.png', 'old-home-hero--phone', { ba: true, only: 'ba', from: CAPTURES }],
+      ['before/old-audits-top--desktop.png', 'old-audits-top--desktop', { ba: true, only: 'ba', from: CAPTURES }],
     ],
     loops: [
-      ['loops/home-scroll--phone.mp4', 'home-scroll--phone'],
-      ['loops/home-scroll--desktop.mp4', 'home-scroll--desktop'],
+      ['loops/home-hold--phone.mp4', 'home-scroll--phone'],
+      ['loops/home-hold--desktop.mp4', 'home-scroll--desktop'],
       ['loops/decoder--desktop.mp4', 'decoder--desktop'],
-      // The routes draw once and stay drawn
-      ['loops/map--desktop.mp4', 'map--desktop', { once: true }],
+      ['loops/map--desktop.mp4', 'map--desktop'],
     ],
   },
   endorphins: {

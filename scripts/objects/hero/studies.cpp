@@ -33,6 +33,7 @@ void disc(Piece& o,V c,int m,float radius,float deep,int count=32) {
 #include "clinic.hpp"
 #include "room.hpp"
 #include "camera.hpp"
+#include "globe.hpp"
 
 // Ambient visibility baked in model space. Stratified cosine hemisphere.
 void visibility(int piece, int rays) {
@@ -122,5 +123,11 @@ int main(int argc,char** argv) {
         if(i==0)treatmentRoom(o);
         if(i==4)camera(o);
         exportPiece(i,out,i==2?96:48);
+    }
+    if(argc==2 || string(argv[2])=="tax-relief-counsel"){
+        materials.resize(base);
+        pieces[0]=Piece("tax-relief-counsel",0);
+        globe(pieces[0],out);
+        exportPiece(0,out,24);
     }
 }

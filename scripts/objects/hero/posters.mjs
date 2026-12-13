@@ -1,4 +1,4 @@
-// Render the four static fallbacks with the live WebGL program. Run after build.mjs.
+// Render the static fallbacks with the live WebGL program. Run after build.mjs.
 // The capture tools can be supplied separately with PLAYWRIGHT_TOOLS.
 import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
@@ -8,7 +8,7 @@ import ts from 'typescript';
 
 const tools = process.env.PLAYWRIGHT_TOOLS || 'C:/Work/Portfolio/captures-2026-10/_tools';
 const { chromium } = createRequire(resolve(tools, 'package.json'))('playwright-core');
-const poses = { kinetikare: .058, folio: .84, endorphins: .19, 'treatment-room': .76, 'travel-journal': .88 };
+const poses = { kinetikare: .058, folio: .84, endorphins: .63, 'travel-journal': .88, 'tax-relief-counsel': .64 };
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-unsafe-swiftshader'] });
 
 try {
@@ -33,8 +33,7 @@ try {
     const { openStudio } = await import('/studio');
     window.studio = await openStudio(document.querySelector('canvas'), new AbortController().signal);
   });
-  for (const [file, time] of Object.entries(poses)) {
-    const name = file === 'treatment-room' ? 'endorphins' : file;
+  for (const [name, time] of Object.entries(poses)) {
     const png = await page.evaluate(async ({ name, time }) => {
       const { prepare, draw, canvas } = window.studio;
       const model = await prepare(name);
@@ -43,7 +42,7 @@ try {
     }, { name, time });
     const data = Buffer.from(png.split(',')[1], 'base64');
     await sharp(data).webp({ quality: 93, alphaQuality: 98, effort: 5 })
-      .toFile('public/objects/hero/' + file + '.webp');
+      .toFile('public/objects/hero/' + name + '.webp');
   }
 } finally {
   await browser.close();
