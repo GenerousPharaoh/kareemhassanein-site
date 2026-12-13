@@ -1,16 +1,38 @@
 .mark {
-  position: relative;
-  display: block;
+  display: grid;
+  grid-template-columns: var(--emblem-width, 52px) minmax(0, 1fr);
+  gap: var(--emblem-gap, 10px);
+  align-items: center;
   width: 100%;
-  aspect-ratio: 2105 / 200;
+  container-type: inline-size;
 }
-.mark::before {
-  content: '';
-  display: block;
-  height: 100%;
-  background: currentColor;
-  mask: url('/identity/kareem-hassanein.svg') center / contain no-repeat;
+
+.mark svg {
+  width: 100%;
+  height: auto;
+  fill: currentColor;
+  fill-rule: evenodd;
+  stroke: currentColor;
+  stroke-linejoin: round;
 }
+
+.emblem { --kh-gold: color-mix(in srgb, #eeb451 74%, currentColor); }
+
+.name {
+  display: grid;
+  grid-template-columns: 555fr 768fr;
+  gap: 3.29%;
+  stroke-width: 4;
+}
+
+@container (max-width: 220px) {
+  .name {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+  .name svg:first-child { width: 72.27%; }
+}
+
 @media (forced-colors: active) {
-  .mark::before { forced-color-adjust: none; background: CanvasText; }
+  .emblem { --kh-gold: currentColor; }
 }

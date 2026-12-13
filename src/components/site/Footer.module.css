@@ -10,20 +10,20 @@
 .top { display: grid; gap: 44px; }
 .contact { display: grid; justify-items: start; align-content: start; }
 .identity {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  text-decoration: none;
-  min-height: 44px;
+  --emblem-width: clamp(68px, 8vw, 102px);
+  --emblem-gap: clamp(10px, 1.2vw, 18px);
+  width: min(100%, clamp(326px, 32vw, 430px));
+  color: var(--deep-ink);
   margin-bottom: clamp(20px, 2.4vw, 32px);
-  font: 620 1.25rem/.99 var(--font-display);
-  letter-spacing: -.045em;
+  text-decoration: none;
 }
-.identity > [data-wordmark] { width: clamp(155px, 19vw, 252px); flex: none; color: var(--deep-ink); }
-.identity > span:last-child { margin-left: 8px; color: var(--muted); font-size: .875rem; font-weight: 450; line-height: 1.3; letter-spacing: -.012em; }
-@media (max-width: 389px) {
-  .identity { flex-wrap: wrap; }
-  .identity > span:last-child { margin-left: 0; }
+.location {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: .875rem;
+  font-weight: 450;
+  line-height: 1.3;
 }
 .title { font: 500 clamp(2.7rem, 5.7vw, 6rem)/.98 var(--font-display); letter-spacing: -.055em; margin-bottom: 22px; }
 .title a { display: inline-flex; align-items: center; gap: clamp(14px, 2vw, 32px); text-decoration: none; }

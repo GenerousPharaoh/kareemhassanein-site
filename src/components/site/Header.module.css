@@ -4,7 +4,6 @@
   --hdr-ink: var(--ivory);
   --hdr-muted: rgba(238, 237, 232, 0.74);
   --hdr-rule: rgba(238, 237, 232, 0.1);
-  --brand-width: clamp(156px, 16.5vw, 235px);
   --menu-ease: cubic-bezier(.23, .8, .22, 1);
   --menu-base: #0a1d29;
   --accent: #ebd3b1;
@@ -145,14 +144,15 @@
 }
 .mark {
   display: flex;
+  min-width: 0;
+  width: clamp(235px, 14vw + 84px, 294px);
   align-items: center;
   min-height: 44px;
   margin-right: auto;
   text-decoration: none;
 }
-.symbol { position: relative; flex: none; aspect-ratio: 2105 / 200; width: var(--brand-width); }
 .markLine, .nav, .header .motion { display: none; }
-.header[data-open] :is(.nav, .cta, .motion, .markLine) { visibility: hidden; }
+.header[data-open] :is(.nav, .cta, .motion) { visibility: hidden; }
 
 .cta, .sheetCta {
   display: inline-flex;
@@ -209,6 +209,9 @@
 .menuButton[aria-expanded='true'] .menuIcon span:first-child { transform: translateY(4px) rotate(45deg); }
 .menuButton[aria-expanded='true'] .menuIcon span + span { transform: translateY(-4px) rotate(-45deg); }
 :global(html:not([data-motion])) .menuButton { display: none; }
+@media (forced-colors: active) {
+  .menuIcon span { forced-color-adjust: none; background: ButtonText; }
+}
 
 @media (min-width: 960px) {
   .nav {
@@ -255,28 +258,37 @@
 @media (min-width: 1420px) {
   .header:not([data-home]) .markLine {
     display: block;
-    margin-left: 22px;
-    width: 17ch;
-    font-size: .8125rem;
-    line-height: 1.22;
-    letter-spacing: -.01em;
+    margin-top: 3px;
+    font-size: .75rem;
+    line-height: 1.25;
+    letter-spacing: .01em;
     color: var(--hdr-muted);
-    text-wrap: balance;
   }
 }
 @media (max-width: 959px) {
-  .symbol { width: min(206px, 100vw - 242px); }
+  .mark { width: 260px; }
   .cta { padding-inline: 14px; font-size: .8125rem; }
   .menuButton { min-width: 76px; font-size: .875rem; gap: 10px; }
 }
 @media (max-width: 499px) {
   .inner { gap: 10px; }
-  .symbol { width: min(188px, 100vw - 226px); }
+  .mark { width: 248px; }
   .cta { font-size: .75rem; padding-inline: 12px; }
   .cta svg { display: none; }
 }
+@media (max-width: 459px) {
+  .mark {
+    --emblem-width: 46px;
+    --emblem-gap: 8px;
+    width: 178px;
+  }
+}
 @media (max-width: 379px) {
-  .symbol { width: min(175px, 100vw - 195px); }
+  .mark {
+    --emblem-width: clamp(38px, 100vw - 282px, 46px);
+    --emblem-gap: 6px;
+    width: 170px;
+  }
   .menuButton { min-width: 44px; }
   .menuLabel { display: none; }
 }
