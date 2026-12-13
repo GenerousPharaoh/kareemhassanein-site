@@ -21,4 +21,6 @@ The renderer accepts samples per pixel and image width. Pass the same width to t
 
 `scene.cpp` renders each object and exports the same meshes, materials, lighting data and camera to the browser. Keep the vertex layout in `glb.hpp` in sync with `src/components/work/objects/viewport.ts`. The scene uses the adjacent `atlas.webp` as an external texture.
 
+The DST2 surface uses the complete print from the first glove in `product--phone-1170`. The stations in `dst2.hpp` use that photograph's pixel coordinates, from row 400. The desktop image crops the wrist, so the destination uses the full projected height and a separate lower clip. Endorphins uses the full booking screen and matches its inner bezel. Both models store their resting yaw in `extras.straighten` so the vertex shader can remove it at the end of the turn.
+
 When a case capture changes, check `landing.ts` against the corresponding screen. The stamp crop and rotation in `stamp.json` position both its artwork and its destination. Check phone and desktop navigation in both directions after a rebuild.

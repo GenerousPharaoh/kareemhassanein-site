@@ -1,41 +1,27 @@
 <!doctype html>
 <html lang="en">
-<head>
 <meta charset="utf-8">
 <title>Kareem Hassanein</title>
 <style>
-  * { box-sizing: border-box; margin: 0; }
-  body {
-    width: 1200px; height: 630px; overflow: hidden;
-    color: #122b3a; background: #f6f4ed;
-    font-family: 'Mona Sans', sans-serif;
-  }
-  header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 0 36px; height: 168px;
-  }
-  h1 {
-    width: 718px; height: 69px;
-    mask: url('../../public/identity/kareem-hassanein.svg') center / contain no-repeat;
-    background: currentColor;
-  }
-  p { width: 345px; font-size: 23px; font-weight: 490; line-height: 1.18; letter-spacing: -.033em; text-wrap: balance; }
-  .work { position: relative; }
-  img { width: 100%; display: block; }
-  .screen {
-    position: absolute; left: 28%; top: 15.65%; width: 43.78%; height: 67.4%;
-    border-radius: 1.55% / 2.6%;
-  }
+* { box-sizing:border-box; margin:0; }
+body { background:radial-gradient(ellipse 51% 75% at 69% 43%, #557481 0,#2d4d61 42%,#153143 73%,#0c2231); color:#f6f4ed; font-family:"Mona Sans"; padding:42px 68px; height:630px; overflow:hidden; }
+header { position:relative; display:flex; align-items:center; justify-content:space-between; font-size:21px; }
+header img { width:245px; filter:brightness(0) invert(1); }
+h1 { font-size:106px; font-weight:480; line-height:.96; letter-spacing:-.061em; margin-top:85px; }
+i { font:italic 1.15em/1.1 Georgia,serif; letter-spacing:-.047em; color:#ebd3b1; }
+div { position:absolute; left:73%; top:49%; width:380px; height:380px; translate:-50% -50%; }
+div img { width:100%; position:absolute; inset:0; border-radius:2%; box-shadow:-8px 30px 54px #06132090; }
+div img:nth-child(1) { transform:translate(70%,-85%) rotate(19deg); }
+div img:nth-child(2) { transform:translate(-20%,-70%) rotate(-20deg); }
+div img:nth-child(3) { transform:translate(55%,35%) rotate(14deg) scale(1.11); }
+div img:nth-child(4) { transform:translate(-15%,7%) rotate(-12deg) scale(1.08); }
+aside { position:absolute; inset:0; background:linear-gradient(#020f1bc9, transparent 29%,transparent 65%,#020e1966); }
 </style>
-</head>
-<body>
-  <header>
-    <h1 aria-label="Kareem Hassanein"></h1>
-    <p>Websites, online stores, booking, search and ads for businesses</p>
-  </header>
-  <div class="work">
-    <img src="../../public/identity/kinetikare-2022.webp" alt="">
-    <img class="screen" src="../../public/work-media/kinetikare/hero-drift--desktop-poster.webp" alt="">
-  </div>
-</body>
+<div>
+<img src="../../public/identity/intro/joint.webp" alt=""><img src="../../public/identity/intro/hand.webp" alt="">
+<img src="../../public/identity/intro/spine.webp" alt=""><img src="../../public/identity/intro/shoulder.webp" alt="">
+</div>
+<aside></aside>
+<header><img src="../../public/identity/kareem-hassanein.svg" alt="Kareem Hassanein">khassanein.bio</header>
+<h1>I design<br>and build<br><i>websites.</i></h1>
 </html>

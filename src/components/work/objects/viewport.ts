@@ -3,7 +3,7 @@ import { objectVertex, objectFragment } from './shaders';
 type Triple = [number, number, number];
 type Rig = { aspect: number; field: number; eye: Triple; };
 type Piece = {
-  angle: number; vertices: number; indices: number; body: number;
+  angle: number; straighten: number; vertices: number; indices: number; body: number;
   aoByteOffset: number; materialByteOffset: number;
 };
 type Model = {
@@ -102,6 +102,7 @@ export async function viewport(canvas: HTMLCanvasElement, signal: AbortSignal) {
     gl.uniform1i(enamel.uniform('leather'),2);
     gl.uniform1f(enamel.uniform('closeHeight'),rig.field / rig.aspect * detailScale);
     gl.uniform4f(enamel.camera,rig.field,rig.aspect,1,rig.eye[2]);
+    const straighten = enamel.uniform('straighten');
     const tilt = enamel.uniform('angle');
     const bearing = enamel.uniform('study');
     const spread = enamel.uniform('spread');
@@ -115,7 +116,7 @@ export async function viewport(canvas: HTMLCanvasElement, signal: AbortSignal) {
     gl.uniform4fv(enamel.uniform('optics[0]'),optics);
 
     const pieces = model.nodes.filter((n) => n.mesh !== undefined).map(({ name,extras }) => {
-      const { vertices, indices, body, angle } = extras;
+      const { vertices, indices, body, angle, straighten } = extras;
       const vao = gl.createVertexArray()!;
       gl.bindVertexArray(vao);
       destroy.push(() => gl.deleteVertexArray(vao));
@@ -135,7 +136,7 @@ export async function viewport(canvas: HTMLCanvasElement, signal: AbortSignal) {
         gl.enableVertexAttribArray(i);
         gl.vertexAttribPointer(i,count,type,!!norm,stride,offset);
       });
-      return { vao, body, angle, name };
+      return { vao, body, angle, straighten, name };
     });
     gl.bindVertexArray(null);
     if (gl.getError() !== gl.NO_ERROR) throw new Error('Scene buffers');
@@ -165,6 +166,7 @@ export async function viewport(canvas: HTMLCanvasElement, signal: AbortSignal) {
       gl.uniform1f(bearing,study);
       gl.uniform1f(spread,unfold);
       gl.uniform1f(tilt,part.angle);
+      gl.uniform1f(straighten,part.straighten ?? 0);
       gl.bindVertexArray(part.vao);
       gl.drawElements(gl.TRIANGLES,part.body,gl.UNSIGNED_SHORT,0);
       gl.bindVertexArray(null);

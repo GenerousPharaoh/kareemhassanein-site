@@ -72,16 +72,60 @@ export function SmoothScroll() {
     };
     const sync = () => (query.matches && !prefersReducedMotion() ? start() : stop());
 
+    // Keep the Selected work jump in step with the project entrance. A gesture
+    // cancels the move immediately. Finger scrolling itself stays native.
+    const journey = { duration: .84, easing: (t: number) => t * t * (3 - 2 * t) };
+    let cancelJourney: (() => void) | undefined;
+    const glide = (section: HTMLElement) => {
+      const from = window.scrollY;
+      const distance = section.getBoundingClientRect().top - (document.querySelector('body > header')?.clientHeight ?? 0);
+      if (prefersReducedMotion() || Math.abs(distance) < 32) {
+        section.scrollIntoView({ behavior: 'instant' });
+        return;
+      }
+      const start = performance.now();
+      const events = new AbortController();
+      let frame = 0;
+      const cancel = () => {
+        cancelAnimationFrame(frame);
+        events.abort();
+        cancelJourney = undefined;
+      };
+      cancelJourney = cancel;
+      for (const event of ['pointerdown', 'wheel', 'keydown', 'popstate', 'orientationchange']) {
+        window.addEventListener(event, cancel, { passive: true, signal: events.signal });
+      }
+      const step = (now: number) => {
+        if (!section.isConnected || prefersReducedMotion()) return cancel();
+        const t = Math.max(0, Math.min(1, (now - start) / (journey.duration * 1000)));
+        window.scrollTo({ top: from + distance * journey.easing(t), behavior: 'instant' });
+        if (t < 1) frame = requestAnimationFrame(step);
+        else cancel();
+      };
+      frame = requestAnimationFrame(step);
+    };
+
     // Keyboard focus and browser scrolling can move the page between animation frames.
     // Read that position before Lenis measures an anchor, otherwise its destination is offset.
     const syncAnchor = (event: MouseEvent) => {
-      if (!lenis || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
       const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
       if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
       const url = new URL(link.href);
-      if (url.origin === location.origin && url.pathname === location.pathname && url.search === location.search && url.hash) {
-        lenis.scrollTo(window.scrollY, { immediate: true, force: true });
-      }
+      if (url.origin !== location.origin || url.pathname !== location.pathname || url.search !== location.search || !url.hash) return;
+      lenis?.scrollTo(window.scrollY, { immediate: true, force: true });
+      const isSection = link.hasAttribute('data-section-link');
+      if (lenis) lenis.options.anchors = isSection ? journey : true;
+      if (!isSection) return;
+      cancelJourney?.();
+      const section = document.getElementById(url.hash.slice(1));
+      if (!section) return;
+      // Keep Back and the next Tab stop in sync without a native jump
+      // before Lenis handles the anchor as the click reaches window.
+      event.preventDefault();
+      if (location.hash !== url.hash) window.history.pushState(window.history.state, '', url.hash);
+      section.querySelector<HTMLElement>('h2[tabindex]')?.focus({ preventScroll: true });
+      if (!lenis) glide(section);
     };
 
     // Recalculate reading distances once an expanding section has settled.
@@ -112,6 +156,7 @@ export function SmoothScroll() {
     return () => {
       query.removeEventListener('change', sync);
       unsubscribePreference();
+      cancelJourney?.();
       document.removeEventListener('click', syncAnchor, true);
       observer.disconnect();
       window.clearTimeout(resizeTimer);

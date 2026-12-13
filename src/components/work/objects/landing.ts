@@ -1,7 +1,10 @@
 import { getLenis } from '@/components/site/SmoothScroll';
 import { crop, sheetHeight, sheetWidth } from './stamp.json';
 
-type Frame = Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>;
+export type Frame = Pick<DOMRect, 'left' | 'top' | 'width' | 'height'> & {
+  gallery?: HTMLElement;
+  cropBottom?: number;
+};
 
 function region(box: DOMRect, x: number, y: number, w: number, h: number): Frame {
   return {
@@ -59,19 +62,42 @@ export async function landingFrame(slug: string): Promise<Frame | null> {
   }
   link.focus({ preventScroll: true });
 
+  // Give the other visible frames the same head start as the focal image.
+  // On a narrow strip the remaining offscreen captures keep loading lazily.
+  const matched = slug === 'endorphins' || slug === 'techniques-combat';
+  const visible = matched ? Array.from(gallery.querySelectorAll('img')).filter(image => {
+    const r = image.getBoundingClientRect();
+    return r.width && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+  }) : [sheet];
   let timeout = 0;
   await Promise.race([
-    sheet.decode().catch(() => {}),
-    new Promise<void>(done => { timeout = window.setTimeout(done, 240); }),
+    Promise.all(visible.map(image => {
+      if (matched) image.fetchPriority = 'high';
+      image.loading = 'eager';
+      return image.decode().catch(() => {});
+    })),
+    new Promise<void>(done => { timeout = window.setTimeout(done, matched ? 760 : 240); }),
   ]);
   window.clearTimeout(timeout);
   if (!sheet.isConnected || location.pathname !== `/work/${slug}`) return null;
   const target = sheet.getBoundingClientRect();
   if (!target.width || !target.height) return null;
-  if (slug === 'endorphins') return target;
+  if (slug === 'endorphins') {
+    // The image fills the display, not the whole phone. The remaining
+    // height is the black bezel, split evenly above and below the display.
+    const h = 1 / .97385;
+    return { ...region(target, 0, (1 - h) / 2, 1, h), gallery };
+  }
   if (slug === 'techniques-combat') {
-    // The left glove in the store's 960 x 600 product photograph.
-    return region(target, 50 / 960, 186 / 600, 267 / 960, 414 / 600);
+    // Registration of the full glove from dst2.hpp in the 960 x 600 crop.
+    // The cuff continues below the photograph. Keep that portion in the
+    // scale calculation and trim it only when the photo comes into view.
+    const h = 449.73;
+    const top = 411.82 - h / 2;
+    return {
+      ...region(target, (190.27 - h / 2) / 960, top / 600, h / 960, h / 600),
+      gallery, cropBottom: (top + h - 600) / h,
+    };
   }
   return region(target, crop.left / sheetWidth, crop.top / sheetHeight,
     crop.width / sheetWidth, crop.height / sheetHeight);

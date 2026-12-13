@@ -57,12 +57,10 @@ async function stamp() {
 
 function artwork() {
   const folio = 'folio/home-hero--desktop-2400';
-  const shop = 'techniques-combat/product--desktop-2400';
   return [
     stamp(),
 
-    source('endorphins/book--phone-1170').extract({ left: 0, top: 0, width: 1170, height: 2250 })
-      .png().toBuffer(),
+    source('endorphins/book--phone-1170').png().toBuffer(),
 
     print(576, 800, '#edf5fa', [
       rules(576, 800, '<rect width="576" height="144" fill="#112e46"/>'),
@@ -72,31 +70,22 @@ function artwork() {
       ink(folio, 138, 334, 330, 49, 21, 678, 534),
     ]),
 
-    // The cuff patch, its woven border and the marks on the actual shop product.
-    print(810, 600, '#1a1918', [
-      rules(810, 600, `<rect x="43" y="44" width="724" height="512" rx="10" fill="#ffffff"/>
-        <rect x="22" y="21" width="766" height="558" rx="17" stroke="#eee7d7" stroke-width="5" stroke-dasharray="16 8"/>`),
-      ink(shop, 14, 26, 80, 19, 77, 111, 656),
-      ink(shop, 62, 391, 121, 32, 104, 311, 602),
-    ]),
+    // The phone capture includes the entire wrist. Its print and all the
+    // other marks are part of one photograph. See dst2.hpp for the profile.
+    source('techniques-combat/product--phone-1170')
+      .extract({ left: 60, top: 424, width: 320, height: 520 }).png().toBuffer(),
   ];
 }
 
 await Promise.all([out, temp].map(dir => mkdir(dir, { recursive: true })));
 const tiles = await Promise.all(artwork());
 const layout = await Promise.all(tiles.map(async (source, index) => ({
-  input: await sharp(source).resize(tileWidth, index === 3 ? 320 : tileHeight, { fit: 'fill' }).png().toBuffer(),
+  input: index === 1 || index === 3
+    ? await sharp(source).resize(tileWidth - 4, tileHeight - 4, { fit: 'fill' })
+      .extend({ left: 2, top: 2, bottom: 2, right: 2, extendWith: 'copy' }).png().toBuffer()
+    : await sharp(source).resize(tileWidth, tileHeight, { fit: 'fill' }).png().toBuffer(),
   left: (index % 2) * tileWidth, top: Math.floor(index / 2) * tileHeight,
 })));
-// Isolate the circular glove transfer and its wordmark from the actual
-// product. The atlas holds pigment coverage, applied to the curved leather.
-const glove = 'techniques-combat/product--desktop-2400';
-const crest = await source(glove).extract({ left: 318, top: 675, width: 275, height: 294 })
-  .resize(192, 192, { fit: 'fill' }).greyscale().linear(1.24, -49).png().toBuffer();
-const wordmark = await source(glove).extract({ left: 39, top: 101, width: 273, height: 44 })
-  .resize(320, 64, { fit: 'fill' }).greyscale().png().toBuffer();
-layout.push({ input: crest, left: 512, top: 832 });
-layout.push({ input: wordmark, left: 704, top: 832 });
 // Keep a bleed around the four plates so their seams survive mipmapping.
 const plates = ['rotator-cuff-injuries', 'low-back-pain', 'sciatica', 'carpal-tunnel-syndrome-v3'];
 for (const [i, name] of plates.entries()) {

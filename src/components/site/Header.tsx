@@ -65,8 +65,9 @@ export function Header({ lightTops = [] }: { lightTops?: string[] }) {
       }
       const dy = y - last;
       if (Math.abs(dy) > 8 || y < 80) {
-        // Leave the wordmark in place at the first selected project.
-        const t = dy > 0 && y > window.innerHeight * (document.getElementById('selected-work') ? 1 : .7);
+        // Keep the navigation in place at both homepage destinations.
+        const work = document.getElementById('selected-work');
+        const t = dy > 0 && (work ? work.getBoundingClientRect().top < 0 : y > window.innerHeight * .7);
         if (t !== tuck) {
           tuck = t;
           setTucked(t);
@@ -249,7 +250,7 @@ export function Header({ lightTops = [] }: { lightTops?: string[] }) {
       </a>
       <div className={`container ${styles.inner}`}>
         <Link ref={brand} data-home-link href="/" className={styles.mark} aria-label={`${SITE.name}, home`}>
-          <span className={styles.symbol} data-logo-slot><Mark /></span>
+          <span className={styles.symbol}><Mark /></span>
           <span className={styles.markLine} aria-hidden="true">
             {SITE.descriptor}
           </span>

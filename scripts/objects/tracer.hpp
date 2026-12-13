@@ -8,10 +8,7 @@ vector<uint8_t> prints(printWidth*side*3);
 vector<float> srgb(256);
 
 V atlasPixel(int tile,float u,float v) {
-    if (tile==3)return {514+508*u,514+316*v};
     if (tile==4)return {1024+1024*u,1024*v};
-    if (tile==5)return {514+188*u,834+188*v};
-    if (tile==6)return {706+316*u,834+60*v};
     return {u*508+2+(tile%2)*512,v*508+2+(tile/2)*512};
 }
 V printColor(int tile,float u,float v) {
@@ -101,8 +98,16 @@ V path(const BVH& scene,Ray ray,Hit hit,RNG& rng) {
             float u=a.u+(b.u-a.u)*hit.u+(c.u-a.u)*hit.v;
             float v=a.v+(b.v-a.v)*hit.u+(c.v-a.v)*hit.v;
             V colour=printColor(m.tile,u,v);
-            float mask=smooth(66*min({u,v,1-u,1-v})-1);
-            base=m.tile==5?mix(base,V(.93f,.91f,.855f),colour.x*mask):base*colour;
+            base=base*colour;
+            // These two captures already contain studio light / screen output.
+            // Invert the display curve before applying the renderer's grade.
+            if (m.tile==1 || m.tile==3) {
+                auto linear=[](float x) {
+                    float a=2.51f-2.43f*x,b=.03f-.59f*x;
+                    return (sqrtf(b*b+.56f*a*x)-b)/(2*a);
+                };
+                return value+weight*V(linear(base.x),linear(base.y),linear(base.z));
+            }
         }
         if(m.grain>.06f) {
             V local=a.local+(b.local-a.local)*hit.u+(c.local-a.local)*hit.v;

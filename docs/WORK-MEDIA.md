@@ -24,6 +24,19 @@ The Endorphins "before" screens come from the Internet Archive's Wayback Machine
 behind each one is recorded in `endorphins/before/_sources.json` in the capture folder, and the
 case's caption states the date.
 
+## Homepage introduction
+
+Run `node scripts/intro-assets.mjs` to rebuild the KinetiKare illustrations and the hand wrap. Set `KINETIKARE_PLATES` to override the source folder. The store uses the same mesh as the case index. The Folio preview uses the shortlist recording.
+
+## Homepage recordings
+
+The homepage has its own cuts in `public/identity/reels/`. After changing the KinetiKare
+atlas, Techniques Combat film strip or Folio phone captures, run `node scripts/home-reels.mjs`
+after the case assets. This also rebuilds the first-frame stills and `src/content/home-reels.json`.
+Check both ends of the atlas and shop clips for clean turns, especially if the shop footage
+has changed. The trim points are frame numbers in the original capture. The Folio preview
+opens the top match from the shortlist and returns to it.
+
 ## From captures to the site
 
 `scripts/work-assets.mjs` lists which captures the site uses and what each is called.

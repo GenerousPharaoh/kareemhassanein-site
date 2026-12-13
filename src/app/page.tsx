@@ -4,7 +4,6 @@ import { SelectedWork } from '@/components/home/SelectedWork';
 import { Statement } from '@/components/home/Statement';
 import { SITE } from '@/content/site';
 import { pageMeta } from '@/lib/meta';
-import s from '@/components/home/Home.module.css';
 
 export const metadata = pageMeta({
   title: `${SITE.name} · ${SITE.descriptor}`,
@@ -16,9 +15,9 @@ export const metadata = pageMeta({
 export default function Home() {
   return (
     <>
-      <div className={`paper ${s.opening}`} data-theme="light">
+      <Masthead />
+      <div className="paper" data-theme="light">
         <div className="container">
-          <Masthead />
           <SelectedWork />
         </div>
       </div>

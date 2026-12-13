@@ -23,7 +23,7 @@ uniform vec4 colour[64];
 uniform float spread;
 
 uniform vec4 camera;
-uniform float angle;
+uniform float angle, straighten;
 uniform float lift, closeHeight, study;
 
 out vec3 N, V, tex, local;
@@ -36,14 +36,17 @@ void main() {
   // plane settles into the same flat projection as the target screen.
   float t=smoothstep(0.,1.,lift);
   float swing=sin(t*3.14159265);
-  mat2 turn=rotate((swing+study)*.52*sign(angle));
-  mat2 bank=rotate(swing*.095+angle*(1.-t));
+  // These two forms are displayed in perspective at rest. Cancel the
+  // yaw baked into the mesh as their faces meet the capture head-on.
+  bool aligned=straighten>0.;
+  mat2 turn=rotate(aligned ? straighten*t-.215*swing : (swing+study)*.52*sign(angle));
+  mat2 bank=rotate((aligned ? 0. : swing*.095)+angle*(1.-t));
   vec3 f=form, n=front;
   f.xz=turn*f.xz;
   n.xz=turn*n.xz;
   f.xy=bank*f.xy;
   n.xy=bank*n.xy;
-  float w=1.-((1.-t)/camera.w+(swing+study)*.46)*f.z;
+  float w=1.-((1.-t)/camera.w+(swing+study)*(aligned ? .14 : .46))*f.z;
   vec2 xy=f.xy*mix(1.,closeHeight,t)/w;
   float z=-f.z;
   // Unfold the four KinetiKare plates, retaining their bevel geometry.
@@ -86,7 +89,7 @@ flat in int finish;
 out vec4 result;
 uniform sampler2D studio, atlas, leather;
 uniform vec4 colour[64], optics[64];
-uniform float spread;
+uniform float spread, lift;
 ${finish}
 
 vec3 light(vec3 d, float level) {
@@ -97,15 +100,10 @@ vec3 light(vec3 d, float level) {
 void main() {
   vec4 pigment=colour[finish], params=optics[finish];
   float metal=params.x, rough=params.y, emission=params.z, grainSize=params.w;
-  vec3 base=pigment.rgb;
+  vec3 base=pigment.rgb, capture=vec3(0.);
   if (pigment.a>0.) {
-    vec3 ink=pow(texture(atlas,tex.xy/tex.z,-.42).rgb,vec3(2.2));
-    if (pigment.a==6.) {
-      vec2 uv=(tex.xy/tex.z*vec2(2048.,1024.)-vec2(514.,834.))/188.;
-      vec2 edge=min(uv,1.-uv);
-      float alpha=smoothstep(1.,2.,66.*min(edge.x,edge.y));
-      base=mix(base,vec3(.93,.91,.855),ink.x*alpha);
-    } else base*=ink;
+    capture=texture(atlas,tex.xy/tex.z,-.42).rgb;
+    base*=pow(capture,vec3(2.2));
   }
   vec3 n=normalize(N), v=normalize(V);
   if(dot(n,v)<0.) n=-n;
@@ -128,6 +126,14 @@ void main() {
   if (pigment.a>0. && pigment.a<6.) ambient=mix(.87,1.,occlusion);
   vec3 radiance=(base*light(n,3.)*(1.-metal)*(1.-F)+F*spec)*ambient+emission*base;
   vec3 rgb=aces(radiance)*(1.+noise*grainSize*.44);
+  if (pigment.a==4. || pigment.a==2.) {
+    // Preserve the photographed print and the screen whites. Add a moving
+    // grazing reflection over the curved hide, easing to the original pixels.
+    float weight=(1.-smoothstep(.36,1.,lift));
+    vec3 sheen=spec*F*ambient;
+    float amount=pigment.a==4. ? .62 : .25;
+    rgb=capture+(1.-capture)*weight*amount*min(sheen,vec3(.28));
+  }
   if (pigment.a==5.) {
     // Match the photographed inks as the lighting gives way to the film.
     rgb=mix(rgb,pow(base/pigment.rgb,vec3(1./2.2)),smoothstep(.0,1.,spread));

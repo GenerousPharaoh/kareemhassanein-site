@@ -87,7 +87,7 @@ struct Writer {
         meshes.push_back(m.str());
         ostringstream node;
         node<<setprecision(9)<<"{\"name\":\""<<p.name<<"\",\"mesh\":"<<meshes.size()-1
-            <<",\"extras\":{\"angle\":"<<p.angle<<",\"vertices\":"<<vbo<<",\"indices\":"<<ebo
+            <<",\"extras\":{\"angle\":"<<p.angle<<",\"straighten\":"<<p.straighten<<",\"vertices\":"<<vbo<<",\"indices\":"<<ebo
             <<",\"aoByteOffset\":15,\"materialByteOffset\":26,\"body\":"<<indices.size()<<"}}";
         nodes.push_back(node.str());
     }

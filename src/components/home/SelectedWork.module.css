@@ -1,4 +1,6 @@
 .work {
+  scroll-margin-top: -16px;
+  padding-top: clamp(21px, 5svh, 64px);
   padding-bottom: clamp(40px, 4.3vw, 74px);
 }
 
@@ -90,16 +92,6 @@
   box-shadow: inset 0 0 2px rgb(0 0 0 / 22%);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  :global(html[data-motion='on']:not([data-route-arrival]):not([data-opening-expired])) .project:first-child .scene {
-    animation: settle 1600ms cubic-bezier(.18,.72,.22,1);
-  }
-}
-@keyframes settle {
-  from { transform: scale(1.065); }
-  to { transform: scale(1); }
-}
-
 .caption {
   display: flex;
   justify-content: space-between;
@@ -151,23 +143,22 @@
 }
 .all {
   width: fit-content;
-  margin: clamp(36px, 4vw, 64px) auto 0;
-  padding: 0 24px;
+  margin: clamp(32px, 5vw, 70px) auto 0;
   min-height: 52px;
+  padding: 0 22px;
+  border: 1px solid var(--deep-ink);
   border-radius: 30px;
-  font-size: 1.06rem;
-  background: var(--ink);
-  color: var(--paper);
+  font-size: 1rem;
 }
 .read, .inspect, .all {
   transition: background-color .2s, color .2s, border-color .2s;
 }
 
 @media (hover: hover) {
-  .project:has(.art:hover) .read,
-  .read:hover,
-  .inspect:hover { background: var(--ink); color: var(--paper); }
-  .all:hover { background: var(--ink-2); }
+  :where(html:not([data-scrolling])) .project:has(.art:hover) .read,
+  :where(html:not([data-scrolling])) .read:hover,
+  :where(html:not([data-scrolling])) .inspect:hover { background: var(--ink); color: var(--paper); }
+  :where(html:not([data-scrolling])) .all:hover { background: var(--deep-ink); color: var(--stock); }
 }
 
 @media (max-width: 1070px) {
@@ -214,4 +205,29 @@
 @media (min-width: 1071px) and (min-aspect-ratio: 39 / 20) {
   .project:first-child .label { display: flex; align-items: center; gap: 2vw; }
   .project:first-child .label p { margin: 0; }
+}
+
+/* On the way into the work, let the full photograph open from the same
+   measure as the introduction. Content and controls are always present. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-motion='on']) .project:first-child .art {
+      animation: fullWidth linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+    :global(html[data-motion='on']) .project:first-child .scene {
+      animation: pullBack linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+@keyframes fullWidth {
+  from { clip-path: inset(0 8% round 12px); }
+  to { clip-path: inset(0 round 6px); }
+}
+@keyframes pullBack {
+  from { transform: scale(1.14); }
+  to { transform: scale(1); }
 }

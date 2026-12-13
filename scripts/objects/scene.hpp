@@ -106,10 +106,10 @@ struct Vertex { V p, n; float u,v; uint16_t mat; float ao=1; V local{},front{}; 
 struct Face { unsigned a,b,c; };
 struct Piece {
     const char* name;
-    float angle;
+    float angle, straighten;
     vector<Vertex> vertices;
     vector<Face> faces;
-    Piece(const char* name, float angle):name(name),angle(angle) {}
+    Piece(const char* name, float angle, float straighten=0):name(name),angle(angle),straighten(straighten) {}
     unsigned add(V p,V n,int m,float u=0,float v=0) {
         vertices.push_back({p,unit(n),u,v,uint16_t(m)});
         return unsigned(vertices.size()-1);
@@ -217,15 +217,15 @@ struct Piece {
 
 // Each study has its own camera space so it can reflow with its link.
 array<Piece,countPieces> pieces = {{
-    {"techniques-combat",.18f},
-    {"endorphins",-.126f},
+    {"techniques-combat",.165f,.235f},
+    {"endorphins",-.126f,.33f},
     {"kinetikare",.052f},
     {"folio",-.14f},
     {"travel-journal",.135f}
 }};
 
 void Piece::assemble() {
-    float turn=string(name)=="folio"?-.36f:string(name)=="endorphins"?.33f:string(name)=="techniques-combat"?.16f:0.f;
+    float turn=string(name)=="folio"?-.36f:straighten;
     for (auto& v:vertices) {
         v.local=yaw(v.p,turn);
         v.front=yaw(v.n,turn);

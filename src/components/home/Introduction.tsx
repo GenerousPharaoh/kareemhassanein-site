@@ -1,0 +1,205 @@
+'use client';
+
+import Image from 'next/image';
+import Link from 'next/link';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
+import type { Viewport } from '@/components/work/objects/viewport';
+import { MotionControl } from '@/components/site/MotionControl';
+import { useReducedMotion } from '@/lib/useReducedMotion';
+import s from './Home.module.css';
+
+const scenes = [
+  { slug: 'kinetikare', name: 'KinetiKare Physiotherapy', service: 'websites.' },
+  { slug: 'techniques-combat', name: 'Techniques Combat', service: 'online stores.' },
+  { slug: 'folio', name: 'Folio', service: 'web apps.' },
+];
+
+function Arrow({ turn = 0 }: { turn?: number }) {
+  return (
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none">
+      <path d="M3 12h17.5M13 4.5l7.5 7.5-7.5 7.5" transform={`rotate(${turn} 12 12)`}
+        stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+// Reuse the same DST2 mesh and lighting as the transition on /work.
+// Until the model is ready the matching C++ render fills the same space.
+function Glove({ play, active }: { play: boolean; active: boolean }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const surface = useRef<Promise<Viewport> | null>(null);
+  const lifetime = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    const canvas = ref.current!;
+    lifetime.current = new AbortController();
+    const lost = () => { delete canvas.dataset.ready; };
+    canvas.addEventListener('webglcontextlost', lost);
+    return () => {
+      lifetime.current?.abort();
+      canvas.removeEventListener('webglcontextlost', lost);
+      void surface.current?.then(view => view.release()).catch(() => {});
+      surface.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!play) return;
+    const canvas = ref.current!;
+    let frame = 0;
+    const { signal } = lifetime.current!;
+    let cancelled = false;
+    const start = async () => {
+      // Prepare the shader during the quiet part of the opening shot.
+      // A manual change can also request it immediately. Reuse the buffers
+      // across pauses and repeat visits to this scene.
+      surface.current ??= import('@/components/work/objects/viewport')
+        .then(({ viewport }) => viewport(canvas, signal));
+      const view = await surface.current;
+      if (cancelled || signal.aborted) return;
+      const id = view.pieces.findIndex(item => item.name === 'techniques-combat');
+      const clock = canvas.closest('section')?.querySelector('[data-clock]');
+      const render = () => {
+        const u = active ? Number(clock?.getAnimations()[0]?.effect?.getComputedTiming().progress ?? 0) : 0;
+        view.resize(canvas.clientWidth, canvas.clientHeight);
+        view.draw(id, .97 * u);
+        if (!canvas.hasAttribute('data-ready')) canvas.dataset.ready = '';
+        if (active) frame = requestAnimationFrame(render);
+      };
+      frame = requestAnimationFrame(render);
+    };
+    const timer = window.setTimeout(() => void start().catch(() => {
+      if (!signal.aborted) {
+        surface.current = null;
+        delete canvas.dataset.ready;
+      }
+    }), active ? 0 : 1650);
+    return () => {
+      window.clearTimeout(timer);
+      cancelAnimationFrame(frame);
+      cancelled = true;
+    };
+  }, [play, active]);
+
+  return (
+    <div className={s.glove}>
+      <Image alt="" src="/objects/techniques-combat.webp" width={750} height={600} unoptimized loading="eager" draggable={false} />
+      <canvas ref={ref} />
+    </div>
+  );
+}
+
+function Shortlist({ play }: { play: boolean }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const video = ref.current!;
+    if (play) {
+      // The 12s recording opens and closes a role over two 5s visits.
+      video.playbackRate = 1.2;
+      void video.play().catch(() => {});
+    } else video.pause();
+  }, [play]);
+  return (
+    <div className={s.folder}>
+      <Image src="/identity/folio-1536.webp" width={1536} height={1024} alt="" loading="eager" unoptimized draggable={false} />
+      <video ref={ref} muted loop playsInline preload="none"
+        src="/identity/reels/shortlist.mp4" poster="/identity/reels/shortlist.webp" />
+    </div>
+  );
+}
+
+export function Introduction({ plates }: { plates: ReactNode }) {
+  const root = useRef<HTMLElement>(null);
+  const [current, select] = useState(0);
+  const [visible, setVisible] = useState(false);
+  const [reading, setReading] = useState(false);
+  const [direction, setDirection] = useState(1);
+  const reduced = useReducedMotion();
+  const project = scenes[current];
+  const play = !reduced && visible && !reading;
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const change = (step: number) => {
+    setDirection(step);
+    select(i => (i + step + scenes.length) % scenes.length);
+  };
+
+  useEffect(() => {
+    const intro = root.current!;
+    let inView = false;
+    const sync = () => setVisible(inView && !document.hidden);
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      sync();
+    }, { rootMargin: '-64px 0px 0px' });
+    observer.observe(intro);
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', sync);
+    };
+  }, []);
+
+  return (
+    <section ref={root} className={s.intro} data-theme="dark" data-scene={project.slug}
+      data-reverse={direction < 0 || undefined} data-playing={play || undefined}
+      onTouchStart={e => {
+        const p = e.touches[0];
+        touch.current = e.touches.length === 1 ? { x: p.clientX, y: p.clientY } : null;
+      }}
+      onTouchEnd={e => {
+        if (!touch.current) return;
+        const p = e.changedTouches[0];
+        const dx = p.clientX - touch.current.x, dy = p.clientY - touch.current.y;
+        if (Math.abs(dx) > Math.max(56, Math.abs(dy) * 1.65)) change(dx < 0 ? 1 : -1);
+        touch.current = null;
+      }}>
+      <div aria-hidden="true" className={s.art}>
+        <div className={s.world} data-active={current === 0 || undefined}>{plates}</div>
+        <div className={s.world} data-active={current === 1 || undefined}>
+          <div className={s.wrap} />
+          <Glove play={play} active={current === 1} />
+        </div>
+        <div className={s.world} data-active={current === 2 || undefined}>
+          <Shortlist play={play && current === 2} />
+        </div>
+      </div>
+      <div className={s.light} aria-hidden="true" />
+
+      <div className={s.body}>
+        <div className={s.copy}>
+          <h1 aria-label="I design and build websites, online stores and web apps.">
+            <span>I design</span>{' '}<span>and build</span>{' '}
+            <span className={s.word}>
+              {scenes.map((scene, i) => (
+                <i key={scene.slug} data-active={i === current || undefined}>{scene.service}</i>
+              ))}
+            </span>
+          </h1>
+          <div className={s.actions}>
+            <a data-section-link href="#selected-work" data-track="hero-work">Selected work<Arrow turn={90} /></a>
+            <Link href="/services" data-track="hero-services">What I do<Arrow turn={-45} /></Link>
+          </div>
+        </div>
+        <Link prefetch={false} href={`/work/${project.slug}`} aria-label={project.name}
+          className={s.open} tabIndex={-1} />
+        <div className={s.deck}>
+          <div className={s.credit}>
+            <Link prefetch={false} href={`/work/${project.slug}`}
+              onFocus={event => setReading(event.currentTarget.matches(':focus-visible'))}
+              onBlur={() => setReading(false)}>
+              <span key={project.slug}>{project.name}</span><Arrow turn={-45} />
+            </Link>
+            <div className={s.track} aria-hidden="true">
+              <span data-clock key={project.slug} onAnimationEnd={() => change(1)} />
+            </div>
+          </div>
+          <div className={s.controls}>
+            <button type="button" aria-label="Previous project" onClick={() => change(-1)}><Arrow turn={180} /></button>
+            <MotionControl compact className={s.motion} />
+            <button type="button" aria-label="Next project" onClick={() => change(1)}><Arrow /></button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

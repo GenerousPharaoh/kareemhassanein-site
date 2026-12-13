@@ -87,10 +87,10 @@ function Project({ slug, photo }: typeof projects[number]) {
               srcSet={widths.map(w => `${asset(w)} ${w}w`).join(', ')}
               sizes={lead ? '(max-width: 719px) 149vw, (max-width: 1070px) 117vw, (max-width: 1695px) 100vw, 1600px'
                 : '(max-width: 719px) 100vw, (max-width: 1695px) 50vw, 790px'}
-              loading={lead ? 'eager' : 'lazy'} fetchPriority={lead ? 'high' : undefined} decoding="async" />
+              loading="lazy" decoding="async" />
           </picture>
           <div className={s.screen} data-browser-frame>
-            <LoopVideo loop={recording} alternate={alternate} priority={lead} />
+            <LoopVideo loop={recording} alternate={alternate} />
           </div>
         </div>
       </Link>

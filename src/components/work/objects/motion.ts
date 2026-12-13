@@ -1,5 +1,5 @@
 import { prefersReducedMotion, subscribeMotionPreference } from '@/lib/useReducedMotion';
-import { landingFrame } from './landing';
+import { landingFrame, type Frame } from './landing';
 import { registerObject, returningObject } from './bridge';
 import { detailScale, viewport, type Viewport } from './viewport';
 import { angle } from './stamp.json';
@@ -7,12 +7,17 @@ import { angle } from './stamp.json';
 const unit = (x: number) => Math.min(1, Math.max(0, x));
 const ease = (x: number) => x * x * (3 - 2 * x);
 
-function animate(duration: number, draw: (t: number) => void, signal: AbortSignal) {
+function animate(duration: number, draw: (t: number) => void, signal: AbortSignal, maxStep = Infinity) {
   return new Promise<void>((done) => {
     const start = performance.now();
+    let previous = start, elapsed = 0;
     const tick = (now: number) => {
       if (signal.aborted) { done(); return; }
-      const t = prefersReducedMotion() || document.hidden ? 1 : unit((now - start) / duration);
+      // A route commit or first shader compile can cost several frames.
+      // Preserve the turn through a stall, with a bounded recovery time.
+      elapsed += Math.min(maxStep, Math.max(0, now - previous));
+      previous = Math.max(previous, now);
+      const t = prefersReducedMotion() || document.hidden ? 1 : unit(Math.max(elapsed, now - start - 320) / duration);
       draw(t);
       if (t < 1) requestAnimationFrame(tick);
       else done();
@@ -26,9 +31,11 @@ function animate(duration: number, draw: (t: number) => void, signal: AbortSigna
 function carry(view: Viewport, index: number, source: HTMLImageElement) {
   const { canvas } = view;
   const box = source.getBoundingClientRect();
-  const width = Math.min(innerWidth * 1.19, innerHeight * 1.07, 1040);
-  const height = width / 1.25;
   const slug = view.pieces[index].name;
+  const matched = slug === 'endorphins' || slug === 'techniques-combat';
+  const middle = document.documentElement.clientWidth / 2;
+  const width = Math.min(innerWidth * (slug === 'endorphins' ? 1.94 : 1.19), innerHeight * 1.07, 1040);
+  const height = width / 1.25;
   const plates = slug === 'kinetikare';
   const stamp = slug === 'travel-journal';
   const wrap = document.createElement('div');
@@ -37,14 +44,15 @@ function carry(view: Viewport, index: number, source: HTMLImageElement) {
   wrap.setAttribute('aria-hidden', 'true');
   const paper = document.createElement('div');
   paper.style.cssText = 'position:absolute;inset:0;background:var(--studio);opacity:0';
-  const shadow = 'drop-shadow(6px 16px 13px rgba(14,28,56,.21))';
+  const drop = (a: number) => `drop-shadow(6px 16px 13px rgba(14,28,56,${a * .21}))`;
+  const shadow = drop(1);
   canvas.style.cssText = 'position:absolute;left:50%;top:50%;max-width:none;filter:' + shadow;
   canvas.style.width = width + 'px';
   canvas.style.height = height + 'px';
   view.resize(width, height);
   wrap.append(paper, canvas);
   document.body.append(wrap);
-  const x = box.left + box.width / 2 - innerWidth / 2;
+  const x = box.left + box.width / 2 - middle;
   const y = box.top + box.height / 2 - innerHeight / 2;
   function place(dx: number, dy: number, scale: number, turn = 0) {
     canvas.style.transform = `translate(-50%, -50%) translate3d(${dx}px,${dy}px,0) scale(${scale}) rotate(${turn}deg)`;
@@ -56,15 +64,52 @@ function carry(view: Viewport, index: number, source: HTMLImageElement) {
     view.draw(index, t);
     source.style.visibility = 'hidden';
   }
-  async function land(signal: AbortSignal) {
-    const target = await landingFrame(slug);
+  // Keep the model opaque as it docks. Reveal the gallery in the same
+  // coordinate system, so its own photo travels exactly under the mesh.
+  async function match(target: Frame, signal: AbortSignal) {
+    const { gallery } = target;
+    if (!gallery) return;
+    const rect = gallery.getBoundingClientRect();
+    const cx = target.left + target.width / 2;
+    const cy = target.top + target.height / 2;
+    const dx = cx - middle, dy = cy - innerHeight / 2;
+    const end = target.height / (height * detailScale);
+    const origin = gallery.style.transformOrigin;
+    const transform = gallery.style.transform;
+    gallery.style.transformOrigin = `${cx - rect.left}px ${cy - rect.top}px`;
+    try {
+      await animate(570, (t) => {
+        const move = 1 - (1 - t) ** 3 * (1 + 3 * t);
+        const scale = end ** move;
+        const reveal = ease(unit((t - .42) / .46));
+        place(dx * move, dy * move, scale);
+        if (t >= .4) {
+          const x = dx * (move - 1), y = dy * (move - 1);
+          gallery.style.transform = `translate3d(${x}px,${y}px,0) scale(${scale / end})`;
+        }
+        if (target.cropBottom) {
+          const trim = ease(unit((t - .26) / .51)) * target.cropBottom;
+          const inset = .5 - detailScale * (.5 - trim);
+          canvas.style.clipPath = `inset(0 0 ${100 * inset}%)`;
+        }
+        canvas.style.filter = drop(1 - reveal);
+        paper.style.opacity = String(1 - reveal);
+        canvas.style.opacity = String(1 - ease(unit((t - .70) / .3)));
+      }, signal, 40);
+    } finally {
+      gallery.style.transformOrigin = origin;
+      gallery.style.transform = transform;
+    }
+  }
+  async function land(signal: AbortSignal, target: Frame | null) {
     if (signal.aborted) return;
+    if (matched && target?.gallery) return match(target, signal);
     const end = !target ? .35 : plates ? target.width / width : target.height / (height * detailScale);
     if (plates) {
       const clip = document.querySelector<HTMLVideoElement>('[data-case-hero] video');
       if (clip && clip.readyState >= 2 && clip.currentTime > .2) clip.currentTime = 0;
     }
-    const toX = target ? target.left + target.width * .5 - innerWidth * .5 : 0;
+    const toX = target ? target.left + target.width * .5 - middle : 0;
     const toY = target ? target.top + target.height * .5 - innerHeight * .5 : 0;
     await animate(plates ? 600 : stamp ? 520 : 440, (t) => {
       const u = ease(t);
@@ -75,19 +120,18 @@ function carry(view: Viewport, index: number, source: HTMLImageElement) {
       canvas.style.opacity = String(1 - ease(unit(plates || stamp ? (t - .75) * 4 : (t - .42) / .58)));
     }, signal);
   }
-  function snapshot() {
-    const frame = document.createElement('canvas');
+  function snapshot(frame = document.createElement('canvas')) {
     frame.width = Math.min(canvas.width, 1060);
     frame.height = Math.round(frame.width / 1.25);
     const ctx = frame.getContext('2d');
     if (!ctx) return;
     ctx.drawImage(canvas, 0, 0, frame.width, frame.height);
     frame.style.width = width + 'px';
-    frame.style.maxWidth = 'min(119vw,107vh)';
+    frame.style.maxWidth = slug === 'endorphins' ? 'min(194vw,107vh)' : 'min(119vw,107vh)';
     frame.style.filter = shadow;
     return frame;
   }
-  return { lift, land, snapshot, remove() { source.style.visibility = ''; wrap.remove(); } };
+  return { lift, land, snapshot, matched, remove() { source.style.visibility = ''; wrap.remove(); } };
 }
 
 export async function mount(stage: HTMLElement, signal: AbortSignal) {
@@ -120,7 +164,7 @@ export async function mount(stage: HTMLElement, signal: AbortSignal) {
     if (rect.bottom > 0 && rect.top < innerHeight) {
       const surface = carry(view, home.index, home.image);
       try {
-        await animate(470, t => surface.lift(1 - t), signal);
+        await animate(470, t => surface.lift(1 - t), signal, surface.matched ? 40 : Infinity);
       } finally {
         surface.remove();
       }
@@ -136,6 +180,24 @@ export async function mount(stage: HTMLElement, signal: AbortSignal) {
     const off = subscribeMotionPreference(() => {});
     const surface = carry(view, part.index, part.image);
     try {
+      if (surface.matched) {
+        // Fetch and position the case behind the opaque paper while the
+        // object finishes turning. The same final frame serves browser Back.
+        const frame = document.createElement('canvas');
+        let destination: Promise<Frame | null> | undefined;
+        await animate(590, t => {
+          surface.lift(t);
+          if (t >= .62 && !destination) {
+            destination = commit(frame).then(ok =>
+              ok && !navigation.aborted && !prefersReducedMotion() ? landingFrame(slug) : null,
+            );
+          }
+          if (t === 1) surface.snapshot(frame);
+        }, navigation, 40);
+        const target = await destination;
+        if (target && !navigation.aborted && !prefersReducedMotion()) await surface.land(navigation, target);
+        return;
+      }
       await animate(465, surface.lift, navigation);
       if (navigation.aborted) return;
       const plates = slug === 'kinetikare';
@@ -145,7 +207,7 @@ export async function mount(stage: HTMLElement, signal: AbortSignal) {
           view.draw(part.index, 1, .29 * Math.sin(Math.PI * t), plates ? unit(t * 1.14) : 0);
         }, navigation),
       ]);
-      if (arrived && !navigation.aborted && !prefersReducedMotion()) await surface.land(navigation);
+      if (arrived && !navigation.aborted && !prefersReducedMotion()) await surface.land(navigation, await landingFrame(slug));
     } finally {
       off();
       surface.remove();

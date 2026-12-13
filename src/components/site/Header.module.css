@@ -4,7 +4,7 @@
   --hdr-ink: var(--ivory);
   --hdr-muted: rgba(238, 237, 232, 0.74);
   --hdr-rule: rgba(238, 237, 232, 0.1);
-  --brand-width: clamp(152px, 15vw, 210px);
+  --brand-width: clamp(156px, 16.5vw, 235px);
   --menu-ease: cubic-bezier(.4, 0, .3, 1);
   position: sticky;
   top: 0;
@@ -165,26 +165,8 @@
 }
 .mark:active { opacity: .72; }
 .symbol { position: relative; flex: none; aspect-ratio: 2105 / 200; width: var(--brand-width); }
-.header[data-home] .mark { position: relative; z-index: 1; transition: none; }
-.header[data-home]:not([data-open]):not([data-scrolled]) .mark:not([data-moving]):not(:focus-visible),
-.header[data-home]:not([data-open]) .mark[data-at-top]:not(:focus-visible) {
-  opacity: 0;
-  pointer-events: none;
-}
-.header[data-home]:not([data-open]) .mark[data-moving]:not(:focus-visible) {
-  pointer-events: none;
-}
-.header[data-home]:not([data-open]) .mark[data-moving]:not(:focus-visible) .symbol {
-  transform: var(--flight);
-}
-.header[data-home]:not([data-open]) .mark[data-moving]:not(:focus-visible) [data-wordmark] {
-  position: absolute;
-  width: var(--flying-width);
-  top: 0;
-  left: 0;
-}
 .markLine { display: none; }
-@media (min-width: 1220px) {
+@media (min-width: 1290px) {
   .header:not([data-home]) .markLine {
     display: block;
     margin-left: 22px;
@@ -204,6 +186,12 @@
   gap: 2px;
 }
 
+
+@media (min-width: 1140px) {
+  .header[data-home] .inner {
+    padding-inline: calc(var(--gutter-l) + min(2.5vw, 42px));
+  }
+}
 
 /* A line draws in under the link on hover and stays under the page you are on */
 .link {
@@ -395,14 +383,14 @@
 @media (max-width: 959px) {
   .inner { gap: 8px; }
   .mark { flex: none; }
-  .symbol { width: min(100vw - 224px, 195px); }
+  .symbol { width: min(100vw - 231px, 206px); }
   .cta { margin-left: 0; padding: 0 13px; font-size: .75rem; flex: none; }
   .header[data-open] .cta { visibility: hidden; }
   .cta { display: inline-flex; }
 }
 
 @media (max-width: 359px) {
-  .symbol { width: min(100vw - 217px, 135px); }
+  .symbol { width: min(100vw - 215px, 142px); }
   .cta { padding-inline: 10px; }
 }
 
@@ -569,19 +557,12 @@
 }
 
 .header .motion { display: none; }
-@media (max-width: 959px) {
-  :global(html[data-motion]) .header[data-home]:not([data-scrolled]):not([data-open]):not(:has(.mark:focus-visible)) .motion:not(:has([aria-disabled="true"])) {
-    display: inline-flex;
-    position: absolute;
-    left: var(--gutter-l);
-  }
-}
 @media (min-width: 960px) and (max-width: 1020px) {
-  .header { --brand-width: 141px; }
+  .header { --brand-width: 149px; }
 }
 @media (min-width: 960px) {
   :global(html[data-motion]) .header .motion { display: inline-flex; }
-  .header .motion:has([aria-disabled="true"]) { display: none; }
+  :global(html[data-motion]) .header .motion:has([aria-disabled="true"]) { display: none; }
   .inner { --gap-x: clamp(8px, 1vw, 16px); gap: var(--gap-x); }
   .cta { margin-left: 0; flex: none; }
   .link { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
@@ -599,18 +580,7 @@
   }
 }
 
-@media (min-width: 960px) {
-  /* Reserve space for the small wordmark from the first paint. */
-  .header[data-home] .mark { margin-right: 0; }
-  .header[data-home] .nav {
-    --inset: 11px;
-    margin-right: auto;
-    translate: calc((var(--brand-width) + var(--gap-x) + var(--inset)) * var(--offset, -1)) 0;
-  }
-  .header[data-home] .mark:focus-visible + .nav { translate: 0 0; }
-}
 @media (min-width: 960px) and (max-width: 1139px) {
-  .header[data-home] .nav { --inset: 7px; }
   .link { padding-inline: 7px; font-size: .875rem; }
   .link::before { inset-inline: 7px; }
   .cta { padding-inline: 13px; }
