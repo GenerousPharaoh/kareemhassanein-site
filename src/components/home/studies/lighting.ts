@@ -6,22 +6,25 @@ layout(location=2) in float ao;
 layout(location=3) in vec2 uv;
 layout(location=4) in vec2 id;
 
-uniform int subject;
+uniform highp int subject;
+uniform vec4 colour[64];
 uniform float progress;
 uniform float direction;
 
-out vec3 N,V,local;
+out vec3 N,V,local,reflectedWindow;
 out vec2 tex;
 out float occlusion;
 flat out int finish;
 mat2 rotate(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
 float ease(float x){return 1.-pow(max(0.,1.-x),3.);}
 void main(){
+  reflectedWindow=vec3(0.);
   float u=progress;
   int part=int(id.y+.5);
   float start=1.-ease(min(u*2.5,1.));
   vec3 p=pos,n=normal;
   float pitch=0.,yaw=0.,roll=0.,scale=1.;
+  vec2 shift=vec2(0.);
   float light=ao;
   if(subject==0){
     // Keep disc/endplate contacts registered. The camera arcs around
@@ -33,40 +36,51 @@ void main(){
     scale=.757+.016*sin(3.14159*u);
   }else if(subject==1){
     // One hinge per signature. Right pages turn towards the gutter.
-    float opened=smoothstep(.03,.49,u);
-    float fan=smoothstep(.085,.49,u)-.34*smoothstep(.58,1.,u);
+    float opened=smoothstep(.015,.44,u);
+    float fan=smoothstep(.085,.465,u)-.45*smoothstep(.54,1.,u);
     float angle=0.;
-    if(part==1) angle=-1.02+.802*opened-.09*fan;
+    if(part==1) angle=-.935+.722*opened-.082*fan;
     if(part>1){
-      float offset=.026*float(part-2);
-      float open=smoothstep(offset,.43+offset,u);
-      angle=1.05*(1.-open)+open*(.125+.034*float(part-2)+.023*fan*float(part-2));
-      p.y+=fan*float(part-3)*.016*clamp(.51-pos.y/.79,0.,1.);
+      float offset=.019*float(part-2);
+      float open=smoothstep(offset,.405+offset,u);
+      angle=mix(.97,.12+(.028+.015*fan)*float(part-2),open);
+      p.y+=fan*float(part-3)*.012*clamp(.51-pos.y/.79,0.,1.);
     }
     p.xz=rotate(angle)*p.xz;
     n.xz=rotate(angle)*n.xz;
     light=mix(.94,ao,part==1?.82:.25);
-    yaw=-.245*start*direction-.05+.231*sin(u*5.92);
-    pitch=.32-.5*smoothstep(0.,.69,u)+.24*smoothstep(.68,1.,u);
-    roll=-.275+.41*opened-.265*smoothstep(.47,1.,u);
+    yaw=-.195*start*direction-.05+.195*sin(u*5.85);
+    pitch=.29-.438*smoothstep(0.,.62,u)+.18*smoothstep(.58,1.,u);
+    roll=-.19+.306*opened-.19*smoothstep(.405,1.,u);
     p.y+=.068*start-.043;
     p.z-=.129;
     scale=.795+.016*(1.-opened);
   }else if(subject==2){
-    float a=1.-ease(clamp((u-.025*float(part))/.31,0.,1.));
-    if(part==1)p.y-=a*.134;
-    if(part==3||part==4)p.x+=a*(part==3?-.25:.25);
-    if(part==5)p.y+=a*.227;
-    if(part==6)p.z+=a*.337;
-    if(part==7)p.y+=a*.102;
-    yaw=.62*start*direction+.49-1.07*smoothstep(.11,1.,u);
-    pitch=.33+.21*start-.19*sin(u*3.14);
-    roll=.04-.059*u;
-    scale=.669-.22*start;
-    p.y+=.009-.044*start;
+    // The street and the treatment room have separate camera moves.
+    float away=smoothstep(.36,.455,u);
+    yaw=.74-.56*smoothstep(-.06,.405,u)-.25*away;
+    pitch=.345-.20*smoothstep(-.09,.324,u)+.132*away;
+    scale=.573-.071*away;
+    shift=vec2(.04,-.023+.076*away);
+  }else if(subject>=4){
+    float arc=smoothstep(.401,1.025,u);
+    float enter=1.-ease(smoothstep(.445,.727,u));
+    yaw=1.095-.77*arc;
+    pitch=.438-.228*arc+.025*sin(7.*u);
+    scale=.643+.108*arc-.13*enter;
+    shift=vec2(.02+.046*enter,.043-.047*enter);
+    if(subject==5){
+      // Reflect across x = -.477. Interpolate the unnormalised ray
+      // intersection so the reflected image stays inside the mirror.
+      p.x=-.954-p.x;
+      n.x=-n.x;
+      vec3 eye=3.62*vec3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch));
+      float distanceX=eye.x-p.x;
+      reflectedWindow=vec3(eye.yz*distanceX+(p.yz-eye.yz)*(eye.x+.477),distanceX);
+    }
   }else{
-    float focus=smoothstep(.055,.35,u);
-    float feed=smoothstep(.38,.83,u);
+    float focus=smoothstep(.05,.345,u);
+    float feed=smoothstep(.38,.79,u);
     if(part==1){
       vec2 centre=vec2(0.,.166);
       p.xy=rotate(1.69*focus)*(p.xy-centre)+centre;
@@ -81,10 +95,10 @@ void main(){
       light=.98;
     }
     p.y+=.061-.231*(1.-feed);
-    yaw=-.89*start*direction-.27+.67*smoothstep(.25,.83,u);
-    pitch=.36-.37*focus+.29*feed;
-    roll=.25-.36*focus+.27*feed;
-    scale=.67+.15*(1.-feed)-.057*start;
+    yaw=-.615*start*direction-.24+.60*smoothstep(.22,.94,u);
+    pitch=.305-.31*focus+.285*feed;
+    roll=.19-.27*focus+.224*feed;
+    scale=.674+.116*(1.-feed)-.047*start;
   }
 
   p.xz=rotate(yaw)*p.xz;
@@ -93,8 +107,12 @@ void main(){
   n.yz=rotate(pitch)*n.yz;
   p.xy=rotate(roll)*p.xy;
   n.xy=rotate(roll)*n.xy;
-  float w=1.-p.z/3.8;
-  gl_Position=vec4(p.xy*vec2(1.6,2.)*scale,-.76*p.z,w);
+  float w=1.-p.z/(subject==2?8.5:subject>=4?3.62:3.8);
+  gl_Position=vec4((p.xy*scale+shift*w)*vec2(1.6,2.),-.76*p.z,w);
+  if(subject>=4){
+    // Draw the mirror backing behind the virtual image.
+    gl_Position.z=colour[int(id.x+.5)].a==19. ? .97*w : -.45*p.z;
+  }
   tex=uv;
   finish=int(id.x+.5);
   local=pos;
@@ -103,13 +121,14 @@ void main(){
 
 export const fragment = `#version 300 es
 precision highp float;
-in vec3 N,V,local;
+in vec3 N,V,local,reflectedWindow;
+uniform highp int subject;
 in vec2 tex;
 in float occlusion;
 flat in int finish;
 out vec4 result;
 uniform float progress;
-uniform sampler2D studio, atlas, leather, signboard, entrance;
+uniform sampler2D studio, atlas, leather, facade, entrance, signboard, interior;
 uniform highp sampler3D volume;
 uniform vec4 colour[64], optics[64];
 
@@ -134,6 +153,10 @@ vec3 sky(vec3 r){
   return env+vec3(.69,.41,.16)*sunset;
 }
 void main(){
+  if(subject==5){
+    vec2 yz=reflectedWindow.xy/reflectedWindow.z;
+    if(local.x<-.476 || yz.x<-.289 || yz.x>.328 || yz.y<-.202 || yz.y>.326)discard;
+  }
   vec4 pigment=colour[finish], params=optics[finish];
   int kind=int(pigment.a);
   float metal=params.x, rough=params.y, strength=params.z;
@@ -212,13 +235,31 @@ void main(){
   vec3 col=(base*diffuse*(1.-metal)*(1.-F)+F*spec)*ambient+emit*base;
   col+=vec3(.26,.46,.67)*edge*smoothstep(.18,.86,n.x-.45*n.y)*ao;
   if(kind==1)col+=vec3(.066,.021,.006)*(1.-ao);
-  if(kind==6 || kind==9){
+  if(subject==2){
+    // Light falls across the long frontage from camera left, as in
+    // the storefront photograph on the new landing page.
+    float warm=1.-smoothstep(-.83,.62,local.x+.38*local.y);
+    if(kind==13 || kind==14){
+      vec3 surface=pow(texture(facade,tex,-.48).rgb,vec3(2.2));
+      col=surface*vec3(.71,.596,.523)*(.64+.59*shade)*(.61+.39*ao);
+      if(kind==14){
+        vec2 tree=vec2(.185+.13*original.x+local.x*.13,.18-original.y*.16);
+        vec3 branches=texture(entrance,tree,2.).rgb;
+        col=col*.56+spec*.036+pow(branches,vec3(2.2))*.13;
+        col+=sky(original)*vec3(.17,.218,.21);
+      }
+    }
+    if(kind==7 || kind==8) col=base*vec3(1.13,1.06,.97);
+    else col*=vec3(1.1,.97,.90)*(.89+.32*warm);
+    col+=vec3(.54,.286,.097)*pow(warm,2.7)*(.085+.42*shade);
+  }
+  if(kind==9){
     vec2 reflectUV=vec2(.265+original.x*.118+local.x*.67,.72-.8*local.y-original.y*.156);
     vec3 photo=texture(entrance,clamp(reflectUV,vec2(.025),vec2(.975)),1.).rgb;
     col=sky(original)*.18+spec*.037+pow(photo,vec3(2.2))*vec3(.22,.254,.28);
     col+=vec3(.028,.058,.069)*smoothstep(-.49,.15,local.y);
     col*=.75+.25*smoothstep(.0,.072,min(tex.x,1.-tex.x));
-    if(kind==9) col=col*.22+spec*.044;
+    col=col*.22+spec*.044;
   }
   if(kind==10){
     float radius=tex.y;
@@ -237,5 +278,67 @@ void main(){
     col+=vec3(.38,.76,1.)*(1.-smoothstep(.04,.105,length(ray-vec2(.35,-.52))));
   }
   if(kind==11)col+=vec3(3.,2.86,2.54)*exp(-pow(abs((progress-.36)*55.),2.));
-  result=vec4(aces(col)*(1.+dust*strength*.55),1.);
+  if(subject>=4){
+    // Project the actual window and its upper sash onto the left wall,
+    // the floor and the treatment table in room coordinates.
+    vec2 atWindow=local.xy+vec2(.548,.665)*(local.z+.511);
+    float sun=(1.-smoothstep(.076,.108,abs(atWindow.x+.145)))*
+      (1.-smoothstep(.238,.282,abs(atWindow.y-.055)))*
+      smoothstep(.001,.022,abs(atWindow.y-.178));
+    float bounce=exp(-3.7*length(local.xz+vec2(.145,.511)));
+    float lift=.225+.34*bounce+.175*smoothstep(-.31,.32,local.y);
+    float lamp=exp(-17.*length(local.xy-vec2(.283,.392)))*smoothstep(.31,.49,-local.z);
+    if(kind==16){
+      float glow=.63*exp(-33.*abs(local.y-.40))*(.25+smoothstep(-.47,.41,local.x));
+      float bounceLight=.53+.47*tex.x;
+      col=base*(lift+glow*.25)*vec3(1.04,.947,.848)*(.22+.78*ao*ao)*bounceLight;
+      col+=vec3(2.,1.25,.54)*lamp;
+    }
+    if(kind==17){
+      vec4 knot=texture(volume,local*vec3(1.6,1.,.21))-.5;
+      float lines=texture(volume,local*vec3(4.3,.9,.27)+knot.z*.036).x;
+      vec2 table=abs(local.xz+vec2(.068,.035))-vec2(.112,.321);
+      float shadow=1.-.69*exp(-14.*length(max(vec2(0.),table)));
+      shadow*=1.-.54*exp(-8.*length(local.xz-vec2(.38,-.29)));
+      // Sample the real oak between the table and chair.
+      vec2 plank=vec2(fract(local.x*4.),fract(local.z*1.86));
+      vec2 oakUV=(vec2(1116.,698.)+plank*vec2(175.,182.))/vec2(1672.,941.);
+      vec3 oak=pow(texture(interior,oakUV).rgb,vec3(2.2));
+      base=mix(base,oak*1.46,.65);
+      col=base*(.90+.4*knot.y+.28*lines)*lift*shadow*(.05+.95*ao*ao)*(.3+tex.x)+.007*spec;
+    }
+    if(kind==18) col=vec3(1.56,1.71,1.97)+vec3(2.8)*smoothstep(.38,.56,1.-tex.y);
+    if(kind==19) col=vec3(.34,.328,.289)*(.87+.24*tex.x-.49*tex.y);
+    if(kind==20){
+      vec2 diploma=mix(mix(vec2(1086.,302.),vec2(1158.,294.),tex.x),
+                       mix(vec2(1087.,385.),vec2(1158.,382.),tex.x),tex.y);
+      col=pow(texture(interior,diploma/vec2(1672.,941.)).rgb,vec3(2.2))*.85;
+    }
+    if(kind==21){
+      float slit=abs(local.x+.063+.072*local.z-.179*(progress-.81));
+      float highlight=exp(-51.*slit);
+      float sheen=pow(clamp(n.y,0.,1.),3.);
+      col=(col*.11+vec3(.165,.151,.133)*(.016+.82*highlight)*sheen)*(.32+.68*ao);
+      col+=vec3(.13,.116,.111)*exp(-26.*abs(local.z+.166))*sheen;
+      col+=vec3(.025,.028,.032)*pow(1.-nv,5.);
+    }
+    if(kind==23){
+      float ridge=pow(1.-nv,3.);
+      col=col*.18+vec3(.017,.018,.021)*(.27+ridge*3.3)*ao;
+      col+=vec3(.19,.165,.148)*pow(max(0.,dot(n,normalize(vec3(-.72,.83,.45)))),16.);
+    }
+    if(kind==22) col*=.24+.87*smoothstep(.14,.86,tex.y);
+    if(kind<0 && metal>.21) col*=.34;
+    if(kind!=16 && kind!=18) col*=.65+.38*ao;
+    if(kind!=18 && kind!=19){
+      col+=vec3(1.,.91,.71)*sun*(base*2.3+vec3(.09))*(.41+.71*ao);
+      col+=vec3(1.0,.96,.81)*bounce*.012;
+    }
+    if(subject==5) col=col*.59+vec3(.012,.019,.023);
+    col*=vec3(1.056,.98,.91);
+  }
+  float opacity=1.;
+  if(subject==2)opacity=1.-smoothstep(.39,.445,progress);
+  if(subject>=4)opacity=smoothstep(.445,.51,progress);
+  result=vec4(aces(col)*(1.+dust*strength*.55),1.)*opacity;
 }`;

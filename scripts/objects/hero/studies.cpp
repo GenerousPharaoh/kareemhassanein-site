@@ -31,6 +31,7 @@ void disc(Piece& o,V c,int m,float radius,float deep,int count=32) {
 #include "lumbar.hpp"
 #include "paper.hpp"
 #include "clinic.hpp"
+#include "room.hpp"
 #include "camera.hpp"
 
 // Ambient visibility baked in model space. Stratified cosine hemisphere.
@@ -43,7 +44,7 @@ void visibility(int piece, int rays) {
         V x=unit(cross(n,abs(n.y)>.8f?V(1,0,0):V(0,1,0))),y=cross(n,x);
         RNG rnd{uint32_t(i)*13717+13};
         float shift=rnd()*tau,sum=0;
-        float distance=piece==2?.22f:.115f;
+        float distance=piece==2?.22f:(piece==0?.174f:.115f);
         for(int j=0;j<rays;j++){
             float a=shift+2.399963f*j;
             float t=(j+rnd())/rays;
@@ -52,6 +53,19 @@ void visibility(int piece, int rays) {
             sum+=smooth(hit.t/distance);
         }
         v.ao=sum/rays;
+        // Soft cast shadows from the tall window on the wood and walls.
+        // These two finishes have a spare channel for baked irradiance.
+        int kind=materials[v.mat].tile;
+        if(piece==0 && (kind==16||kind==17)){
+            float visible=0;
+            for(int j=0;j<64;j++){
+                V window(-.145f+.174f*(rnd()-.5f),.066f+.5f*(rnd()-.5f),-.495f);
+                V delta=window-v.p;
+                auto hit=scene.trace(Ray(v.p+n*.00025f,unit(delta)),sqrtf(dot(delta,delta)),true);
+                if(hit.index<0)visible++;
+            }
+            v.u=visible/64;
+        }
     });
 }
 
@@ -96,13 +110,16 @@ int main(int argc,char** argv) {
     if(argc<2)return 1;
     const fs::path out(argv[1]);
     auto base=materials.size();
-    for(int i:{2,3,1,4}) {
+    // The glove uses its own exporter, so slot zero is available here.
+    pieces[0].name="treatment-room";
+    for(int i:{2,3,1,0,4}) {
         if(argc>2 && string(argv[2])!=pieces[i].name)continue;
         materials.resize(base);
         Piece& o=pieces[i];
         if(i==2)lumbar(o,out);
         if(i==3)paper(o);
         if(i==1)clinic(o);
+        if(i==0)treatmentRoom(o);
         if(i==4)camera(o);
         exportPiece(i,out,i==2?96:48);
     }

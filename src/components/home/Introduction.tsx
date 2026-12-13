@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import type { Viewport } from '@/components/work/objects/viewport';
 import { MotionControl } from '@/components/site/MotionControl';
 import { useReducedMotion } from '@/lib/useReducedMotion';
@@ -94,7 +94,9 @@ function Glove({ play, active }: { play: boolean; active: boolean }) {
   );
 }
 
-export function Introduction() {
+type Backdrops = Record<typeof scenes[number]['slug'], ReactNode>;
+
+export function Introduction({ backdrops }: { backdrops: Backdrops }) {
   const root = useRef<HTMLElement>(null);
   const [current, select] = useState(0);
   const [visible, setVisible] = useState(false);
@@ -174,17 +176,15 @@ export function Introduction() {
         <i className={s.courtyard} />
         <i className={s.sunset} />
         {scenes.map(({ slug }, i) => (
+          <div key={slug} className={s.backdrop} data-shot={slug}
+            data-current={current === i || undefined} data-outgoing={leaving === i || undefined}>
+            <div className={s.tablet}>{backdrops[slug]}</div>
+          </div>
+        ))}
+        {scenes.map(({ slug }, i) => (
           <div {...layer(i)} key={slug} data-project={slug}>
-            {slug !== 'techniques-combat' && (
-              <div className={s.detail}>
-                {slug === 'travel-journal' && <><i /><i /><i /></>}
-              </div>
-            )}
             {slug === 'techniques-combat' ? (
-              <>
-                <div className={s.wrap} />
-                <Glove play={play} active={project.slug === slug} />
-              </>
+              <Glove play={play} active={project.slug === slug} />
             ) : (
               <div className={s.model} itemScope itemType="https://schema.org/ImageObject">
                 {slug === 'kinetikare' && (
@@ -196,6 +196,10 @@ export function Introduction() {
                 )}
                 <Image itemProp="contentUrl" src={`/objects/hero/${slug}.webp`} width={1150} height={920}
                   unoptimized alt="" draggable={false} loading="eager" fetchPriority={i ? 'low' : 'high'} />
+                {slug === 'endorphins' && (
+                  <Image className={s.room} src="/objects/hero/treatment-room.webp" width={1150} height={920}
+                    unoptimized alt="" draggable={false} loading="eager" fetchPriority="low" />
+                )}
                 <div data-stage="" />
               </div>
             )}

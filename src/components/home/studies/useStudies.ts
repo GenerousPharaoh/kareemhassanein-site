@@ -5,11 +5,16 @@ import type { Studio, Study } from './studio';
 
 type Scene = Study | 'techniques-combat';
 
+// Same phases as the exported fallback images in scripts/objects/hero/posters.mjs.
+const poses: Record<Study, number> = {
+  kinetikare: .058, folio: .84, endorphins: .19, 'travel-journal': .88,
+};
+
 function session() {
   const abort = new AbortController();
   const { signal } = abort;
   let current: HTMLCanvasElement | undefined;
-  let joinedAt: number | undefined;
+  let arrival: { start: number; pose: number } | undefined;
   let studio: Promise<Studio> | undefined;
   const close = () => {
     current?.remove();
@@ -30,6 +35,7 @@ function session() {
     if (last.closest('[data-leaving]')) window.setTimeout(() => last.remove(), 370);
     else last.remove();
     current = undefined;
+    arrival = undefined;
   }
 
   function play(section: HTMLElement, host: HTMLElement | null, name: Scene, next: Scene) {
@@ -52,13 +58,31 @@ function session() {
       const render = (now: number) => {
         if (signal.aborted || cancelled) return;
         const elapsed = Number(clock?.effect?.getComputedTiming().progress ?? 0);
+        // If a visitor skips ahead on a slow connection, the composed
+        // still may already be visible. Continue from that exact pose
+        // instead of snapping back to the beginning of the animation.
+        if (!current && (section.hasAttribute('data-initial') || elapsed > .081)) {
+          if (name === 'endorphins' && elapsed >= .32 && elapsed < .54) {
+            // During the dissolve the posters already follow the clock.
+            arrival = undefined;
+          } else {
+            const room = name === 'endorphins' && elapsed >= .54;
+            arrival = { start: elapsed, pose: room ? .76 : poses[name] };
+          }
+        }
         let time = elapsed;
-        if (section.hasAttribute('data-initial')) {
-          // Start on the exact pose of the first still, even on a cold
-          // connection. Ease into the shared clock over the following arc.
-          joinedAt ??= elapsed;
-          const blend = Math.max(0, 1 - (elapsed - joinedAt) / .26);
-          time += (.058 - joinedAt) * blend * blend;
+        if (arrival) {
+          const { start, pose } = arrival;
+          if (name === 'endorphins' && start < .32) {
+            // Catch up before the tablet switches to the room page.
+            const blend = Math.max(0, (.39 - elapsed) / (.39 - start));
+            time += (pose - start) * blend;
+          } else if (pose > start) {
+            time = pose + (1 - pose) * ((elapsed - start) / (1 - start));
+          } else {
+            const blend = Math.max(0, 1 - (elapsed - start) / .33);
+            time += (pose - start) * blend * blend;
+          }
         }
         // Keep the antialiased silhouette at device resolution. Bound the
         // pixel budget on large displays and sustained slow frames.

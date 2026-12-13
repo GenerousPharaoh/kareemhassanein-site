@@ -54,7 +54,7 @@ const exe = join(scratch, process.platform==='win32' ? 'studies.exe' : 'studies'
 const run = (bin, args) => execFileSync(bin, args, {stdio:'inherit', windowsHide:true});
 run(process.env.CXX || 'clang++', ['-std=c++20','-O3','-Wall','-Wextra','-Wpedantic','-Werror','-pthread',
   'scripts/objects/hero/studies.cpp','-o',exe]);
-const names = ['kinetikare', 'folio', 'endorphins', 'travel-journal'];
+const names = ['kinetikare', 'folio', 'endorphins', 'treatment-room', 'travel-journal'];
 const one = process.argv[3];
 if (one && !names.includes(one)) throw new Error(one);
 run(exe,one ? [scratch,one] : [scratch]);

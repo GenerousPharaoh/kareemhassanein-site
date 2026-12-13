@@ -2,17 +2,16 @@
   --edge: max(var(--gutter-l), calc((100vw - 1600px) / 2));
   --inset: max(var(--edge), 6.1vw);
   --top: calc(var(--header-h) + env(safe-area-inset-top, 0px));
-  --art-x: 74%;
-  --art-y: 48.3%;
-  --model-x: 72.8%;
-  --model-y: 48%;
-  --model-w: min(55vw, 94svh, max(365px, 120svh - 190px), 1280px);
+  --art-x: 80.2%;
+  --art-y: 50%;
+  --model-x: 78.85%;
+  --model-y: 50.5%;
+  --model-w: min(51vw, 89svh, max(345px, 112svh - 178px), 1170px);
   --accent: #ebd3b1;
   --focus: var(--ivory);
   --incoming: 1;
   --tempo: 3.6s;
   --dissolve: 460ms;
-  --cross: cubic-bezier(.72, 0, .18, 1);
   position: relative;
   margin-top: calc(-1 * var(--top));
   overflow: clip;
@@ -27,6 +26,9 @@
 .intro[data-scene="folio"] { --accent: #c4ddf3; }
 .intro[data-scene="endorphins"] { --accent: #cfe8c3; }
 .intro[data-scene="travel-journal"] { --accent: #ffd3ad; }
+.intro[data-scene="endorphins"] .track span,
+.world[data-project="endorphins"],
+.backdrop[data-shot="endorphins"] { --tempo: 4.8s; }
 .body {
   position: relative;
   display: flex;
@@ -37,7 +39,7 @@
   padding: var(--top) var(--inset) clamp(34px, 6.5svh, 84px);
   min-height: max(550px, 100svh);
 }
-.art, .world, .light {
+.art, .light {
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -78,25 +80,109 @@
 .intro[data-scene="folio"] .art::after { opacity: 1; }
 
 .world {
-  z-index: 1;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
   opacity: 0;
   visibility: hidden;
   transform-origin: var(--model-x) var(--model-y);
-  transition: opacity 180ms ease-in 45ms, visibility 0s linear 225ms;
+  transition: opacity 195ms ease-out, visibility 0s linear 200ms;
 }
 .world[data-active] {
   opacity: 1;
   visibility: visible;
-  transition: opacity 255ms ease-out 125ms, visibility 0s, transform 290ms var(--ease-out);
+  transition: opacity 311ms cubic-bezier(.4, .03, .22, 1) 56ms, visibility 0s, transform 340ms var(--ease-out);
 }
-.world[data-project="kinetikare"] { --depart: translate(-5%, 4%) rotate(-14deg) scale(.71); }
-.world[data-project="techniques-combat"] {
-  transform-origin: var(--art-x) var(--art-y);
-  --depart: translate(15%, -29%) rotate(32deg) scale(.8);
+.world[data-project="techniques-combat"] { transform-origin: var(--art-x) var(--art-y); }
+.world[data-project="endorphins"] {
+  --model-x: 76.3%;
+  --model-y: 53%;
+  --model-w: min(48.6vw, 86svh, max(345px, 112svh - 200px), 1150px);
 }
-.world[data-project="endorphins"] { --depart: translate(7%, 8%) rotate(9deg) scale(.76); }
-.world[data-project="folio"] { --depart: translate(11%, -4%) rotate(8deg) scale(.77); }
-.world[data-project="travel-journal"] { --depart: translate(5%, -9%) rotate(-19deg) scale(.78); }
+
+/* The glass, bezel and polished edge share a single transformed plane.
+   In particular, the image isn't clipped by a second rotating element. */
+.backdrop {
+  --tilt: -6deg;
+  --exposure: .96;
+  --rim: clamp(1px, .145vw, 2.7px);
+  position: absolute;
+  z-index: 1;
+  left: 68.4%;
+  top: 45.5%;
+  width: min(48vw, 82svh, 1050px);
+  translate: -50% -50%;
+  transform: perspective(112vw) rotateY(-12deg) rotateX(5deg) rotateZ(var(--tilt));
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 275ms ease-in, visibility 0s 280ms;
+}
+.backdrop[data-current] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 380ms cubic-bezier(.26, .08, .32, 1) 45ms, visibility 0s;
+}
+.backdrop picture, .backdrop img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.tablet {
+  display: grid;
+  position: relative;
+  padding: 2.65%;
+  border-radius: 5.15% / 7.94%;
+  background: linear-gradient(119deg, #12171b, #090c11 54%, #181e25);
+  box-shadow: inset 0 0 0 var(--rim) #848d9d,
+    inset 0 0 0 calc(var(--rim) + 1px) #070b10,
+    0 1px 0 0 #a8b1b9, 0 3px 0 #49535a, 0 4px 0 #171b1f,
+    -4px 19px 28px -10px #01081361, -8px 36px 66px -22px #0009;
+}
+.tablet picture {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.tablet::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at 50% 2.2%, #365070 0 .2%, #080d16 .36%, #21252a .52%, transparent .6%),
+    linear-gradient(121deg, #ffffff1a, transparent 27%, #ffffff0a 37%, transparent 37.2%),
+    linear-gradient(133deg, transparent 29%, #0612221a 67%, #10172747);
+  box-shadow: inset .45px .85px 0 .05px #fff9;
+}
+.backdrop img {
+  border-radius: 2.95% / 4.7%;
+  filter: brightness(var(--exposure));
+}
+.backdrop[data-shot="techniques-combat"] {
+  --exposure: .83;
+  --tilt: -7deg;
+  width: min(38.2vw, 78svh, 905px);
+  left: 75.5%;
+  top: 45.5%;
+}
+.backdrop[data-shot="endorphins"] {
+  --tilt: -5deg;
+  width: min(41vw, 70svh, 970px);
+  top: 41%;
+  left: 64%;
+}
+.backdrop[data-shot="folio"] {
+  --exposure: .87;
+  --tilt: -5.5deg;
+  top: 44.5%;
+}
+.backdrop[data-shot="travel-journal"] {
+  --exposure: .91;
+  --tilt: -7deg;
+  top: 46%;
+  left: 67.5%;
+}
+
 .model {
   position: absolute;
   left: var(--model-x);
@@ -113,110 +199,15 @@
   width: 100%;
   height: 100%;
 }
+.room { opacity: 0; }
 .model:has(canvas) img { visibility: hidden; }
 .glove {
   position: absolute;
   left: var(--art-x);
   top: var(--art-y);
-  translate: -50% -50%;
-}
-
-/* A detail from each project lives behind the model. */
-.detail {
-  position: absolute;
-  width: min(43vw, 67svh);
-  height: 110%;
-  top: -5%;
-  right: -2%;
-  opacity: .48;
-  mask-image: linear-gradient(90deg, transparent, #000 81%), linear-gradient(0deg, transparent, #000 37%, #000 75%, transparent);
-  mask-composite: intersect;
-}
-[data-project="kinetikare"] .detail {
-  background: url('/identity/kinetikare-960.webp') right top / auto 165% no-repeat;
-  width: min(34vw, 58svh);
-  filter: grayscale(1) invert(1) contrast(1.6);
-  transform: rotate(6deg);
-  mix-blend-mode: screen;
-  opacity: .235;
-  mask-image: linear-gradient(90deg, transparent 8%, #000 80%), linear-gradient(0deg, transparent 20%, #000 57%, #000 67%, transparent);
-}
-[data-project="endorphins"] .detail {
-  width: min(66vw, 110svh);
-  background: url('/objects/hero/entrance.webp') left center / 195% 107% no-repeat;
-  scale: -1 1;
-  mask-image: linear-gradient(270deg, transparent, #000 81%), linear-gradient(0deg, transparent 12%, #000 53%, #000 83%, transparent);
-  filter: blur(4px);
-  opacity: .39;
-  mix-blend-mode: soft-light;
-}
-[data-project="folio"] .detail {
-  width: min(53vw, 73svh);
-  background:
-    repeating-linear-gradient(59deg, transparent 0 16%, #0c132133 17%, #0c13217a 23%, transparent 25% 30%),
-    url('/objects/grain.webp') center / 53% auto;
-  mix-blend-mode: soft-light;
-  opacity: .51;
-  filter: grayscale(1);
-}
-[data-project="travel-journal"] .detail {
-  width: min(25vw, 43svh);
-  min-width: 178px;
-  --tooth: min(2.54vw, 4.1vh);
-  right: -3%;
-  top: -15%;
-  height: 145%;
-  transform: rotate(16deg);
-  background: #1a0e08;
-  mask-image: linear-gradient(0deg, transparent 26%, #000 44%, #000 71%, transparent 87%);
-  padding-inline: min(2.7vw, 4.6svh);
-  display: grid;
-  align-content: center;
-  gap: .95vw;
-  opacity: .225;
-}
-.detail > i {
-  display: block;
-  aspect-ratio: .84;
-  background: url('/work-media/travel-journal/stamps--desktop-960.webp') 50% 81.2% / 880% auto;
-  filter: sepia(.67) contrast(1.34);
-}
-.detail > i:first-child { background-position: 7.65% 34.75%; }
-.detail > i:last-child { background-position: 42.36% 34.75%; }
-[data-project="travel-journal"] .detail::before, [data-project="travel-journal"] .detail::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 2.7%;
-  width: 6%;
-  background: radial-gradient(ellipse 62% 42% at 50% 50%, #d1a274 68%, transparent 79%) top / 100% var(--tooth);
-}
-[data-project="travel-journal"] .detail::after { left: 91.3%; }
-@media (max-width: 620px), (max-width: 760px) and (max-aspect-ratio: 6/5), (max-width: 1100px) and (max-aspect-ratio: 9/10) {
-  .detail { height: 69%; }
-  [data-project="kinetikare"] .detail { width: 57%; opacity: .22; }
-  [data-project="travel-journal"] .detail { width: 48vw; right: -9%; height: 97%; opacity: .16; padding-inline: 5vw; --tooth: 5vw; }
-}
-
-.wrap {
-  position: absolute;
-  top: -2%;
-  right: -5%;
-  width: min(41vw, 58svh);
-  height: 128%;
-  background: url('/identity/intro/wrap.webp') right center / cover no-repeat;
-  mask-image: linear-gradient(90deg, transparent, #000 38%), linear-gradient(#000 65%, transparent 100%);
-  mask-composite: intersect;
-  opacity: .82;
-  transform: rotate(9deg);
-  transition: transform .66s var(--cross);
-}
-.world:not([data-active],[data-leaving]) .wrap { transform: translate(25%, -21%) rotate(23deg); }
-.glove {
-  width: min(76vw, 109svh, 1290px);
+  width: min(72vw, 105svh, 1290px);
   aspect-ratio: 1.25;
-  transform: rotate(19deg);
+  transform: translate(-50%, -50%) rotate(19deg);
   filter: drop-shadow(-15px 34px 22px #17010375);
 }
 .glove img, .glove canvas {
@@ -339,11 +330,11 @@
 @media (max-width: 620px), (max-width: 760px) and (max-aspect-ratio: 6/5), (max-width: 1100px) and (max-aspect-ratio: 9/10) {
   .open { inset: var(--top) 0 55% 0; }
   .intro {
-    --art-x: 57%;
-    --art-y: 31%;
-    --model-x: 50%;
-    --model-y: min(31.5%, 35svh - 42px - env(safe-area-inset-bottom, 0px));
-    --model-w: min(119vw, 54svh, 79svh - 249px - env(safe-area-inset-bottom, 0px));
+    --art-x: 64%;
+    --art-y: 32%;
+    --model-x: 60%;
+    --model-y: min(33.5%, 35svh - 30px - env(safe-area-inset-bottom, 0px));
+    --model-w: min(104vw, 51svh, 76svh - 243px - env(safe-area-inset-bottom, 0px));
     --inset: max(var(--gutter-l), 5.3vw);
   }
   .body {
@@ -351,13 +342,27 @@
     min-height: max(560px, 100svh);
     padding: max(39svh, 220px) var(--inset) calc(105px + env(safe-area-inset-bottom, 0px));
   }
-  .glove { width: min(144vw, 57svh); }
-  .wrap { right: -14%; height: 68%; width: 55vw; }
+  .world[data-project="folio"] { --model-x: 56%; }
+  .world[data-project="endorphins"] {
+    --model-x: 52.25%;
+    --model-y: min(35%, 36svh - 27px - env(safe-area-inset-bottom, 0px));
+    --model-w: min(98vw, 49svh, 76svh - 254px - env(safe-area-inset-bottom, 0px));
+  }
+  .backdrop[data-shot] {
+    width: min(81vw, 48svh);
+    top: max(25.5%, var(--top) + 17.5svh + 12px);
+    max-width: 43svh;
+    left: 46%;
+    transform: perspective(165vw) rotateY(-9deg) rotateX(4deg) rotateZ(var(--tilt));
+  }
+  .backdrop[data-shot="endorphins"] { width: min(76vw, 44svh); left: 44%; top: max(24.5%, var(--top) + 17.5svh + 12px); }
+  .backdrop[data-shot="techniques-combat"] { left: 47.5%; }
+  .glove { width: min(111vw, 54svh); }
   .art { background: radial-gradient(ellipse 80% 38% at 50% var(--model-y), #537989, #204153 56%, #0c2331); }
   .art::after { background: radial-gradient(ellipse 80% 40% at 50% var(--model-y), #8bb7d9, #345d80 56%, #0e263d); }
   .courtyard { background: radial-gradient(ellipse 80% 41% at 50% var(--model-y), #9aad90, #306463 56%, #112e31); }
   .sunset { background: radial-gradient(ellipse 80% 40% at 50% var(--model-y), #dba878, #915142 56%, #2e1f26); }
-  .world[data-project="travel-journal"] .model { max-width: 106vw; }
+  .world[data-project="travel-journal"] .model { max-width: 92vw; }
   .model { filter: drop-shadow(-5px 16px 12px rgb(2 9 18 / .31)); }
   .light {
     background: linear-gradient(180deg, #030e1efa, #030e1e9c 6%, transparent 15%, transparent 35%, #05112191 55%, #081522a6 100%);
@@ -386,8 +391,10 @@
   .body { padding-bottom: 78px; }
   .deck { bottom: 12px; }
   .actions { margin-top: 12px; }
-  .intro { --art-y: 30%; --model-y: 30%; --model-w: min(117vw, max(202px, 43svh)); }
-  .glove { width: min(115vw, 50svh); }
+  .intro { --art-y: 30%; --model-y: 30%; --model-w: min(102vw, max(196px, 41svh)); }
+  .glove { width: min(111vw, 48svh); }
+  .world[data-project="endorphins"] { --model-w: min(98vw, max(190px, 40svh)); --model-y: 31%; }
+  .backdrop[data-shot] { top: max(27%, var(--top) + 15.6svh + 10px); max-width: 38.5svh; }
   .copy h1 { font-size: clamp(43px, min(15vw, 8.15svh), 56px); }
 }
 @media (max-height: 500px) and (min-width: 610px) {
@@ -405,11 +412,30 @@
   }
   :global(html[data-motion]) .track span { animation: elapsed var(--tempo) linear both; }
   :global(html[data-motion]) .world[data-leaving] {
-    transform: var(--depart);
-    transition: transform 330ms cubic-bezier(.48,.03,.73,.5), opacity 180ms ease-in 45ms, visibility 0s linear 225ms;
+    transform: translate(calc(-7% * var(--incoming)), -1%) rotate(calc(-6deg * var(--incoming))) scale(.85);
+    transition: transform 360ms cubic-bezier(.45, .02, .62, .67), opacity 245ms cubic-bezier(.65, .02, .59, .93), visibility 0s 255ms;
+  }
+  :global(html[data-motion]) .world:not([data-project="kinetikare"]):is([data-active], [data-leaving]) .model {
+    animation: arrive 630ms cubic-bezier(.19, .64, .24, 1) both;
   }
   :global(html[data-motion]) .world:is([data-active], [data-leaving]) .glove {
-    animation: approach 805ms cubic-bezier(.34, .08, .17, 1) both;
+    animation: approach 675ms cubic-bezier(.29, .18, .18, 1) both;
+  }
+  :global(html[data-motion]) .backdrop:is([data-current], [data-outgoing]) .tablet {
+    animation: settle var(--tempo) both;
+  }
+  :global(html[data-motion]) .backdrop[data-shot="kinetikare"] .tablet {
+    animation-timing-function: ease-in-out;
+    animation-name: drift;
+  }
+  :global(html[data-motion]) .backdrop:is([data-current], [data-outgoing]) picture + picture {
+    animation: roomPage var(--tempo) both;
+  }
+  :global(html[data-motion]) .world:is([data-active], [data-leaving])[data-project="endorphins"] .model img:first-child {
+    animation: street var(--tempo) both;
+  }
+  :global(html[data-motion]) .world:is([data-active], [data-leaving]) .room {
+    animation: cutaway var(--tempo) both;
   }
   :global(html[data-motion]) .light::after { animation: sun 14s ease-in-out alternate infinite; }
   :global(html[data-motion="on"]) .credit a span {
@@ -417,6 +443,7 @@
   }
   :global(html[data-motion]) .intro:not([data-playing]) :is(.art *, .track span),
   :global(html[data-motion]) .intro:not([data-playing]) :is(.art *, .light)::after,
+  :global(html[data-motion]) .backdrop[data-outgoing] *,
   :global(html[data-motion]) .world[data-leaving] *,
   :global(html[data-motion]) .world[data-leaving] *::after {
     animation-play-state: paused !important;
@@ -433,8 +460,37 @@
 @keyframes prepare { from, to { opacity: .001; visibility: visible; } }
 @keyframes elapsed { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes approach {
-  from { transform: translate(calc(var(--incoming) * 65%), 57%) rotate(67deg) scale(1.33); }
-  to { transform: rotate(19deg); }
+  from { transform: translate(calc(-50% + var(--incoming) * 24%), -32%) rotate(46deg) scale(.94); }
+  to { transform: translate(-50%, -50%) rotate(19deg); }
+}
+@keyframes arrive {
+  from { transform: translate(calc(var(--incoming) * 7%), 4%) rotate(calc(var(--incoming) * 5deg)) scale(.83); }
+  to { transform: none; }
+}
+/* Meet the second Endorphins shot while the first model clears the screen. */
+@keyframes roomPage {
+  0%, 37% { opacity: 0; }
+  44.5%, 100% { opacity: 1; }
+}
+@keyframes street {
+  0%, 39% { opacity: 1; }
+  44.5%, 100% { opacity: 0; }
+}
+@keyframes cutaway {
+  0%, 44.5% { opacity: 0; }
+  51%, 100% { opacity: 1; }
+}
+@keyframes drift { to { transform: translate3d(.65%, -1.6%, 0) scale(1.024); } }
+@keyframes settle {
+  0% {
+    transform: translate3d(calc(-4% * var(--incoming)), 2.8%, 0) scale(.967);
+    animation-timing-function: cubic-bezier(.2, .6, .29, 1);
+  }
+  25% {
+    transform: translate3d(0, 0, 0);
+    animation-timing-function: ease-in-out;
+  }
+  100% { transform: translate3d(.65%, -1.6%, 0) scale(1.024); }
 }
 @keyframes sun { from { transform: translateX(-6%); } to { transform: translateX(8%); } }
 @keyframes enter { from { transform: translateY(.18em); opacity: .55; } }
