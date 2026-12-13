@@ -1,24 +1,17 @@
 import Image from 'next/image';
 import { Introduction } from './Introduction';
-import s from './Home.module.css';
 
-function Plates() {
+function FirstSpread() {
   return (
-    <div className={s.prints}>
-      <div className={s.fan}>
-        {['joint', 'hand', 'spine', 'shoulder'].map(name => (
-          <div className={s.sheet} key={name}>
-            <Image src={`/identity/intro/${name}.webp`} alt="" width={600} height={600}
-              unoptimized loading="eager" draggable={false}
-              fetchPriority={name === 'shoulder' ? 'high' : 'auto'}
-              decoding={name === 'shoulder' ? 'sync' : 'async'} />
-          </div>
-        ))}
-      </div>
-    </div>
+    <>
+      {['menu', 'art'].map(side => (
+        <Image key={side} src={`/identity/intro/atlas/${side}-back.webp`} alt="" width={720} height={840}
+          unoptimized loading="eager" draggable={false} fetchPriority="high" />
+      ))}
+    </>
   );
 }
 
 export function Masthead() {
-  return <Introduction plates={<Plates />} />;
+  return <Introduction index={<FirstSpread />} />;
 }

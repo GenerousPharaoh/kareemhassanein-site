@@ -56,7 +56,7 @@ export function Offer() {
                 <Arrow />
               </Link>
               <Link href="/pricing" className={s.secondary}>
-                All prices
+                Pricing
               </Link>
             </div>
           </div>

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Mark } from './Mark';
 import { CopyEmail } from '@/components/ui/CopyEmail';
-import { FOOTER_NAV, SITE } from '@/content/site';
+import { FEATURED, MORE, PRIMARY, SITE } from '@/content/site';
 import styles from './Footer.module.css';
 import { MotionControl } from './MotionControl';
 
@@ -15,23 +15,30 @@ export function Footer() {
           <h2 className={styles.title}><a href={`mailto:${SITE.email}`}>Write to me<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 32 32 8M8 8h24v24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg></a></h2>
           <CopyEmail className={styles.email} />
           <p className={styles.reply}>{SITE.reply}.</p>
+          <Link className={styles.book} href={SITE.bookingHref}>Book a call
+            <svg viewBox="0 0 18 18" width="17" height="17" aria-hidden="true">
+              <path d="M3 15 15 3M4 3h11v11" fill="none" stroke="currentColor" strokeWidth="1.6" />
+            </svg>
+          </Link>
         </div>
         <div className={styles.directory}>
-        <nav className={styles.nav} aria-label="Footer: explore">
-          <p className={styles.label}>Explore</p>
-          {FOOTER_NAV.map((item) => (
-            <Link key={item.href} href={item.href} className={styles.link}>
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-        <nav className={styles.nav} aria-label="Footer: services">
-          <p className={styles.label}>Services</p>
-          <Link href="/services" className={styles.link}>What I do</Link>
-          <Link href="/look" className={styles.link}>First look</Link>
-          <Link href="/pricing" className={styles.link}>Pricing</Link>
-          <Link href={SITE.bookingHref} className={styles.link}>Book a call</Link>
-        </nav>
+          <nav className={styles.nav} aria-label="Footer: explore">
+            <p className={styles.label}>Explore</p>
+            {PRIMARY.map(({ href, label }) => (
+              <Link key={href} href={href} className={styles.link}>{label}</Link>
+            ))}
+          </nav>
+          <nav className={styles.nav} aria-label="Footer: selected work">
+            <p className={styles.label}>Selected work</p>
+            {FEATURED.map(({ slug, name }) => (
+              <Link key={slug} href={`/work/${slug}`} prefetch={false} className={styles.link}>{name}</Link>
+            ))}
+          </nav>
+          <nav className={styles.more} aria-label="Footer: more">
+            {MORE.map(({ href, label }) => (
+              <Link key={href} href={href} className={styles.link}>{label}</Link>
+            ))}
+          </nav>
         </div>
       </div>
       <div className={styles.base}>

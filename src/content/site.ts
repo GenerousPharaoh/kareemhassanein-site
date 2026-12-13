@@ -19,17 +19,24 @@ export const SITE = {
   orgId: 'https://www.khassanein.bio/#practice',
 } as const;
 
-// One Services page for every kind of client; the work itself shows the range.
+// Keep the bar, menu and footer in the same order on every page.
 export const NAV = [
-  { href: '/work', label: 'Case studies' },
   { href: '/services', label: 'Services' },
+  { href: '/work', label: 'Case studies' },
   { href: '/pricing', label: 'Pricing' },
   { href: '/about', label: 'About' },
 ] as const;
 
-export const FOOTER_NAV = [
-  { href: '/work', label: 'Case studies' },
-  { href: '/about', label: 'About' },
+export const PRIMARY = [{ href: '/', label: 'Home' }, ...NAV] as const;
+export const MORE = [
   { href: '/notes', label: 'Notes' },
   { href: '/ai', label: 'How I use AI' },
+  { href: '/look', label: 'First look' },
+] as const;
+
+// Only the navigation labels belong in the client header, never the media catalogue.
+export const FEATURED = [
+  { slug: 'kinetikare', name: 'KinetiKare', detail: 'Physiotherapy · Burlington' },
+  { slug: 'techniques-combat', name: 'Techniques Combat', detail: 'Combat sports store · Shopify' },
+  { slug: 'folio', name: 'Folio', detail: 'Private web app' },
 ] as const;

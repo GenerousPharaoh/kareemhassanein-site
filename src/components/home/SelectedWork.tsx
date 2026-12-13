@@ -117,11 +117,13 @@ function Project({ slug, photo }: typeof projects[number]) {
 export function SelectedWork() {
   return (
     <section id="selected-work" aria-labelledby="work-h" className={s.work}>
-      <h2 className="sr-only" id="work-h" tabIndex={-1}>Selected work</h2>
+      <div className={s.workHead}>
+        <h2 id="work-h" tabIndex={-1}>Selected work</h2>
+        <Link className={s.all} href="/work">All case studies<Arrow /></Link>
+      </div>
       <div className={s.grid}>
         {projects.map(project => <Project key={project.slug} {...project} />)}
       </div>
-      <Link className={s.all} href="/work">All case studies<Arrow /></Link>
     </section>
   );
 }

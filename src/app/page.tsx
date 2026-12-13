@@ -16,12 +16,12 @@ export default function Home() {
   return (
     <>
       <Masthead />
+      <Statement />
       <div className="paper" data-theme="light">
         <div className="container">
           <SelectedWork />
         </div>
       </div>
-      <Statement />
       <Offer />
       <Close />
     </>

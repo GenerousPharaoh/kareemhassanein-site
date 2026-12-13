@@ -1,21 +1,57 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
-import { NAV, SITE } from '@/content/site';
+import { FEATURED, MORE, NAV, PRIMARY, SITE } from '@/content/site';
+import { stillUrl } from '@/components/media/Picture';
 import { prefersReducedMotion } from '@/lib/useReducedMotion';
 import { getLenis } from './SmoothScroll';
 import { Mark } from './Mark';
 import { MotionControl } from './MotionControl';
 import styles from './Header.module.css';
 
-const NOTES = { href: '/notes', label: 'Notes' };
-const DESKTOP = [...NAV, NOTES, { href: '/ai', label: 'How I use AI' }, { href: '/look', label: 'First look' }];
-const MENU = [{ href: '/', label: 'Home' }, ...DESKTOP];
+// These small scenes use the same source material as the homepage.
+// Defer the illustrations until the visitor reaches the menu control.
+function ProjectArt({ slug }: { slug: typeof FEATURED[number]['slug'] }) {
+  if (slug === 'kinetikare') {
+    return (
+      <span className={styles.book}>
+        {['menu', 'art'].map(side => (
+          <Image key={side} src={`/identity/intro/atlas/${side}-shoulder.webp`} alt="" width={720} height={840}
+            unoptimized loading="eager" draggable={false} />
+        ))}
+      </span>
+    );
+  }
+  if (slug === 'techniques-combat') {
+    return (
+      <span className={styles.glove}>
+        <Image src="/objects/techniques-combat.webp" alt="" width={750} height={600}
+          unoptimized loading="eager" draggable={false} />
+      </span>
+    );
+  }
+  return (
+    <span className={styles.phones}>
+      {['applications', 'role', 'home-hero'].map(name => (
+        <Image key={name} src={stillUrl(`/work-media/folio/${name}--phone`, 390)} alt=""
+          width={390} height={844} unoptimized loading="eager" draggable={false} />
+      ))}
+    </span>
+  );
+}
 
-/** The phone menu: shut, open, or on its way out (it stays in place for its short exit). */
+function Arrow() {
+  return (
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none">
+      <path d="M4 16 16 4M4 4h12v12" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 type Phase = 'closed' | 'open' | 'closing';
 
 export function Header({ lightTops = [] }: { lightTops?: string[] }) {
@@ -23,15 +59,17 @@ export function Header({ lightTops = [] }: { lightTops?: string[] }) {
   const [phase, setPhase] = useState<Phase>('closed');
   const open = phase === 'open';
   const menuVisible = phase !== 'closed';
-  // The route reveal owns the handoff, including dismissal of the phone menu.
+  // The route reveal owns the handoff, including dismissal of the menu.
   // (Adjusting state during render, not in an effect.)
   const [routeSeen, setRouteSeen] = useState(pathname);
   if (routeSeen !== pathname) {
     setRouteSeen(pathname);
     if (phase !== 'closed') setPhase('closed');
   }
+  // Let the browser fetch and decode project art as soon as there is intent.
+  // The hidden sheet stays out of layout and the accessibility tree.
+  const [artRequested, requestArt] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [tucked, setTucked] = useState(false);
   const brand = useRef<HTMLAnchorElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
@@ -49,30 +87,15 @@ export function Header({ lightTops = [] }: { lightTops?: string[] }) {
     return () => document.removeEventListener('touchstart', noop);
   }, []);
 
-  // The background and hairline once the page has moved under the header (with a little hysteresis
-  // so they cannot flicker at the threshold), and the header tucked away while reading down the page,
-  // back as soon as the page moves up.
+  // Keep the same navigation within reach while reading. A small buffer
+  // prevents the header background flickering at the top of a page.
   useEffect(() => {
     let on = false;
-    let tuck = false;
-    let last = window.scrollY;
     const onScroll = () => {
-      const y = window.scrollY;
-      const next = on ? y > 4 : y > 12;
+      const next = on ? window.scrollY > 4 : window.scrollY > 12;
       if (next !== on) {
         on = next;
         setScrolled(next);
-      }
-      const dy = y - last;
-      if (Math.abs(dy) > 8 || y < 80) {
-        // Keep the navigation in place at both homepage destinations.
-        const work = document.getElementById('selected-work');
-        const t = dy > 0 && (work ? work.getBoundingClientRect().top < 0 : y > window.innerHeight * .7);
-        if (t !== tuck) {
-          tuck = t;
-          setTucked(t);
-        }
-        last = y;
       }
     };
     onScroll();
@@ -158,13 +181,14 @@ export function Header({ lightTops = [] }: { lightTops?: string[] }) {
   }, [pathname]);
 
   // While open: the page behind cannot scroll or take focus, focus stays in the menu, Escape closes it,
-  // and widening the window past the phone layout closes it at once.
+  // and switching to the full navigation bar restores the page.
   useLayoutEffect(() => {
     if (!menuVisible) return;
     const root = document.documentElement;
     const before = { overflow: root.style.overflow, gutter: root.style.scrollbarGutter };
+    // Only reserve a gutter if this browser was already showing one.
+    if (window.innerWidth > root.clientWidth) root.style.scrollbarGutter = 'stable';
     root.style.overflow = 'hidden';
-    root.style.scrollbarGutter = 'stable';
     const lenis = getLenis();
     const resumeScroll = !!lenis && !lenis.isStopped;
     lenis?.stop();
@@ -178,7 +202,8 @@ export function Header({ lightTops = [] }: { lightTops?: string[] }) {
       }
       if (e.key !== 'Tab' || !sheet.current || !menuButton.current) return;
       // The close button and the menu's links form one loop.
-      const items = [menuButton.current, ...sheet.current.querySelectorAll<HTMLElement>('a[href], button')];
+      const controls = sheet.current.querySelectorAll<HTMLElement>('a[href], button');
+      const items = [menuButton.current, ...Array.from(controls).filter(el => el.getClientRects().length)];
       const first = items[0];
       const last = items[items.length - 1];
       if (e.shiftKey && document.activeElement === first) {
@@ -213,8 +238,17 @@ export function Header({ lightTops = [] }: { lightTops?: string[] }) {
   useLayoutEffect(() => {
     if (!open) return;
     // This also covers reopening during the short close, while the scroll lock is still held.
-    if (sheet.current) sheet.current.scrollTop = 0;
-    sheet.current?.querySelector<HTMLElement>('a[href]')?.focus({ preventScroll: true });
+    const panel = sheet.current!;
+    panel.scrollTop = 0;
+    panel.querySelector<HTMLElement>('a[href]')?.focus({ preventScroll: true });
+    // Changing the motion preference inside the open menu must not replay its entrance.
+    if (prefersReducedMotion()) return;
+    panel.dataset.arriving = '';
+    const timer = window.setTimeout(() => { delete panel.dataset.arriving; }, 680);
+    return () => {
+      window.clearTimeout(timer);
+      delete panel.dataset.arriving;
+    };
   }, [open]);
 
   // The exit normally ends on the sheet's own animationend; this is the backstop (and the whole
@@ -226,45 +260,47 @@ export function Header({ lightTops = [] }: { lightTops?: string[] }) {
     return () => window.clearTimeout(t);
   }, [phase]);
 
-  // A link to the page already showing does not change the route, so close the menu for it here.
+  // Only a change of route will dismiss the menu through the page transition.
   const onSheetClick = (e: MouseEvent<HTMLElement>) => {
     const a = (e.target as Element).closest('a');
-    if (a && new URL(a.href).pathname === pathname) close(true);
+    if (a && (a.protocol === 'mailto:' || new URL(a.href).pathname === pathname)) close(true);
   };
 
-  const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(href + '/'));
+  const current = (href: string) => {
+    if (pathname === href) return 'page';
+    if (href !== '/' && pathname.startsWith(href + '/')) return 'location';
+    return undefined;
+  };
 
   return (
     <header
       className={styles.header}
       data-home={pathname === '/' || undefined}
       data-scrolled={scrolled || undefined}
-      data-tucked={(tucked && phase === 'closed') || undefined}
       data-open={menuVisible || undefined}
       data-theme={theme}
       data-slow={slow || undefined}
-      onFocusCapture={() => setTucked(false)}
     >
-      <a href="#main" className={styles.skip}>
+      <a href="#main" className={styles.skip} inert={menuVisible}>
         Skip to content
       </a>
       <div className={`container ${styles.inner}`}>
-        <Link ref={brand} data-home-link href="/" className={styles.mark} aria-label={`${SITE.name}, home`}>
+        <Link ref={brand} data-home-link href="/" className={styles.mark} aria-label={`${SITE.name}, home`} tabIndex={menuVisible ? -1 : undefined} onClick={onSheetClick}>
           <span className={styles.symbol}><Mark /></span>
           <span className={styles.markLine} aria-hidden="true">
             {SITE.descriptor}
           </span>
         </Link>
         <nav className={styles.nav} aria-label="Main">
-          {DESKTOP.map((item) => (
-            <Link key={item.href} href={item.href} className={styles.link} aria-current={isActive(item.href) ? 'page' : undefined}>
+          {NAV.map((item) => (
+            <Link key={item.href} href={item.href} className={styles.link} aria-current={current(item.href)}>
               {item.label}
             </Link>
           ))}
         </nav>
-        <MotionControl compact className={styles.motion} />
+        {pathname !== '/' && <MotionControl compact className={styles.motion} />}
         <Link href={SITE.bookingHref} className={styles.cta} data-track="header-book" aria-current={pathname.startsWith('/book') ? 'page' : undefined}>
-          <span className={styles.ctaText}>Book a call</span>
+          Book a call<Arrow />
         </Link>
         <button
           ref={menuButton}
@@ -272,12 +308,13 @@ export function Header({ lightTops = [] }: { lightTops?: string[] }) {
           className={styles.menuButton}
           aria-expanded={open}
           aria-controls="site-menu"
+          onPointerEnter={() => requestArt(true)}
+          onFocus={() => requestArt(true)}
           aria-label={open ? 'Close menu' : 'Open menu'}
-          onClick={() => setPhase((p) => (p === 'open' ? 'closing' : 'open'))}
+          onClick={() => open ? close(true) : setPhase('open')}
         >
           <span className={styles.menuLabel} aria-hidden="true">{open ? 'Close' : 'Menu'}</span>
           <span className={styles.menuIcon} aria-hidden="true">
-            <span />
             <span />
             <span />
           </span>
@@ -286,8 +323,8 @@ export function Header({ lightTops = [] }: { lightTops?: string[] }) {
           <details className={styles.fallbackMenu}>
             <summary className={styles.fallbackToggle}>Menu</summary>
             <nav className={styles.fallbackNav} aria-label="Main navigation">
-              {MENU.map((item) => (
-                <a key={item.href} href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>
+              {[...PRIMARY, ...MORE].map((item) => (
+                <a key={item.href} href={item.href} aria-current={current(item.href)}>{item.label}</a>
               ))}
               <a href={SITE.bookingHref} className={styles.fallbackCta} data-track="menu-book">Book a 20-minute call</a>
             </nav>
@@ -307,28 +344,51 @@ export function Header({ lightTops = [] }: { lightTops?: string[] }) {
         }}
       >
         <nav aria-label="Menu" className={`container ${styles.sheetNav}`} onClick={onSheetClick}>
-          {MENU.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={styles.sheetLink}
-              aria-current={isActive(item.href) ? 'page' : undefined}
-            >
-              {item.label}
-            </Link>
-          ))}
-          <div className={styles.sheetFoot}>
-            <Link href={SITE.bookingHref} className={styles.sheetCta} data-track="menu-book" aria-current={isActive(SITE.bookingHref) ? 'page' : undefined}>
-              Book a 20-minute call
-            </Link>
-            <div className={styles.sheetContact}>
-              <a href={`mailto:${SITE.email}`} className={styles.sheetEmail}>
-                <span>Write to me</span>
-                <small>{SITE.email}</small>
-              </a>
-              <p className={styles.sheetNote}>{SITE.reply}</p>
+          <div className={styles.index}>
+            <div className={styles.primary}>
+              {PRIMARY.map(({ href, label }) => (
+                <Link key={href} href={href} prefetch={false} className={styles.sheetLink}
+                  aria-current={current(href)}>
+                  <span>{label}</span>
+                </Link>
+              ))}
             </div>
-            <MotionControl />
+            <div className={styles.secondary}>
+              {MORE.map(({ href, label }) => (
+                <Link key={href} href={href} prefetch={false} aria-current={current(href)}>
+                  {label}
+                </Link>
+              ))}
+            </div>
+          </div>
+          <div className={styles.projects} role="group" aria-label="Selected work">
+            <p className={styles.heading} aria-hidden="true">Selected work</p>
+            <div className={styles.plates}>
+              {FEATURED.map(({ slug, name, detail }) => (
+                <Link key={slug} data-project-link={slug} href={`/work/${slug}`} prefetch={false}
+                  className={styles.project} aria-current={pathname === `/work/${slug}` ? 'page' : undefined}>
+                  <span className={styles.frame}>
+                    {(menuVisible || artRequested) && <ProjectArt slug={slug} />}
+                  </span>
+                  <span className={styles.label}>
+                    <span>{name}<Arrow /></span>
+                    <small>{detail}</small>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+          <div className={styles.sheetFoot}>
+            <Link href={SITE.bookingHref} prefetch={false} className={styles.sheetCta} data-track="menu-book"
+              aria-current={current(SITE.bookingHref)}>
+              Book a 20-minute call<Arrow />
+            </Link>
+            <a href={`mailto:${SITE.email}`} className={styles.email}>
+              <span className="sr-only">Write to me</span>
+              <span>{SITE.email}</span>
+              <small>{SITE.reply}</small>
+            </a>
+            <MotionControl className={styles.setting} />
           </div>
         </nav>
       </div>

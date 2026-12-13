@@ -6,6 +6,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import type { Viewport } from '@/components/work/objects/viewport';
 import { MotionControl } from '@/components/site/MotionControl';
 import { useReducedMotion } from '@/lib/useReducedMotion';
+import { Atlas } from './Atlas';
 import { Shortlist } from './Shortlist';
 import s from './Home.module.css';
 
@@ -90,7 +91,7 @@ function Glove({ play, active }: { play: boolean; active: boolean }) {
   );
 }
 
-export function Introduction({ plates }: { plates: ReactNode }) {
+export function Introduction({ index }: { index: ReactNode }) {
   const root = useRef<HTMLElement>(null);
   const [current, select] = useState(0);
   const [visible, setVisible] = useState(false);
@@ -132,7 +133,11 @@ export function Introduction({ plates }: { plates: ReactNode }) {
   useEffect(() => {
     const intro = root.current!;
     let inView = false;
-    const sync = () => setVisible(inView && !document.hidden);
+    // An open navigation sheet covers the hero but does not change its intersection.
+    const main = intro.closest('main');
+    const sync = () => setVisible(inView && !document.hidden && !main?.inert);
+    const covering = new MutationObserver(sync);
+    if (main) covering.observe(main, { attributes: true, attributeFilter: ['inert'] });
     const observer = new IntersectionObserver(([entry]) => {
       inView = entry.isIntersecting;
       sync();
@@ -140,6 +145,7 @@ export function Introduction({ plates }: { plates: ReactNode }) {
     observer.observe(intro);
     document.addEventListener('visibilitychange', sync);
     return () => {
+      covering.disconnect();
       observer.disconnect();
       document.removeEventListener('visibilitychange', sync);
     };
@@ -161,7 +167,9 @@ export function Introduction({ plates }: { plates: ReactNode }) {
         touch.current = null;
       }}>
       <div aria-hidden="true" className={s.art}>
-        <div {...layer(0)}>{plates}</div>
+        <div {...layer(0)}>
+          <Atlas play={play} active={current === 0}>{index}</Atlas>
+        </div>
         <div {...layer(1)}>
           <div className={s.wrap} />
           <Glove play={play} active={current === 1} />
@@ -184,7 +192,7 @@ export function Introduction({ plates }: { plates: ReactNode }) {
           </h1>
           <div className={s.actions}>
             <a data-section-link href="#selected-work" data-track="hero-work">Selected work<Arrow turn={90} /></a>
-            <Link href="/services" data-track="hero-services">What I do<Arrow turn={-45} /></Link>
+            <Link href="/services" data-track="hero-services">Services<Arrow turn={-45} /></Link>
           </div>
         </div>
         <Link prefetch={false} href={`/work/${project.slug}`} aria-label={project.name}
