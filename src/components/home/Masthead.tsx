@@ -9,7 +9,9 @@ function Plates() {
         {['joint', 'hand', 'spine', 'shoulder'].map(name => (
           <div className={s.sheet} key={name}>
             <Image src={`/identity/intro/${name}.webp`} alt="" width={600} height={600}
-              unoptimized loading="eager" draggable={false} />
+              unoptimized loading="eager" draggable={false}
+              fetchPriority={name === 'shoulder' ? 'high' : 'auto'}
+              decoding={name === 'shoulder' ? 'sync' : 'async'} />
           </div>
         ))}
       </div>

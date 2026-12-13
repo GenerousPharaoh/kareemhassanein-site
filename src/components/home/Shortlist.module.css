@@ -224,53 +224,53 @@
 @keyframes lift {
   0% {
     transform: translate3d(calc(var(--incoming) * 90%), 69%, -80cqw) rotate(34deg) rotateY(calc(var(--incoming) * -83deg)) rotateX(18deg);
-    animation-timing-function: cubic-bezier(.36, .15, .19, 1);
+    animation-timing-function: cubic-bezier(.32, .13, .18, 1);
   }
-  29% {
+  24% {
     transform: translate3d(-3%, 1%, 3cqw) rotate(-13deg) rotateY(-24deg) rotateX(8deg);
-    animation-timing-function: cubic-bezier(.32,.1,.4,1);
+    animation-timing-function: cubic-bezier(.32,.1,.5,.94);
   }
   100% { transform: translate3d(2%, 0, 11cqw) rotate(-4deg) rotateY(13deg) rotateX(-5deg); }
 }
 @keyframes reflection {
   from { transform: translateX(48%); }
-  28% { transform: translateX(-33%); }
+  24% { transform: translateX(-33%); }
   to { transform: translateX(-2%); }
 }
 @keyframes penumbra {
   0%, 8% { opacity: 0; transform: translate(calc(var(--incoming) * 48%), 41%) rotate(18deg) scale(.78);
     animation-timing-function: cubic-bezier(.2, .22, .22, 1); }
-  29% { opacity: .92; transform: translate(1%, 1%) rotate(-14deg) scale(.9); }
+  24% { opacity: .92; transform: translate(1%, 1%) rotate(-14deg) scale(.9); }
   to { opacity: .67; transform: translate(8%, 6%) rotate(-4deg) scale(.96); }
 }
 @keyframes fanBack {
   from { transform: translate(0, 76%) rotate(27deg); animation-timing-function: cubic-bezier(.19,.21,.22,1); }
-  33% { transform: rotate(-20deg); }
+  25% { transform: rotate(-20deg); }
   to { transform: rotate(-26deg); }
 }
 @keyframes loosePage {
   from { transform: translate(27%, 58%) rotate(-18deg); animation-timing-function: cubic-bezier(.3,.22,.19,1); }
-  33% { transform: rotate(7deg); }
+  25% { transform: rotate(7deg); }
   to { transform: rotate(1deg); }
 }
 @keyframes file {
   from { transform: translate(-44%, 50%) rotate(-21deg); animation-timing-function: cubic-bezier(.27,.22,.19,1); }
-  29% { transform: rotate(-4deg); }
+  24% { transform: rotate(-4deg); }
   to { transform: translate(-5%, 5%) rotate(-9deg); }
 }
 @keyframes pencil {
   from { transform: translate(530%, -65%) rotate(56deg); animation-timing-function: cubic-bezier(.37,.1,.13,1); }
-  34% { transform: rotate(9deg); }
+  27% { transform: rotate(9deg); }
   to { transform: translate(40%, -8%) rotate(4deg); }
 }
 
 /* Open the role as the screen turns face-on. When the handset clears
    the stage the two views are ready for another uninterrupted pass. */
 @keyframes shortlist {
-  0%, 54% { transform: translateX(0); animation-timing-function: cubic-bezier(.43,0,.18,1); }
-  70%, 100% { transform: translateX(-25%); }
+  0%, 49% { transform: translateX(0); animation-timing-function: cubic-bezier(.43,0,.18,1); }
+  64%, 100% { transform: translateX(-25%); }
 }
 @keyframes role {
-  0%, 54% { transform: translateX(100%); animation-timing-function: cubic-bezier(.43,0,.18,1); }
-  70%, 100% { transform: translateX(0); }
+  0%, 49% { transform: translateX(100%); animation-timing-function: cubic-bezier(.43,0,.18,1); }
+  64%, 100% { transform: translateX(0); }
 }

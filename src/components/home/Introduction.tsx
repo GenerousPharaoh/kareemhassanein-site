@@ -74,7 +74,7 @@ function Glove({ play, active }: { play: boolean; active: boolean }) {
         surface.current = null;
         delete canvas.dataset.ready;
       }
-    }), active ? 0 : 2000);
+    }), active ? 0 : 1220);
     return () => {
       window.clearTimeout(timer);
       cancelAnimationFrame(frame);
@@ -119,7 +119,7 @@ export function Introduction({ plates }: { plates: ReactNode }) {
   // A quick reversal can cancel the fade before transitionend fires.
   useEffect(() => {
     if (leaving === null) return;
-    const release = window.setTimeout(() => setLeaving(null), 550);
+    const release = window.setTimeout(() => setLeaving(null), 350);
     return () => window.clearTimeout(release);
   }, [leaving]);
 

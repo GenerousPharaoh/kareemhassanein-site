@@ -26,7 +26,7 @@ case's caption states the date.
 
 ## Homepage introduction
 
-Run `node scripts/intro-assets.mjs` to rebuild the KinetiKare illustrations and the hand wrap. Set `KINETIKARE_PLATES` to override the source folder. The store uses the same mesh as the case index. The Folio handset uses the original `home-hero` and `role` captures at 780 px. Its screen change runs on the same five-second clock as the handset. The file cover and pencil use the left and right edges of `public/identity/folio-1536.webp`. Check those crops in `Shortlist.module.css` when replacing that photograph.
+Run `node scripts/intro-assets.mjs` to rebuild the KinetiKare illustrations and the hand wrap. Set `KINETIKARE_PLATES` to override the source folder. The store uses the same mesh as the case index. The Folio handset uses the original `home-hero` and `role` captures at 780 px. Its screen change uses the same `--tempo` setting as the handset. The file cover and pencil use the left and right edges of `public/identity/folio-1536.webp`. Check those crops in `Shortlist.module.css` when replacing that photograph.
 
 ## Homepage recordings
 
