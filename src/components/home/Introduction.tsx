@@ -2,18 +2,22 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Viewport } from '@/components/work/objects/viewport';
 import { MotionControl } from '@/components/site/MotionControl';
 import { useReducedMotion } from '@/lib/useReducedMotion';
-import { Shortlist } from './Shortlist';
+import { useStudies } from './studies/useStudies';
 import s from './Home.module.css';
 
 const scenes = [
   { slug: 'kinetikare', name: 'KinetiKare Physiotherapy', service: 'websites.' },
   { slug: 'techniques-combat', name: 'Techniques Combat', service: 'online stores.' },
+  { slug: 'endorphins', name: 'Endorphins', service: 'websites.' },
   { slug: 'folio', name: 'Folio', service: 'web apps.' },
-];
+  { slug: 'travel-journal', name: 'A travel journal', service: 'websites.' },
+] as const;
+
+const services = [...new Set(scenes.map(scene => scene.service))];
 
 function Arrow({ turn = 0 }: { turn?: number }) {
   return (
@@ -90,7 +94,7 @@ function Glove({ play, active }: { play: boolean; active: boolean }) {
   );
 }
 
-export function Introduction({ clinic }: { clinic: ReactNode }) {
+export function Introduction() {
   const root = useRef<HTMLElement>(null);
   const [current, select] = useState(0);
   const [visible, setVisible] = useState(false);
@@ -100,6 +104,7 @@ export function Introduction({ clinic }: { clinic: ReactNode }) {
   const reduced = useReducedMotion();
   const project = scenes[current];
   const play = !reduced && visible && !reading;
+  useStudies(root, project.slug, scenes[(current + 1) % scenes.length].slug, play);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const change = (step: number) => {
     if (reduced) root.current?.removeAttribute('data-keep-frame');
@@ -166,14 +171,36 @@ export function Introduction({ clinic }: { clinic: ReactNode }) {
         touch.current = null;
       }}>
       <div aria-hidden="true" className={s.art}>
-        <div {...layer(0)}>{clinic}</div>
-        <div {...layer(1)}>
-          <div className={s.wrap} />
-          <Glove play={play} active={current === 1} />
-        </div>
-        <div {...layer(2)}>
-          <Shortlist />
-        </div>
+        <i className={s.courtyard} />
+        <i className={s.sunset} />
+        {scenes.map(({ slug }, i) => (
+          <div {...layer(i)} key={slug} data-project={slug}>
+            {slug !== 'techniques-combat' && (
+              <div className={s.detail}>
+                {slug === 'travel-journal' && <><i /><i /><i /></>}
+              </div>
+            )}
+            {slug === 'techniques-combat' ? (
+              <>
+                <div className={s.wrap} />
+                <Glove play={play} active={project.slug === slug} />
+              </>
+            ) : (
+              <div className={s.model} itemScope itemType="https://schema.org/ImageObject">
+                {slug === 'kinetikare' && (
+                  <>
+                    <meta itemProp="creditText" content="BodyParts3D, © 2008 Database Center for Life Science" />
+                    <link itemProp="license" href="https://creativecommons.org/licenses/by-sa/2.1/jp/" />
+                    <link itemProp="isBasedOn" href="/objects/hero/kinetikare.txt" />
+                  </>
+                )}
+                <Image itemProp="contentUrl" src={`/objects/hero/${slug}.webp`} width={1150} height={920}
+                  unoptimized alt="" draggable={false} loading="eager" fetchPriority={i ? 'low' : 'high'} />
+                <div data-stage="" />
+              </div>
+            )}
+          </div>
+        ))}
       </div>
       <div className={s.light} aria-hidden="true" />
 
@@ -182,8 +209,8 @@ export function Introduction({ clinic }: { clinic: ReactNode }) {
           <h1 aria-label="I design and build websites, online stores and web apps.">
             <span>I design</span>{' '}<span>and build</span>{' '}
             <span className={s.word}>
-              {scenes.map((scene, i) => (
-                <i key={scene.slug} data-active={i === current || undefined}>{scene.service}</i>
+              {services.map(service => (
+                <i key={service} data-active={service === project.service || undefined}>{service}</i>
               ))}
             </span>
           </h1>

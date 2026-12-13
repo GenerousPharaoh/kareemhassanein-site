@@ -4,10 +4,9 @@
   --top: calc(var(--header-h) + env(safe-area-inset-top, 0px));
   --art-x: 74%;
   --art-y: 48.3%;
-  --folio-y: 48%;
-  --screen-width: min(43vw, 80svh, 920px, max(300px, 112svh - 227px));
-  --screen-x: 72.8%;
-  --screen-y: 48%;
+  --model-x: 72.8%;
+  --model-y: 48%;
+  --model-w: min(55vw, 94svh, max(365px, 120svh - 190px), 1280px);
   --accent: #ebd3b1;
   --focus: var(--ivory);
   --incoming: 1;
@@ -25,7 +24,9 @@
 }
 .intro[data-reverse] { --incoming: -1; }
 .intro[data-scene="techniques-combat"] { --accent: #ffb9a6; }
-.intro[data-scene="folio"] { --accent: #bfdef8; }
+.intro[data-scene="folio"] { --accent: #c4ddf3; }
+.intro[data-scene="endorphins"] { --accent: #cfe8c3; }
+.intro[data-scene="travel-journal"] { --accent: #ffd3ad; }
 .body {
   position: relative;
   display: flex;
@@ -51,8 +52,8 @@
   transform-origin: 72% 48%;
   background: radial-gradient(ellipse 51% 75% at 69% 43%, #557481, #2d4d61 42%, #153143 73%, #0c2231);
 }
-/* Keep one opaque background under the departing and arriving objects. */
-.art::before, .art::after {
+/* An opaque base keeps the palette continuous between shots. */
+.art::before, .art::after, .art > i {
   content: '';
   position: absolute;
   inset: 0;
@@ -63,16 +64,24 @@
   background: radial-gradient(ellipse 56% 76% at 73% 35%, #b84b3a, #85251e 37%, #521918 68%, #250f10);
 }
 .art::after {
-  background: radial-gradient(ellipse 47% 72% at 74% 43%, #a1c8e1, #466e8a 48%, #132e45 87%, #10273b);
+  background: radial-gradient(ellipse 52% 82% at var(--model-x) var(--model-y), #84afcf, #386185 46%, #122b45 83%, #10253c);
+}
+.courtyard {
+  background: radial-gradient(ellipse 55% 85% at var(--model-x) var(--model-y), #a2b493, #427672 43%, #133638 80%, #0c252c);
+}
+.sunset {
+  background: radial-gradient(ellipse 54% 80% at var(--model-x) var(--model-y), #d2a173, #9d5746 45%, #5a3332 72%, #2d1e25);
 }
 .intro[data-scene="techniques-combat"] .art::before,
+.intro[data-scene="endorphins"] .courtyard,
+.intro[data-scene="travel-journal"] .sunset,
 .intro[data-scene="folio"] .art::after { opacity: 1; }
 
 .world {
   z-index: 1;
   opacity: 0;
   visibility: hidden;
-  transform-origin: var(--art-x) var(--art-y);
+  transform-origin: var(--model-x) var(--model-y);
   transition: opacity 180ms ease-in 45ms, visibility 0s linear 225ms;
 }
 .world[data-active] {
@@ -80,18 +89,114 @@
   visibility: visible;
   transition: opacity 255ms ease-out 125ms, visibility 0s, transform 290ms var(--ease-out);
 }
-.world:first-child {
-  transform-origin: var(--screen-x) var(--screen-y);
-  --depart: translate(-6%, 4%) rotate(-12deg) scale(.72);
+.world[data-project="kinetikare"] { --depart: translate(-5%, 4%) rotate(-14deg) scale(.71); }
+.world[data-project="techniques-combat"] {
+  transform-origin: var(--art-x) var(--art-y);
+  --depart: translate(15%, -29%) rotate(32deg) scale(.8);
 }
-.world:nth-child(2) { --depart: translate(15%, -29%) rotate(32deg) scale(.8); }
-.world:last-child { --depart: translate(11%, -4%) rotate(8deg) scale(.87); transform-origin: var(--screen-x) var(--folio-y); }
-
+.world[data-project="endorphins"] { --depart: translate(7%, 8%) rotate(9deg) scale(.76); }
+.world[data-project="folio"] { --depart: translate(11%, -4%) rotate(8deg) scale(.77); }
+.world[data-project="travel-journal"] { --depart: translate(5%, -9%) rotate(-19deg) scale(.78); }
+.model {
+  position: absolute;
+  left: var(--model-x);
+  top: var(--model-y);
+  width: var(--model-w);
+  aspect-ratio: 5 / 4;
+  translate: -50% -50%;
+  filter: drop-shadow(-9px 27px 17px rgb(2 9 18 / .34)) drop-shadow(0 5px 7px rgb(7 15 26 / .17));
+}
+.model img, .model [data-stage], .model canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.model:has(canvas) img { visibility: hidden; }
 .glove {
   position: absolute;
   left: var(--art-x);
   top: var(--art-y);
   translate: -50% -50%;
+}
+
+/* A detail from each project lives behind the model. */
+.detail {
+  position: absolute;
+  width: min(43vw, 67svh);
+  height: 110%;
+  top: -5%;
+  right: -2%;
+  opacity: .48;
+  mask-image: linear-gradient(90deg, transparent, #000 81%), linear-gradient(0deg, transparent, #000 37%, #000 75%, transparent);
+  mask-composite: intersect;
+}
+[data-project="kinetikare"] .detail {
+  background: url('/identity/kinetikare-960.webp') right top / auto 165% no-repeat;
+  width: min(34vw, 58svh);
+  filter: grayscale(1) invert(1) contrast(1.6);
+  transform: rotate(6deg);
+  mix-blend-mode: screen;
+  opacity: .235;
+  mask-image: linear-gradient(90deg, transparent 8%, #000 80%), linear-gradient(0deg, transparent 20%, #000 57%, #000 67%, transparent);
+}
+[data-project="endorphins"] .detail {
+  width: min(66vw, 110svh);
+  background: url('/objects/hero/entrance.webp') left center / 195% 107% no-repeat;
+  scale: -1 1;
+  mask-image: linear-gradient(270deg, transparent, #000 81%), linear-gradient(0deg, transparent 12%, #000 53%, #000 83%, transparent);
+  filter: blur(4px);
+  opacity: .39;
+  mix-blend-mode: soft-light;
+}
+[data-project="folio"] .detail {
+  width: min(53vw, 73svh);
+  background:
+    repeating-linear-gradient(59deg, transparent 0 16%, #0c132133 17%, #0c13217a 23%, transparent 25% 30%),
+    url('/objects/grain.webp') center / 53% auto;
+  mix-blend-mode: soft-light;
+  opacity: .51;
+  filter: grayscale(1);
+}
+[data-project="travel-journal"] .detail {
+  width: min(25vw, 43svh);
+  min-width: 178px;
+  --tooth: min(2.54vw, 4.1vh);
+  right: -3%;
+  top: -15%;
+  height: 145%;
+  transform: rotate(16deg);
+  background: #1a0e08;
+  mask-image: linear-gradient(0deg, transparent 26%, #000 44%, #000 71%, transparent 87%);
+  padding-inline: min(2.7vw, 4.6svh);
+  display: grid;
+  align-content: center;
+  gap: .95vw;
+  opacity: .225;
+}
+.detail > i {
+  display: block;
+  aspect-ratio: .84;
+  background: url('/work-media/travel-journal/stamps--desktop-960.webp') 50% 81.2% / 880% auto;
+  filter: sepia(.67) contrast(1.34);
+}
+.detail > i:first-child { background-position: 7.65% 34.75%; }
+.detail > i:last-child { background-position: 42.36% 34.75%; }
+[data-project="travel-journal"] .detail::before, [data-project="travel-journal"] .detail::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 2.7%;
+  width: 6%;
+  background: radial-gradient(ellipse 62% 42% at 50% 50%, #d1a274 68%, transparent 79%) top / 100% var(--tooth);
+}
+[data-project="travel-journal"] .detail::after { left: 91.3%; }
+@media (max-width: 620px), (max-width: 760px) and (max-aspect-ratio: 6/5), (max-width: 1100px) and (max-aspect-ratio: 9/10) {
+  .detail { height: 69%; }
+  [data-project="kinetikare"] .detail { width: 57%; opacity: .22; }
+  [data-project="travel-journal"] .detail { width: 48vw; right: -9%; height: 97%; opacity: .16; padding-inline: 5vw; --tooth: 5vw; }
 }
 
 .wrap {
@@ -141,9 +246,8 @@
   background: linear-gradient(133deg, transparent 41%, #040f1e39 43%, #040f1e31 45%, transparent 48%,
     transparent 60%, #040f1e46 62%, #040f1e25 65%, transparent 67%);
 }
-/* Keep the cast shadow off both sets of screens. */
 .intro:not([data-scene="techniques-combat"]) .light::after { opacity: 0; }
-.intro[data-scene="folio"] .light { opacity: .43; }
+.intro:not([data-scene="techniques-combat"]) .light { opacity: .65; }
 .copy { position: relative; z-index: 1; pointer-events: none; }
 .actions a { pointer-events: auto; }
 .copy h1 {
@@ -237,10 +341,9 @@
   .intro {
     --art-x: 57%;
     --art-y: 31%;
-    --folio-y: min(31.5%, 33svh - 21px);
-    --screen-x: 50%;
-    --screen-width: min(85vw, 46svh, 67svh - 222px - env(safe-area-inset-bottom, 0px));
-    --screen-y: min(32%, 35svh - 42px - env(safe-area-inset-bottom, 0px));
+    --model-x: 50%;
+    --model-y: min(31.5%, 35svh - 42px - env(safe-area-inset-bottom, 0px));
+    --model-w: min(119vw, 54svh, 79svh - 249px - env(safe-area-inset-bottom, 0px));
     --inset: max(var(--gutter-l), 5.3vw);
   }
   .body {
@@ -250,9 +353,12 @@
   }
   .glove { width: min(144vw, 57svh); }
   .wrap { right: -14%; height: 68%; width: 55vw; }
-  .art::after {
-    background: radial-gradient(ellipse 69% 34% at 50% var(--folio-y), #97bed7, #385e7b 56%, #0c2337);
-  }
+  .art { background: radial-gradient(ellipse 80% 38% at 50% var(--model-y), #537989, #204153 56%, #0c2331); }
+  .art::after { background: radial-gradient(ellipse 80% 40% at 50% var(--model-y), #8bb7d9, #345d80 56%, #0e263d); }
+  .courtyard { background: radial-gradient(ellipse 80% 41% at 50% var(--model-y), #9aad90, #306463 56%, #112e31); }
+  .sunset { background: radial-gradient(ellipse 80% 40% at 50% var(--model-y), #dba878, #915142 56%, #2e1f26); }
+  .world[data-project="travel-journal"] .model { max-width: 106vw; }
+  .model { filter: drop-shadow(-5px 16px 12px rgb(2 9 18 / .31)); }
   .light {
     background: linear-gradient(180deg, #030e1efa, #030e1e9c 6%, transparent 15%, transparent 35%, #05112191 55%, #081522a6 100%);
   }
@@ -280,24 +386,21 @@
   .body { padding-bottom: 78px; }
   .deck { bottom: 12px; }
   .actions { margin-top: 12px; }
-  .intro { --art-y: 30%; --folio-y: var(--screen-y); --screen-y: 29.8%; --screen-width: min(85vw, max(166px, 34svh)); }
+  .intro { --art-y: 30%; --model-y: 30%; --model-w: min(117vw, max(202px, 43svh)); }
   .glove { width: min(115vw, 50svh); }
   .copy h1 { font-size: clamp(43px, min(15vw, 8.15svh), 56px); }
 }
 @media (max-height: 500px) and (min-width: 610px) {
   .body { min-height: 500px; }
 }
-@media (max-height: 500px) and (max-width: 620px) {
-  .intro { --screen-y: 30%; }
-}
 @media (prefers-reduced-motion: no-preference) {
   /* Ask the compositor for one paint of each unseen scene during the
      opening hold. A layer at zero opacity is ordinarily skipped. The
      priming opacity rounds to zero on an 8-bit surface. */
-  :global(html[data-motion="on"]) .intro[data-initial] .world:nth-child(2) {
+  :global(html[data-motion="on"]) .intro[data-initial] .world[data-project="techniques-combat"] {
     animation: prepare 280ms 1.63s;
   }
-  :global(html[data-motion="on"]) .intro[data-initial] .world:last-child {
+  :global(html[data-motion="on"]) .intro[data-initial] .world[data-project="endorphins"] {
     animation: prepare 380ms 2.24s;
   }
   :global(html[data-motion]) .track span { animation: elapsed var(--tempo) linear both; }

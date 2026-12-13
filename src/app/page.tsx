@@ -1,5 +1,5 @@
 import { Close, Offer } from '@/components/home/HomeEnd';
-import { Masthead } from '@/components/home/Masthead';
+import { Introduction } from '@/components/home/Introduction';
 import { SelectedWork } from '@/components/home/SelectedWork';
 import { Statement } from '@/components/home/Statement';
 import { SITE } from '@/content/site';
@@ -15,7 +15,7 @@ export const metadata = pageMeta({
 export default function Home() {
   return (
     <>
-      <Masthead />
+      <Introduction />
       <Statement />
       <div className="paper" data-theme="light">
         <div className="container">

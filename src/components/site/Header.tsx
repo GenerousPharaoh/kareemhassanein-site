@@ -6,7 +6,6 @@ import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { FEATURED, MORE, NAV, PRIMARY, SITE } from '@/content/site';
-import { stillUrl } from '@/components/media/Picture';
 import { prefersReducedMotion } from '@/lib/useReducedMotion';
 import { getLenis } from './SmoothScroll';
 import { Mark } from './Mark';
@@ -16,28 +15,12 @@ import styles from './Header.module.css';
 // These small scenes use the same source material as the homepage.
 // Defer the illustrations until the visitor reaches the menu control.
 function ProjectArt({ slug }: { slug: typeof FEATURED[number]['slug'] }) {
-  if (slug === 'kinetikare') {
-    return (
-      <span className={styles.tablet}>
-        <Image src="/identity/intro/clinic-menu.webp" alt="" width={420} height={315}
-          unoptimized loading="eager" draggable={false} />
-      </span>
-    );
-  }
-  if (slug === 'techniques-combat') {
-    return (
-      <span className={styles.glove}>
-        <Image src="/objects/techniques-combat.webp" alt="" width={750} height={600}
-          unoptimized loading="eager" draggable={false} />
-      </span>
-    );
-  }
+  const glove = slug === 'techniques-combat';
   return (
-    <span className={styles.phones}>
-      {['applications', 'role', 'home-hero'].map(name => (
-        <Image key={name} src={stillUrl(`/work-media/folio/${name}--phone`, 390)} alt=""
-          width={390} height={844} unoptimized loading="eager" draggable={false} />
-      ))}
+    <span className={glove ? styles.glove : styles.model}>
+      <Image src={glove ? '/objects/techniques-combat.webp' : `/objects/hero/${slug}.webp`}
+        alt="" width={glove ? 750 : 1150} height={glove ? 600 : 920}
+        unoptimized loading="eager" draggable={false} />
     </span>
   );
 }
