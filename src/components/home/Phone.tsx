@@ -20,12 +20,11 @@ const corners = [[85, 15], [85, 192], [15, 192], [15, 15]].flatMap(([x, y], quad
 
 type PhoneProps = {
   className: string;
-  screenClassName?: string;
   children: ReactNode;
 };
 
 // The parent supplies a 100:207 container and the perspective for the shot.
-export function Phone({ className, screenClassName = '', children }: PhoneProps) {
+export function Phone({ className, children }: PhoneProps) {
   return (
     <div className={`${s.phone} ${className}`}>
       <div className={s.caseBack} />
@@ -35,7 +34,7 @@ export function Phone({ className, screenClassName = '', children }: PhoneProps)
       <div className={s.top} />
       <div className={s.bottom} />
       <div className={s.glass} data-glass="">
-        <div className={`${s.screen} ${screenClassName}`}>{children}</div>
+        <div className={s.screen}>{children}</div>
       </div>
     </div>
   );

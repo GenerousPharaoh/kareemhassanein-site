@@ -1,196 +1,90 @@
+/* The match, role and applications all use the same physical handset.
+   A shared vanishing point keeps the two side views facing the reader. */
 .stage {
   position: absolute;
-  left: var(--art-x);
-  top: var(--art-y);
-  width: min(23vw, 34.8svh, 465px);
+  left: var(--screen-x);
+  top: var(--folio-y);
+  --handset: min(17.4vw, 31.5svh, 380px, max(138px, 44svh - 87px));
+  width: calc(2 * var(--handset));
+  transform: translate(-50%, -50%) scale(.5);
   aspect-ratio: 100 / 207;
-  translate: -50% -50%;
   container-type: inline-size;
-  perspective: min(106vw, 165svh, 2060px);
+  perspective: min(230vw, 368svh, 4500px);
+  --phone-shadow: 2cqw 9cqw 11cqw -3cqw #03122494, 1cqw 1cqw 4cqw -.6cqw #0d233d99;
 }
-
-/* The clipped blue file and pencil come from the two sides of Folio's
-   photograph. The loose leaves turn separately behind the handset. */
-.files {
-  --photo: url('/identity/folio-1536.webp');
-  position: absolute;
-  inset: -45% -139%;
-  mask-image: radial-gradient(ellipse 50% 49% at 55% 50%, #000 38%, transparent 98%);
+.role, .applications {
+  --rest: translate3d(calc(108% * var(--side)), 1%, -116cqw)
+    rotate(calc(5deg * var(--side))) rotateY(calc(-22deg * var(--side))) rotateX(-3deg);
+  transform: var(--rest);
 }
-.files > * {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform-origin: 50% 80%;
-  box-shadow: 1px 1px 0 #f9f6e64d inset, 2px 3px 3px #04121f35, 12px 13px 22px #051b2a66;
+.role { --side: -1; }
+.applications { --side: 1; }
+.match {
+  --rest: translate3d(0, 0, 9cqw) rotate(-2deg) rotateY(-4deg) rotateX(2deg);
+  transform: var(--rest);
 }
-.back {
-  width: 243cqw;
-  height: 232cqw;
-  margin: -105cqw 0 0 -131cqw;
-  background: linear-gradient(130deg, #6585a1, #254465 80%);
-  border-radius: 9cqw;
-  transform: rotate(-18deg);
-}
-.back::before {
-  content: '';
-  position: absolute;
-  right: 9cqw;
-  bottom: 99%;
-  width: 45%;
-  height: 14cqw;
-  background: #395a79;
-  border-radius: 6cqw 6cqw 0 0;
-  transform: skewX(14deg);
-}
-.paper {
-  width: 227cqw;
-  height: 278cqw;
-  margin: -103cqw 0 0 -124cqw;
-  background: linear-gradient(137deg, #e4c7ac, #fcf6e9 63%, #cdbba7);
-  transform: rotate(7deg);
-}
-.paper::after {
-  content: '';
-  position: absolute;
-  inset: -11cqw 9cqw 0 -4cqw;
-  transform: rotate(-15deg);
-  background: linear-gradient(128deg, #ccbcaa, #fef7ea 58%, #dec6ac);
-  box-shadow: 3cqw 1cqw 5cqw #4527103d;
-}
-.cover {
-  width: 230cqw;
-  height: 222cqw;
-  margin: -65cqw 0 0 -124cqw;
-  border-radius: 0 8cqw 0 0;
-  background: linear-gradient(115deg, #c0d6e6, #83a3bf 78%, #557e9d);
-  transform: rotate(-4deg);
-}
-.cover::before {
-  content: '';
-  position: absolute;
-  left: -11cqw;
-  top: -54cqw;
-  width: 141cqw;
-  height: 253cqw;
-  background: var(--photo) left bottom / 294% auto no-repeat;
-  clip-path: polygon(0 16.4%, 37.5% 13.3%, 36.4% 9%, 37% 7.7%, 38.6% 6.5%, 41% 5.7%,
-    44% 5.25%, 46.5% 5.4%, 49% 6%, 51% 7.1%, 52% 8.5%, 53.4% 12.5%, 61.5% 11.5%,
-    64% 11.7%, 66% 12.4%, 68% 13.6%, 74% 19.3%, 76% 20.4%, 79% 21%, 100% 21.7%, 100% 100%, 0 100%);
-  mask-image: linear-gradient(90deg, transparent, black 14%, black 72%, transparent),
-    linear-gradient(0deg, transparent, black 23%, black 96%, transparent 100%);
-  mask-composite: intersect;
-}
-.files .pencil {
-  width: 13.4cqw;
-  height: 219cqw;
-  margin: -105cqw 0 0 111cqw;
-  background: var(--photo) 93% 50% / 3011% auto no-repeat;
-  clip-path: polygon(49% .6%, 95% 8.8%, 96% 96%, 90% 97.6%, 79% 98.8%, 61% 99.4%, 35% 99.4%,
-    20% 98.8%, 8% 97.6%, 6% 8.8%);
-  border-radius: 0 0 42% 42% / 0 0 2.8% 2.8%;
-  transform: rotate(8deg);
-  box-shadow: none;
-}
-.shadow {
-  position: absolute;
-  inset: -4% -24% -18% -13%;
-  border-radius: 15% / 7.25%;
-  transform: rotate(-9deg);
-  background: radial-gradient(ellipse 50% 50%, #061322ed 11%, #061322ab 60%, transparent 100%);
-}
-
-.phone { transform: rotate(-9deg) rotateY(-10deg) rotateX(5deg); }
-/* Only the folder changes. The heading and tab bar belong to both views.
-   Match the crop in intro-assets.mjs, y = 211 to 766 on a 390 × 844 screen. */
-.screen .pay {
-  position: absolute;
-  inset: 25% 0 auto;
-  height: calc(100% * 555 / 844);
-  visibility: hidden;
-  box-shadow: -4cqw 0 6cqw -5cqw #0d355766;
-}
-/* Keep the tabs stationary above the sliding content. The active tab is
-   the first 55 px of the same capture, so it needs no extra download. */
-.screen::after {
-  content: '';
-  position: absolute;
-  inset: 25% 0 auto;
-  height: calc(100% * 55 / 844);
-  background: url('/identity/intro/folio-pay.webp') center top / 100% auto no-repeat;
-  visibility: hidden;
-  --slide-from: 0%;
-}
-
 @media (max-width: 620px), (max-width: 760px) and (max-aspect-ratio: 6/5), (max-width: 1100px) and (max-aspect-ratio: 9/10) {
-  .stage { width: min(41vw, 18svh); perspective: min(180vw, 82svh); left: 53%; }
+  .stage {
+    --handset: min(32vw, 17.5svh, 26.5svh - 92.5px);
+    perspective: min(410vw, 216svh);
+  }
 }
-@media (max-height: 690px) and (max-width: 760px) and (max-aspect-ratio: 6/5) {
-  .stage { width: min(39vw, 16svh); }
+@media (max-height: 690px) and (max-width: 760px) {
+  .stage { --handset: min(32vw, max(68.5px, 14.5svh)); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-playing] .stage :is(.phone, .files > *) { will-change: transform; }
-  :global(html[data-motion]) :is([data-active], [data-leaving]) > .stage {
-    .phone { animation: lift var(--tempo) both; }
-    .phone [data-glass]::after { animation: reflection var(--tempo) both; }
-    .screen .pay, .screen::after { animation: compare var(--tempo) both; }
-    .shadow { animation: penumbra var(--tempo) both; }
-    .back { animation: fanBack var(--tempo) both; }
-    .paper { animation: loosePage var(--tempo) both; }
-    .cover { animation: file var(--tempo) both; }
-    .pencil { animation: pencil var(--tempo) both; }
+  :is(:global(html[data-motion="on"]), :global([data-keep-frame])) :global([data-active]) > .stage,
+  :global([data-leaving]) > .stage {
+    .match { animation: turn var(--tempo) both; }
+    .role { animation: openLeft var(--tempo) both; }
+    .applications { animation: openRight var(--tempo) both; }
+    .match [data-glass]::after { animation: glint var(--tempo) both; }
   }
 }
-@keyframes lift {
-  0% {
-    transform: translate3d(calc(var(--incoming) * 90%), 69%, -80cqw) rotate(34deg) rotateY(calc(var(--incoming) * -83deg)) rotateX(18deg);
-    animation-timing-function: cubic-bezier(.32, .13, .18, 1);
+@keyframes turn {
+  from {
+    transform: translate3d(calc(var(--incoming) * 76%), 5%, -76cqw) rotate(13deg) rotateY(calc(-74deg * var(--incoming))) rotateX(11deg);
+    animation-timing-function: cubic-bezier(.23,.75,.15,1);
   }
-  24% {
-    transform: translate3d(-3%, 1%, 3cqw) rotate(-13deg) rotateY(-24deg) rotateX(8deg);
-    animation-timing-function: cubic-bezier(.32,.1,.5,.94);
+  22% {
+    transform: translate3d(-2%, 0, 20cqw) rotate(-7deg) rotateY(-17deg) rotateX(6deg);
+    animation-timing-function: cubic-bezier(.33,0,.18,1);
   }
-  100% { transform: translate3d(2%, 0, 11cqw) rotate(-4deg) rotateY(13deg) rotateX(-5deg); }
-}
-@keyframes reflection {
-  from { transform: translateX(48%); }
-  24% { transform: translateX(-33%); }
-  to { transform: translateX(-2%); }
-}
-@keyframes penumbra {
-  0%, 8% { opacity: 0; transform: translate(calc(var(--incoming) * 48%), 41%) rotate(18deg) scale(.78);
-    animation-timing-function: cubic-bezier(.2, .22, .22, 1); }
-  24% { opacity: .92; transform: translate(1%, 1%) rotate(-14deg) scale(.9); }
-  to { opacity: .67; transform: translate(8%, 6%) rotate(-4deg) scale(.96); }
-}
-@keyframes fanBack {
-  from { transform: translate(0, 76%) rotate(27deg); animation-timing-function: cubic-bezier(.19,.21,.22,1); }
-  25% { transform: rotate(-20deg); }
-  to { transform: rotate(-26deg); }
-}
-@keyframes loosePage {
-  from { transform: translate(27%, 58%) rotate(-18deg); animation-timing-function: cubic-bezier(.3,.22,.19,1); }
-  25% { transform: rotate(7deg); }
-  to { transform: rotate(1deg); }
-}
-@keyframes file {
-  from { transform: translate(-44%, 50%) rotate(-21deg); animation-timing-function: cubic-bezier(.27,.22,.19,1); }
-  24% { transform: rotate(-4deg); }
-  to { transform: translate(-5%, 5%) rotate(-9deg); }
-}
-@keyframes pencil {
-  from { transform: translate(530%, -65%) rotate(56deg); animation-timing-function: cubic-bezier(.37,.1,.13,1); }
-  27% { transform: rotate(9deg); }
-  to { transform: translate(40%, -8%) rotate(4deg); }
-}
-
-/* The Pay folder slides over the match as the phone turns face-on. */
-@keyframes compare {
-  0%, 51% {
-    visibility: hidden;
-    transform: translateX(var(--slide-from, 100%));
-    animation-timing-function: cubic-bezier(.36,0,.18,1);
+  52% {
+    transform: translate3d(0, 0, 5cqw) rotate(1deg) rotateY(8deg) rotateX(-3deg);
+    animation-timing-function: cubic-bezier(.34,.03,.29,.97);
   }
-  66%, 100% { visibility: visible; transform: translateX(0); }
+  to { transform: var(--rest); }
+}
+@keyframes openLeft {
+  from, 15% {
+    opacity: 0;
+    transform: translate3d(-3%, 3%, -142cqw) rotate(-1deg) rotateY(52deg) rotateX(-2deg);
+    animation-timing-function: cubic-bezier(.36,.02,.18,1);
+  }
+  21% { opacity: 1; }
+  47% {
+    transform: translate3d(-110%, 0, -114cqw) rotate(-8deg) rotateY(26deg) rotateX(-4deg);
+    animation-timing-function: ease-out;
+  }
+  to { transform: var(--rest); }
+}
+@keyframes openRight {
+  from, 18% {
+    opacity: 0;
+    transform: translate3d(3%, 3%, -142cqw) rotate(1deg) rotateY(-52deg) rotateX(-2deg);
+    animation-timing-function: cubic-bezier(.36,.02,.18,1);
+  }
+  24% { opacity: 1; }
+  50% {
+    transform: translate3d(110%, 0, -114cqw) rotate(8deg) rotateY(-26deg) rotateX(-4deg);
+    animation-timing-function: ease-out;
+  }
+  to { transform: var(--rest); }
+}
+@keyframes glint {
+  from { transform: translateX(49%); }
+  25% { transform: translateX(-33%); }
+  to { transform: translateX(-14%); }
 }

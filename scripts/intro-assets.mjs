@@ -2,7 +2,6 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
-import { ASSETS } from './work-assets.mjs';
 
 const out = 'public/identity/intro';
 const atlas = process.env.KINETIKARE_PLATES || 'C:/Work/kinetikare-physio-landing-page/public/images/conditions';
@@ -21,9 +20,18 @@ await sharp('public/identity/techniques-1536.webp')
   .extract({ left: 1248, top: 0, width: 288, height: 1024 })
   .webp({ quality: 94 }).toFile(join(out, 'wrap.webp'));
 
-// Folio's two tabs share the title and bottom navigation. Only deliver the
-// changing region of the 3x screenshot for the second state of the phone.
-const { captureRoot, dir } = ASSETS.folio;
-await sharp(join(captureRoot, dir, 'stills/light/pay--phone.png'))
-  .extract({ left: 0, top: 211 * 3, width: 390 * 3, height: 555 * 3 })
-  .resize(780).webp({ quality: 90 }).toFile(join(out, 'folio-pay.webp'));
+// Play the clinic's own 24 poses in lockstep with the paused hero clock.
+// Four frames per row keeps both dimensions inside a 4096px texture.
+const shoulder = join(atlas, '..', 'biomechanics/shoulder-glide-2026-11-v4');
+for (const width of [512, 800]) {
+  const height = width * 9 / 16;
+  const frames = [];
+  for (let i = 0; i < 24; i++) {
+    const src = join(shoulder, 'frame-' + String(i).padStart(2, '0') + '.webp');
+    const input = await sharp(src).resize(width, height).png().toBuffer();
+    frames.push({ input, left: (i % 4) * width, top: Math.floor(i / 4) * height });
+  }
+  await sharp({ create: {
+    width: 4 * width, height: 6 * height, channels: 3, background: '#f5ebd6',
+  } }).composite(frames).webp({ quality: 83, effort: 5 }).toFile(join(out, 'shoulder-motion-' + width + '.webp'));
+}

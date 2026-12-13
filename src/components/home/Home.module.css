@@ -4,9 +4,10 @@
   --top: calc(var(--header-h) + env(safe-area-inset-top, 0px));
   --art-x: 74%;
   --art-y: 48.3%;
-  --screen-width: min(42.5vw, 77svh, 900px, max(320px, 106svh - 202px));
-  --screen-x: 72%;
-  --screen-y: 44.5%;
+  --folio-y: 48%;
+  --screen-width: min(43vw, 80svh, 920px, max(300px, 112svh - 227px));
+  --screen-x: 72.8%;
+  --screen-y: 48%;
   --accent: #ebd3b1;
   --focus: var(--ivory);
   --incoming: 1;
@@ -62,7 +63,7 @@
   background: radial-gradient(ellipse 56% 76% at 73% 35%, #b84b3a, #85251e 37%, #521918 68%, #250f10);
 }
 .art::after {
-  background: radial-gradient(ellipse 54% 80% at 77% 40%, #85acc9, #32536e 52%, #11273b);
+  background: radial-gradient(ellipse 47% 72% at 74% 43%, #a1c8e1, #466e8a 48%, #132e45 87%, #10273b);
 }
 .intro[data-scene="techniques-combat"] .art::before,
 .intro[data-scene="folio"] .art::after { opacity: 1; }
@@ -84,7 +85,7 @@
   --depart: translate(-6%, 4%) rotate(-12deg) scale(.72);
 }
 .world:nth-child(2) { --depart: translate(15%, -29%) rotate(32deg) scale(.8); }
-.world:last-child { --depart: translate(18%, -14%) rotate(18deg) scale(.9); }
+.world:last-child { --depart: translate(11%, -4%) rotate(8deg) scale(.87); transform-origin: var(--screen-x) var(--folio-y); }
 
 .glove {
   position: absolute;
@@ -128,6 +129,7 @@
 .glove:has(canvas[data-ready]) img { visibility: hidden; }
 
 .light {
+  transition: opacity var(--dissolve) ease;
   background: linear-gradient(180deg, rgb(4 13 20 / .95), rgb(4 13 20 / .67) 8%, transparent 24%, transparent 69%, rgb(2 13 22 / .64) 88%, rgb(2 13 22 / .91)),
     linear-gradient(90deg, rgb(4 13 20 / .29) 26%, transparent 60%);
 }
@@ -139,8 +141,9 @@
   background: linear-gradient(133deg, transparent 41%, #040f1e39 43%, #040f1e31 45%, transparent 48%,
     transparent 60%, #040f1e46 62%, #040f1e25 65%, transparent 67%);
 }
-/* Keep the clinic artwork free of the moving shadow cast over the backdrop. */
-.intro[data-scene="kinetikare"] .light::after { opacity: 0; }
+/* Keep the cast shadow off both sets of screens. */
+.intro:not([data-scene="techniques-combat"]) .light::after { opacity: 0; }
+.intro[data-scene="folio"] .light { opacity: .43; }
 .copy { position: relative; z-index: 1; pointer-events: none; }
 .actions a { pointer-events: auto; }
 .copy h1 {
@@ -234,9 +237,10 @@
   .intro {
     --art-x: 57%;
     --art-y: 31%;
-    --screen-x: 50.9%;
-    --screen-width: min(70vw, 44svh, 69svh - 259px - env(safe-area-inset-bottom, 0px));
-    --screen-y: min(32%, 36svh - 65px - env(safe-area-inset-bottom, 0px));
+    --folio-y: min(31.5%, 33svh - 21px);
+    --screen-x: 50%;
+    --screen-width: min(85vw, 46svh, 67svh - 222px - env(safe-area-inset-bottom, 0px));
+    --screen-y: min(32%, 35svh - 42px - env(safe-area-inset-bottom, 0px));
     --inset: max(var(--gutter-l), 5.3vw);
   }
   .body {
@@ -246,6 +250,9 @@
   }
   .glove { width: min(144vw, 57svh); }
   .wrap { right: -14%; height: 68%; width: 55vw; }
+  .art::after {
+    background: radial-gradient(ellipse 69% 34% at 50% var(--folio-y), #97bed7, #385e7b 56%, #0c2337);
+  }
   .light {
     background: linear-gradient(180deg, #030e1efa, #030e1e9c 6%, transparent 15%, transparent 35%, #05112191 55%, #081522a6 100%);
   }
@@ -273,7 +280,7 @@
   .body { padding-bottom: 78px; }
   .deck { bottom: 12px; }
   .actions { margin-top: 12px; }
-  .intro { --art-y: 30%; --screen-y: 28.7%; --screen-width: min(70vw, max(174px, 33svh)); }
+  .intro { --art-y: 30%; --folio-y: var(--screen-y); --screen-y: 29.8%; --screen-width: min(85vw, max(166px, 34svh)); }
   .glove { width: min(115vw, 50svh); }
   .copy h1 { font-size: clamp(43px, min(15vw, 8.15svh), 56px); }
 }
