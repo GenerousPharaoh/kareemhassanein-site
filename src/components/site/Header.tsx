@@ -19,7 +19,7 @@ function ProjectArt({ slug }: { slug: typeof FEATURED[number]['slug'] }) {
   if (slug === 'kinetikare') {
     return (
       <span className={styles.computer}>
-        <Image src="/work-media/kinetikare/hero-drift--desktop-poster.webp" alt="" width={1600} height={1000}
+        <Image src="/identity/intro/neck-guide-menu.webp" alt="" width={480} height={300}
           unoptimized loading="eager" draggable={false} />
       </span>
     );

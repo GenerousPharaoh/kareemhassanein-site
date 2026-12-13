@@ -15,7 +15,7 @@
   transform-style: preserve-3d;
   transform: rotateX(6deg) rotateY(-12deg) rotateZ(-5deg);
 }
-.lid, .screen, .base, .front, .side, .shadow, .detail { position: absolute; }
+.lid, .screen, .base, .front, .side, .shadow, .guide { position: absolute; }
 .lid {
   inset: 0;
   border-radius: 3.3% 3.3% 1.9% 1.9% / 5% 5% 2% 2%;
@@ -35,13 +35,7 @@
   box-shadow: 0 0 0 1px #111;
 }
 .screen { inset: 3.3% 1.85% 4.3%; overflow: hidden; border-radius: 1.5% / 2.25%; background: #0a1625; }
-.screen video, .detail img {
-  width: 100%;
-  height: 100%;
-  position: absolute;
-  inset: 0;
-  display: block;
-}
+.guide img { display: block; width: 100%; height: 100%; }
 .screen::after {
   content: '';
   position: absolute;
@@ -113,28 +107,37 @@
   box-shadow: 0 calc(var(--depth) * 4) #10141a;
 }
 
-/* The guide fills the display, then recedes into the spine illustration
-   as the laptop turns. The two pictures share one perspective. */
-.detail {
+/* One capture of /conditions/neck-pain#science. The 698 × 523.5 figure
+   starts at (481, 116) in a 1280 × 800 viewport. Keep the camera centred
+   on it and uncover the margins of the page as the laptop turns. */
+.guide {
+  --focus-x: 64.84%;
+  --focus-y: 47.22%;
   inset: 0;
-  opacity: 0;
-  background: #18191d;
-  pointer-events: none;
+  transform-origin: var(--focus-x) var(--focus-y);
   overflow: hidden;
-  border-radius: 3%;
 }
-.detail img {
-  width: auto;
-  max-width: 100%;
-  margin: auto;
-  mask-image: linear-gradient(90deg, transparent, black 4% 96%, transparent);
+.guide::after {
+  content: '';
+  position: absolute;
+  left: var(--focus-x);
+  top: var(--focus-y);
+  translate: -50% -50%;
+  width: 54%;
+  height: 64.8%;
+  border-radius: 1.4% / 1.8%;
+  box-shadow: 0 0 0 calc(var(--screen-width) * .4) #191a1e, inset 0 0 4px #191a1e;
+  opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
   :is(:global(html[data-motion="on"]), :global([data-keep-frame])) :global([data-active]) .machine, :global([data-leaving]) .machine {
     animation: pullback var(--tempo) linear both;
   }
-  :is(:global(html[data-motion="on"]), :global([data-keep-frame])) :global([data-active]) .detail, :global([data-leaving]) .detail {
-    animation: detail var(--tempo) linear both;
+  :is(:global(html[data-motion="on"]), :global([data-keep-frame])) :global([data-active]) .guide, :global([data-leaving]) .guide {
+    animation: focusGuide var(--tempo) linear both;
+  }
+  :is(:global(html[data-motion="on"]), :global([data-keep-frame])) :global([data-active]) .guide::after, :global([data-leaving]) .guide::after {
+    animation: revealPage var(--tempo) linear both;
   }
   :is(:global(html[data-motion="on"]), :global([data-keep-frame])) :global([data-active]) .screen::after, :global([data-leaving]) .screen::after {
     animation: reflection var(--tempo) linear both;
@@ -161,20 +164,18 @@
   }
   to { transform: translate(0, 0) rotateX(6deg) rotateY(-6deg) rotateZ(-2deg) scale(1); }
 }
-@keyframes detail {
+@keyframes focusGuide {
   from {
-    opacity: 1;
-    transform: translate(0, 0) scale(1.005);
+    transform: translate(calc(50% - var(--focus-x)), calc(50% - var(--focus-y))) scale(1.55);
     animation-timing-function: ease-out;
   }
-  24% {
-    opacity: 1;
-    transform: translate(0, 1%) scale(1.035);
-    animation-timing-function: cubic-bezier(.55,.02,.17,1);
+  23% {
+    transform: translate(calc(50% - var(--focus-x)), calc(50% - var(--focus-y))) scale(1.6);
+    animation-timing-function: cubic-bezier(.52,.02,.14,1);
   }
-  34% { opacity: 1; }
-  44%, to {
-    opacity: 0;
-    transform: translate(-3%, -27%) scale(.117, .179);
-  }
+  48%, to { transform: translate(0, 0) scale(1); }
+}
+@keyframes revealPage {
+  from, 25% { opacity: 1; }
+  41%, to { opacity: 0; }
 }
