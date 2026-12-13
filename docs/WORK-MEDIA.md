@@ -13,6 +13,10 @@ Raw captures stay outside Git, on the capture workstation:
 - `C:/Work/Portfolio/captures-2026-10/` holds the earlier shoot. A few things still come from it:
   the "before" screens of Tax Relief Counsel, PhysioMax and Techniques Combat, and the Endorphins
   Google Maps listing. Entries in `scripts/work-assets.mjs` name it with `from`.
+- `C:/Work/Portfolio/captures-2026-12-12/folio/stills/light/` holds the updated Folio captures.
+  Use the local fictional demo in light mode. Capture Today, its Pay tab, the suggested role and
+  Applications at 390 × 844 at 3x with 13 px top and 11 px bottom safe areas. Capture Today and
+  Compare roles at 1440 × 900 at 2x. Keep real applicant information out of every capture.
 - The capture tools (Playwright driving the installed Chrome headless, FFmpeg, sharp) are in
   `C:/Work/Portfolio/captures-2026-10/_tools`. `CAPTURE_ROOT` points them at a capture folder.
 
@@ -26,7 +30,7 @@ case's caption states the date.
 
 ## Homepage introduction
 
-Run `node scripts/intro-assets.mjs` to rebuild the KinetiKare illustrations and the hand wrap. Set `KINETIKARE_PLATES` to override the source folder. The store uses the same mesh as the case index. The Folio handset uses the original `home-hero` and `role` captures at 780 px. Its screen change uses the same `--tempo` setting as the handset. The file cover and pencil use the left and right edges of `public/identity/folio-1536.webp`. Check those crops in `Shortlist.module.css` when replacing that photograph.
+Run `node scripts/intro-assets.mjs` to rebuild the KinetiKare illustrations and the hand wrap. Set `KINETIKARE_PLATES` to override the source folder. The store uses the same mesh as the case index. Folio opens on the light Today screen. The Pay tab uses a 780 px wide crop of the second capture from y = 211 to 766 at CSS size. If the folder moves, update the crop and the matching inset in `Shortlist.module.css` together. The screen change uses the same `--tempo` setting as the handset. The file cover and pencil use the left and right edges of `public/identity/folio-1536.webp`. Check those crops in `Shortlist.module.css` when replacing that photograph.
 
 ## Homepage recordings
 

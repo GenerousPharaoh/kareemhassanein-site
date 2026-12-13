@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { stillUrl } from '@/components/media/Picture';
 import s from './Shortlist.module.css';
 
 // The curved metal band is tangent to the four rails. All dimensions
@@ -37,9 +38,9 @@ export function Shortlist() {
         <div className={s.bottom} />
         <div className={s.glass}>
           <div className={s.screen}>
-            <Image src="/work-media/folio/home-hero--phone-780.webp" width={780} height={1688}
+            <Image src={stillUrl('/work-media/folio/home-hero--phone', 780)} width={780} height={1688}
               alt="" unoptimized loading="eager" fetchPriority="low" draggable={false} />
-            <Image src="/work-media/folio/role--phone-780.webp" width={780} height={1688}
+            <Image className={s.pay} src="/identity/intro/folio-pay.webp" width={780} height={1110}
               alt="" unoptimized loading="eager" fetchPriority="low" draggable={false} />
           </div>
         </div>

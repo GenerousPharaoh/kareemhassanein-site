@@ -1,4 +1,5 @@
 import type { CaseStudy } from '@/content/cases';
+import { stillUrl } from '@/components/media/Picture';
 import { pickLine, pickStill } from '@/components/sales/pick';
 import type { Still } from '@/lib/media';
 import type { ZoomItem } from './GalleryViewer';
@@ -32,7 +33,7 @@ export function screenNote(c: CaseStudy, media: { src: string }) {
 export function zoomItem(media: Still, caption?: string): ZoomItem {
   const { src, widths, alt, w, h } = media;
   return {
-    key: src, src: `${src}-${widths[widths.length - 1]}.webp`,
-    thumbnail: `${src}-${widths[0]}.avif`, alt, caption, width: w, height: h,
+    key: src, src: stillUrl(src, widths[widths.length - 1]),
+    thumbnail: stillUrl(src, widths[0], 'avif'), alt, caption, width: w, height: h,
   };
 }

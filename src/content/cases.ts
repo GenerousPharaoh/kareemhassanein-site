@@ -337,7 +337,7 @@ export const CASES: CaseStudy[] = [
     },
     plate: {
       desktop: still('folio/home-hero--desktop', 'Folio’s morning shortlist beside a chart of posted pay ranges.'),
-      phone: still('folio/home-hero--phone', 'The top match on a phone in dark mode, with the reason it fits and a gap in the resumé.'),
+      phone: still('folio/home-hero--phone', 'The operations planning job on a phone, with its pay range, deadline and requirements.'),
     },
     hero: loop('folio/today--desktop', 'Beside the morning shortlist, the pay chart changes from salary order to best match.'),
     loops: [
@@ -347,7 +347,7 @@ export const CASES: CaseStudy[] = [
     stills: [
       still('folio/comparison--desktop', 'Posted pay ranges for two planning jobs on the same scale.'),
       still('folio/profile--desktop', 'The profile lists work experience with a separate privacy setting for each entry.'),
-      still('folio/role--phone', 'The operations planning job on a phone, with its pay range, deadline and requirements.'),
+      still('folio/role--phone', 'The opened posting links each requirement to experience from the applicant’s resumé.'),
       still('folio/applications--phone', 'Applications grouped by stage on a phone, with deadlines and links to draft letters.'),
     ],
     pairs: [],

@@ -2,6 +2,7 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
+import { ASSETS } from './work-assets.mjs';
 
 const out = 'public/identity/intro';
 const atlas = process.env.KINETIKARE_PLATES || 'C:/Work/kinetikare-physio-landing-page/public/images/conditions';
@@ -19,3 +20,10 @@ for (const [key, asset] of Object.entries({
 await sharp('public/identity/techniques-1536.webp')
   .extract({ left: 1248, top: 0, width: 288, height: 1024 })
   .webp({ quality: 94 }).toFile(join(out, 'wrap.webp'));
+
+// Folio's two tabs share the title and bottom navigation. Only deliver the
+// changing region of the 3x screenshot for the second state of the phone.
+const { captureRoot, dir } = ASSETS.folio;
+await sharp(join(captureRoot, dir, 'stills/light/pay--phone.png'))
+  .extract({ left: 0, top: 211 * 3, width: 390 * 3, height: 555 * 3 })
+  .resize(780).webp({ quality: 90 }).toFile(join(out, 'folio-pay.webp'));

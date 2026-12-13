@@ -162,12 +162,12 @@ export const ASSETS = {
     dir: 'folio',
     captureRoot: 'C:/Work/Portfolio/captures-2026-12-12',
     stills: [
-      ['stills/home-hero--desktop.png', 'home-hero--desktop'],
-      ['stills/home-hero--phone.png', 'home-hero--phone'],
-      ['stills/comparison--desktop.png', 'comparison--desktop'],
+      ['stills/light/home-hero--desktop.png', 'home-hero--desktop'],
+      ['stills/light/home-hero--phone.png', 'home-hero--phone'],
+      ['stills/light/comparison--desktop.png', 'comparison--desktop'],
       ['stills/profile--desktop.png', 'profile--desktop'],
-      ['stills/role--phone.png', 'role--phone'],
-      ['stills/applications--phone.png', 'applications--phone'],
+      ['stills/light/role--phone.png', 'role--phone'],
+      ['stills/light/applications--phone.png', 'applications--phone'],
     ],
     loops: [
       ['loops/today--desktop.mp4', 'today--desktop'],

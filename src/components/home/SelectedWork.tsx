@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { LoopVideo } from '@/components/media/LoopVideo';
-import { pickLoop, requireCase } from '@/components/sales/pick';
+import { pickLine, pickLoop, pickStill, requireCase } from '@/components/sales/pick';
 import { GalleryViewer, type ZoomItem } from '@/components/work/GalleryViewer';
 import { projectScreens, screenNote, zoomItem } from '@/components/work/projectScreens';
 import reels from '@/content/home-reels.json';
@@ -66,7 +66,8 @@ function Project({ slug, photo }: typeof projects[number]) {
   const screens = [
     ...covers,
     ...features.map(screen => zoomItem(screen, screenNote(c, screen) ?? detail.title)),
-    ...(strip ? [desktop, mobile] : app ? [desktop] : []),
+    ...(app ? [zoomItem(pickStill(c, 'applications--phone'), pickLine(c.shipped, 'Application tracking')), desktop] : []),
+    ...(strip ? [desktop, mobile] : []),
   ];
   const widths = lead ? [960, 1440, 2022] : [768, 1536];
   const asset = (width: number) => `/identity/${photo}-${width}.webp`;
