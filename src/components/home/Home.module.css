@@ -10,7 +10,6 @@
   --incoming: 1;
   --tempo: 5s;
   --dissolve: 760ms;
-  --travel: 1s;
   --cross: cubic-bezier(.72, 0, .18, 1);
   position: relative;
   margin-top: calc(-1 * var(--top));
@@ -44,30 +43,45 @@
   inset: var(--top) 0 18% 55%;
   -webkit-tap-highlight-color: transparent;
 }
-.art { transform-origin: 72% 48%; }
+.art {
+  isolation: isolate;
+  transform-origin: 72% 48%;
+  background: radial-gradient(ellipse 51% 75% at 69% 43%, #557481, #2d4d61 42%, #153143 73%, #0c2231);
+}
+/* Keep one opaque background under the departing and arriving objects. */
+.art::before, .art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity var(--dissolve) ease-in-out;
+}
+.art::before {
+  background: radial-gradient(ellipse 56% 76% at 73% 35%, #b84b3a, #85251e 37%, #521918 68%, #250f10);
+}
+.art::after {
+  background: radial-gradient(ellipse 54% 80% at 77% 40%, #85acc9, #32536e 52%, #11273b);
+}
+.intro[data-scene="techniques-combat"] .art::before,
+.intro[data-scene="folio"] .art::after { opacity: 1; }
+
 .world {
+  z-index: 1;
   opacity: 0;
   visibility: hidden;
-  transition: opacity var(--dissolve) var(--cross), visibility 0s linear var(--dissolve);
+  transform-origin: var(--art-x) var(--art-y);
+  transition: opacity 265ms ease-in 95ms, visibility 0s linear 360ms;
 }
 .world[data-active] {
   opacity: 1;
   visibility: visible;
-  transition: opacity var(--dissolve) var(--cross), visibility 0s;
+  transition: opacity 365ms ease-out 207ms, visibility 0s, transform 390ms var(--ease-out);
 }
-.world:first-child {
-  background: radial-gradient(ellipse 51% 75% at 69% 43%, #557481 0, #2d4d61 42%, #153143 73%, #0c2231 100%);
-}
-.world:nth-child(2) {
-  background: radial-gradient(ellipse 56% 76% at 73% 35%, #b84b3a, #85251e 37%, #521918 68%, #250f10);
-}
-.world:last-child {
-  background: radial-gradient(ellipse 54% 80% at 77% 40%, #85acc9, #32536e 52%, #11273b);
-}
+.world:first-child { --depart: translate(7%, -68%) rotate(22deg) scale(1.17); }
+.world:nth-child(2) { --depart: translate(20%, -57%) rotate(39deg) scale(.8); }
+.world:last-child { --depart: translate(21%, -56%) rotate(23deg) scale(1.19); }
 
-/* Each plate moves at a different depth. The foreground crosses the
-   camera first on the way out and arrives last in the next scene. */
-.prints, .glove, .folder {
+.prints, .glove {
   position: absolute;
   left: var(--art-x);
   top: var(--art-y);
@@ -76,42 +90,49 @@
 .prints {
   width: var(--size);
   aspect-ratio: 1;
-  perspective: 1950px;
+  perspective: calc(var(--size) * 4.6);
 }
-.sheet {
+.fan, .sheet, .sheet::after {
   position: absolute;
   inset: 0;
-  border-radius: 2%;
-  transform: translate3d(var(--x), var(--y), 0) rotate(var(--a)) rotateX(var(--pitch)) rotateY(var(--yaw)) scale(var(--s));
-  opacity: 1;
-  transition: transform var(--travel) var(--cross) var(--lag), opacity 700ms var(--cross) var(--lag);
 }
-.sheet img {
-  display: block;
-  height: 100%;
-  width: 100%;
-  border-radius: inherit;
-  box-shadow: inset 0 -1px 1px #c9b792, -.5px 1px 0 #bea98a, -1px 2px 0 #938167,
-    -3px 8px 12px #05131e42, -12px 30px 54px #06132070;
+.fan { transform-style: preserve-3d; }
+.sheet {
+  border-radius: 2%;
+  overflow: hidden;
+  background: #e8d6b4;
+  transform: translate3d(var(--x), var(--y), var(--z)) rotate(var(--a)) rotateX(var(--pitch)) rotateY(var(--yaw)) scale(var(--s));
+  box-shadow: -.5px 1px 0 #dfcdaa, -1px 2px 0 #bfa985, -1.6px 3px 0 #907b60,
+    -5px 12px 19px #07152436, -18px 36px 48px #06132069;
+}
+.sheet img { display: block; width: 100%; height: 100%; }
+.sheet::after {
+  content: '';
+  inset: -10% -75%;
+  background: linear-gradient(113deg, #80551830 16%, #fce8c50b 39%, #fffdf247 55%, transparent 68%, #76501d21 89%);
 }
 .sheet:first-child {
-  --x: 74%; --y: -89%; --s: .85; --a: 19deg; --pitch: 8deg; --yaw: -28deg; --lag: 0ms;
-  filter: blur(1.6px) brightness(.8);
+  --x: 82%; --y: -94%; --z: calc(-.56 * var(--size));
+  --s: .96; --a: 21deg; --pitch: 8deg; --yaw: -22deg;
+  --tilt: -6deg; --dx: 5%; --dy: -18%; --turn: -7deg;
+  filter: brightness(.8);
 }
 .sheet:nth-child(2) {
-  --x: -25%; --y: -75%; --s: .96; --a: -20deg; --pitch: -8deg; --yaw: 22deg; --lag: 35ms;
+  --x: -29%; --y: -77%; --z: calc(-.34 * var(--size));
+  --s: 1.04; --a: -20deg; --pitch: -9deg; --yaw: 19deg;
+  --tilt: -11deg; --dx: -13%; --dy: 4%; --turn: 10deg;
 }
 .sheet:nth-child(3) {
-  --x: 54%; --y: 32%; --s: 1.11; --a: 14deg; --pitch: 12deg; --yaw: -13deg; --lag: 85ms;
+  --x: 57%; --y: 31%; --z: calc(-.14 * var(--size));
+  --s: 1.11; --a: 14deg; --pitch: 11deg; --yaw: -12deg;
+  --tilt: 2deg; --dx: 8%; --dy: -10%; --turn: 8deg;
 }
 .sheet:nth-child(4) {
-  --x: -15%; --y: 7%; --s: 1.08; --a: -12deg; --pitch: 9deg; --yaw: 14deg; --lag: 130ms;
+  --x: -15%; --y: 7%; --z: calc(.12 * var(--size));
+  --s: 1.05; --a: -12deg; --pitch: 10deg; --yaw: 12deg;
+  --tilt: -3deg; --dx: -2%; --dy: -6%; --turn: 10deg;
 }
-.world:not([data-active]) .sheet {
-  opacity: .02;
-  transform: translate3d(calc(var(--x) - var(--incoming) * 56%), calc(var(--y) + 62%), -45px)
-    rotate(calc(var(--a) - var(--incoming) * 45deg)) rotateX(42deg) rotateY(31deg) scale(.68);
-}
+
 .wrap {
   position: absolute;
   top: -2%;
@@ -123,17 +144,16 @@
   mask-composite: intersect;
   opacity: .82;
   transform: rotate(9deg);
-  transition: transform 1.05s var(--cross);
+  transition: transform .95s var(--cross);
 }
-.world:not([data-active]) .wrap { transform: translate(25%, -21%) rotate(23deg); }
+.world:not([data-active],[data-leaving]) .wrap { transform: translate(25%, -21%) rotate(23deg); }
 .glove {
   width: min(76vw, 109svh, 1290px);
   aspect-ratio: 1.25;
   transform: rotate(19deg);
   filter: drop-shadow(-15px 34px 22px #17010375);
-  transition: transform var(--travel) var(--cross) 45ms;
 }
-.glove img, .glove canvas, .folder img {
+.glove img, .glove canvas {
   display: block;
   width: 100%;
   height: auto;
@@ -146,30 +166,7 @@
 }
 .glove canvas[data-ready] { opacity: 1; }
 .glove:has(canvas[data-ready]) img { visibility: hidden; }
-.world:not([data-active]) .glove {
-  transform: translate(calc(var(--incoming) * 56%), 29%) rotate(57deg) scale(1.4);
-}
 
-.folder {
-  width: min(77vw, 116svh, 1550px);
-  aspect-ratio: 1.5;
-  transform: rotate(-11deg) scale(1.12);
-  mask-image: radial-gradient(ellipse 49% 57%, #000 48%, transparent 98%);
-  transition: transform var(--travel) var(--cross);
-}
-.folder video {
-  position: absolute;
-  left: 36.72%;
-  top: 6.47%;
-  width: 26.72%;
-  height: 86.55%;
-  border-radius: 12% / 5.55%;
-  object-fit: fill;
-  background: #f2f5fa;
-}
-.world:not([data-active]) .folder {
-  transform: translate3d(calc(var(--incoming) * 43%), -25%, 0) rotate(21deg) scale(1.58);
-}
 .light {
   background: linear-gradient(180deg, rgb(4 13 20 / .95), rgb(4 13 20 / .67) 8%, transparent 24%, transparent 69%, rgb(2 13 22 / .64) 88%, rgb(2 13 22 / .91)),
     linear-gradient(90deg, rgb(4 13 20 / .29) 26%, transparent 60%);
@@ -287,7 +284,6 @@
   .sheet:nth-child(3) { --x: 62%; --y: -21%; }
   .sheet:nth-child(4) { --x: -14%; --y: 2%; }
   .glove { width: min(144vw, 57svh); }
-  .folder { width: min(145vw, 57svh); }
   .wrap { right: -14%; height: 68%; width: 55vw; }
   .light {
     background: linear-gradient(180deg, #030e1efa, #030e1e9c 6%, transparent 15%, transparent 35%, #05112191 55%, #081522a6 100%);
@@ -317,27 +313,48 @@
   .deck { bottom: 12px; }
   .actions { margin-top: 12px; }
   .intro { --art-y: 30%; --size: min(54vw, 24svh); }
-  .glove, .folder { width: min(115vw, 50svh); }
+  .glove { width: min(115vw, 50svh); }
   .copy h1 { font-size: clamp(43px, min(15vw, 8.15svh), 56px); }
 }
 @media (max-height: 500px) and (min-width: 610px) {
   .body { min-height: 500px; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  /* Ask the compositor for one paint of each unseen scene during the
+     opening hold. A layer at zero opacity is ordinarily skipped. The
+     priming opacity rounds to zero on an 8-bit surface. */
+  :global(html[data-motion="on"]) .intro[data-initial] .world:nth-child(2) {
+    animation: prepare 380ms 2.55s;
+  }
+  :global(html[data-motion="on"]) .intro[data-initial] .world:last-child {
+    animation: prepare 480ms 3.62s;
+  }
   :global(html[data-motion]) .track span { animation: elapsed var(--tempo) linear both; }
-  :global(html[data-motion]) .sheet img { animation: drift 7.2s ease-in-out alternate infinite; }
-  :global(html[data-motion]) .sheet:nth-child(2) img { animation-delay: -3.3s; }
-  :global(html[data-motion]) .sheet:nth-child(3) img { animation-delay: -2s; }
-  :global(html[data-motion]) .sheet:nth-child(4) img { animation-delay: -.7s; }
-  :global(html[data-motion="on"]) .prints { animation: camera 1200ms cubic-bezier(.15,.79,.16,1) both; }
+  :global(html[data-motion]) .world[data-leaving] {
+    transform: var(--depart);
+    transition: transform 530ms cubic-bezier(.62, .03, .78, .64), opacity 265ms ease-in 95ms, visibility 0s linear 360ms;
+  }
+  :global(html[data-motion]) .world:is([data-active], [data-leaving]) .fan {
+    animation: fly var(--tempo) both;
+  }
+  :global(html[data-motion]) .world:is([data-active], [data-leaving]) .sheet {
+    animation: deal var(--tempo) both;
+  }
+  :global(html[data-motion]) .world:is([data-active], [data-leaving]) .sheet::after {
+    animation: windowLight var(--tempo) ease-in-out both;
+  }
+  :global(html[data-motion]) .world:is([data-active], [data-leaving]) .glove {
+    animation: approach 1100ms cubic-bezier(.33, 0, .13, 1) both;
+  }
   :global(html[data-motion]) .light::after { animation: sun 14s ease-in-out alternate infinite; }
   :global(html[data-motion="on"]) .credit a span {
     animation: enter 725ms cubic-bezier(.22, .89, .28, 1) both;
   }
-  :global(html[data-motion="on"]) .intro:not([data-playing]) :is(.sheet img, .track span),
-  :global(html[data-motion="on"]) .intro:not([data-playing]) .light::after,
-  :global(html[data-motion="on"]) .world:not([data-active]) .sheet img {
-    animation-play-state: paused;
+  :global(html[data-motion]) .intro:not([data-playing]) :is(.art *, .track span),
+  :global(html[data-motion]) .intro:not([data-playing]) :is(.art *, .light)::after,
+  :global(html[data-motion]) .world[data-leaving] *,
+  :global(html[data-motion]) .world[data-leaving] *::after {
+    animation-play-state: paused !important;
   }
   @supports (animation-timeline: view()) {
     :global(html[data-motion="on"]) .intro { view-timeline-name: --opening; }
@@ -348,14 +365,51 @@
     }
   }
 }
+@keyframes prepare { from, to { opacity: .001; visibility: visible; } }
 @keyframes elapsed { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes camera { from { transform: rotate(-14deg) scale(1.35) translate(-8%, 4%); } }
-@keyframes drift { from { transform: translateY(4%) rotate(1.2deg); } to { transform: translateY(-6%) rotate(-2.6deg); } }
+/* The cards arrive as a single tilted stack. Keep their depth order while
+   the camera levels out and each plate banks towards its own vanishing point. */
+@keyframes fly {
+  0% {
+    transform: translate3d(17%, 15%, calc(-.35 * var(--size))) rotate(-24deg) rotateX(34deg) rotateY(-25deg);
+    animation-timing-function: cubic-bezier(.25,.33,.16,1);
+  }
+  32% {
+    transform: translate3d(0, 2%, 0) rotate(1deg) rotateX(3deg) rotateY(-4deg);
+    animation-timing-function: ease-in-out;
+  }
+  71%, 100% { transform: translate3d(0, -1%, calc(.14 * var(--size))) rotate(-2deg) rotateX(-4deg) rotateY(6deg); }
+}
+@keyframes deal {
+  0%, 5% {
+    transform: translate3d(0, 0, calc(.14 * var(--z))) rotate(var(--tilt)) rotateX(0deg) rotateY(0deg) scale(.96);
+    animation-timing-function: cubic-bezier(.28,.05,.15,1);
+  }
+  35% {
+    transform: translate3d(var(--x), var(--y), var(--z)) rotate(var(--a)) rotateX(var(--pitch)) rotateY(var(--yaw)) scale(var(--s));
+    animation-timing-function: ease-in-out;
+  }
+  71%, 100% {
+    transform: translate3d(calc(var(--x) + var(--dx)), calc(var(--y) + var(--dy)), var(--z))
+      rotate(calc(var(--a) + var(--turn))) rotateX(calc(.5 * var(--pitch))) rotateY(calc(.22 * var(--yaw))) scale(var(--s));
+  }
+}
+@keyframes windowLight {
+  from { transform: translateX(-26%); }
+  40% { transform: translateX(17%); }
+  71%, 100% { transform: translateX(-4%); }
+}
+@keyframes approach {
+  from { transform: translate(calc(var(--incoming) * 65%), 57%) rotate(67deg) scale(1.33); }
+  to { transform: rotate(19deg); }
+}
 @keyframes sun { from { transform: translateX(-6%); } to { transform: translateX(8%); } }
 @keyframes enter { from { transform: translateY(.18em); opacity: .55; } }
 @keyframes pan { to { transform: translateY(23%) scale(1.16) rotate(-6deg); } }
+:global(html[data-motion="off"]) .art::before,
+:global(html[data-motion="off"]) .art::after,
 :global(html[data-motion="off"]) .intro *,
 :global(html[data-motion="off"]) .intro { transition: none; }
 @media (prefers-reduced-motion: reduce) {
-  .intro, .intro * { transition: none; }
+  .intro, .intro *, .art::before, .art::after { transition: none; }
 }

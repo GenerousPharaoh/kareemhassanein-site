@@ -403,9 +403,15 @@ html[data-motion='off'] { scroll-behavior: auto !important; }
 html[data-motion='off'] *,
 html[data-motion='off'] *::before,
 html[data-motion='off'] *::after {
-  animation: none !important;
+  animation-play-state: paused !important;
   transition: none !important;
   scroll-behavior: auto !important;
+}
+/* Keep the current frame of a playing scene when the visitor presses pause. */
+html[data-motion='off'] *:not(:where([data-keep-frame] *)),
+html[data-motion='off'] *:not(:where([data-keep-frame] *))::before,
+html[data-motion='off'] *:not(:where([data-keep-frame] *))::after {
+  animation: none !important;
 }
 html[data-motion='off']::view-transition-group(*),
 html[data-motion='off']::view-transition-old(*),

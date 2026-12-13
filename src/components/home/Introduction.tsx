@@ -6,6 +6,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import type { Viewport } from '@/components/work/objects/viewport';
 import { MotionControl } from '@/components/site/MotionControl';
 import { useReducedMotion } from '@/lib/useReducedMotion';
+import { Shortlist } from './Shortlist';
 import s from './Home.module.css';
 
 const scenes = [
@@ -58,9 +59,9 @@ function Glove({ play, active }: { play: boolean; active: boolean }) {
       const view = await surface.current;
       if (cancelled || signal.aborted) return;
       const id = view.pieces.findIndex(item => item.name === 'techniques-combat');
-      const clock = canvas.closest('section')?.querySelector('[data-clock]');
+      const clock = canvas.closest('section')?.querySelector('[data-clock]')?.getAnimations()[0];
       const render = () => {
-        const u = active ? Number(clock?.getAnimations()[0]?.effect?.getComputedTiming().progress ?? 0) : 0;
+        const u = active ? Number(clock?.effect?.getComputedTiming().progress ?? 0) : 0;
         view.resize(canvas.clientWidth, canvas.clientHeight);
         view.draw(id, .97 * u);
         if (!canvas.hasAttribute('data-ready')) canvas.dataset.ready = '';
@@ -73,7 +74,7 @@ function Glove({ play, active }: { play: boolean; active: boolean }) {
         surface.current = null;
         delete canvas.dataset.ready;
       }
-    }), active ? 0 : 1650);
+    }), active ? 0 : 2000);
     return () => {
       window.clearTimeout(timer);
       cancelAnimationFrame(frame);
@@ -89,39 +90,44 @@ function Glove({ play, active }: { play: boolean; active: boolean }) {
   );
 }
 
-function Shortlist({ play }: { play: boolean }) {
-  const ref = useRef<HTMLVideoElement>(null);
-  useEffect(() => {
-    const video = ref.current!;
-    if (play) {
-      // The 12s recording opens and closes a role over two 5s visits.
-      video.playbackRate = 1.2;
-      void video.play().catch(() => {});
-    } else video.pause();
-  }, [play]);
-  return (
-    <div className={s.folder}>
-      <Image src="/identity/folio-1536.webp" width={1536} height={1024} alt="" loading="eager" unoptimized draggable={false} />
-      <video ref={ref} muted loop playsInline preload="none"
-        src="/identity/reels/shortlist.mp4" poster="/identity/reels/shortlist.webp" />
-    </div>
-  );
-}
-
 export function Introduction({ plates }: { plates: ReactNode }) {
   const root = useRef<HTMLElement>(null);
   const [current, select] = useState(0);
   const [visible, setVisible] = useState(false);
   const [reading, setReading] = useState(false);
-  const [direction, setDirection] = useState(1);
+  const [direction, setDirection] = useState(0);
+  const [leaving, setLeaving] = useState<number | null>(null);
   const reduced = useReducedMotion();
   const project = scenes[current];
   const play = !reduced && visible && !reading;
   const touch = useRef<{ x: number; y: number } | null>(null);
   const change = (step: number) => {
+    if (reduced) root.current?.removeAttribute('data-keep-frame');
+    setLeaving(reduced ? null : current);
     setDirection(step);
     select(i => (i + step + scenes.length) % scenes.length);
   };
+
+  // A pause holds both the shot and its progress bar. When motion is
+  // already off, a manual change should instead show a composed still.
+  useEffect(() => {
+    if (play) root.current?.setAttribute('data-keep-frame', '');
+  }, [play]);
+
+  // Hold the outgoing artwork at its current pose until it clears the
+  // frame, even if a swipe interrupted the middle of its entrance.
+  // A quick reversal can cancel the fade before transitionend fires.
+  useEffect(() => {
+    if (leaving === null) return;
+    const release = window.setTimeout(() => setLeaving(null), 550);
+    return () => window.clearTimeout(release);
+  }, [leaving]);
+
+  const layer = (index: number) => ({
+    className: s.world,
+    'data-active': current === index || undefined,
+    'data-leaving': leaving === index || undefined,
+  });
 
   useEffect(() => {
     const intro = root.current!;
@@ -141,7 +147,8 @@ export function Introduction({ plates }: { plates: ReactNode }) {
 
   return (
     <section ref={root} className={s.intro} data-theme="dark" data-scene={project.slug}
-      data-reverse={direction < 0 || undefined} data-playing={play || undefined}
+      data-initial={direction === 0 || undefined} data-reverse={direction < 0 || undefined}
+      data-playing={play || undefined}
       onTouchStart={e => {
         const p = e.touches[0];
         touch.current = e.touches.length === 1 ? { x: p.clientX, y: p.clientY } : null;
@@ -154,13 +161,13 @@ export function Introduction({ plates }: { plates: ReactNode }) {
         touch.current = null;
       }}>
       <div aria-hidden="true" className={s.art}>
-        <div className={s.world} data-active={current === 0 || undefined}>{plates}</div>
-        <div className={s.world} data-active={current === 1 || undefined}>
+        <div {...layer(0)}>{plates}</div>
+        <div {...layer(1)}>
           <div className={s.wrap} />
           <Glove play={play} active={current === 1} />
         </div>
-        <div className={s.world} data-active={current === 2 || undefined}>
-          <Shortlist play={play && current === 2} />
+        <div {...layer(2)}>
+          <Shortlist />
         </div>
       </div>
       <div className={s.light} aria-hidden="true" />
