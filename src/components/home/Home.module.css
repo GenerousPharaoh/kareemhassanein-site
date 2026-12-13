@@ -234,9 +234,9 @@
   .intro {
     --art-x: 57%;
     --art-y: 31%;
-    --screen-x: 51.65%;
-    --screen-width: min(73vw, 44svh, 69svh - 259px - env(safe-area-inset-bottom, 0px));
-    --screen-y: min(29%, 33svh - 65px - env(safe-area-inset-bottom, 0px));
+    --screen-x: 50.9%;
+    --screen-width: min(70vw, 44svh, 69svh - 259px - env(safe-area-inset-bottom, 0px));
+    --screen-y: min(32%, 36svh - 65px - env(safe-area-inset-bottom, 0px));
     --inset: max(var(--gutter-l), 5.3vw);
   }
   .body {
@@ -273,7 +273,7 @@
   .body { padding-bottom: 78px; }
   .deck { bottom: 12px; }
   .actions { margin-top: 12px; }
-  .intro { --art-y: 30%; --screen-y: 28.7%; --screen-width: min(73vw, max(174px, 33svh)); }
+  .intro { --art-y: 30%; --screen-y: 28.7%; --screen-width: min(70vw, max(174px, 33svh)); }
   .glove { width: min(115vw, 50svh); }
   .copy h1 { font-size: clamp(43px, min(15vw, 8.15svh), 56px); }
 }

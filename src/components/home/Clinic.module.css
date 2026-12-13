@@ -13,9 +13,10 @@
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  transform: rotateX(1deg) rotateY(-4deg) rotateZ(-1deg);
+  --rest: translate(7.5%, -1%) rotateX(1deg) rotateY(-7deg) rotateZ(-1.25deg) scale(1);
+  transform: var(--rest);
 }
-.lid, .screen, .base, .front, .side, .shadow, .guide, .plate { position: absolute; }
+.lid, .screen, .base, .front, .side, .shadow, .plate { position: absolute; }
 .lid {
   transform-style: preserve-3d;
   inset: 0;
@@ -41,20 +42,9 @@
   background: #191a1e;
   transform-style: preserve-3d;
 }
-.guide {
-  display: block;
-  left: -50%;
-  top: -50%;
-  width: 200%;
-  height: 200%;
-  max-width: none;
-  border-radius: inherit;
-  transform: scale(.5);
-}
 
-/* One original illustration runs through both shots. Give the compositor
-   a double-size surface for the fine labels when it rotates in depth.
-   The guide's image slot is 698 × 523.5 at (347, 115) on 1104 × 690. */
+/* The guide opens this 4:3 illustration on its own. Render it at twice
+   the screen height so the labels stay sharp as the lid turns. */
 .plate {
   display: block;
   width: calc(500% / 3);
@@ -62,10 +52,30 @@
   max-width: none;
   left: calc(-100% / 3);
   top: -50%;
-  border-radius: 1.35% / 1.8%;
-  --placed: translate(7.8261%, 2.3007%) scale(.38);
-  transform: var(--placed);
+  transform: scale(.5);
+  mask-image: linear-gradient(90deg, transparent, #000 3%, #000 98%, transparent);
 }
+
+/* The guide comes forward alongside the enlarged figure, clear of the
+   leftmost callout. Both screens stay legible through the handoff. */
+.reader {
+  position: absolute;
+  left: -14.2%;
+  top: 27%;
+  /* Double the display resolution here too, including the metal rim. */
+  width: 62.2%;
+  transform: scale(.5);
+  transform-origin: top left;
+  aspect-ratio: 100 / 207;
+  container-type: inline-size;
+  perspective: calc(var(--screen-width) * 4.4);
+  --phone-shadow: 7cqw 6cqw 9cqw -1cqw #020912ab, 2cqw 1cqw 2cqw #0614318c;
+}
+.phone {
+  --rest: translate3d(0, 0, 0) rotate(3deg) rotateY(8deg) rotateX(-3deg);
+  transform: var(--rest);
+}
+
 .shadow, .base { inset: 100% -.25% auto; height: 98%; transform-origin: 50% 0; }
 .shadow {
   transform: translateZ(-1px) translateY(5%) var(--desk) scaleX(1.03);
@@ -132,17 +142,15 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :is(:global(html[data-motion="on"]), :global([data-keep-frame])) :global([data-active]) .machine, :global([data-leaving]) .machine {
-    animation: pullback var(--tempo) linear both;
-  }
-  :is(:global(html[data-motion="on"]), :global([data-keep-frame])) :global([data-active]) .guide, :global([data-leaving]) .guide {
-    animation: openGuide var(--tempo) linear both;
-  }
-  :is(:global(html[data-motion="on"]), :global([data-keep-frame])) :global([data-active]) .plate, :global([data-leaving]) .plate {
-    animation: placePlate var(--tempo) linear both;
+  :is(:global(html[data-motion="on"]), :global([data-keep-frame])) :global([data-active]) .stage,
+  :global([data-leaving]) .stage {
+    .machine { animation: turn var(--tempo) linear both; }
+    .plate { animation: enlarge var(--tempo) linear both; }
+    .reader { animation: reveal var(--tempo) linear both; }
+    .phone { animation: lift var(--tempo) linear both; }
   }
 }
-@keyframes pullback {
+@keyframes turn {
   from {
     transform: translate(-7%, 2%) rotateX(5deg) rotateY(17deg) rotateZ(4deg) scale(.94);
     animation-timing-function: cubic-bezier(.25,.6,.5,.95);
@@ -151,25 +159,28 @@
     transform: translate(-4%, 1%) rotateX(4deg) rotateY(9deg) rotateZ(2deg) scale(.99);
     animation-timing-function: cubic-bezier(.48,.06,.19,1);
   }
-  52% {
-    transform: translate(1%, 0) rotateX(2deg) rotateY(-12deg) rotateZ(-3deg) scale(.985);
+  50% {
+    transform: translate(8.7%, -2%) rotateX(2deg) rotateY(-12deg) rotateZ(-3deg) scale(.985);
     animation-timing-function: cubic-bezier(.22,.04,.24,1);
   }
-  to { transform: translate(0, 0) rotateX(1deg) rotateY(-3deg) rotateZ(-.75deg) scale(1); }
+  to { transform: var(--rest); }
 }
-@keyframes placePlate {
-  from { transform: translate(0, 0) scale(.478); animation-timing-function: ease-out; }
-  24% { transform: translate(0, 0) scale(.5); animation-timing-function: cubic-bezier(.44,.04,.25,1); }
-  45%, to { transform: var(--placed); }
+@keyframes enlarge {
+  from { transform: scale(.478); animation-timing-function: ease-out; }
+  24%, to { transform: scale(.5); }
 }
-/* Fade only the surrounding page as the illustration clears the sidebar.
-   The full-resolution plate stays opaque for the whole shot. */
-@keyframes openGuide {
-  from, 33% {
-    opacity: 0;
-    transform: scale(.478);
-    animation-timing-function: cubic-bezier(.21,.05,.25,1);
+@keyframes reveal {
+  from, 24% { opacity: 0; }
+  28%, to { opacity: 1; }
+}
+@keyframes lift {
+  from, 24% {
+    transform: translate3d(-11%, 11%, -65cqw) rotate(-8deg) rotateY(90deg) rotateX(13deg);
+    animation-timing-function: cubic-bezier(.26,.1,.2,1);
   }
-  44% { opacity: 1; }
-  51%, to { transform: scale(.5); opacity: 1; }
+  51% {
+    transform: translate3d(0, -2%, 2cqw) rotate(6deg) rotateY(19deg) rotateX(2deg);
+    animation-timing-function: cubic-bezier(.3,.08,.26,1);
+  }
+  to { transform: var(--rest); }
 }
