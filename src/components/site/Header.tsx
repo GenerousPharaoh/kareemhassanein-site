@@ -18,11 +18,9 @@ import styles from './Header.module.css';
 function ProjectArt({ slug }: { slug: typeof FEATURED[number]['slug'] }) {
   if (slug === 'kinetikare') {
     return (
-      <span className={styles.book}>
-        {['menu', 'art'].map(side => (
-          <Image key={side} src={`/identity/intro/atlas/${side}-shoulder.webp`} alt="" width={720} height={840}
-            unoptimized loading="eager" draggable={false} />
-        ))}
+      <span className={styles.computer}>
+        <Image src="/work-media/kinetikare/hero-drift--desktop-poster.webp" alt="" width={1600} height={1000}
+          unoptimized loading="eager" draggable={false} />
       </span>
     );
   }

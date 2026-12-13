@@ -4,9 +4,9 @@
   --top: calc(var(--header-h) + env(safe-area-inset-top, 0px));
   --art-x: 74%;
   --art-y: 48.3%;
-  --book-width: min(46.6vw, 86svh, 990px);
-  --stack-x: 71.5%;
-  --stack-y: 47.3%;
+  --screen-width: min(38vw, 66svh, 848px, max(296px, 100svh - 210px));
+  --screen-x: 71.5%;
+  --screen-y: 42%;
   --accent: #ebd3b1;
   --focus: var(--ivory);
   --incoming: 1;
@@ -80,90 +80,11 @@
   transition: opacity 255ms ease-out 125ms, visibility 0s, transform 290ms var(--ease-out);
 }
 .world:first-child {
-  transform-origin: var(--stack-x) var(--stack-y);
+  transform-origin: var(--screen-x) var(--screen-y);
   --depart: translate(-6%, 4%) rotate(-12deg) scale(.72);
 }
 .world:nth-child(2) { --depart: translate(15%, -29%) rotate(32deg) scale(.8); }
 .world:last-child { --depart: translate(18%, -14%) rotate(18deg) scale(.9); }
-
-.atlas {
-  position: absolute;
-  left: var(--stack-x);
-  top: var(--stack-y);
-  width: var(--book-width);
-  aspect-ratio: 12 / 7;
-  translate: -50% -50%;
-  perspective: calc(var(--book-width) * 2.2);
-}
-.volume {
-  position: absolute;
-  inset: 0;
-  transform: translateX(-2.8%) rotateX(16deg) rotateY(-8deg) rotateZ(-6deg);
-  transform-style: preserve-3d;
-}
-/* Separate the board and the cut edges so the binding changes depth as
-   the camera swings round. The band under the binding is a cloth marker. */
-.cover, .leaves, .spread, .ribbon { position: absolute; }
-.cover {
-  inset: -2.6% -1.8%;
-  border-radius: 1.7% / 2.5%;
-  transform: translateZ(calc(var(--book-width) * -.028));
-  background:
-    linear-gradient(90deg, transparent 47%, #0009 48%, #abcad141 49.4%, #0b202f 51%, #020709b8 52%, transparent 53%),
-    #153049;
-  box-shadow: inset 0 2px 1px #84a8bb, inset 0 -2px #050d15, 0 3px 0 #0d2331, 0 .55vw .8vw #0008, -.45vw 2.2vw 3vw #0008;
-}
-.ribbon {
-  left: 55%;
-  width: 3%;
-  height: 18%;
-  top: 94%;
-  background: linear-gradient(90deg, #78261b, #be4829 26%, #d56e4a 75%, #812714);
-  transform: translateZ(calc(var(--book-width) * -.018)) rotate(-6deg);
-  clip-path: polygon(0 0,100% 0,100% 100%,52% 80%,0 100%);
-}
-.leaves {
-  inset: -.2% -.52% -1%;
-  border-radius: 1%;
-  background: #d6cbb3;
-  transform: translateZ(calc(var(--book-width) * -.01));
-  box-shadow: 0 1px #8d785b, 0 2px #f6e6cb, 0 3px #c2ab87, 0 4px #f9eecf, 0 5px #b59973, 0 6px #e8dbbe, 0 8px 4px #0009;
-}
-.leaves::after {
-  content: '';
-  position: absolute;
-  width: 100%;
-  height: 5%;
-  top: 99%;
-  background: linear-gradient(90deg, #0002, transparent 24%, #0a0c0d11 43%, #19141188 50%, #fffcf365 54%, transparent 85%, #0003),
-    repeating-linear-gradient(#d4c299 0, #ffeac9 1px, #b4a587 1.6px, #ebd9b7 2.2px);
-  transform-origin: center top;
-  transform: rotateX(-83deg);
-}
-.spread {
-  inset: 0;
-  display: flex;
-  border-radius: .65% / 1%;
-  background: #f2e8d4;
-  box-shadow: 0 1px 2px #3426128c;
-}
-.spread img { width: 50%; height: 100%; display: block; border-radius: inherit; }
-.spread::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, transparent 31%, #fff1 43%, #0c111a73 50%, #fff1 56%, transparent 73%);
-}
-.spread:has(canvas[data-ready])::after { display: none; }
-.spread canvas {
-  position: absolute;
-  inset: -25% -2%;
-  width: 104%;
-  height: 150%;
-  max-width: none;
-  pointer-events: none;
-}
-.spread canvas:not([data-ready]) { opacity: 0; }
 
 .glove {
   position: absolute;
@@ -310,11 +231,9 @@
   .intro {
     --art-x: 57%;
     --art-y: 31%;
-    --stack-x: 50%;
-    /* Reserve the headline and controls below the lowest corner of the
-       tilted cover. Short tablets reach the height limit before the width. */
-    --book-width: min(81vw, 54svh, 79svh - 254px - env(safe-area-inset-bottom, 0px));
-    --stack-y: min(32.4%, 68svh - 166px - .42 * var(--book-width) - env(safe-area-inset-bottom, 0px));
+    --screen-x: 52%;
+    --screen-width: min(62vw, 40svh, 63.5svh - 238px - env(safe-area-inset-bottom, 0px));
+    --screen-y: min(29%, 33svh - 65px - env(safe-area-inset-bottom, 0px));
     --inset: max(var(--gutter-l), 5.3vw);
   }
   .body {
@@ -351,12 +270,15 @@
   .body { padding-bottom: 78px; }
   .deck { bottom: 12px; }
   .actions { margin-top: 12px; }
-  .intro { --art-y: 30%; --stack-y: 31.5%; --book-width: min(80vw, 42.8svh); }
+  .intro { --art-y: 30%; --screen-y: 27.5%; --screen-width: min(62vw, max(166px, 30.5svh)); }
   .glove { width: min(115vw, 50svh); }
   .copy h1 { font-size: clamp(43px, min(15vw, 8.15svh), 56px); }
 }
 @media (max-height: 500px) and (min-width: 610px) {
   .body { min-height: 500px; }
+}
+@media (max-height: 500px) and (max-width: 620px) {
+  .intro { --screen-y: 30%; }
 }
 @media (prefers-reduced-motion: no-preference) {
   /* Ask the compositor for one paint of each unseen scene during the
@@ -372,9 +294,6 @@
   :global(html[data-motion]) .world[data-leaving] {
     transform: var(--depart);
     transition: transform 330ms cubic-bezier(.48,.03,.73,.5), opacity 180ms ease-in 45ms, visibility 0s linear 225ms;
-  }
-  :global(html[data-motion]) .world:is([data-active], [data-leaving]) .volume {
-    animation: readAtlas var(--tempo) linear both;
   }
   :global(html[data-motion]) .world:is([data-active], [data-leaving]) .glove {
     animation: approach 805ms cubic-bezier(.34, .08, .17, 1) both;
@@ -400,21 +319,6 @@
 }
 @keyframes prepare { from, to { opacity: .001; visibility: visible; } }
 @keyframes elapsed { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes readAtlas {
-  from {
-    transform: translate3d(-4%, 3%, calc(-.48 * var(--book-width))) rotateX(39deg) rotateY(-24deg) rotateZ(-16deg);
-    animation-timing-function: cubic-bezier(.21,.43,.22,1);
-  }
-  28% {
-    transform: translate3d(-3%, 1%, 0) rotateX(18deg) rotateY(-10deg) rotateZ(-6deg);
-    animation-timing-function: cubic-bezier(.32,.15,.51,.92);
-  }
-  76% {
-    transform: translate3d(1.8%, 0, calc(.028 * var(--book-width))) rotateX(10deg) rotateY(7deg) rotateZ(3deg);
-    animation-timing-function: ease-in;
-  }
-  to { transform: translate3d(3.5%, 1%, 0) rotateX(14deg) rotateY(12deg) rotateZ(5deg); }
-}
 @keyframes approach {
   from { transform: translate(calc(var(--incoming) * 65%), 57%) rotate(67deg) scale(1.33); }
   to { transform: rotate(19deg); }

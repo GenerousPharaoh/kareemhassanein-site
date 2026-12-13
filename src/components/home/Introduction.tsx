@@ -6,7 +6,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import type { Viewport } from '@/components/work/objects/viewport';
 import { MotionControl } from '@/components/site/MotionControl';
 import { useReducedMotion } from '@/lib/useReducedMotion';
-import { Atlas } from './Atlas';
+import { Clinic } from './Clinic';
 import { Shortlist } from './Shortlist';
 import s from './Home.module.css';
 
@@ -91,7 +91,7 @@ function Glove({ play, active }: { play: boolean; active: boolean }) {
   );
 }
 
-export function Introduction({ index }: { index: ReactNode }) {
+export function Introduction({ detail }: { detail: ReactNode }) {
   const root = useRef<HTMLElement>(null);
   const [current, select] = useState(0);
   const [visible, setVisible] = useState(false);
@@ -168,7 +168,7 @@ export function Introduction({ index }: { index: ReactNode }) {
       }}>
       <div aria-hidden="true" className={s.art}>
         <div {...layer(0)}>
-          <Atlas play={play} active={current === 0}>{index}</Atlas>
+          <Clinic play={play} active={current === 0}>{detail}</Clinic>
         </div>
         <div {...layer(1)}>
           <div className={s.wrap} />

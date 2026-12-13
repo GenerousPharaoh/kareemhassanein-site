@@ -1,0 +1,180 @@
+.stage {
+  position: absolute;
+  top: var(--screen-y);
+  left: var(--screen-x);
+  width: var(--screen-width);
+  aspect-ratio: 1.536;
+  translate: -50% -50%;
+  perspective: calc(var(--screen-width) * 2.85);
+  --depth: calc(var(--screen-width) * .019);
+  --desk: rotateX(74deg);
+}
+.machine {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(6deg) rotateY(-12deg) rotateZ(-5deg);
+}
+.lid, .screen, .base, .front, .side, .shadow, .detail { position: absolute; }
+.lid {
+  inset: 0;
+  border-radius: 3.3% 3.3% 1.9% 1.9% / 5% 5% 2% 2%;
+  background: linear-gradient(134deg, #17191d, #040509 56%, #1e2126);
+  box-shadow: inset 0 1px 1px #7d8797, inset 0 -2px 2px #151619, 0 0 0 1px #9fa5b0,
+    1px -1px 0 1px #eaf0f3, 2px -2px 0 2px #5e6774, 6px 8px 22px #06112485;
+}
+.lid::before {
+  content: '';
+  position: absolute;
+  left: 49.5%;
+  top: 1.1%;
+  width: .75%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #66839a, #071019 33%, #171b25);
+  box-shadow: 0 0 0 1px #111;
+}
+.screen { inset: 3.3% 1.85% 4.3%; overflow: hidden; border-radius: 1.5% / 2.25%; background: #0a1625; }
+.screen video, .detail img {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.screen::after {
+  content: '';
+  position: absolute;
+  inset: 0 -40%;
+  background: linear-gradient(126deg, #c5d1db24, #fbfaf608 45%, transparent 45.35%, #080b1112);
+}
+.shadow, .base { inset: 100% -.25% auto; height: 98%; transform-origin: 50% 0; }
+.shadow {
+  transform: translateZ(-1px) translateY(5%) var(--desk) scaleX(1.03);
+  background: #010914bc;
+  filter: blur(calc(var(--screen-width) * .039));
+  border-radius: 12%;
+}
+.base {
+  transform: var(--desk);
+  transform-style: preserve-3d;
+  background: url('/identity/intro/keyboard.svg') center / 100% 100% no-repeat,
+    linear-gradient(115deg, #9da6b3, #6a7381 8%, #d6d9dc 36%, #aeb4bb 62%, #646f7f 87%, #9da6b0);
+  border-radius: 1.3% 1.3% 2% 2%;
+  box-shadow: inset 0 -2px 5px #ced3d9, inset 0 2px 5px #313842;
+}
+.base::before {
+  content: '';
+  position: absolute;
+  left: 8%;
+  top: -1%;
+  width: 84%;
+  height: 4%;
+  background: linear-gradient(#030407,#454950,#11151a);
+  border-radius: 4px;
+}
+.front {
+  width: 100%;
+  height: var(--depth);
+  top: 99.9%;
+  left: 0;
+  transform-origin: center top;
+  transform: rotateX(-90deg);
+  background: linear-gradient(90deg, #414854, #c8d0d7 2%, #8c939f 9%, #57606d 50%, #b0b8be 90%, #d1d6da 99%, #49515b);
+  box-shadow: inset 0 1px 0 #eef6ff, inset 0 -2px 1px #29323e;
+  border-radius: 0 0 1.6% 1.6% / 0 0 80% 80%;
+}
+.front::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 41%;
+  width: 18%;
+  height: 47%;
+  border-radius: 0 0 6% 6% / 0 0 98% 98%;
+  background: linear-gradient(#14181f, #6d7682);
+  box-shadow: 0 1px #d5dbe2;
+}
+.side {
+  left: 99.8%;
+  top: 1%;
+  width: var(--depth);
+  height: 97%;
+  transform: rotateY(90deg);
+  transform-origin: left;
+  background: linear-gradient(#4e5966,#b9c2cc 25%,#6e7681 79%,#89909c);
+}
+.side::before {
+  content: '';
+  position: absolute;
+  inset: 12% 32% 79%;
+  background: #10141a;
+  border-radius: 5px;
+  box-shadow: 0 calc(var(--depth) * 4) #10141a;
+}
+
+/* The guide fills the display, then recedes into the spine illustration
+   as the laptop turns. The two pictures share one perspective. */
+.detail {
+  inset: 0;
+  opacity: 0;
+  background: #18191d;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: 3%;
+}
+.detail img {
+  width: auto;
+  max-width: 100%;
+  margin: auto;
+  mask-image: linear-gradient(90deg, transparent, black 4% 96%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(:global(html[data-motion="on"]), :global([data-keep-frame])) :global([data-active]) .machine, :global([data-leaving]) .machine {
+    animation: pullback var(--tempo) linear both;
+  }
+  :is(:global(html[data-motion="on"]), :global([data-keep-frame])) :global([data-active]) .detail, :global([data-leaving]) .detail {
+    animation: detail var(--tempo) linear both;
+  }
+  :is(:global(html[data-motion="on"]), :global([data-keep-frame])) :global([data-active]) .screen::after, :global([data-leaving]) .screen::after {
+    animation: reflection var(--tempo) linear both;
+  }
+}
+@keyframes reflection {
+  from { transform: translateX(15%); }
+  20% { transform: translateX(9%); animation-timing-function: cubic-bezier(.58,.08,.15,1); }
+  50% { transform: translateX(-17%); animation-timing-function: ease-out; }
+  to { transform: translateX(-8%); }
+}
+@keyframes pullback {
+  from {
+    transform: translate(-12%, 6%) rotateX(12deg) rotateY(19deg) rotateZ(6deg) scale(1.04);
+    animation-timing-function: cubic-bezier(.25,.6,.5,.98);
+  }
+  20% {
+    transform: translate(-8%, 4%) rotateX(11deg) rotateY(10deg) rotateZ(3deg) scale(1.09);
+    animation-timing-function: cubic-bezier(.58,.08,.15,1);
+  }
+  50% {
+    transform: translate(0, 0) rotateX(6deg) rotateY(-18deg) rotateZ(-6deg) scale(1);
+    animation-timing-function: cubic-bezier(.2,.08,.6,1);
+  }
+  to { transform: translate(0, 0) rotateX(6deg) rotateY(-6deg) rotateZ(-2deg) scale(1); }
+}
+@keyframes detail {
+  from {
+    opacity: 1;
+    transform: translate(0, 0) scale(1.005);
+    animation-timing-function: ease-out;
+  }
+  24% {
+    opacity: 1;
+    transform: translate(0, 1%) scale(1.035);
+    animation-timing-function: cubic-bezier(.55,.02,.17,1);
+  }
+  34% { opacity: 1; }
+  44%, to {
+    opacity: 0;
+    transform: translate(-3%, -27%) scale(.117, .179);
+  }
+}

@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" preserveAspectRatio="none" fill="#e4e8ec" font-family="Arial, sans-serif" font-size="20" text-anchor="middle">
+  <defs>
+    <pattern id="speaker" patternUnits="userSpaceOnUse" width="5" height="5">
+      <circle fill="#17191f" cx="2.5" cy="2.5" r="1.65"/>
+    </pattern>
+    <linearGradient id="cap" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#393d44"/><stop offset="1" stop-color="#11141b"/>
+    </linearGradient>
+    <g id="key">
+      <rect y="3" width="64" height="63" rx="9" fill="#090c11"/>
+      <rect width="64" height="61" rx="9" fill="url(#cap)" stroke="#151a20" stroke-width="2"/>
+    </g>
+  </defs>
+  <rect x="66" y="34" width="1068" height="424" rx="23" fill="#555a64" stroke="#a8aeb3" stroke-width="4"/>
+  <rect x="14" y="54" width="40" height="384" fill="url(#speaker)"/>
+  <rect x="1146" y="54" width="40" height="384" fill="url(#speaker)"/>
+  <g transform="translate(0 48)" font-size="14">
+    <use href="#key" transform="translate(80 0) scale(1.539 1)"/><text x="129.25" y="37">esc</text>
+    <use href="#key" x="183.5"/><text x="215.5" y="37">F1</text>
+    <use href="#key" x="252.5"/><text x="284.5" y="37">F2</text>
+    <use href="#key" x="321.5"/><text x="353.5" y="37">F3</text>
+    <use href="#key" x="390.5"/><text x="422.5" y="37">F4</text>
+    <use href="#key" x="459.5"/><text x="491.5" y="37">F5</text>
+    <use href="#key" x="528.5"/><text x="560.5" y="37">F6</text>
+    <use href="#key" x="597.5"/><text x="629.5" y="37">F7</text>
+    <use href="#key" x="666.5"/><text x="698.5" y="37">F8</text>
+    <use href="#key" x="735.5"/><text x="767.5" y="37">F9</text>
+    <use href="#key" x="804.5"/><text x="836.5" y="37">F10</text>
+    <use href="#key" x="873.5"/><text x="905.5" y="37">F11</text>
+    <use href="#key" x="942.5"/><text x="974.5" y="37">F12</text>
+    <use href="#key" transform="translate(1011.5 0) scale(1.539 1)"/>
+  </g>
+  <g transform="translate(0 115)">
+    <use href="#key" x="80"/><text x="112" y="37">`</text>
+    <use href="#key" x="149"/><text x="181" y="37">1</text>
+    <use href="#key" x="218"/><text x="250" y="37">2</text>
+    <use href="#key" x="287"/><text x="319" y="37">3</text>
+    <use href="#key" x="356"/><text x="388" y="37">4</text>
+    <use href="#key" x="425"/><text x="457" y="37">5</text>
+    <use href="#key" x="494"/><text x="526" y="37">6</text>
+    <use href="#key" x="563"/><text x="595" y="37">7</text>
+    <use href="#key" x="632"/><text x="664" y="37">8</text>
+    <use href="#key" x="701"/><text x="733" y="37">9</text>
+    <use href="#key" x="770"/><text x="802" y="37">0</text>
+    <use href="#key" x="839"/><text x="871" y="37">-</text>
+    <use href="#key" x="908"/><text x="940" y="37">=</text>
+    <use href="#key" transform="translate(977 0) scale(2.078 1)"/><text x="1043.5" y="37" font-size="14">delete</text>
+  </g>
+  <g transform="translate(0 182)">
+    <use href="#key" transform="translate(80 0) scale(1.539 1)"/><text x="129.25" y="37" font-size="14">tab</text>
+    <use href="#key" x="183.5"/><text x="215.5" y="37">Q</text>
+    <use href="#key" x="252.5"/><text x="284.5" y="37">W</text>
+    <use href="#key" x="321.5"/><text x="353.5" y="37">E</text>
+    <use href="#key" x="390.5"/><text x="422.5" y="37">R</text>
+    <use href="#key" x="459.5"/><text x="491.5" y="37">T</text>
+    <use href="#key" x="528.5"/><text x="560.5" y="37">Y</text>
+    <use href="#key" x="597.5"/><text x="629.5" y="37">U</text>
+    <use href="#key" x="666.5"/><text x="698.5" y="37">I</text>
+    <use href="#key" x="735.5"/><text x="767.5" y="37">O</text>
+    <use href="#key" x="804.5"/><text x="836.5" y="37">P</text>
+    <use href="#key" x="873.5"/><text x="905.5" y="37">[</text>
+    <use href="#key" x="942.5"/><text x="974.5" y="37">]</text>
+    <use href="#key" transform="translate(1011.5 0) scale(1.539 1)"/><text x="1060.75" y="37" font-size="14">\</text>
+  </g>
+  <g transform="translate(0 249)">
+    <use href="#key" transform="translate(80 0) scale(1.809 1)"/><text x="137.875" y="37" font-size="14">caps</text>
+    <use href="#key" x="200.75"/><text x="232.75" y="37">A</text>
+    <use href="#key" x="269.75"/><text x="301.75" y="37">S</text>
+    <use href="#key" x="338.75"/><text x="370.75" y="37">D</text>
+    <use href="#key" x="407.75"/><text x="439.75" y="37">F</text>
+    <use href="#key" x="476.75"/><text x="508.75" y="37">G</text>
+    <use href="#key" x="545.75"/><text x="577.75" y="37">H</text>
+    <use href="#key" x="614.75"/><text x="646.75" y="37">J</text>
+    <use href="#key" x="683.75"/><text x="715.75" y="37">K</text>
+    <use href="#key" x="752.75"/><text x="784.75" y="37">L</text>
+    <use href="#key" x="821.75"/><text x="853.75" y="37">;</text>
+    <use href="#key" x="890.75"/><text x="922.75" y="37">'</text>
+    <use href="#key" transform="translate(959.75 0) scale(2.348 1)"/><text x="1034.875" y="37" font-size="14">return</text>
+  </g>
+  <g transform="translate(0 316)">
+    <use href="#key" transform="translate(80 0) scale(2.348 1)"/><text x="155.125" y="37" font-size="14">shift</text>
+    <use href="#key" x="235.25"/><text x="267.25" y="37">Z</text>
+    <use href="#key" x="304.25"/><text x="336.25" y="37">X</text>
+    <use href="#key" x="373.25"/><text x="405.25" y="37">C</text>
+    <use href="#key" x="442.25"/><text x="474.25" y="37">V</text>
+    <use href="#key" x="511.25"/><text x="543.25" y="37">B</text>
+    <use href="#key" x="580.25"/><text x="612.25" y="37">N</text>
+    <use href="#key" x="649.25"/><text x="681.25" y="37">M</text>
+    <use href="#key" x="718.25"/><text x="750.25" y="37">,</text>
+    <use href="#key" x="787.25"/><text x="819.25" y="37">.</text>
+    <use href="#key" x="856.25"/><text x="888.25" y="37">/</text>
+    <use href="#key" transform="translate(925.25 0) scale(2.887 1)"/><text x="1017.625" y="37" font-size="14">shift</text>
+  </g>
+  <g transform="translate(0 383)">
+    <use href="#key" x="80"/><text x="112" y="37">fn</text>
+    <use href="#key" x="149"/><text x="181" y="37">ctrl</text>
+    <use href="#key" transform="translate(218 0) scale(1.27 1)"/><text x="258.625" y="37">⌥</text>
+    <use href="#key" transform="translate(304.25 0) scale(1.27 1)"/><text x="344.875" y="37">⌘</text>
+    <use href="#key" transform="translate(390.5 0) scale(5.582 1)"/>
+    <use href="#key" transform="translate(752.75 0) scale(1.27 1)"/><text x="793.375" y="37">⌘</text>
+    <use href="#key" x="839"/><text x="871" y="37">⌥</text>
+    <use href="#key" x="908"/><text x="940" y="37">←</text>
+    <use href="#key" x="977"/><text x="1009" y="37">↕</text>
+    <use href="#key" x="1046"/><text x="1078" y="37">→</text>
+  </g>
+  <rect x="372" y="475" width="456" height="260" rx="16" fill="#d8e6f0" fill-opacity=".12" stroke="#5e646b" stroke-width="3"/>
+</svg>
