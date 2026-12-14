@@ -1,7 +1,7 @@
 import { Close, Offer } from '@/components/home/HomeEnd';
 import { Introduction } from '@/components/home/Introduction';
 import { SelectedWork } from '@/components/home/SelectedWork';
-import { Statement } from '@/components/home/Statement';
+import { MarketingExample, Statement } from '@/components/home/Statement';
 import { SITE } from '@/content/site';
 import { pageMeta } from '@/lib/meta';
 
@@ -20,6 +20,7 @@ export default function Home() {
       <div className="paper" data-theme="light">
         <div className="container">
           <SelectedWork />
+          <MarketingExample />
         </div>
       </div>
       <Offer />

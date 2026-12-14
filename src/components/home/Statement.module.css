@@ -1,18 +1,28 @@
-.copy {
+.copy, .marketing {
   display: grid;
-  gap: clamp(24px, 3.3vw, 50px);
   align-items: start;
-  border-bottom: 1px solid var(--rule);
-  padding-block: clamp(38px, 5vw, 78px) clamp(18px, 2.4vw, 32px);
+  gap: clamp(18px, 2.3vw, 32px);
 }
-.text {
+.copy {
+  padding-block: clamp(32px, 4.3vw, 68px) clamp(18px, 2vw, 32px);
+  border-bottom: 1px solid var(--rule);
+}
+.copy h2 {
+  font: 510 clamp(1.56rem, 3.6vw, 3.8rem)/1.08 var(--font-display);
+  letter-spacing: -.055em;
+}
+.marketing {
+  border-top: 1px solid var(--rule);
+  padding-block: clamp(36px, 4.3vw, 72px);
+}
+.marketing h2 {
   font: 490 clamp(1.85rem, 3.1vw, 3.4rem)/1.09 var(--font-display);
   letter-spacing: -.048em;
   text-wrap: balance;
   max-width: 28ch;
 }
-.example {
-  margin: clamp(16px, 1.75vw, 26px) 0 5px;
+.marketing p {
+  margin-bottom: 6px;
   font-size: clamp(1.055rem, 1.5vw, 1.375rem);
   line-height: 1.47;
   letter-spacing: -.017em;
@@ -26,7 +36,7 @@
   flex-wrap: wrap;
   gap: 5px 24px;
   grid-column: 1 / -1;
-  padding-top: clamp(18px, 2.4vw, 32px);
+  padding-top: clamp(14px, 1.85vw, 26px);
   border-top: 1px solid var(--rule);
 }
 .caption p {
@@ -37,7 +47,7 @@
   color: var(--muted);
   text-wrap: pretty;
 }
-.copy a {
+.copy a, .marketing a {
   display: inline-flex;
   align-items: center;
   gap: 14px;
@@ -47,25 +57,24 @@
   text-underline-offset: .25em;
   text-decoration-color: color-mix(in srgb, currentColor 32%, transparent);
 }
-.copy svg { flex: none; width: 18px; height: 18px; }
-.links { display: grid; }
-.links h2 {
-  font: 560 clamp(1.5rem, 2vw, 2rem)/1.12 var(--font-display);
-  letter-spacing: -.04em;
-  margin-bottom: 18px;
-}
+.copy svg, .marketing svg { flex: none; width: 18px; height: 18px; }
+.links { display: grid; column-gap: clamp(24px, 3vw, 54px); }
 .links a {
-  font-size: clamp(1rem, 1.35vw, 1.25rem);
+  font-size: clamp(1.02rem, 1.4vw, 1.32rem);
   border-top: 1px solid var(--rule);
   text-decoration: underline transparent;
-  padding-block: 13px;
+  padding-block: 14px;
   justify-content: space-between;
 }
 @media (hover: hover) {
-  :where(html:not([data-scrolling])) .copy a:hover { text-decoration-color: currentColor; }
+  :where(html:not([data-scrolling])) :is(.copy, .marketing) a:hover { text-decoration-color: currentColor; }
 }
-@media (min-width: 850px) {
-  .copy { grid-template-columns: 55% 35%; justify-content: space-between; }
-  .links { padding-top: .32em; }
-  .links a { min-height: clamp(54px, 4.4vw, 76px); }
+@media (min-width: 710px) {
+  .links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .links a { min-height: clamp(56px, 4.6vw, 78px); }
+  .marketing { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 5vw; }
+}
+@media (min-width: 1000px) {
+  .copy { grid-template-columns: 29% 1fr; }
+  .copy h2 { padding-top: .13em; }
 }

@@ -96,10 +96,9 @@
   --lag: 0ms;
   position: absolute;
   translate: -50% -50%;
-  background: linear-gradient(125deg, #19212a, #06080b 42%, #14191f);
+  --bezel: #0a0f15;
+  background: var(--bezel);
   box-shadow:
-    inset 0 0 0 var(--rim) #99a5b0,
-    inset 0 0 0 calc(var(--rim) + 1px) #06090d,
     0 1px 0 #c8ced2, 0 3px 0 #54606c, 0 4px 0 #10161c,
     -4px 19px 28px -10px #01081361, -8px 36px 66px -22px #0009;
 }
@@ -116,8 +115,8 @@
   width: 21%;
   left: 14%;
   top: 70%;
-  padding: .97%;
-  border-radius: 16.5% / 8.05%;
+  padding: 1.07%;
+  border-radius: 15% / 7.35%;
   transform: perspective(150cqw) rotateY(9deg) rotateX(3deg) rotateZ(5.25deg);
 }
 .display {
@@ -125,13 +124,21 @@
   aspect-ratio: 1.6;
   overflow: hidden;
   isolation: isolate;
-  border-radius: 3.15% / 5.04%;
   background: #0c2032;
 }
-.phone .display {
-  aspect-ratio: 390 / 844;
-  border-radius: 13.7% / 6.33%;
+.phone .display { aspect-ratio: 390 / 844; }
+/* A rounded clip on a perspective-transformed video can force a low-resolution
+   intermediate layer. Keep the video rectangular and paint the corners above it. */
+.display::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  border-radius: 3.15% / 5.04%;
+  box-shadow: 0 0 0 3cqw var(--bezel);
+  pointer-events: none;
 }
+.phone .display::after { border-radius: 11.3% / 5.22%; }
 .tablet::after, .phone::after {
   content: '';
   position: absolute;
@@ -140,7 +147,10 @@
   background:
     linear-gradient(121deg, #ffffff1a, transparent 27%, #ffffff08 37%, transparent 37.2%),
     linear-gradient(133deg, transparent 29%, #06122209 67%, #1017272e);
-  box-shadow: inset .5px 1px 0 #ffffffab;
+  box-shadow:
+    inset .5px 1px 0 #ffffffab,
+    inset 0 0 0 var(--rim) #99a5b0,
+    inset 0 0 0 calc(var(--rim) + 1px) #06090d;
 }
 .tablet::before, .phone::before {
   content: '';
@@ -176,6 +186,22 @@
 .page[data-outgoing], .page[data-current] { visibility: visible; }
 .page[data-current] { z-index: 1; }
 .capture video:not([data-ready]) { opacity: 0; }
+
+/* WebKit can decode at the video's layout size. Give it the physical pixel
+   dimensions and scale back inside the fixed screen on dense displays. */
+@media (min-resolution: 1.5dppx) {
+  .capture video {
+    --density: 2;
+    max-width: none;
+    width: calc(100% * var(--density));
+    height: calc(100% * var(--density));
+    transform-origin: 0 0;
+    transform: scale(calc(1 / var(--density)));
+  }
+}
+@media (min-resolution: 2.5dppx) {
+  .capture video { --density: 3; }
+}
 
 .world {
   --model-x: 75%;

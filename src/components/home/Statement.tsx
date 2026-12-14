@@ -10,20 +10,11 @@ function Arrow() {
 
 export function Statement() {
   return (
-    <section className="paper" aria-labelledby="who-h" data-theme="light">
+    <section className="paper" aria-labelledby="services-h" data-theme="light">
       <div className="container">
         <div className={s.copy}>
-          <div>
-            <h2 id="who-h" className={s.text}>
-              I can manage the marketing for a site you already have.
-            </h2>
-            <p className={s.example}>
-              At PhysioMax Wellness, the ads were optimised for taps on map directions. I set up conversion tracking and an automated booking report for the owner.
-            </p>
-            <Link href="/work/physiomax#case-found" prefetch={false} aria-label="Read the case: PhysioMax Wellness">Read the case<Arrow /></Link>
-          </div>
-          <nav className={s.links} aria-label="Services">
-            <h2>Services</h2>
+          <h2 id="services-h">Services</h2>
+          <nav className={s.links} aria-labelledby="services-h">
             {SERVICE_AREAS.map(({ id, label }) => (
               <Link key={id} href={`/services#${id}`} prefetch={false}>{label}<Arrow /></Link>
             ))}
@@ -33,6 +24,20 @@ export function Statement() {
             <Link href="/about">More about me<Arrow /></Link>
           </div>
         </div>
+      </div>
+    </section>
+  );
+}
+
+export function MarketingExample() {
+  return (
+    <section className={s.marketing} aria-labelledby="marketing-h">
+      <h2 id="marketing-h">I can manage the marketing for a site you already have.</h2>
+      <div>
+        <p>At PhysioMax Wellness, the ads were optimised for taps on map directions. I set up conversion tracking and an automated booking report for the owner.</p>
+        <Link href="/work/physiomax#case-found" prefetch={false} aria-label="Read the case: PhysioMax Wellness">
+          Read the case<Arrow />
+        </Link>
       </div>
     </section>
   );

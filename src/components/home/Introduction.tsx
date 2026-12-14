@@ -119,7 +119,18 @@ type ScreenProps = {
   play: boolean;
 };
 
-function Recording({ src, active, play }: { src: string; active: boolean; play: boolean }) {
+// Match the layout of the device screens, including the extra width at the
+// near edge of the perspective. Only one poster is fetched per screen.
+const portrait = '(max-width: 620px), (max-width: 760px) and (max-aspect-ratio: 6/5), (max-width: 1100px) and (max-aspect-ratio: 9/10)';
+function screenSizes(stacked: string, wide: string) {
+  return portrait.split(', ').map(query => `${query} ${stacked}`).concat(wide).join(', ');
+}
+const tabletSizes = screenSizes('74vw', 'min(38vw, 780px)');
+const phoneSizes = screenSizes('21vw', 'min(11vw, 225px)');
+
+function Recording({ reel, width, active, play }: {
+  reel: string; width: number; active: boolean; play: boolean;
+}) {
   const media = useRef<HTMLVideoElement>(null);
   const previous = useRef(false);
   useEffect(() => {
@@ -133,8 +144,11 @@ function Recording({ src, active, play }: { src: string; active: boolean; play: 
     if (!play) return;
     const load = () => {
       if (video.hasAttribute('src')) return;
-      video.src = src;
+      // Decide when preparing a take. Resizing must never restart a playing clip.
+      const pixels = video.getBoundingClientRect().width * window.devicePixelRatio;
+      const hd = pixels * 1.05 > width;
       video.preload = 'auto';
+      video.src = reel + (hd ? '-hd.mp4' : '.mp4?v=2');
     };
     if (!active) {
       // Load the next take during the hold, clear of the opening render.
@@ -146,7 +160,7 @@ function Recording({ src, active, play }: { src: string; active: boolean; play: 
     video.muted = true;
     void video.play().catch(() => { /* The matching first frame remains. */ });
     return () => video.pause();
-  }, [active, play, src]);
+  }, [active, play, reel, width]);
 
   return (
     <video ref={media} muted playsInline disablePictureInPicture preload="none"
@@ -166,15 +180,23 @@ function Device({ phone, current, leaving, play }: ScreenProps & { phone?: boole
           if (!active && !outgoing && !next && !previous) return null;
           const still = phone && phoneStills[slug];
           const reel = '/objects/hero/reels/' + slug + (phone ? '-phone' : '');
-          const image = still ? stillUrl(`/work-media/${slug}/${still}--phone`, 390) : reel + '.webp';
+          const width = phone ? 390 : 896;
+          const shot = `/work-media/${slug}/${still}--phone`;
+          const image = still ? stillUrl(shot, width) : reel + '.webp?v=2';
+          const large = still ? stillUrl(shot, 780) : reel + '-hd.webp';
+          const largeWidth = still ? 780 : phone ? 624 : 1440;
           return (
             <div key={slug} className={s.page} data-shot={slug}
               data-current={active || undefined} data-outgoing={outgoing || undefined}>
               <div className={s.capture}>
-                <Image alt="" unoptimized src={image} width={phone ? 390 : 896} height={phone ? 844 : 560}
-                  loading="eager" fetchPriority={active ? 'high' : 'low'} draggable={false} />
+                <picture>
+                  <source type="image/webp" sizes={phone ? phoneSizes : tabletSizes}
+                    srcSet={`${image} ${width}w, ${large} ${largeWidth}w`} />
+                  <Image alt="" unoptimized src={image} width={width} height={phone ? 844 : 560}
+                    loading="eager" fetchPriority={active ? 'high' : 'low'} draggable={false} />
+                </picture>
                 {!still && (active || next || outgoing) && (
-                  <Recording src={reel + '.mp4'} active={active} play={play && !outgoing} />
+                  <Recording reel={reel} width={width} active={active} play={play && !outgoing} />
                 )}
               </div>
             </div>
