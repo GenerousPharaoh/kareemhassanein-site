@@ -8,12 +8,14 @@ body {
   background: radial-gradient(ellipse 55% 78% at 77% 54%, #577482 0, #254359 41%, #102938 73%, #0c212e);
   color: #f6f4ed;
   font-family: "Mona Sans";
-  padding: 35px 64px;
+  padding: 40px 64px;
   height: 630px;
   overflow: hidden;
 }
 header { display: flex; align-items: center; justify-content: space-between; font-size: 21px; }
-header img { width: 332px; }
+.brand { display: inline-flex; align-items: center; gap: 14px; }
+.brand img { height: 38px; width: auto; display: block; }
+.brand span { font-size: 23px; font-weight: 545; letter-spacing: -.03em; color: #f6f4ed; }
 h1 { font-size: 96px; font-weight: 490; line-height: 1; letter-spacing: -.063em; margin-top: 81px; }
 i { font: italic 1.035em/.99 Georgia, serif; letter-spacing: -.047em; color: #ebd3b1; }
 figure { position: absolute; inset: 0; pointer-events: none; }
@@ -29,7 +31,7 @@ figure img { position: absolute; }
 .phone { left: 579px; top: 293px; width: 121px; transform: rotate(5deg); border-radius: 19px; padding: 3px; }
 .model { width: 443px; right: 15px; top: 224px; filter: drop-shadow(8px 16px 15px #0b182764); }
 </style>
-<header><img src="../../public/identity/kareem-hassanein.svg#reverse" alt="Kareem Hassanein">khassanein.bio</header>
+<header><span class="brand"><img src="../../public/identity/kareem-hassanein.svg#reverse" alt=""><span>Kareem Hassanein</span></span><span>khassanein.bio</span></header>
 <h1>Web design<br><i>&amp; digital<br>marketing.</i></h1>
 <figure>
   <img class="tablet" src="../../public/objects/hero/reels/kinetikare-hd.webp" alt="">

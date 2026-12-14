@@ -1,38 +1,36 @@
 .mark {
-  display: grid;
-  grid-template-columns: var(--emblem-width, 52px) minmax(0, 1fr);
-  gap: var(--emblem-gap, 10px);
+  display: inline-flex;
   align-items: center;
-  width: 100%;
-  container-type: inline-size;
+  gap: var(--emblem-gap, 11px);
+  min-width: 0;
 }
 
-.mark svg {
-  width: 100%;
-  height: auto;
-  fill: currentColor;
-  fill-rule: evenodd;
-  stroke: currentColor;
-  stroke-linejoin: round;
+.emblem {
+  flex: none;
+  height: var(--emblem-height, 30px);
+  width: auto;
+  fill: var(--mark-ink, currentColor);
+  transition: fill var(--dur-ui) var(--ease-colour);
 }
 
-.emblem { --kh-gold: color-mix(in srgb, #eeb451 74%, currentColor); }
+.copy {
+  display: grid;
+  min-width: 0;
+}
 
 .name {
-  display: grid;
-  grid-template-columns: 555fr 768fr;
-  gap: 3.29%;
-  stroke-width: 4;
-}
-
-@container (max-width: 220px) {
-  .name {
-    grid-template-columns: 1fr;
-    gap: 3px;
-  }
-  .name svg:first-child { width: 72.27%; }
+  display: block;
+  font-family: var(--font-display);
+  font-size: var(--mark-size, 1.0625rem);
+  font-weight: var(--mark-weight, 545);
+  font-stretch: var(--mark-stretch, 100%);
+  line-height: 1.05;
+  letter-spacing: var(--mark-tracking, -0.028em);
+  white-space: nowrap;
 }
 
 @media (forced-colors: active) {
-  .emblem { --kh-gold: currentColor; }
+  .emblem {
+    fill: currentColor;
+  }
 }

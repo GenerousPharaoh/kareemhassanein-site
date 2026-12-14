@@ -260,6 +260,7 @@ export function Header({ lightTops = [] }: { lightTops?: string[] }) {
       data-scrolled={scrolled || undefined}
       data-open={menuVisible || undefined}
       data-theme={theme}
+      data-monochrome={pathname === '/work/techniques-combat' || undefined}
       data-slow={slow || undefined}
     >
       <a href="#main" className={styles.skip} inert={menuVisible}>
