@@ -415,7 +415,6 @@ export const CASES: CaseStudy[] = [
     intro: 'I helped the owner update product pages, speed up the homepage and check ad tracking on his existing Shopify store.',
     shippedLabel: 'My contribution',
     found: [
-      'Bots were creating checkouts and flooding Meta with fake checkout signals.',
       'The tag manager was loading twice.',
       'The homepage slideshow delayed the largest visible element by about 15 seconds.',
     ],
@@ -427,7 +426,6 @@ export const CASES: CaseStudy[] = [
       'Updates to the privacy policy and terms pages',
     ],
     measured: [{ fact: 'Homepage speed on mobile', how: 'In mobile lab tests, the largest visible element appeared after 0.64 seconds, down from 15.3 seconds (Largest Contentful Paint).' }],
-    credit: 'The drop in fake checkouts came from the checkout protection the owner switched on.',
     plate: {
       desktop: still('techniques-combat/home-hero--desktop', 'Techniques Combat home page: a dark video hero reading “Gold Standard” over a boxer in a ring.'),
       phone: still('techniques-combat/home-hero--phone', 'Techniques Combat home page on a phone.'),

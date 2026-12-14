@@ -20,7 +20,6 @@ const WHERE: Record<PlaceId, Array<[slug: string, startsWith: string]>> = {
     ['physiomax', 'There was no analytics'],
     ['endorphins', 'There was no way to tell'],
     ['techniques-combat', 'The tag manager'],
-    ['techniques-combat', 'Bots were creating'],
   ],
   site: [
     ['tax-relief-counsel', 'A missing template'],
