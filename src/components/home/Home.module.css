@@ -2,15 +2,12 @@
   --edge: max(var(--gutter-l), calc((100vw - 1600px) / 2));
   --inset: max(var(--edge), 6.1vw);
   --top: calc(var(--header-h) + env(safe-area-inset-top, 0px));
-  --art-x: 82.9%;
-  --art-y: 52%;
   --model-x: 82%;
   --model-y: 54%;
-  --model-w: min(46vw, 78svh, max(325px, 105svh - 186px), 1090px);
   --accent: #ebd3b1;
   --focus: var(--ivory);
   --incoming: 1;
-  --tempo: 3.6s;
+  --tempo: 3.95s;
   --dissolve: 460ms;
   position: relative;
   margin-top: calc(-1 * var(--top));
@@ -44,12 +41,13 @@
 }
 .open {
   position: absolute;
-  inset: var(--top) 0 18% 55%;
+  inset: var(--top) auto 15% 50%;
+  width: min(48vw, 980px);
+  container-type: size;
   -webkit-tap-highlight-color: transparent;
 }
 .art {
   isolation: isolate;
-  transform-origin: 72% 48%;
   background: radial-gradient(ellipse 51% 75% at 69% 43%, #557481, #2d4d61 42%, #153143 73%, #0c2231);
 }
 /* An opaque base keeps the palette continuous between shots. */
@@ -81,160 +79,125 @@
 .intro[data-scene="travel-journal"] .sunset,
 .intro[data-scene="folio"] .art::after { opacity: 1; }
 
-.world {
+/* A shared coordinate system for both device bodies and the six subjects.
+   The link occupies the space between the header, copy and controls. */
+.stage {
   position: absolute;
-  inset: 0;
-  z-index: 2;
-  opacity: 0;
-  visibility: hidden;
-  transform-origin: var(--model-x) var(--model-y);
-  transition: opacity 195ms ease-out, visibility 0s linear 200ms;
-}
-.world[data-active] {
-  opacity: 1;
-  visibility: visible;
-  transition: opacity 311ms cubic-bezier(.4, .03, .22, 1) 56ms, visibility 0s, transform 340ms var(--ease-out);
-}
-.world[data-project="techniques-combat"] { transform-origin: var(--art-x) var(--art-y); }
-.world[data-project="endorphins"] {
-  --model-x: 80.3%;
-  --model-y: 55%;
-  --model-w: min(42vw, 76svh, max(310px, 105svh - 205px), 1020px);
-}
-.world[data-project="tax-relief-counsel"] { --model-x: 83.65%; --model-y: 55.5%; }
-.world[data-project="folio"] { --model-x: 81%; --model-y: 54%; }
-.world[data-project="travel-journal"] { --model-x: 64.5%; --model-y: 55%; }
-
-/* The glass, bezel and polished edge share a single transformed plane.
-   In particular, the image isn't clipped by a second rotating element. */
-.backdrop {
-  --tilt: -9deg;
-  --yaw: -17deg;
-  --lift: -2%;
-  --slide: -2%;
-  --turn: 3deg;
-  --exposure: 1;
-  --rim: clamp(1px, .145vw, 2.7px);
-  --bar: 4.3%;
-  position: absolute;
-  z-index: 1;
-  left: 62%;
-  top: 42%;
-  width: min(38.5vw, 71svh, 875px);
+  top: 50%;
+  left: 50%;
+  width: min(100cqw, 119cqh);
+  aspect-ratio: 1.38;
   translate: -50% -50%;
-  transform: perspective(104vw) rotateY(var(--yaw)) rotateX(6deg) rotateZ(var(--tilt));
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 275ms ease-in, visibility 0s 280ms;
+  pointer-events: none;
+  isolation: isolate;
 }
-.backdrop[data-current] {
-  opacity: 1;
-  visibility: visible;
-  transition: opacity 380ms cubic-bezier(.26, .08, .32, 1) 45ms, visibility 0s;
-}
-.backdrop picture, .backdrop img {
-  display: block;
-  width: 100%;
-  height: auto;
+.tablet, .phone {
+  --rim: clamp(1px, .25cqw, 2.5px);
+  --lag: 0ms;
+  position: absolute;
+  translate: -50% -50%;
+  background: linear-gradient(125deg, #19212a, #06080b 42%, #14191f);
+  box-shadow:
+    inset 0 0 0 var(--rim) #99a5b0,
+    inset 0 0 0 calc(var(--rim) + 1px) #06090d,
+    0 1px 0 #c8ced2, 0 3px 0 #54606c, 0 4px 0 #10161c,
+    -4px 19px 28px -10px #01081361, -8px 36px 66px -22px #0009;
 }
 .tablet {
-  display: grid;
-  position: relative;
-  padding: 2.65%;
-  border-radius: 5.15% / 7.94%;
-  background: linear-gradient(119deg, #12171b, #090c11 54%, #181e25);
-  box-shadow: inset 0 0 0 var(--rim) #848d9d,
-    inset 0 0 0 calc(var(--rim) + 1px) #070b10,
-    0 1px 0 0 #a8b1b9, 0 3px 0 #49535a, 0 4px 0 #171b1f,
-    -4px 19px 28px -10px #01081361, -8px 36px 66px -22px #0009;
+  width: 77%;
+  left: 42.5%;
+  top: 37.5%;
+  padding: 1.98%;
+  border-radius: 5.2% / 8%;
+  transform: perspective(165cqw) rotateY(-10deg) rotateX(4deg) rotateZ(-4.5deg);
+}
+.phone {
+  --lag: 65ms;
+  width: 21%;
+  left: 14%;
+  top: 70%;
+  padding: .97%;
+  border-radius: 16.5% / 8.05%;
+  transform: perspective(150cqw) rotateY(9deg) rotateX(3deg) rotateZ(5.25deg);
 }
 .display {
   position: relative;
-  aspect-ratio: 1.76;
-  container-type: size;
-  min-width: 0;
+  aspect-ratio: 1.6;
   overflow: hidden;
   isolation: isolate;
-  border-radius: 2.95% / 5.2%;
-  filter: brightness(var(--exposure));
+  border-radius: 3.15% / 5.04%;
   background: #0c2032;
 }
-.display picture + picture {
-  position: absolute;
-  left: 0;
-  top: 0;
-  clip-path: inset(0 0 calc(100% - var(--bar)) 0);
+.phone .display {
+  aspect-ratio: 390 / 844;
+  border-radius: 13.7% / 6.33%;
 }
-.backdrop[data-shot="folio"] picture + picture { clip-path: inset(0 83.35% 0 0); }
-.backdrop[data-shot="folio"] .display { aspect-ratio: 1.94; }
-.tablet::before {
+.tablet::after, .phone::after {
   content: '';
   position: absolute;
-  z-index: 1;
   inset: 0;
   border-radius: inherit;
   background:
-    radial-gradient(circle at 50% 2.2%, #365070 0 .2%, #080d16 .36%, #21252a .52%, transparent .6%),
-    linear-gradient(121deg, #ffffff1a, transparent 27%, #ffffff0a 37%, transparent 37.2%),
-    linear-gradient(133deg, transparent 29%, #0612221a 67%, #10172747);
-  box-shadow: inset .45px .85px 0 .05px #fff9;
+    linear-gradient(121deg, #ffffff1a, transparent 27%, #ffffff08 37%, transparent 37.2%),
+    linear-gradient(133deg, transparent 29%, #06122209 67%, #1017272e);
+  box-shadow: inset .5px 1px 0 #ffffffab;
 }
-.backdrop[data-shot="techniques-combat"] {
-  --bar: 4.75%;
-  --exposure: .91;
-  --tilt: 7deg;
-  --yaw: 14deg;
-  --turn: -5deg;
-  --slide: 0%;
-  --lift: 5%;
-  width: min(31vw, 65svh, 780px);
-  left: 73%;
-  top: 40%;
+.tablet::before, .phone::before {
+  content: '';
+  position: absolute;
+  top: 2.05%;
+  left: 50%;
+  translate: -50% -50%;
+  width: 1.05%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 55% 40%, #42608b, #0a101b 54%, #292d30 65%);
 }
-.backdrop[data-shot="tax-relief-counsel"] {
-  --bar: 4.45%;
-  --tilt: -4deg;
-  --yaw: -12deg;
-  --turn: -4deg;
-  --slide: -1%;
-  --lift: 5%;
-  left: 62%;
-  top: 43%;
-  width: min(38vw, 73svh, 868px);
+.phone::before {
+  top: 1.28%;
+  width: 18%;
+  height: .7%;
+  border-radius: 1rem;
+  background: #06090e;
+  box-shadow: 0 .4px .3px #ffffff4a;
 }
-.backdrop[data-shot="endorphins"] {
-  --tilt: -10deg;
-  --yaw: -21deg;
-  --slide: -2%;
-  --turn: 6deg;
-  --lift: 6%;
-  width: min(35.4vw, 68svh, 820px);
-  top: 40%;
-  left: 61%;
+.page, .capture, .capture img, .capture video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
 }
-.backdrop[data-shot="folio"] {
-  --exposure: .93;
-  --tilt: 5.8deg;
-  --yaw: 15deg;
-  --turn: -7deg;
-  --slide: -1%;
-  --lift: -2%;
-  top: 42%;
-  left: 65%;
-  width: min(36vw, 69svh, 805px);
+.page {
+  visibility: hidden;
+  overflow: hidden;
+  background: #0c2032;
 }
-.backdrop[data-shot="travel-journal"] {
-  --bar: 7.5%;
-  --exposure: .96;
-  --tilt: 8deg;
-  --yaw: 13deg;
-  --slide: 1%;
-  --turn: -4deg;
-  --lift: -2%;
-  top: 41%;
-  left: 79%;
-  width: min(35vw, 67svh, 805px);
+.page[data-outgoing], .page[data-current] { visibility: visible; }
+.page[data-current] { z-index: 1; }
+.capture video:not([data-ready]) { opacity: 0; }
+
+.world {
+  --model-x: 75%;
+  --model-y: 62%;
+  --model-w: 76%;
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transform-origin: var(--model-x) var(--model-y);
 }
+.world[data-active] { z-index: 3; opacity: 1; visibility: visible; }
+.world[data-project="techniques-combat"] {
+  --model-w: 113%;
+  --model-x: 74%;
+  --model-y: 58%;
+}
+.world[data-project="tax-relief-counsel"] { --model-x: 76%; --model-w: 73%; --model-y: 66%; }
+.world[data-project="folio"] { --model-x: 68%; --model-w: 79%; --model-y: 63%; }
+.world[data-project="endorphins"] { --model-x: 67%; --model-w: 78%; --model-y: 65%; }
+.world[data-project="travel-journal"] { --model-x: 72%; --model-w: 73%; --model-y: 62%; }
 
 .model {
   position: absolute;
@@ -255,9 +218,9 @@
 .model:has(canvas) img { visibility: hidden; }
 .glove {
   position: absolute;
-  left: var(--art-x);
-  top: var(--art-y);
-  width: min(65vw, 96svh, 1240px);
+  left: var(--model-x);
+  top: var(--model-y);
+  width: var(--model-w);
   aspect-ratio: 1.25;
   transform: translate(-50%, -50%) rotate(19deg);
   filter: drop-shadow(-15px 34px 22px #17010375);
@@ -294,8 +257,8 @@
 .copy { position: relative; z-index: 1; pointer-events: none; }
 .actions a { pointer-events: auto; }
 .copy h1 {
-  font: 475 clamp(38px, min(8.25vw, 15.6svh), 166px)/.957 var(--font-display);
-  letter-spacing: -.061em;
+  font: 475 clamp(38px, min(7.68vw, 14.6svh), 140px)/.957 var(--font-display);
+  letter-spacing: -.062em;
 }
 .copy h1 > span { display: block; }
 .word {
@@ -376,51 +339,34 @@
   .controls > button:hover { background: var(--ivory); border-color: var(--ivory); color: var(--deep-ink); }
 }
 :global(html:not([data-motion])) .controls { display: none; }
-@media (min-width: 1980px) {
-  .world[data-project="travel-journal"] { --model-x: 67%; }
-}
 @media (max-width: 959px) {
   .deck { gap: 15px; }
 }
 @media (max-width: 620px), (max-width: 760px) and (max-aspect-ratio: 6/5), (max-width: 1100px) and (max-aspect-ratio: 9/10) {
-  .open { inset: var(--top) 0 55% 0; }
   .intro {
-    --art-x: 69%;
-    --art-y: 35%;
-    --model-x: 66%;
-    --model-y: min(36%, 38svh - 37px - env(safe-area-inset-bottom, 0px));
-    --model-w: min(83vw, 43svh, 67svh - 214px - env(safe-area-inset-bottom, 0px));
+    --model-y: 32%;
     --inset: max(var(--gutter-l), 5.3vw);
   }
   .body {
     justify-content: flex-end;
     min-height: max(560px, 100svh);
-    padding: max(39svh, 220px) var(--inset) calc(105px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(105px + env(safe-area-inset-bottom, 0px));
   }
-  .world[data-project="folio"] { --model-x: 62%; --model-y: min(35%, 38svh - 37px); }
-  .world[data-project="tax-relief-counsel"] { --model-x: 68%; --model-y: min(36%, 38svh - 37px); }
-  .world[data-project="travel-journal"] { --model-x: 40%; --model-y: min(35%, 38svh - 41px); }
-  .world[data-project="endorphins"] {
-    --model-x: 61.8%;
-    --model-y: min(36%, 38svh - 37px - env(safe-area-inset-bottom, 0px));
-    --model-w: min(80vw, 42svh, 69svh - 220px - env(safe-area-inset-bottom, 0px));
+  .open {
+    position: relative;
+    inset: auto;
+    flex: 1 1 200px;
+    min-height: 200px;
+    width: calc(100% + 4vw);
+    margin-inline: -2vw;
   }
-  .backdrop[data-shot] {
-    width: min(67vw, 41svh);
-    top: max(22.5%, var(--top) + 15.4svh + 7px);
-    max-width: 39svh;
-    left: 41%;
-    transform: perspective(158vw) rotateY(var(--yaw)) rotateX(4deg) rotateZ(var(--tilt));
-  }
-  .backdrop[data-shot="travel-journal"] { left: 59%; }
-  .backdrop[data-shot="tax-relief-counsel"] { width: min(71vw, 40svh); left: 43%; }
-  .glove { width: min(96vw, 47svh); }
+  .stage { top: 48%; }
+  .phone { width: 22%; }
   .counsel { background: radial-gradient(ellipse 99% 48% at 56% 28%, #b49c85, #46566a 55%, #102331); }
   .art { background: radial-gradient(ellipse 80% 38% at 50% var(--model-y), #537989, #204153 56%, #0c2331); }
   .art::after { background: radial-gradient(ellipse 80% 40% at 50% var(--model-y), #8bb7d9, #345d80 56%, #0e263d); }
   .courtyard { background: radial-gradient(ellipse 80% 41% at 50% var(--model-y), #9aad90, #306463 56%, #112e31); }
   .sunset { background: radial-gradient(ellipse 80% 40% at 50% var(--model-y), #dba878, #915142 56%, #2e1f26); }
-  .world[data-project="travel-journal"] .model { max-width: 92vw; }
   .model { filter: drop-shadow(-5px 16px 12px rgb(2 9 18 / .31)); }
   .light {
     background: linear-gradient(180deg, #030e1efa, #030e1e9c 6%, transparent 15%, transparent 35%, #05112191 55%, #081522a6 100%);
@@ -449,98 +395,81 @@
   .body { padding-bottom: 78px; }
   .deck { bottom: 12px; }
   .actions { margin-top: 12px; }
-  .intro { --art-y: 30%; --model-y: 30%; --model-w: min(83vw, max(192px, 38svh)); }
-  .glove { width: min(111vw, 48svh); }
-  .world[data-project] { --model-y: 31%; }
-  .world[data-project="endorphins"] { --model-w: min(77vw, max(170px, 36svh)); }
-  .backdrop[data-shot] { top: max(24%, var(--top) + 13svh + 7px); max-width: 32svh; }
   .copy h1 { font-size: clamp(43px, min(15vw, 8.15svh), 56px); }
 }
 @media (max-height: 500px) and (min-width: 610px) {
   .body { min-height: 500px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  /* Ask the compositor for one paint of each unseen scene during the
-     opening hold. A layer at zero opacity is ordinarily skipped. The
-     priming opacity rounds to zero on an 8-bit surface. */
-  :global(html[data-motion="on"]) .intro[data-initial] .world[data-project="techniques-combat"] {
-    animation: prepare 280ms 1.63s;
-  }
-  :global(html[data-motion="on"]) .intro[data-initial] .world[data-project="endorphins"] {
-    animation: prepare 380ms 2.24s;
-  }
   :global(html[data-motion]) .track span { animation: elapsed var(--tempo) linear both; }
-  :global(html[data-motion]) .world[data-leaving] {
-    transform: translate(calc(-7% * var(--incoming)), -1%) rotate(calc(-6deg * var(--incoming))) scale(.85);
-    transition: transform 360ms cubic-bezier(.45, .02, .62, .67), opacity 245ms cubic-bezier(.65, .02, .59, .93), visibility 0s 255ms;
+  /* The incoming page travels at a fraction of the pace of its reveal.
+     Keeping the old page opaque underneath avoids double-exposed type. */
+  :global(html[data-motion="on"]) .intro[data-changing] .page[data-current] {
+    animation: uncover 480ms cubic-bezier(.68, .02, .19, 1) var(--lag) backwards;
   }
-  :global(html[data-motion]) .world:not([data-project="kinetikare"]):is([data-active], [data-leaving]) .model {
-    animation: arrive 630ms cubic-bezier(.19, .64, .24, 1) both;
+  :global(html[data-motion="on"]) .intro[data-changing] .page[data-current] .capture {
+    animation: follow 480ms cubic-bezier(.68, .02, .19, 1) var(--lag) backwards;
   }
-  :global(html[data-motion]) .world:is([data-active], [data-leaving]) .glove {
-    animation: approach 675ms cubic-bezier(.29, .18, .18, 1) both;
+  :global(html[data-motion="on"]) .world[data-leaving] {
+    animation: recede 245ms cubic-bezier(.46, .01, .68, .48) both;
   }
-  :global(html[data-motion]) .backdrop:is([data-current], [data-outgoing]) .tablet {
-    animation: settle var(--tempo) both;
+  :global(html[data-motion="on"]) .intro[data-changing] .world[data-active] {
+    animation: arrive 405ms cubic-bezier(.22, .72, .24, 1) 170ms backwards;
   }
-  :global(html[data-motion]) .backdrop:is([data-current], [data-outgoing]) .display picture:first-child {
-    animation: readPage var(--tempo) cubic-bezier(.48, .02, .28, 1) both;
+  /* Shift focus onto the changing illustration, notice or photograph
+     without moving the devices. Freeze that pose on pause and exit. */
+  .world[data-project="kinetikare"] { --away-x: 12%; --away-y: 14%; --away-scale: .77; }
+  .world[data-project="tax-relief-counsel"] { --away-x: 5%; --away-y: 12%; --away-scale: .85; }
+  .world[data-project="travel-journal"] { --away-x: 7%; --away-y: 14%; --away-scale: .82; }
+  .intro[data-keep-frame] .world:is([data-active], [data-leaving]):is(
+    [data-project="kinetikare"], [data-project="tax-relief-counsel"], [data-project="travel-journal"]
+  ) .model {
+    animation: focusPage var(--tempo) cubic-bezier(.45, .03, .16, 1) both;
   }
-  :global(html[data-motion]) .backdrop[data-shot="tax-relief-counsel"]:is([data-current], [data-outgoing]) .display picture:first-child {
-    animation-timing-function: cubic-bezier(.52, 0, .3, 1);
-    animation-delay: .45s;
-    animation-duration: calc(var(--tempo) - .45s);
+  .intro:not([data-playing]) .world .model, .intro .world[data-leaving] .model {
+    animation-play-state: paused !important;
   }
   :global(html[data-motion]) .light::after { animation: sun 14s ease-in-out alternate infinite; }
   :global(html[data-motion="on"]) .credit a span {
     animation: enter 470ms cubic-bezier(.22, .89, .28, 1) both;
   }
-  :global(html[data-motion]) .intro:not([data-playing]) :is(.art *, .track span),
-  :global(html[data-motion]) .intro:not([data-playing]) :is(.art *, .light)::after,
-  :global(html[data-motion]) .backdrop[data-outgoing] *,
-  :global(html[data-motion]) .world[data-leaving] *,
-  :global(html[data-motion]) .world[data-leaving] *::after {
-    animation-play-state: paused !important;
-  }
-  @supports (animation-timeline: view()) {
-    :global(html[data-motion="on"]) .intro { view-timeline-name: --opening; }
-    :global(html[data-motion="on"]) .art {
-      animation: pan linear both;
-      animation-timeline: --opening;
-      animation-range: exit 0% exit 100%;
-    }
+  :global(html[data-motion]) .intro:not([data-playing]) .track span,
+  :global(html[data-motion]) .intro:not([data-playing]) .light::after {
+    animation-play-state: paused;
   }
 }
-@keyframes prepare { from, to { opacity: .001; visibility: visible; } }
 @keyframes elapsed { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes approach {
-  from { transform: translate(calc(-50% + var(--incoming) * 24%), -32%) rotate(46deg) scale(.94); }
-  to { transform: translate(-50%, -50%) rotate(19deg); }
+@keyframes uncover {
+  from { transform: translate3d(calc(100% * var(--incoming)), 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+@keyframes follow {
+  from { transform: translate3d(calc(-81% * var(--incoming)), 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+@keyframes recede {
+  0%, 40% { opacity: 1; visibility: visible; }
+  0% { transform: none; }
+  100% {
+    visibility: visible;
+    opacity: 0;
+    transform: translate3d(calc(-11% * var(--incoming)), -8%, 0) rotate(calc(-14deg * var(--incoming))) scale(.61);
+  }
 }
 @keyframes arrive {
-  from { transform: translate(calc(var(--incoming) * 7%), 4%) rotate(calc(var(--incoming) * 5deg)) scale(.83); }
-  to { transform: none; }
-}
-/* Scroll exactly the distance between the bottom of the captured page
-   and its display. Hold each end while the surrounding scene changes. */
-@keyframes readPage {
-  0%, 19% { transform: translate3d(0, 0, 0); }
-  92%, 100% { transform: translate3d(0, calc(100cqh - 100%), 0); }
-}
-@keyframes settle {
   0% {
-    transform: translate3d(calc(-3.5% * var(--incoming)), 4%, 0) rotate(calc(-.6 * var(--turn))) scale(.934);
-    animation-timing-function: cubic-bezier(.18, .64, .23, 1);
+    opacity: 0;
+    transform: translate3d(calc(8% * var(--incoming)), 7%, 0) rotate(calc(15deg * var(--incoming))) scale(.63);
   }
-  24% {
-    transform: none;
-    animation-timing-function: ease-in-out;
-  }
-  100% { transform: translate3d(var(--slide), var(--lift), 0) rotate(var(--turn)) scale(1.035); }
+  28% { opacity: 1; }
+  100% { transform: none; }
+}
+@keyframes focusPage {
+  0%, 24% { transform: none; }
+  59%, 100% { transform: translate3d(var(--away-x), var(--away-y), 0) scale(var(--away-scale)); }
 }
 @keyframes sun { from { transform: translateX(-6%); } to { transform: translateX(8%); } }
 @keyframes enter { from { transform: translateY(.18em); opacity: .55; } }
-@keyframes pan { to { transform: translateY(23%) scale(1.16) rotate(-6deg); } }
 :global(html[data-motion="off"]) .art::before,
 :global(html[data-motion="off"]) .art::after,
 :global(html[data-motion="off"]) .light::after,

@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { Viewport } from '@/components/work/objects/viewport';
+import { stillUrl } from '@/components/media/Picture';
 import { MotionControl } from '@/components/site/MotionControl';
 import { useReducedMotion } from '@/lib/useReducedMotion';
 import { useStudies } from './studies/useStudies';
@@ -52,7 +53,9 @@ function Glove({ play, active }: { play: boolean; active: boolean }) {
   useEffect(() => {
     if (!play) return;
     const canvas = ref.current!;
+    if (!active && surface.current) return;
     let frame = 0;
+    let resize: ResizeObserver | undefined;
     const { signal } = lifetime.current!;
     let cancelled = false;
     const start = async () => {
@@ -65,9 +68,14 @@ function Glove({ play, active }: { play: boolean; active: boolean }) {
       if (cancelled || signal.aborted) return;
       const id = view.pieces.findIndex(item => item.name === 'techniques-combat');
       const clock = canvas.closest('section')?.querySelector('[data-clock]')?.getAnimations()[0];
+      const size = () => view.resize(canvas.clientWidth, canvas.clientHeight);
+      size();
+      if (active) {
+        resize = new ResizeObserver(size);
+        resize.observe(canvas);
+      }
       const render = () => {
         const u = active ? Number(clock?.effect?.getComputedTiming().progress ?? 0) : 0;
-        view.resize(canvas.clientWidth, canvas.clientHeight);
         view.draw(id, .97 * u);
         if (!canvas.hasAttribute('data-ready')) canvas.dataset.ready = '';
         if (active) frame = requestAnimationFrame(render);
@@ -82,6 +90,7 @@ function Glove({ play, active }: { play: boolean; active: boolean }) {
     }), active ? 0 : 1220);
     return () => {
       window.clearTimeout(timer);
+      resize?.disconnect();
       cancelAnimationFrame(frame);
       cancelled = true;
     };
@@ -97,40 +106,102 @@ function Glove({ play, active }: { play: boolean; active: boolean }) {
 
 type Project = typeof scenes[number]['slug'];
 
-// Heights of the 640px exports from scripts/objects/hero/screens.mjs.
-// A clipped copy keeps the captured navigation still as the page travels.
-const sheetHeight: Record<Project, number> = {
-  kinetikare: 744, 'techniques-combat': 580, 'tax-relief-counsel': 720,
-  folio: 400, endorphins: 769, 'travel-journal': 462,
+// These projects pair a moving tablet with a complementary phone still.
+// The other three have dedicated recordings of the mobile interaction.
+const phoneStills: Partial<Record<Project, string>> = {
+  'techniques-combat': 'home-hero',
+  'tax-relief-counsel': 'foreign-top',
+  endorphins: 'lp-physio',
 };
 
-function Tablet({ slug }: { slug: Project }) {
-  const path = '/objects/hero/screens/' + slug;
-  const page = (
-    <picture>
-      <img alt="" width={640} height={sheetHeight[slug]} draggable={false}
-        fetchPriority={slug === 'kinetikare' ? 'high' : 'low'}
-        sizes="(max-width: 760px) 68vw, min(38vw, 845px)"
-        srcSet={`${path}-640.webp 640w, ${path}-1280.webp 1280w`} src={path + '-640.webp'} />
-    </picture>
-  );
+type ScreenProps = {
+  current: number;
+  leaving: number | null;
+  play: boolean;
+};
+
+function Recording({ src, active, play }: { src: string; active: boolean; play: boolean }) {
+  const media = useRef<HTMLVideoElement>(null);
+  const previous = useRef(false);
+  useEffect(() => {
+    const video = media.current!;
+    const start = active && !previous.current;
+    previous.current = active;
+    if (start && video.hasAttribute('data-ready')) {
+      delete video.dataset.ready;
+      video.currentTime = 0;
+    }
+    if (!play) return;
+    const load = () => {
+      if (video.hasAttribute('src')) return;
+      video.src = src;
+      video.preload = 'auto';
+    };
+    if (!active) {
+      // Load the next take during the hold, clear of the opening render.
+      const timer = window.setTimeout(load, 1350);
+      return () => window.clearTimeout(timer);
+    }
+    if (video.ended) return;
+    load();
+    video.muted = true;
+    void video.play().catch(() => { /* The matching first frame remains. */ });
+    return () => video.pause();
+  }, [active, play, src]);
+
   return (
-    <div className={s.tablet}>
+    <video ref={media} muted playsInline disablePictureInPicture preload="none"
+      onPlaying={event => { event.currentTarget.dataset.ready = ''; }} />
+  );
+}
+
+function Device({ phone, current, leaving, play }: ScreenProps & { phone?: boolean }) {
+  return (
+    <div className={phone ? s.phone : s.tablet} data-device={phone ? 'phone' : 'tablet'}>
       <div className={s.display}>
-        {page}
-        {slug !== 'endorphins' && page}
+        {scenes.map(({ slug }, i) => {
+          const active = current === i;
+          const outgoing = leaving === i;
+          const next = i === (current + 1) % scenes.length;
+          const previous = i === (current + scenes.length - 1) % scenes.length;
+          if (!active && !outgoing && !next && !previous) return null;
+          const still = phone && phoneStills[slug];
+          const reel = '/objects/hero/reels/' + slug + (phone ? '-phone' : '');
+          const image = still ? stillUrl(`/work-media/${slug}/${still}--phone`, 390) : reel + '.webp';
+          return (
+            <div key={slug} className={s.page} data-shot={slug}
+              data-current={active || undefined} data-outgoing={outgoing || undefined}>
+              <div className={s.capture}>
+                <Image alt="" unoptimized src={image} width={phone ? 390 : 896} height={phone ? 844 : 560}
+                  loading="eager" fetchPriority={active ? 'high' : 'low'} draggable={false} />
+                {!still && (active || next || outgoing) && (
+                  <Recording src={reel + '.mp4'} active={active} play={play && !outgoing} />
+                )}
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
 }
 
+function advance(current: number, step: number, animate: boolean) {
+  return {
+    current: (current + step + scenes.length) % scenes.length,
+    leaving: animate ? current : null,
+    direction: Math.sign(step),
+    pending: 0,
+  };
+}
+
 export function Introduction() {
   const root = useRef<HTMLElement>(null);
-  const [current, select] = useState(0);
+  const [{ current, leaving, direction }, select] = useState({
+    current: 0, leaving: null as number | null, direction: 0, pending: 0,
+  });
   const [visible, setVisible] = useState(false);
   const [reading, setReading] = useState(false);
-  const [direction, setDirection] = useState(0);
-  const [leaving, setLeaving] = useState<number | null>(null);
   const reduced = useReducedMotion();
   const project = scenes[current];
   const play = !reduced && visible && !reading;
@@ -138,9 +209,13 @@ export function Introduction() {
   const touch = useRef<{ x: number; y: number } | null>(null);
   const change = (step: number) => {
     if (reduced) root.current?.removeAttribute('data-keep-frame');
-    setLeaving(reduced ? null : current);
-    setDirection(step);
-    select(i => (i + step + scenes.length) % scenes.length);
+    select(shot => {
+      // Coalesce rapid taps while the old page is still partly exposed.
+      if (play && shot.leaving !== null) {
+        return { ...shot, pending: (shot.pending + step) % scenes.length };
+      }
+      return advance(shot.current, step, play);
+    });
   };
 
   // A pause holds both the shot and its progress bar. When motion is
@@ -149,14 +224,19 @@ export function Introduction() {
     if (play) root.current?.setAttribute('data-keep-frame', '');
   }, [play]);
 
-  // Hold the outgoing artwork at its current pose until it clears the
-  // frame, even if a swipe interrupted the middle of its entrance.
-  // A quick reversal can cancel the fade before transitionend fires.
+  // The phone follows the tablet by 65ms. Keep both previous frames
+  // opaque until the longer of the two reveals is finished.
   useEffect(() => {
     if (leaving === null) return;
-    const release = window.setTimeout(() => setLeaving(null), 350);
+    const release = window.setTimeout(() => {
+      select(shot => shot.pending
+        ? advance(shot.current, shot.pending, play)
+        : { ...shot, leaving: null });
+    }, 590);
     return () => window.clearTimeout(release);
-  }, [leaving]);
+  }, [leaving, play]);
+
+  const screens = { current, leaving, play };
 
   const layer = (index: number) => ({
     className: s.world,
@@ -188,7 +268,7 @@ export function Introduction() {
   return (
     <section ref={root} className={s.intro} data-theme="dark" data-scene={project.slug}
       data-initial={direction === 0 || undefined} data-reverse={direction < 0 || undefined}
-      data-playing={play || undefined}
+      data-playing={play || undefined} data-changing={leaving !== null || undefined}
       onTouchStart={e => {
         const p = e.touches[0];
         touch.current = e.touches.length === 1 ? { x: p.clientX, y: p.clientY } : null;
@@ -204,36 +284,37 @@ export function Introduction() {
         <i className={s.courtyard} />
         <i className={s.sunset} />
         <i className={s.counsel} />
-        {scenes.map(({ slug }, i) => (
-          <div key={slug} className={s.backdrop} data-shot={slug}
-            data-current={current === i || undefined} data-outgoing={leaving === i || undefined}>
-            <Tablet slug={slug} />
-          </div>
-        ))}
-        {scenes.map(({ slug }, i) => (
-          <div {...layer(i)} key={slug} data-project={slug}>
-            {slug === 'techniques-combat' ? (
-              <Glove play={play} active={project.slug === slug} />
-            ) : (
-              <div className={s.model} itemScope itemType="https://schema.org/ImageObject">
-                {slug === 'kinetikare' && (
-                  <>
-                    <meta itemProp="creditText" content="BodyParts3D, © 2008 Database Center for Life Science" />
-                    <link itemProp="license" href="https://creativecommons.org/licenses/by-sa/2.1/jp/" />
-                    <link itemProp="isBasedOn" href="/objects/hero/kinetikare.txt" />
-                  </>
-                )}
-                <Image itemProp="contentUrl" src={`/objects/hero/${slug}.webp`} width={1150} height={920}
-                  unoptimized alt="" draggable={false} loading="eager" fetchPriority={i ? 'low' : 'high'} />
-                <div data-stage="" />
-              </div>
-            )}
-          </div>
-        ))}
       </div>
       <div className={s.light} aria-hidden="true" />
 
       <div className={s.body}>
+        <Link prefetch={false} href={`/work/${project.slug}`} aria-label={project.name}
+          className={s.open} tabIndex={-1} draggable={false}>
+          <div className={s.stage} aria-hidden="true">
+            <Device {...screens} />
+            <Device {...screens} phone />
+            {scenes.map(({ slug }, i) => (
+              <div {...layer(i)} key={slug} data-project={slug}>
+                {slug === 'techniques-combat' ? (
+                  <Glove play={play} active={project.slug === slug} />
+                ) : (
+                  <div className={s.model} itemScope itemType="https://schema.org/ImageObject">
+                    {slug === 'kinetikare' && (
+                      <>
+                        <meta itemProp="creditText" content="BodyParts3D, © 2008 Database Center for Life Science" />
+                        <link itemProp="license" href="https://creativecommons.org/licenses/by-sa/2.1/jp/" />
+                        <link itemProp="isBasedOn" href="/objects/hero/kinetikare.txt" />
+                      </>
+                    )}
+                    <Image itemProp="contentUrl" src={`/objects/hero/${slug}.webp`} width={1150} height={920}
+                      unoptimized alt="" draggable={false} loading="eager" fetchPriority={i ? 'low' : 'high'} />
+                    <div data-stage="" />
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </Link>
         <div className={s.copy}>
           <h1 aria-label="I design and build websites, online stores and web apps.">
             <span>I design</span>{' '}<span>and build</span>{' '}
@@ -248,8 +329,6 @@ export function Introduction() {
             <Link href="/services" data-track="hero-services">Services<Arrow turn={-45} /></Link>
           </div>
         </div>
-        <Link prefetch={false} href={`/work/${project.slug}`} aria-label={project.name}
-          className={s.open} tabIndex={-1} />
         <div className={s.deck}>
           <div className={s.credit}>
             <Link prefetch={false} href={`/work/${project.slug}`}

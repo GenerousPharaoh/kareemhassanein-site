@@ -30,12 +30,13 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   async headers() {
+    const media = [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=2592000' }];
     return [
       { source: '/:path*', headers: securityHeaders },
       // Asset generators reuse filenames, so these files cannot be cached for good. A day in the browser,
       // then the cached copy is shown at once while a fresh one is fetched behind it. They used to be
       // re-checked with the server on every use, which made pictures and loops arrive late while scrolling.
-      { source: '/work-media/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=2592000' }] },
+      ...['/work-media/:path*', '/objects/hero/reels/:path*'].map(source => ({ source, headers: media })),
     ];
   },
   async redirects() {

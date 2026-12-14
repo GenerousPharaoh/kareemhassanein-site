@@ -22,7 +22,7 @@ function session() {
     return view;
   });
 
-  // Each project can keep its last rendered frame during the crossfade.
+  // Each project keeps its last rendered frame during the exit.
   // Discard it once the outgoing layer is hidden. Never move a WebGL
   // context between layers, or rely on a hidden layer to keep painting.
   function depart(host: HTMLElement | null) {
@@ -36,6 +36,9 @@ function session() {
 
   function play(section: HTMLElement, host: HTMLElement | null, name: Scene, next: Scene) {
     let frame = 0, cancelled = false;
+    let widthPx = host?.clientWidth ?? 0;
+    const resize = new ResizeObserver(([entry]) => { widthPx = entry.contentRect.width; });
+    if (host) resize.observe(host);
     const clock = section.querySelector('[data-clock]')?.getAnimations()[0];
     const reverse = section.hasAttribute('data-reverse');
     const start = async () => {
@@ -76,7 +79,7 @@ function session() {
           if (++slow > 7) { density = Math.max(1.12, density * .86); slow = 0; }
         } else if (now - last < 21) slow = 0;
         last = now;
-        const width = Math.max(5, Math.min(1550, Math.round(host.clientWidth * density / 5) * 5));
+        const width = Math.max(5, Math.min(1550, Math.round(widthPx * density / 5) * 5));
         if (canvas.width !== width || canvas.height !== width * 4 / 5) {
           canvas.width = width;
           canvas.height = width * 4 / 5;
@@ -108,6 +111,7 @@ function session() {
     }, 1180);
     return () => {
       cancelled = true;
+      resize.disconnect();
       window.clearTimeout(timer);
       cancelAnimationFrame(frame);
     };
