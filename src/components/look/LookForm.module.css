@@ -43,7 +43,7 @@
 }
 
 .input::placeholder {
-  color: var(--faint);
+  color: var(--muted);
   opacity: 1;
 }
 
@@ -161,14 +161,25 @@
   color: var(--muted);
 }
 
-@media (max-width: 479px) {
+.note a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  text-underline-offset: .2em;
+}
+
+@media (max-width: 359px) {
   .row {
     grid-template-columns: minmax(0, 1fr);
   }
   .button {
     justify-self: start;
   }
+}
+
+@media (max-width: 479px) {
   .form[data-large] .input {
-    font-size: 1.5rem;
+    font-size: 1.25rem;
   }
 }

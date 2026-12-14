@@ -13,7 +13,7 @@ import s from './Home.module.css';
 
 const scenes = [
   { slug: 'kinetikare', name: 'KinetiKare Physiotherapy', scope: 'Condition guides · Google Ads' },
-  { slug: 'techniques-combat', name: 'Techniques Combat', scope: 'Shopify · Ad tracking' },
+  { slug: 'techniques-combat', name: 'Techniques Combat', scope: 'Shopify updates · Ad tracking' },
   { slug: 'tax-relief-counsel', name: 'Tax Relief Counsel', scope: 'Consultation forms · Tracking' },
   { slug: 'folio', name: 'Folio', scope: 'Job matching · Pay comparisons' },
   { slug: 'endorphins', name: 'Endorphins', scope: 'Local search · Ad landing pages' },

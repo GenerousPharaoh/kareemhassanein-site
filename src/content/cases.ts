@@ -1,3 +1,4 @@
+import { STORE_SCOPE } from './site';
 import { baStill, loop, still, type Loop, type Still } from '@/lib/media';
 
 export type Palette = {
@@ -14,6 +15,7 @@ export type Pair = { before: Still; after: Still; label: string };
 export type CaseStudy = {
   slug: string;
   name: string;
+  searchTitle: string;
   short: string;
   group: 'practices' | 'beyond';
   kind: 'law' | 'clinic' | 'own-practice' | 'store' | 'brand' | 'event' | 'app';
@@ -46,6 +48,7 @@ export const CASES: CaseStudy[] = [
   {
     slug: 'tax-relief-counsel',
     name: 'Tax Relief Counsel',
+    searchTitle: 'Tax Relief Counsel website and IRS tools',
     short: 'Tax Relief Counsel',
     group: 'practices',
     kind: 'law',
@@ -66,6 +69,7 @@ export const CASES: CaseStudy[] = [
       'Practice-area pages and tax information articles',
       'Interactive tax tools, including an IRS notice decoder',
       'Site search',
+      'Google Ads conversion review',
       'Consultation intake with screening and CRM delivery',
       'Conversion tracking for successfully delivered enquiries',
       'Redirects for existing page addresses',
@@ -125,6 +129,7 @@ export const CASES: CaseStudy[] = [
   {
     slug: 'endorphins',
     name: 'Endorphins Health and Wellness Centre',
+    searchTitle: 'Endorphins website and online booking',
     short: 'Endorphins',
     group: 'practices',
     kind: 'clinic',
@@ -202,6 +207,7 @@ export const CASES: CaseStudy[] = [
   {
     slug: 'physiomax',
     name: 'PhysioMax Wellness',
+    searchTitle: 'PhysioMax booking and Google Ads tracking',
     short: 'PhysioMax',
     group: 'practices',
     kind: 'clinic',
@@ -262,6 +268,7 @@ export const CASES: CaseStudy[] = [
   {
     slug: 'kinetikare',
     name: 'KinetiKare Physiotherapy',
+    searchTitle: 'KinetiKare website and search marketing',
     short: 'KinetiKare',
     group: 'practices',
     kind: 'own-practice',
@@ -314,6 +321,7 @@ export const CASES: CaseStudy[] = [
   {
     slug: 'folio',
     name: 'Folio',
+    searchTitle: 'Folio job search app and Claude API',
     short: 'Folio',
     group: 'beyond',
     kind: 'app',
@@ -358,6 +366,7 @@ export const CASES: CaseStudy[] = [
   {
     slug: 'travel-journal',
     name: 'A travel journal',
+    searchTitle: 'Travel journal and country stamp index',
     short: 'Travel journal',
     group: 'beyond',
     kind: 'brand',
@@ -394,28 +403,30 @@ export const CASES: CaseStudy[] = [
   {
     slug: 'techniques-combat',
     name: 'Techniques Combat',
-    short: 'Techniques',
+    searchTitle: 'Shopify updates for Techniques Combat',
+    short: 'Techniques Combat',
     group: 'practices',
     kind: 'store',
-    kindLabel: 'Combat sports store · Shopify',
+    kindLabel: STORE_SCOPE,
     sectors: ['stores'],
-    services: ['Shopify', 'Storefront', 'Product pages', 'Tracking'],
+    services: ['Theme updates', 'Product pages', 'Mobile speed', 'Ad tracking'],
     domain: 'techniquescombat.com',
     palette: { ground: '#161615', ink: '#eeeeee', muted: '#a3a3a3', rule: 'rgba(238,238,238,0.14)', accent: '#d4b04a' },
-    intro: 'A Shopify storefront with shoppable video and product pages for combat sports gear.',
+    intro: 'I helped the owner update product pages, speed up the homepage and check ad tracking on his existing Shopify store.',
+    shippedLabel: 'My contribution',
     found: [
       'Bots were creating checkouts and flooding Meta with fake checkout signals.',
       'The tag manager was loading twice.',
-      'The home page’s largest paint was a slide appearing 15 seconds after load.',
+      'The homepage slideshow delayed the largest visible element by about 15 seconds.',
     ],
     shipped: [
-      'Video homepage and shoppable product reels',
-      'Product pages with a sticky add-to-bag control',
-      'Mobile product image layouts and collection navigation',
-      'Ads optimised for purchases',
-      'Privacy policy and terms pages',
+      'Homepage updates for video and shoppable reels',
+      'Product page updates to keep the add-to-bag button in view',
+      'Mobile image layouts and collection navigation',
+      'Ad tracking review and recommendations for measuring purchases',
+      'Updates to the privacy policy and terms pages',
     ],
-    measured: [{ fact: 'Homepage LCP reduced from 15.3 s to 0.64 s', how: 'Largest Contentful Paint, measured in a phone lab test' }],
+    measured: [{ fact: 'Homepage speed on mobile', how: 'In mobile lab tests, the largest visible element appeared after 0.64 seconds, down from 15.3 seconds (Largest Contentful Paint).' }],
     credit: 'The drop in fake checkouts came from the checkout protection the owner switched on.',
     plate: {
       desktop: still('techniques-combat/home-hero--desktop', 'Techniques Combat home page: a dark video hero reading “Gold Standard” over a boxer in a ring.'),
@@ -438,17 +449,17 @@ export const CASES: CaseStudy[] = [
     pairs: [
       {
         before: baStill('techniques-combat/old-home-hero--desktop', 'The home page on the previous theme.'),
-        after: baStill('techniques-combat/home-hero--desktop', 'The redesigned home page.'),
-        label: 'Home page, the previous theme and the redesign.',
+        after: baStill('techniques-combat/home-hero--desktop', 'The updated home page.'),
+        label: 'Home page before and after the theme updates.',
       },
       {
         before: baStill('techniques-combat/old-product--desktop', 'The product page on the previous theme.'),
-        after: baStill('techniques-combat/product--desktop', 'The redesigned product page.'),
+        after: baStill('techniques-combat/product--desktop', 'The updated product page.'),
         label: 'The product page, old and new.',
       },
       {
         before: baStill('techniques-combat/old-home-hero--phone', 'The previous home page on a phone.'),
-        after: baStill('techniques-combat/home-hero--phone', 'The redesigned home page on a phone.'),
+        after: baStill('techniques-combat/home-hero--phone', 'The updated home page on a phone.'),
         label: 'Home on a phone, old and new.',
       },
     ],
@@ -456,6 +467,7 @@ export const CASES: CaseStudy[] = [
   {
     slug: 'wedding',
     name: 'A destination wedding',
+    searchTitle: 'Peru wedding website and online RSVPs',
     short: 'Wedding',
     group: 'beyond',
     kind: 'event',

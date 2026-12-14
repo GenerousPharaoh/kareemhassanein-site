@@ -29,7 +29,5 @@ export type Note = {
   published: string;
   /** Slugs of the cases the note comes from, in order. */
   cases: string[];
-  /** The sentence beside the website check at the end of the note. */
-  check: string;
   body: Block[];
 };

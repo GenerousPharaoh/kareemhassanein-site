@@ -9,15 +9,14 @@ type PageMeta = {
   type?: 'website' | 'article';
   /** Use the title as written, without the " · Kareem Hassanein" suffix (the home page). */
   absoluteTitle?: boolean;
-  /** A share image of the page's own, 1200 by 630; the site image otherwise. */
-  image?: { url: string; alt: string };
+  image?: { url: string; alt: string; width: number; height: number };
 };
 
 export const SITE_IMAGE = {
   url: '/og.png',
   width: 1200,
   height: 630,
-  alt: 'Kareem Hassanein: websites, online stores, booking, search and ads for businesses.',
+  alt: `${SITE.name} · ${SITE.descriptor}`,
 };
 
 /**
@@ -27,7 +26,7 @@ export const SITE_IMAGE = {
  */
 export function pageMeta({ title, description, path, type = 'website', absoluteTitle = false, image }: PageMeta): Metadata {
   const fullTitle = absoluteTitle ? title : `${title} · ${SITE.name}`;
-  const images = [image ? { url: image.url, width: 1200, height: 630, alt: image.alt } : SITE_IMAGE];
+  const images = [image ?? SITE_IMAGE];
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
@@ -45,7 +44,7 @@ export function pageMeta({ title, description, path, type = 'website', absoluteT
       card: 'summary_large_image',
       title: fullTitle,
       description,
-      images: images.map((i) => i.url),
+      images,
     },
   };
 }

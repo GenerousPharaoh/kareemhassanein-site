@@ -7,7 +7,7 @@ import type { ZoomItem } from './GalleryViewer';
 // Each pair shows one part of the work. The app and wedding pair complementary
 // screens. The other projects show the same feature at two sizes.
 const features: Record<string, [scope: string, desktop: string, phone: string]> = {
-  'techniques-combat': ['Product pages', 'product', 'product'],
+  'techniques-combat': ['Product page updates', 'product', 'product'],
   folio: ['Pay comparisons', 'comparison', 'role'],
   'tax-relief-counsel': ['Interactive tax tools', 'decoder', 'decoder'],
   endorphins: ['Three ad landing pages', 'lp-physio', 'lp-physio'],

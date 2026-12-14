@@ -29,6 +29,7 @@
   max-width: 49ch;
   text-wrap: pretty;
 }
+.routes { display: flex; flex-wrap: wrap; column-gap: 24px; }
 .caption {
   display: flex;
   align-items: center;

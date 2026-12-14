@@ -1,4 +1,5 @@
-import { Close, Offer } from '@/components/home/HomeEnd';
+import { FirstLook } from '@/components/home/HomeEnd';
+import { CallInvitation } from '@/components/pages/CallInvitation';
 import { Introduction } from '@/components/home/Introduction';
 import { SelectedWork } from '@/components/home/SelectedWork';
 import { MarketingExample, Statement } from '@/components/home/Statement';
@@ -23,8 +24,13 @@ export default function Home() {
           <MarketingExample />
         </div>
       </div>
-      <Offer />
-      <Close />
+      <FirstLook />
+      <CallInvitation
+        id="close-h"
+        title="Tell me what you want to build or improve."
+        text="There is nothing to prepare."
+        track="home-close-book"
+      />
     </>
   );
 }

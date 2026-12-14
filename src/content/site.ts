@@ -3,8 +3,6 @@
 export const SITE = {
   name: 'Kareem Hassanein',
   descriptor: 'Web design & digital marketing',
-  // Kept together so a phone breaks the line before "for"
-  heroLine: 'Websites, online stores, booking, search and ads for\u00a0businesses',
   description: 'I build websites and apps. I help people find your business through SEO, AI search and Google Ads.',
   url: 'https://www.khassanein.bio',
   email: 'kareem.hassanein@gmail.com',
@@ -13,7 +11,6 @@ export const SITE = {
   reply: 'Replies within one business day',
   // Swap for the Cal.com link once it exists; every booking button reads this.
   bookingHref: '/book',
-  checkHref: '/book/check',
   // Shared with kinetikarephysio.com so search engines connect the physiotherapist and the digital work.
   personId: 'https://www.kinetikarephysio.com/#person',
   orgId: 'https://www.khassanein.bio/#practice',
@@ -34,10 +31,12 @@ export const MORE = [
   { href: '/look', label: 'First look' },
 ] as const;
 
+export const STORE_SCOPE = 'Shopify store improvements';
+
 // Only the navigation labels belong in the client header, never the media catalogue.
 export const FEATURED = [
   { slug: 'kinetikare', name: 'KinetiKare', detail: 'Physiotherapy · Burlington' },
-  { slug: 'techniques-combat', name: 'Techniques Combat', detail: 'Combat sports store · Shopify' },
+  { slug: 'techniques-combat', name: 'Techniques Combat', detail: STORE_SCOPE },
   { slug: 'tax-relief-counsel', name: 'Tax Relief Counsel', detail: 'Tax law firm · Washington, D.C.' },
   { slug: 'folio', name: 'Folio', detail: 'Private web app' },
 ] as const;

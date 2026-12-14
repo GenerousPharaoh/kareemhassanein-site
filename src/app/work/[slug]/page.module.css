@@ -26,3 +26,44 @@
   max-width: 60ch;
   color: var(--muted);
 }
+.related {
+  display: grid;
+  gap: 12px 32px;
+  align-items: baseline;
+  padding-top: clamp(24px, 3vw, 44px);
+  border-top: 1px solid var(--rule);
+}
+
+.related h2 {
+  font: 500 var(--t-h3)/1.2 var(--font-display);
+  letter-spacing: -.018em;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: clamp(18px, 2vw, 36px);
+}
+
+.related a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 510;
+  line-height: 1.35;
+  gap: 12px;
+  text-underline-offset: .26em;
+  text-decoration-color: var(--rule);
+}
+
+.read { color: var(--ink-2); justify-self: start; }
+.read svg { flex: none; }
+
+@media (min-width: 960px) {
+  .related { grid-template-columns: 3fr 9fr; column-gap: var(--gap); }
+  .read { grid-column: 2; }
+}
+
+@media (hover: hover) {
+  :where(html:not([data-scrolling])) .related a:hover { text-decoration-color: currentColor; }
+}

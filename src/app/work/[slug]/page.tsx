@@ -1,15 +1,19 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CaseHeader, heroInHeader } from '@/components/work/CaseHeader';
 import { Gallery, HeroLoop } from '@/components/work/CaseMedia';
 import { FolioStory, folioSections } from '@/components/work/FolioStory';
 import { CloseCall } from '@/components/work/CloseCall';
+import { NOTES } from '@/content/notes';
+import { relatedServices } from '@/components/work/areaExamples';
 import { NextCase } from '@/components/work/NextCase';
 import { Pairs } from '@/components/work/Pairs';
 import { Credit, Ledger, MeasuredList, StoryBlock } from '@/components/work/Story';
 import { paletteVars } from '@/components/work/palette';
 import { CASES, caseBySlug } from '@/content/cases';
-import { SITE } from '@/content/site';
+import { pageMeta } from '@/lib/meta';
+import { ArticleData } from '@/components/site/StructuredData';
 import styles from './page.module.css';
 import { CaseNavigator } from '@/components/work/CaseNavigator';
 
@@ -19,29 +23,22 @@ export function generateStaticParams() {
 
 export const dynamicParams = false;
 
+function caseImage(c: (typeof CASES)[number]) {
+  const { widths, src, w, h, alt } = c.plate.desktop;
+  const width = Math.max(...widths.filter((n) => n <= 1600));
+  return { url: `${src}-${width}.webp`, width, height: Math.round((width * h) / w), alt };
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const { slug } = await params;
-  const c = caseBySlug(slug);
+  const c = caseBySlug((await params).slug);
   if (!c) return {};
-  const img = c.plate.desktop;
-  const width = img.widths.includes(1600) ? 1600 : Math.max(...img.widths.filter((w) => w <= 1600));
-  const image = { url: `${img.src}-${width}.webp`, width, height: Math.round((width * img.h) / img.w), alt: img.alt };
-  const description = `${c.kindLabel}${c.kindLabel.endsWith('.') ? '' : '.'} ${c.intro}`;
-  return {
-    title: c.name,
-    description,
-    alternates: { canonical: `/work/${c.slug}` },
-    openGraph: {
-      type: 'article',
-      siteName: SITE.name,
-      locale: 'en_CA',
-      url: `/work/${c.slug}`,
-      title: `${c.name} · ${SITE.name}`,
-      description,
-      images: [image],
-    },
-    twitter: { card: 'summary_large_image', title: `${c.name} · ${SITE.name}`, description, images: [image.url] },
-  };
+  return pageMeta({
+    title: c.searchTitle,
+    description: c.status ? `${c.intro} ${c.status}.` : c.intro,
+    path: `/work/${c.slug}`,
+    type: 'article',
+    image: caseImage(c),
+  });
 }
 
 export default async function CasePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -52,12 +49,15 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
   const next = CASES[(index + 1) % CASES.length];
   const previous = CASES[(index + CASES.length - 1) % CASES.length];
   const contextNote = c.note && !c.pairs.length ? c.note : undefined;
+  const services = relatedServices(c);
+  const reading = NOTES.filter((note) => note.cases.includes(c.slug));
   const screensLabel = c.kind === 'app' ? 'Web app' : 'Website';
   const isFolio = c.slug === 'folio';
   const hasContext = Boolean(c.context || contextNote);
 
   return (
     <article className={styles.page} style={paletteVars(c.palette)}>
+      <ArticleData section="/work" slug={c.slug} title={c.name} description={c.intro} image={caseImage(c).url} />
       <CaseHeader c={c} />
       <CaseNavigator sections={[
         ...(isFolio ? folioSections : hasContext ? [{ id: 'case-short', label: 'Context' }] : []),
@@ -105,11 +105,26 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
 
       <Pairs pairs={c.pairs} note={c.note} />
 
+      <nav className={`container ${styles.related}`} aria-label="Related services and reading">
+        <h2>Related services</h2>
+        <div className={styles.links}>
+          {services.map(({ id, label }) => <Link key={id} href={`/services#${id}`}>{label}</Link>)}
+          <Link href="/pricing">Pricing</Link>
+        </div>
+        {reading.map((note) => (
+          <Link key={note.slug} className={styles.read} href={`/notes/${note.slug}`}>
+            {note.searchTitle ?? note.title}
+            <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M2 8h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </Link>
+        ))}
+      </nav>
       <NextCase c={next} previous={previous} />
 
       <CloseCall
         track="case"
-        title="Discuss your project"
+        title="Discuss your project."
         body={
           <>
             A <span style={{ whiteSpace: 'nowrap' }}>20-minute</span> call about your website, booking or online marketing.

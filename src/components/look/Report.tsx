@@ -1,19 +1,13 @@
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
-import { ButtonLink } from '@/components/ui/ButtonLink';
-import { Keep } from '@/components/pages/Keep';
 import { caseBySlug } from '@/content/cases';
 import { PLACES, type PlaceId } from '@/content/found';
-import { OFFERS } from '@/content/offers';
-import { SITE } from '@/content/site';
 import type { GroupId, Line, Report } from '@/lib/look/report';
 import { LookingMark, ScrollToResult } from './ScrollToResult';
 import styles from './Report.module.css';
 
 /** Which part of the work each group of the look belongs to, for the way through to the cases. */
 const PLACE_OF: Record<GroupId, PlaceId> = { search: 'search', phone: 'site', booking: 'booking', counting: 'tracking', wording: 'site' };
-
-const check = OFFERS.find((o) => o.id === 'check')!;
 
 function Mark({ tone }: { tone: Line['tone'] }) {
   return <span className={styles.mark} data-tone={tone} aria-hidden="true" />;
@@ -34,7 +28,7 @@ function LineView({ line, index }: { line: Line; index: number }) {
         {line.seen && c ? (
           <p className={styles.seen}>
             Seen at{' '}
-            <Link href={`/work/${c.slug}`} className={styles.seenCase} style={{ '--dot': c.palette.ground, '--dot-ring': c.palette.accent } as CSSProperties}>
+            <Link href={`/work/${c.slug}#case-found`} className={styles.seenCase} style={{ '--dot': c.palette.ground, '--dot-ring': c.palette.accent } as CSSProperties}>
               <span className={styles.dot} aria-hidden="true" />
               {c.short}
             </Link>
@@ -43,36 +37,6 @@ function LineView({ line, index }: { line: Line; index: number }) {
         ) : null}
       </div>
     </li>
-  );
-}
-
-/** What the website check adds, offered under the look with the address carried into the request. */
-function Next({ host, challenged = false }: { host: string; challenged?: boolean }) {
-  return (
-    <div className={`paper ${styles.next}`} data-theme="light">
-      <div className={styles.nextCopy}>
-        <p className="t-label">The website check</p>
-        <h3 className={styles.nextTitle}>{challenged ? 'I can look properly on the call.' : 'That is the first look, from the page alone.'}</h3>
-        <p className={styles.nextText}>
-          The check walks the whole path: your Google profile itself, the site on a real phone, where booking or intake actually goes, what the ad account
-          and Analytics count, and the wording. You get a recorded walkthrough and a ranked list with a fixed price beside each fix.
-        </p>
-      </div>
-      <div className={styles.nextSide}>
-        <p className={styles.price}>{check.price}</p>
-        <p className={styles.terms}>{check.terms}</p>
-        <div className={styles.actions}>
-          <ButtonLink href={`${SITE.checkHref}?site=${encodeURIComponent(host)}`} arrow track="look-check">
-            Start with the website check
-          </ButtonLink>
-          <ButtonLink href={SITE.bookingHref} variant="ghost" track="look-book">
-            <>
-              Book a <Keep>20-minute</Keep> call
-            </>
-          </ButtonLink>
-        </div>
-      </div>
-    </div>
   );
 }
 
@@ -90,7 +54,6 @@ export function ReportView({ report }: { report: Report }) {
             The site put a verification page in front of me rather than the page itself. Google is let through; a script reading the page once is
             not. Nothing here is wrong with the site, and nothing more can be read this way.
           </p>
-          <Next host={report.host} challenged />
         </div>
       </section>
     );
@@ -144,8 +107,6 @@ export function ReportView({ report }: { report: Report }) {
             );
           })}
         </div>
-
-        <Next host={report.host} />
       </div>
     </section>
   );

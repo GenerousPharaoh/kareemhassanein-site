@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { CloseCall } from '@/components/sales/CloseCall';
 import { Faq } from '@/components/sales/Faq';
-import { CheckOffer, OfferRow } from '@/components/sales/Offers';
+import { OfferRow } from '@/components/sales/Offers';
 import { ProblemFirstSection } from '@/components/sales/ProblemFirstSection';
 import { splitPrice } from '@/components/sales/style';
 import { PRICING_FAQ } from '@/content/faq';
@@ -12,27 +12,24 @@ import { SITE } from '@/content/site';
 import styles from './page.module.css';
 
 export const metadata = pageMeta({
-  title: 'Fixed prices for websites, booking and ads',
+  title: 'Web design and digital marketing pricing',
   description:
-    'A $1,500 website check, fixes from $1,000, two-week sprints from $5,000, new websites from $10,000 and monthly plans from $1,000. Agreed before work starts.',
+    'One-off fixes from $1,000, two-week sprints from $5,000, new websites from $10,000 and monthly plans from $1,000 a month.',
   path: '/pricing',
 });
 
 export default function PricingPage() {
-  const check = OFFERS.find((o) => o.id === 'check');
-  const rest = OFFERS.filter((o) => o.id !== 'check');
-
   return (
     <>
       <section className={styles.opening} aria-labelledby="pricing-title">
         <div className={`container ${styles.overview}`}>
           <div className={styles.intro}>
             <p className="t-label">Pricing</p>
-            <h1 id="pricing-title" className={styles.title}>Know the cost before anything starts.</h1>
-            <p className={styles.lede}>Five ways to work with me, each at a fixed price. Start from what is wrong, or read the list.</p>
+            <h1 id="pricing-title" className={styles.title}>Project prices and monthly plans.</h1>
+            <p className={styles.lede}>These are starting prices. I confirm the scope and a fixed price with you before work begins.</p>
             <div className={styles.actions}>
-              <ButtonLink href={SITE.bookingHref} variant="text" arrow track="pricing-hero-call">Book a 20-minute call</ButtonLink>
-              <a href="#problem-first" className={styles.problemLink}>Start from the problem</a>
+              <ButtonLink href={SITE.bookingHref} variant="text" arrow track="pricing-hero-call">Book a call</ButtonLink>
+              <a href="#problem-first" className={styles.problemLink}>Find the right service</a>
             </div>
           </div>
           <div className={`paper ${styles.index}`}>
@@ -63,9 +60,8 @@ export default function PricingPage() {
 
       <section className={styles.offers} aria-label="Offers">
         <div className={`container ${styles.inner}`}>
-          {check ? <CheckOffer offer={check} /> : null}
           <div className={styles.cards}>
-            {rest.map((o) => (
+            {OFFERS.map((o) => (
               <OfferRow key={o.id} offer={o} />
             ))}
           </div>
@@ -81,12 +77,7 @@ export default function PricingPage() {
       <CloseCall
         id="pricing-close"
         track="pricing-close"
-        title={
-          <>
-            Still not sure? <span>Start with a call.</span>
-          </>
-        }
-        text="Twenty minutes, and you leave knowing which step makes sense for you."
+        text="Tell me what you have in mind. I’ll help you decide where to start."
       />
     </>
   );

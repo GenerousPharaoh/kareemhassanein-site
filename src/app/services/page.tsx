@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { BrowserFrame } from '@/components/media/Frames';
 import { LoopVideo } from '@/components/media/LoopVideo';
@@ -24,7 +25,7 @@ export const metadata = pageMeta({
 });
 
 type Service = {
-  body: string;
+  body: ReactNode;
   search?: string;
   detail?: string;
   link: { href: string; label: string };
@@ -41,22 +42,22 @@ const Down = () => (
 );
 
 export default function ServicesPage() {
-  const store = requireCase('techniques-combat');
+  const practice = requireCase('kinetikare');
   const clinic = requireCase('endorphins');
   const physio = requireCase('physiomax');
   const folio = requireCase('folio');
 
   const content: Record<ServiceId, Service> = {
     'websites': {
-      body: 'I plan the pages, organize the content, design the layouts and build the site. That covers new websites, rebuilds and changes to an existing online store.',
+      body: 'I plan the pages, organise the content, design the layouts and build the site. That covers new websites, rebuilds and changes to an existing online store.',
       detail: 'You see design options before anything is built, and you approve the wording and the design before launch.',
-      link: { href: `/work/${store.slug}`, label: 'See a store redesign' },
-      from: store,
-      media: pickLoop(store, 'hero-film--desktop'),
+      link: { href: '/work/techniques-combat', label: 'See my Shopify updates' },
+      from: practice,
+      media: pickLoop(practice, 'hero-drift--desktop'),
     },
     'interactive-tools': {
-      body: folio.intro,
-      detail: folio.status,
+      body: <>I build tools for websites and private apps. The new <Link href="/work/tax-relief-counsel#case-screens">Tax Relief Counsel website</Link> lets visitors look up an IRS notice by number. In Folio, a job seeker can compare pay and track applications.</>,
+      detail: 'The Folio demo uses fictional data.',
       link: { href: '/work/folio#case-learning', label: 'How Folio learns' },
       from: folio,
       media: pickLoop(folio, 'evidence--desktop'),
@@ -70,9 +71,9 @@ export default function ServicesPage() {
       media: pickStill(clinic, 'lp-physio--desktop'),
     },
     'enquiries-and-booking': {
-      body: 'I connect forms, booking and the tools you use to receive and follow up enquiries. I check what happens after someone clicks: where the request arrives, and which actions your systems can report.',
-      detail: 'A completed request or a confirmed booking is counted. A button click is not.',
-      link: { href: `/work/${physio.slug}`, label: 'See booking and tracking work' },
+      body: 'I connect your forms and booking system to the tools your team uses to follow up. I test where each enquiry arrives and what information comes through.',
+      detail: 'I check whether your reports count completed requests and confirmed bookings or just clicks.',
+      link: { href: '/notes/new-patients-from-website-and-ads', label: 'How I track bookings' },
       from: physio,
       media: pickLoop(physio, 'treat-chart--desktop'),
     },
@@ -92,7 +93,7 @@ export default function ServicesPage() {
               {introduction}
             </p>
             <ButtonLink href={SITE.bookingHref} variant="text" arrow track="services-hero-book">
-              Book a 20-minute call
+              Book a call
             </ButtonLink>
           </div>
         </header>
@@ -159,7 +160,7 @@ export default function ServicesPage() {
 
       <PriceLine id="service-prices" track="services" />
 
-      <CloseCall id="services-close" track="services-close" title="Tell me what you have in mind." text="Twenty minutes about the site, the store or the marketing you want to build or improve." />
+      <CloseCall id="services-close" track="services-close" title="Tell me what you have in mind." text="I’ll set aside 20 minutes to discuss your website, online store or marketing." />
     </>
   );
 }

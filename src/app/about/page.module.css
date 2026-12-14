@@ -24,6 +24,12 @@
   max-width: 54ch;
 }
 
+.lede a, .whyBody a {
+  color: inherit;
+  text-underline-offset: .18em;
+  text-decoration-thickness: 1px;
+}
+
 .titleLine { display: block; white-space: nowrap; }
 
 .facts {

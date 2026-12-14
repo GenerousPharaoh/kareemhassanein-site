@@ -43,8 +43,8 @@ const nextConfig: NextConfig = {
     return [
       { source: '/contact', destination: '/book', permanent: true },
       { source: '/work/clinical-documentation', destination: '/work', permanent: true },
-      // Older check links used a query; the check now has its own static page.
-      { source: '/book', has: [{ type: 'query', key: 'topic', value: 'check' }], destination: '/book/check', permanent: true },
+      // Preserve the site query on old First look links. /book ignores the retired topic.
+      { source: '/book/check', destination: '/book', permanent: false },
       { source: '/work/destination-wedding', destination: '/work/wedding', permanent: true },
       { source: '/work/wedding-website', destination: '/work/wedding', permanent: true },
       // The two sector pages were folded into the one Services page.

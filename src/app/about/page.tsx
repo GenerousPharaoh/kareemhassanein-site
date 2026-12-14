@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { DisplayTitle } from '@/components/ui/DisplayTitle';
 import { Disclosure } from '@/components/ui/Disclosure';
 import { CaseChips } from '@/components/pages/CaseChips';
@@ -8,9 +9,9 @@ import { pageMeta } from '@/lib/meta';
 import styles from './page.module.css';
 
 export const metadata = pageMeta({
-  title: 'About',
+  title: 'About my web design and marketing work',
   description:
-    'I design, build and run websites for businesses and personal projects. My background includes 13 years in healthcare, across different roles.',
+    'I’m Kareem Hassanein, a web designer and digital marketer in Burlington, Ontario. I’ve worked in healthcare for 13 years, across different roles.',
   path: '/about',
 });
 
@@ -32,12 +33,12 @@ const STEPS = [
   },
   {
     name: 'Build',
-    text: 'I design and build it, with real options to choose from. I direct AI build tools the way a lead directs a studio; every decision, review and test is mine.',
+    text: 'I show you the design, build the features you approve and test them on phones and computers.',
     link: { href: '/ai', label: 'How I use AI' },
   },
   {
     name: 'Run',
-    text: 'For ongoing work, I look after the site and report what matters to your business: enquiries, bookings or sales. Every change is logged and can be undone.',
+    text: 'I look after the site and campaigns, check the tracking and report which sources bring in enquiries, bookings or sales.',
   },
 ];
 
@@ -48,9 +49,9 @@ const QUESTIONS = [
     cases: ['tax-relief-counsel', 'physiomax'],
   },
   {
-    q: 'How fast, and what if something breaks?',
-    a: 'A gear store’s redesign went live the same evening, built on a copy of its theme with a one-step rollback. A law firm’s new site launches with one DNS change, reversible the same way.',
-    cases: ['techniques-combat', 'tax-relief-counsel'],
+    q: 'How do you make changes to a live site?',
+    a: 'For Techniques Combat, I worked on a copy of the owner’s Shopify theme. The owner could preview the updates while the existing store stayed open.',
+    cases: ['techniques-combat'],
   },
   {
     q: 'Will I have to manage you?',
@@ -69,13 +70,11 @@ export default function AboutPage() {
             About
           </p>
           <DisplayTitle id="about-title" className={`t-h1 ${styles.title}`}>
-            <span className={styles.titleLine}>I design it.</span>{' '}
-            <span className={styles.titleLine}>I build it.</span>{' '}
-            <span className={styles.titleLine}>I run it.</span>
+            <span className={styles.titleLine}>Kareem</span>{' '}
+            <span className={styles.titleLine}>Hassanein</span>
           </DisplayTitle>
           <p className={`t-lede ${styles.lede}`} data-enter style={enter(2)}>
-            I’m Kareem Hassanein. I take on the whole path a client walks, from the search to the booking, and I do
-            the work myself: strategy, design, build, tracking and ads, with one person to deal with throughout.
+            I design websites and manage <Link href="/services#search-and-ads">search and advertising</Link> for businesses across Canada and the US. You work directly with me.
           </p>
         </div>
         <dl className={styles.facts}>
@@ -98,21 +97,18 @@ export default function AboutPage() {
           <div className={styles.whyHead} data-reveal>
             <p className="t-label">Why healthcare experience matters</p>
             <h2 id="why-title" className={`t-h2 ${styles.whyTitle}`}>
-              I look beyond the website.
+              From enquiry to appointment.
             </h2>
           </div>
           <div className={styles.whyBody} data-reveal>
             <p>
-              Working in healthcare has shown me how people choose a practice, how booking works at the front desk,
-              and how much happens between an enquiry and an appointment. Every business has its own version of that path.
-              I learn yours before changing anything.
+              Working in healthcare, I’ve seen what happens between a patient finding a clinic online and the front desk receiving a booking.
             </p>
             <p>
-              I start with the whole path, then trace the problem to its cause. A website can look like the problem when
-              the gap is inside the booking system or the way leads are counted.
+              At <Link href="/work/physiomax#case-found">PhysioMax Wellness</Link>, the ads counted taps for directions. I set up conversion tracking and an automated booking report for the owner.
             </p>
             <p className={styles.whyAside}>
-              Outside the practice and the build work, I volunteer as a mentor for Lab2Market Validate at McMaster University,
+              I also volunteer as a mentor for Lab2Market Validate at McMaster University,
               supporting Canadian researchers who are taking health innovations to market.
             </p>
           </div>
@@ -141,7 +137,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <CloseBand line="Bring your site address and whatever has been bothering you about it." track="about-close" />
+      <CloseBand line="Tell me about your business and what you want to build or improve." track="about-close" />
     </>
   );
 }

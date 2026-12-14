@@ -32,15 +32,9 @@
 .email :global(button) { min-height: 44px; }
 .reply { margin-top: 8px; font-size: .8125rem; color: var(--muted); }
 .directory { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px 24px; }
-.book {
-  display: inline-flex;
-  align-items: center;
-  gap: 15px;
-  margin-top: 10px;
-  min-height: 44px;
-  font-weight: 540;
-  text-underline-offset: .28em;
-}
+/* The booking page already gives the email address and reply time above. */
+:global(body:has(main [data-form-card])) .contact > :not(.identity) { display: none; }
+:global(body:has(main [data-form-card])) .identity { margin-bottom: 0; }
 .more {
   display: flex;
   flex-wrap: wrap;

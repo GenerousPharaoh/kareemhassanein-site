@@ -139,7 +139,6 @@
 
 .cards {
   display: grid;
-  margin-top: clamp(24px, 4vw, 56px);
   border-bottom: 1px solid var(--rule);
 }
 

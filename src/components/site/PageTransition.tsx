@@ -163,7 +163,7 @@ export function PageTransition() {
 
       const transition = document.startViewTransition({
         update,
-        types: ['page', direction],
+        types: source?.hasAttribute('data-call-link') ? ['page', direction, 'book-call'] : ['page', direction],
       });
       active = transition;
       // Allow a normal uncached route and its visible images to arrive without cutting off
@@ -210,7 +210,8 @@ export function PageTransition() {
       const up = url.pathname === '/' || (url.pathname === '/work' && currentPath.current.startsWith('/work/'))
         || (url.pathname === '/notes' && currentPath.current.startsWith('/notes/'));
       const preview = link.closest('[data-case-card], [data-case-next]')?.querySelector<HTMLElement>('[data-case-preview]');
-      const source = preview && url.pathname === `/work/${preview.dataset.casePreview}` ? preview : null;
+      const source = link.hasAttribute('data-call-link') ? link
+        : preview && url.pathname === `/work/${preview.dataset.casePreview}` ? preview : null;
       begin(url.pathname, () => router.push(url.pathname + url.search + url.hash), up ? 'back' : 'forward', undefined, source, link.dataset.object);
     };
 

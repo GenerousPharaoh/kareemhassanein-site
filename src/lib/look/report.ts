@@ -234,13 +234,13 @@ function countingLines(p: Parsed, destinations: Map<string, string>, lines: Line
   }
   if (!ga4.length && !gtmIds.length) {
     if (ua.length) lines.push({ tone: 'look', text: `Only an old Universal Analytics tag (${ua[0]}), which stopped collecting in 2023. Nothing is being counted.` });
-    else lines.push({ tone: 'look', text: 'No Google Analytics and no Tag Manager on the page: nothing is being counted.', seen: finding('physiomax', 'There was no analytics') });
+    else lines.push({ tone: 'look', text: 'I couldn’t find Google Analytics or Google Tag Manager in the page code.', seen: finding('physiomax', 'There was no analytics') });
   } else if (ua.length) {
     lines.push({ tone: 'note', text: `An old Universal Analytics tag (${ua[0]}) is still on the page; it stopped collecting in 2023.` });
   }
   if (aw.length) lines.push({ tone: 'note', text: `A Google Ads tag is on the page (${aw.join(', ')}).` });
   if (/gtag_report_conversion|gtag\(\s*['"]event['"]\s*,\s*['"]conversion['"]/.test(code)) {
-    lines.push({ tone: 'look', text: 'A Google Ads conversion fires on a click, so a click counts as a lead.', seen: finding('tax-relief-counsel', 'Most of the conversions') });
+    lines.push({ tone: 'look', text: 'The page includes a Google Ads conversion on a click. Check which action your campaign counts as a lead.', seen: finding('tax-relief-counsel', 'Most of the conversions') });
   }
   if (/fbq\(\s*['"]init['"]|connect\.facebook\.net\/[^'"\s]{0,160}fbevents\.js/.test(code)) lines.push({ tone: 'note', text: 'A Meta pixel is on the page.' });
   if (/clarity\.ms/.test(code)) lines.push({ tone: 'note', text: 'Microsoft Clarity records visits on the page.' });
@@ -252,16 +252,16 @@ function countingLines(p: Parsed, destinations: Map<string, string>, lines: Line
 }
 
 function searchLines(p: Parsed, finalUrl: URL, robots: RobotsFile | null, lines: Line[]) {
-  if (p.title) lines.push({ tone: p.title.length > 65 ? 'note' : 'fine', text: p.title.length > 65 ? `The title runs long (${p.title.length} characters), so Google will cut it: “${p.title}”.` : `Title: “${p.title}”.` });
+  if (p.title) lines.push({ tone: p.title.length > 65 ? 'note' : 'fine', text: p.title.length > 65 ? `The title is ${p.title.length} characters long and may be shortened in search results. “${p.title}”` : `Title: “${p.title}”.` });
   else lines.push({ tone: 'look', text: 'No title on the page.' });
   const description = p.metas.get('description');
   if (description) lines.push({ tone: 'fine', text: 'A description is set for search results.' });
-  else lines.push({ tone: 'look', text: 'No description, so Google writes its own from whatever it finds on the page.' });
+  else lines.push({ tone: 'look', text: 'The page has no meta description.' });
 
   if (p.robotsMeta && /noindex/i.test(p.robotsMeta)) lines.push({ tone: 'look', text: 'The page asks Google not to index it.' });
   if (robots?.blocksAll) lines.push({ tone: 'look', text: 'robots.txt blocks every crawler from the whole site.' });
   else if (robots?.sitemap) lines.push({ tone: 'fine', text: 'A sitemap is listed for crawlers.' });
-  else if (robots && !robots.found) lines.push({ tone: 'note', text: 'No robots.txt; Google crawls regardless.' });
+  else if (robots && !robots.found) lines.push({ tone: 'note', text: 'I couldn’t find a robots.txt file.' });
 
   if (p.canonical) {
     try {
@@ -284,7 +284,7 @@ function searchLines(p: Parsed, finalUrl: URL, robots: RobotsFile | null, lines:
   const shown = [...new Set(types.filter((t) => t !== '__invalid__'))].slice(0, 4);
   if (names.size >= 2) lines.push({ tone: 'look', text: `Two business records in the structured data, under different names (${[...names].map((n) => `“${n}”`).join(' and ')}).` });
   else if (shown.length) lines.push({ tone: 'fine', text: `Structured data: ${shown.join(', ')}.` });
-  else lines.push({ tone: 'note', text: 'No structured data, so nothing on the page tells Google which business this is.' });
+  else lines.push({ tone: 'note', text: 'I couldn’t find structured data in the page code.' });
 
   if (p.anchors.some((a) => MAPS.test(a.href))) lines.push({ tone: 'fine', text: 'Links to its Google profile or map.' });
   else lines.push({ tone: 'note', text: 'No link to a Google profile or map on this page.' });
@@ -300,17 +300,17 @@ function phoneLines(p: Parsed, fetched: { bytes: number; wait: number; truncated
   const heavy = scripts >= 20 || fetched.bytes >= 500_000 || p.images.length >= 60;
   const parts = [`${kb}${fetched.truncated ? '+' : ''} KB of HTML`, plural(scripts, 'script file'), plural(p.stylesheets, 'stylesheet'), plural(p.images.length, 'image')];
   lines.push(heavy
-    ? { tone: 'look', text: `Heavy for a first page: ${parts.join(', ')}.`, seen: finding('techniques-combat', 'The home page’s largest paint') }
+    ? { tone: 'look', text: `Heavy for a first page: ${parts.join(', ')}.`, seen: finding('techniques-combat', 'The homepage slideshow') }
     : { tone: 'note', text: `${parts.join(', ')}.` });
 
   const unsized = p.images.filter((i) => !i.sized).length;
-  if (p.images.length >= 5 && unsized > p.images.length / 2) lines.push({ tone: 'look', text: `${unsized} of ${p.images.length} images have no set size, so the page jumps as they load.` });
+  if (p.images.length >= 5 && unsized > p.images.length / 2) lines.push({ tone: 'look', text: `${unsized} of ${p.images.length} images have no set size in the page code. The layout may shift as they load.` });
   else if (unsized) lines.push({ tone: 'note', text: `${unsized} of ${p.images.length} images have no set size.` });
   const noAlt = p.images.filter((i) => i.alt === null).length;
   if (noAlt) lines.push({ tone: 'note', text: `${plural(noAlt, 'image')} without alt text.` });
 
   if (p.h1.length === 0) lines.push({ tone: 'look', text: 'No main heading (h1) on the page.' });
-  else if (p.h1.length > 1) lines.push({ tone: 'note', text: `${p.h1.length} main headings; Google reads the first, “${p.h1[0].slice(0, 60)}”.` });
+  else if (p.h1.length > 1) lines.push({ tone: 'note', text: `${p.h1.length} main headings. The first reads “${p.h1[0].slice(0, 60)}”.` });
 
   const s = (fetched.wait / 1000).toFixed(1);
   if (fetched.wait > 1500) lines.push({ tone: 'look', text: `Slow to answer: ${s} s before the first byte of the page.` });
@@ -375,10 +375,10 @@ export async function look(address: string): Promise<Report> {
   wordingLines(p, wording);
 
   const groups: Group[] = [
-    { id: 'search', title: 'What Google sees', lines: search },
+    { id: 'search', title: 'Search details', lines: search },
     { id: 'phone', title: 'On a phone', lines: phone },
     { id: 'booking', title: 'Booking or intake', lines: booking },
-    { id: 'counting', title: 'What is counted', lines: counting },
+    { id: 'counting', title: 'Tracking tags', lines: counting },
     { id: 'wording', title: 'Wording', lines: wording },
   ];
   const all = groups.flatMap((g) => g.lines);

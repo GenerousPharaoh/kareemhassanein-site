@@ -9,7 +9,7 @@ export type FaqItem = {
 export const PRICING_FAQ: FaqItem[] = [
   {
     q: 'Why fixed prices?',
-    a: ['The price is for the result, not the hours. A slow week costs you nothing extra, and a quick one is not padded out.'],
+    a: ['I quote the work in advance. If the scope changes, I confirm any change in price with you before going ahead.'],
   },
   {
     q: 'Why are larger businesses quoted?',

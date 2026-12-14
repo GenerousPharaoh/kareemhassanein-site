@@ -189,7 +189,7 @@ export function GalleryViewer({ items, children }: { items: ZoomItem[]; children
 
   return <div onClick={onClick}>
     {children}
-    <dialog ref={dialog} className={s.dialog} data-lenis-prevent aria-labelledby={`${uid}-caption`}
+    <dialog ref={dialog} className={s.dialog} data-lenis-prevent aria-labelledby={item ? `${uid}-caption` : undefined}
       onCancel={(event) => { event.preventDefault(); close(); }}
       onClose={() => { if (!dialog.current?.open) dismiss(); }}
       onClick={(event) => { if (event.target === event.currentTarget) close(); }} onKeyDown={(event) => {

@@ -6,7 +6,7 @@ export type Problem = {
   id: string;
   /** The problem as an owner says it. */
   say: string;
-  offer: Offer['id'];
+  offer?: Offer['id'];
   /** The line from that offer's includes that answers it, by its opening words. */
   include?: string;
   /** What happened when I found the same thing, from the cases. */
@@ -18,9 +18,8 @@ export const PROBLEMS: Problem[] = [
   {
     id: 'unsure',
     say: 'Something is off and I cannot tell where.',
-    offer: 'check',
-    note: 'The check found Tax Relief Counsel’s larger problem in its ad account, not on the website it had asked about.',
-    cases: ['tax-relief-counsel'],
+    note: 'Send me your website address when you book. We’ll look at it together.',
+    cases: [],
   },
   {
     id: 'book',
@@ -35,7 +34,7 @@ export const PROBLEMS: Problem[] = [
     say: 'Google Ads reports conversions, but the phone is quiet.',
     offer: 'fixes',
     include: 'Google Ads conversions that count',
-    note: 'At Tax Relief Counsel, and at my own practice, most of what the ad account called conversions were clicks on a button.',
+    note: 'At Tax Relief Counsel and my own practice, the ad accounts counted button clicks as conversions.',
     cases: ['tax-relief-counsel', 'kinetikare'],
   },
   {
@@ -59,7 +58,7 @@ export const PROBLEMS: Problem[] = [
     say: 'The site is slow on phones.',
     offer: 'fixes',
     include: 'A phone speed fix',
-    note: 'Techniques Combat’s home page went from 15.3 s to 0.64 s on a phone; KinetiKare’s from 2.2 s to 0.7 s. Both measured before and after.',
+    note: 'In mobile lab tests, the largest element on the Techniques Combat homepage appeared after 0.64 seconds, down from 15.3 seconds. At KinetiKare it went from 2.2 seconds to 0.7.',
     cases: ['techniques-combat', 'kinetikare'],
   },
   {
@@ -90,7 +89,7 @@ export const PROBLEMS: Problem[] = [
     id: 'new',
     say: 'We need a new website.',
     offer: 'website',
-    note: 'Tax Relief Counsel’s rebuild kept every address the firm had earned in search, and launches with one DNS change that can be undone in one step.',
+    note: 'For Tax Relief Counsel, I checked the firm’s existing page addresses against the new site before launch.',
     cases: ['tax-relief-counsel', 'endorphins'],
   },
   {
@@ -98,7 +97,7 @@ export const PROBLEMS: Problem[] = [
     say: 'We want someone to look after all of it.',
     offer: 'monthly',
     include: 'Grow:',
-    note: 'PhysioMax’s owner gets a report every two weeks without asking for it, in bookings rather than clicks.',
+    note: 'PhysioMax’s owner receives an automated booking report every two weeks.',
     cases: ['physiomax'],
   },
 ];

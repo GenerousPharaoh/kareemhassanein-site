@@ -1,7 +1,6 @@
-// Offers and prices. On the site: the check at its fixed price, everything else as "from".
-// Builds and monthly plans are quoted on scope after the check or the first call.
+// Public prices for projects and ongoing work.
 export type Offer = {
-  id: 'check' | 'fixes' | 'sprint' | 'website' | 'monthly';
+  id: 'fixes' | 'sprint' | 'website' | 'monthly';
   label: string;
   name: string;
   price: string;
@@ -13,28 +12,14 @@ export type Offer = {
 
 export const OFFERS: Offer[] = [
   {
-    id: 'check',
-    label: 'The way in',
-    name: 'Website check',
-    price: '$1,500',
-    summary: 'I walk your whole path from search to booked: your Google profile, the site, booking or intake, tracking, ads and wording.',
-    includes: [
-      'A recorded walkthrough of what I found',
-      'A ranked list, with a fixed price beside each fix',
-      'Delivered within five business days',
-      'Where you use a CRM, the lead’s path into it is included',
-    ],
-    terms: 'Paid up front, and credited in full toward any work within 60 days.',
-  },
-  {
     id: 'fixes',
     label: 'A known problem',
-    name: 'Fixed-price fixes',
+    name: 'One-off fixes',
     price: 'from $1,000',
     summary: 'One clear problem, fixed and checked.',
     includes: [
-      'Online bookings or leads counted in Google Ads and Analytics, including booking systems that cannot report bookings themselves',
-      'Google Ads conversions that count real bookings or signed clients, not clicks',
+      'Online bookings or leads counted in Google Ads and Analytics where your systems support it',
+      'Google Ads conversions that count completed bookings or signed clients',
       'A Google Business Profile overhaul',
       'Booking or intake that goes straight to each person or service',
       'An ad landing page, with live openings where the booking system allows',
@@ -54,17 +39,17 @@ export const OFFERS: Offer[] = [
   },
   {
     id: 'website',
-    label: 'The whole path',
+    label: 'Website project',
     name: 'New website',
     price: 'from $10,000',
     priceNote: 'Several locations and larger teams are quoted.',
-    summary: 'Design from real options, build, booking or intake, Google profile, tracking, structured data, wording to your rules, and a launch with a way back.',
+    summary: 'I design and build the site, connect booking or intake, set up tracking and prepare your Google Business Profile and search information.',
     includes: [
       'Two or three rendered design directions to choose from',
       'Booking or intake built in and tested',
       'Tracking that counts bookings or signed clients',
       'Every old address redirected',
-      'After launch, Care keeps the site, booking path and tracking working and watched, with small changes as they come up',
+      'Launch checks for the website, booking process and tracking',
     ],
     terms: 'Half to start, a quarter at preview, a quarter at launch.',
   },
@@ -73,7 +58,7 @@ export const OFFERS: Offer[] = [
     label: 'Ongoing',
     name: 'Monthly plans',
     price: 'from $1,000 a month',
-    summary: 'Your profile, search, site and booking path looked after, reported in real bookings or signed clients by source.',
+    summary: 'I manage your website, search presence or Google Ads and report where enquiries and bookings come from.',
     includes: [
       'Grow: Google profile, search, the site and booking path, a monthly report of real bookings or signed clients by source, and improvements every month',
       'Grow with ads: everything in Grow, plus Google Ads management',
@@ -85,11 +70,3 @@ export const OFFERS: Offer[] = [
 ];
 
 export const PRICE_NOTE = 'Prices are in Canadian dollars; US clients pay the same figures in US dollars. They are set for one location and a small team, and larger businesses are quoted.';
-
-export const PRICE_LINE = [
-  { label: 'Website check', price: '$1,500' },
-  { label: 'Fixes', price: 'from $1,000' },
-  { label: 'Two-week sprint', price: 'from $5,000' },
-  { label: 'New website', price: 'from $10,000' },
-  { label: 'Monthly plans', price: 'from $1,000' },
-];

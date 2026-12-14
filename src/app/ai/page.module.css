@@ -153,3 +153,4 @@
     text-underline-offset: .24em;
   }
 }
+.approval a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: .22em; color: inherit; }

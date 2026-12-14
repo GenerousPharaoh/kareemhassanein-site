@@ -3,6 +3,7 @@ import type { Note } from './types';
 export const newPatientsSource: Note = {
   slug: 'new-patients-from-website-and-ads',
   title: 'How to see which new patients came from your website and ads',
+  searchTitle: 'Tracking patient bookings from ads and search',
   summary:
     'What you can count when your booking system reports bookings, what to do when it cannot, and how to keep patient information out of it.',
   audience: 'For dental and medical practices',
@@ -10,8 +11,6 @@ export const newPatientsSource: Note = {
   monthLabel: 'October 2026',
   published: '2026-10-29',
   cases: ['physiomax', 'endorphins'],
-  check:
-    'The website check follows a patient from the search to the booked appointment, including what your booking system can and cannot report, with a fixed price beside each fix.',
   body: [
     {
       type: 'p',

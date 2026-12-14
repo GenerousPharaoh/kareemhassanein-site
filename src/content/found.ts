@@ -25,7 +25,7 @@ const WHERE: Record<PlaceId, Array<[slug: string, startsWith: string]>> = {
   site: [
     ['tax-relief-counsel', 'A missing template'],
     ['physiomax', 'There was no privacy policy'],
-    ['techniques-combat', 'The home page’s largest paint'],
+    ['techniques-combat', 'The homepage slideshow'],
   ],
   search: [
     ['endorphins', 'Search visits came'],

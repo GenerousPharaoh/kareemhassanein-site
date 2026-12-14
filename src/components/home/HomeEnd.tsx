@@ -1,113 +1,17 @@
-'use client';
-
-import Link from 'next/link';
-import { useRef } from 'react';
-import { Disclosure } from '@/components/ui/Disclosure';
 import { LookForm } from '@/components/look/LookForm';
-import { OFFERS } from '@/content/offers';
-import { SITE } from '@/content/site';
-import { alreadyShown, getGsap, useGsap } from '@/lib/gsap';
 import s from './HomeEnd.module.css';
 
-const Arrow = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M5 12h13m-5-6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
-
-/** The way in: the website check, at its fixed price, on the same light sheet as the introduction. */
-export function Offer() {
-  const check = OFFERS.find((o) => o.id === 'check')!;
-  const root = useRef<HTMLElement>(null);
-
-  useGsap(root, ({ reduce }) => {
-    if (reduce) return;
-    const { gsap } = getGsap();
-    const el = root.current!;
-    if (alreadyShown(el)) return;
-    const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 80%', once: true } });
-    tl.fromTo(el.querySelectorAll('[data-up]'), { y: 22 }, { y: 0, duration: 0.7, ease: 'expo.out', stagger: 0.05 }, 0);
-  });
-
+export function FirstLook() {
   return (
-    <section ref={root} className={`paper ${s.offer}`} aria-labelledby="offer-h" data-theme="light">
-      <div className={`container ${s.offerInner}`}>
-        <span className={s.offerRule} data-rule aria-hidden="true" />
-        <div className={s.offerGrid}>
-          <h2 id="offer-h" className={s.offerTitle} data-up>
-            Start with the website check
-          </h2>
-          <div className={s.offerBody} data-up>
-            <p className={s.offerSummary}>{check.summary}</p>
-            <Disclosure title="What you get" compact>
-              <ul className={s.includes}>
-                {check.includes.map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
-            </Disclosure>
-          </div>
-          <div className={s.offerSide} data-up>
-            <p className={s.price}>{check.price}</p>
-            <p className={s.terms}>{check.terms}</p>
-            <div className={s.offerLinks}>
-              <Link href={SITE.checkHref} className={s.primary} data-track="home-check">
-                <span>Start with the check</span>
-                <Arrow />
-              </Link>
-              <Link href="/pricing" className={s.secondary}>
-                Pricing
-              </Link>
-            </div>
-          </div>
-        </div>
-        <div className={s.look} data-up>
-          <div className={s.lookCopy}>
-            <h3 className={s.lookTitle}>Or a first look, now.</h3>
-            <p className={s.lookText}>Paste your address and see what the check begins with, read from your page in a few seconds.</p>
+    <section className="paper" aria-labelledby="look-h" data-theme="light">
+      <div className="container">
+        <div className={s.look}>
+          <div>
+            <h2 id="look-h">A first look at your site</h2>
+            <p>Check a page’s search details, mobile settings, booking links and tracking tags.</p>
           </div>
           <LookForm track="home-look" />
         </div>
-      </div>
-    </section>
-  );
-}
-
-/** The end of the page: one large way to book, a full-width band. */
-export function Close() {
-  const root = useRef<HTMLElement>(null);
-
-  useGsap(root, ({ reduce }) => {
-    if (reduce) return;
-    const { gsap } = getGsap();
-    const el = root.current!;
-    if (alreadyShown(el)) return;
-    const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 75%', once: true } });
-    // Always drawn: the heading and the line under it rise a short way, nothing waits hidden
-    tl.fromTo(el.querySelector('[data-big]'), { y: 20 }, { y: 0, duration: 0.7, ease: 'expo.out' }, 0)
-      .fromTo(el.querySelectorAll('[data-up]'), { y: 18 }, { y: 0, duration: 0.7, ease: 'expo.out', stagger: 0.05 }, 0.06);
-  });
-
-  return (
-    <section ref={root} className={s.close} aria-labelledby="close-h">
-      <div className="container">
-        <h2 id="close-h" className={s.closeTitle}>
-          <Link href={SITE.bookingHref} className={s.band} data-track="home-close-book">
-            <span className={s.rule} data-rule aria-hidden="true" />
-            <span className={s.bandMask}>
-              <span className={s.bandRow} data-big>
-                <span className={s.bandText}>Book a <span>20-minute</span> call</span>
-                <span className={s.bandArrow} aria-hidden="true">
-                  <Arrow />
-                </span>
-              </span>
-            </span>
-            <span className={`${s.rule} ${s.ruleEnd}`} data-rule aria-hidden="true" />
-          </Link>
-        </h2>
-        <p className={s.alt} data-up>
-          Tell me what you want to build or improve. There is nothing to prepare.
-        </p>
       </div>
     </section>
   );

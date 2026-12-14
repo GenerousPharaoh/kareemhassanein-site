@@ -72,7 +72,7 @@ export default function PrivacyPage() {
               address temporarily to limit repeated submissions.
             </p>
 
-            <h2>The first look</h2>
+            <h2 id="first-look">The first look</h2>
             <p>
               When you paste an address into the first look, this site’s server fetches that page and its robots.txt file,
               following any redirects, reads them, and shows you what it found. Anything after a question mark in the address
@@ -102,7 +102,6 @@ export default function PrivacyPage() {
       <CloseBand
         title="Questions about any of this?"
         line="Write to me, or book a call about your project."
-        check={false}
         track="privacy-close"
       />
     </>

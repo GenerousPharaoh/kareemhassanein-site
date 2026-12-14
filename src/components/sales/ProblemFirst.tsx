@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { SITE } from '@/content/site';
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import styles from './ProblemFirst.module.css';
 
@@ -9,21 +10,26 @@ export type ProblemChip = { slug: string; short: string; ground: string; accent:
 export type ProblemItem = {
   id: string;
   say: string;
-  offer: { id: string; label: string; name: string; price: string };
+  offer?: { id: string; label: string; name: string; price: string };
   include?: string;
   note: string;
   cases: ProblemChip[];
 };
 
 function Answer({ item }: { item: ProblemItem }) {
-  const toCheck = item.offer.id === 'check';
   return (
     <div className={styles.answer} key={item.id}>
-      <p className={styles.answerLabel}>{item.offer.label}</p>
-      <p className={styles.offerLine}>
-        <span className={styles.offerName}>{item.offer.name}</span>
-        <span className={styles.offerPrice}>{item.offer.price}</span>
-      </p>
+      {item.offer ? (
+        <>
+          <p className={styles.answerLabel}>{item.offer.label}</p>
+          <p className={styles.offerLine}>
+            <span className={styles.offerName}>{item.offer.name}</span>
+            <span className={styles.offerPrice}>{item.offer.price}</span>
+          </p>
+        </>
+      ) : (
+        <p className={styles.offerName}>Discuss your project</p>
+      )}
       {item.include ? <p className={styles.include}>{item.include}</p> : null}
       <p className={styles.note}>{item.note}</p>
       <div className={styles.foot}>
@@ -39,10 +45,10 @@ function Answer({ item }: { item: ProblemItem }) {
             ))}
           </ul>
         ) : null}
-        <Link href={toCheck ? '/book/check' : `#${item.offer.id}`} className={styles.go}>
-          {toCheck ? 'Start with the check' : 'See the offer'}
+        <Link href={item.offer ? `#${item.offer.id}` : SITE.bookingHref} className={styles.go}>
+          {item.offer ? 'See the offer' : 'Book a call'}
           <svg viewBox="0 0 16 16" aria-hidden="true">
-            {toCheck ? (
+            {!item.offer ? (
               <path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
             ) : (
               <path d="M8 2.5v10M4 8.5l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />

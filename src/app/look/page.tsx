@@ -2,7 +2,6 @@ import { headers } from 'next/headers';
 import { Suspense } from 'react';
 import { CloseBand } from '@/components/pages/CloseBand';
 import { enter } from '@/components/pages/enter';
-import { Keep } from '@/components/pages/Keep';
 import { PageHead } from '@/components/pages/PageHead';
 import { LookForm } from '@/components/look/LookForm';
 import { Looking, ReportError, ReportView } from '@/components/look/Report';
@@ -11,10 +10,10 @@ import { look, LookError, normalizeAddress, type Report } from '@/lib/look/repor
 import { pageMeta } from '@/lib/meta';
 import styles from './page.module.css';
 
-export const metadata = pageMeta({
+const metadata = pageMeta({
   title: 'A first look at your site',
   description:
-    'Paste your site address to see what Google sees, how it opens on a phone, where booking goes, what is counted, and words a regulator may question.',
+    'An automated check of one public page, covering search details, mobile settings, booking links and tracking tags.',
   path: '/look',
 });
 
@@ -28,20 +27,24 @@ const symbols = [
   'M4 4h16m-8 0v13m-4 0h8M4 20h16',
 ];
 
-// What the look reads, in the order the check walks the path
 const LOOKS_FOR = [
-  { title: 'What Google sees', text: 'The title and description, the canonical address, whether crawlers are let in, the structured data, and a link to your Google profile.' },
-  { title: 'On a phone', text: 'The phone layout, the weight of the first page, images with no set size, the main heading, and how fast the server answers.' },
-  { title: 'Booking or intake', text: 'Where Book goes and whether it goes anywhere, whether the phone number is tappable, and the privacy policy beside your forms.' },
-  { title: 'What is counted', text: 'Analytics and Tag Manager, a tag that stopped collecting in 2023, a tag manager loading twice, and conversions that fire on a click.' },
+  { title: 'Search details', text: 'The page title and description, which address search engines should use and whether they can read the page.' },
+  { title: 'On a phone', text: 'Mobile settings, page size, images without set dimensions, the main heading and server response time.' },
+  { title: 'Booking or intake', text: 'Where your booking links lead, whether visitors can tap to call and whether the page links to a privacy policy.' },
+  { title: 'Tracking tags', text: 'Signs of missing or duplicate tags and Google Ads conversions triggered by a click.' },
   { title: 'Wording', text: 'The words a regulator may question.' },
 ];
+
+export async function generateMetadata({ searchParams }: Props) {
+  // Only the blank form belongs in search results. Reports use the same clean share URL.
+  return (await searchParams).url ? { ...metadata, robots: { index: false, follow: false } } : metadata;
+}
 
 const hostOf = (url: string) => {
   try {
     return normalizeAddress(url).hostname.replace(/^www\./, '');
   } catch {
-    return url.slice(0, 80);
+    return undefined;
   }
 };
 
@@ -53,11 +56,11 @@ async function read(url: string): Promise<{ report: Report } | { message: string
   }
 }
 
-async function Result({ url }: { url: string }) {
+async function Result({ url, host }: { url: string; host: string }) {
   const ip = clientIp(await headers());
-  if (!allowLook(ip)) return <ReportError host={hostOf(url)} message="Too many looks from here for now. Try again in a few minutes, or book a call and I will look with you." />;
+  if (!allowLook(ip)) return <ReportError host={host} message="Too many looks from here for now. Try again in a few minutes, or book a call and I will look with you." />;
   const outcome = await read(url);
-  return 'report' in outcome ? <ReportView report={outcome.report} /> : <ReportError host={hostOf(url)} message={outcome.message} />;
+  return 'report' in outcome ? <ReportView report={outcome.report} /> : <ReportError host={host} message={outcome.message} />;
 }
 
 type Props = { searchParams: Promise<{ url?: string | string[] }> };
@@ -65,62 +68,49 @@ type Props = { searchParams: Promise<{ url?: string | string[] }> };
 export default async function LookPage({ searchParams }: Props) {
   const params = await searchParams;
   const url = (typeof params.url === 'string' ? params.url : '').trim().slice(0, 500);
+  const site = url ? hostOf(url) : undefined;
+  const host = site ?? url.slice(0, 80);
 
   return (
     <>
       <div className={`container ${styles.top}`}>
         <PageHead
           label="First look"
-          title={
-            <>
-              <span className={styles.quiet}>Paste your address.</span>
-              <br />I read the page the way the check begins.
-            </>
-          }
-          lede="What Google sees, how it opens on a phone, where booking goes, what is being counted and the words a regulator may question, in a few seconds, from the page itself."
+          title="A first look at your site."
+          lede="This automated check reads one public page for search details, mobile settings, booking links and tracking tags."
           measure="wide"
         >
           <LookForm initial={url} track="look" large onPage />
         </PageHead>
         {!url && (
-          <>
-            <section className={`paper ${styles.looksFor}`} aria-labelledby="looks-for" data-enter style={enter(4)}>
-              <h2 id="looks-for" className={styles.looksForTitle}>
-                What it reads
-              </h2>
-              <ul className={styles.list}>
-                {LOOKS_FOR.map((item, index) => (
-                  <li key={item.title} className={styles.item}>
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d={symbols[index]} />
-                    </svg>
-                    <h3 className={styles.itemTitle}>{item.title}</h3>
-                    <p className={styles.itemText}>{item.text}</p>
-                  </li>
-                ))}
-              </ul>
-            </section>
-            <p className={styles.further}>
-              The website check goes where a script cannot: your Google profile itself, the booking path on a real phone, what the ad account counts, and a
-              recorded walkthrough with a fixed price beside each fix.
-            </p>
-          </>
+          <section className={`paper ${styles.looksFor}`} aria-labelledby="looks-for" data-enter style={enter(4)}>
+            <h2 id="looks-for" className={styles.looksForTitle}>
+              What it reads
+            </h2>
+            <ul className={styles.list}>
+              {LOOKS_FOR.map((item, index) => (
+                <li key={item.title} className={styles.item}>
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d={symbols[index]} />
+                  </svg>
+                  <h3 className={styles.itemTitle}>{item.title}</h3>
+                  <p className={styles.itemText}>{item.text}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
       </div>
 
       {url && (
-        <Suspense key={url} fallback={<Looking host={hostOf(url)} />}>
-          <Result url={url} />
+        <Suspense key={url} fallback={<Looking host={host} />}>
+          <Result url={url} host={host} />
         </Suspense>
       )}
 
       <CloseBand
-        title={
-          <>
-            Rather talk it through? <Keep>20 minutes</Keep> is enough.
-          </>
-        }
-        line="Bring your site address. I will read it with you on the call."
+        site={site}
+        line="We’ll go through your page together and decide what to fix first."
         track="look-close"
       />
     </>

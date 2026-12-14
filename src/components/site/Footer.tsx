@@ -17,11 +17,6 @@ export function Footer() {
           <h2 className={styles.title}><a href={`mailto:${SITE.email}`}>Write to me<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 32 32 8M8 8h24v24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg></a></h2>
           <CopyEmail className={styles.email} />
           <p className={styles.reply}>{SITE.reply}.</p>
-          <Link className={styles.book} href={SITE.bookingHref}>Book a call
-            <svg viewBox="0 0 18 18" width="17" height="17" aria-hidden="true">
-              <path d="M3 15 15 3M4 3h11v11" fill="none" stroke="currentColor" strokeWidth="1.6" />
-            </svg>
-          </Link>
         </div>
         <div className={styles.directory}>
           <nav className={styles.nav} aria-label="Footer: explore">

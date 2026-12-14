@@ -3,7 +3,7 @@ import type { Note } from './types';
 export const googleAdsLeads: Note = {
   slug: 'google-ads-leads-button-clicks',
   title: 'Your Google Ads leads might be button clicks. How to check in ten minutes.',
-  searchTitle: 'Your Google Ads leads might be button clicks',
+  searchTitle: 'Checking what Google Ads counts as a lead',
   summary:
     'If your ad account reports more leads than your inbox received, it may be counting clicks. How to see what it counts, and what to change.',
   audience: 'For any business running Google Ads',
@@ -11,8 +11,6 @@ export const googleAdsLeads: Note = {
   monthLabel: 'October 2026',
   published: '2026-10-29',
   cases: ['tax-relief-counsel', 'kinetikare'],
-  check:
-    'The website check covers your conversion actions, your forms or booking, and the path each lead takes to your inbox or CRM, with a fixed price beside each fix.',
   body: [
     {
       type: 'p',

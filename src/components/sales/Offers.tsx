@@ -1,15 +1,12 @@
-import Link from 'next/link';
-import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Disclosure } from '@/components/ui/Disclosure';
 import type { Offer } from '@/content/offers';
-import { SITE } from '@/content/site';
 import { splitPrice } from './style';
 import styles from './Offers.module.css';
 
-function Price({ price, large = false }: { price: string; large?: boolean }) {
+function Price({ price }: { price: string }) {
   const { from, figure, suffix } = splitPrice(price);
   return (
-    <p className={styles.price} data-large={large || undefined}>
+    <p className={styles.price}>
       {from ? <span className={styles.small}>from</span> : null}
       <span className={styles.figure}>{figure}</span>
       {suffix ? <span className={styles.small}>{suffix}</span> : null}
@@ -36,35 +33,6 @@ function Includes({ items }: { items: string[] }) {
         );
       })}
     </ul>
-  );
-}
-
-/** The website check, set apart from the ongoing and larger project offers. */
-export function CheckOffer({ offer }: { offer: Offer }) {
-  const id = `offer-${offer.id}`;
-  return (
-    <article className={`paper ${styles.feature}`} id={offer.id} aria-labelledby={id} data-theme="light">
-      <div className={styles.featureMain}>
-        <h2 id={id} className={styles.featureName}>
-          {offer.name}
-        </h2>
-        <Price price={offer.price} large />
-        <p className={styles.featureSummary}>{offer.summary}</p>
-        <div className={styles.featureAction}>
-          <ButtonLink href={SITE.checkHref} arrow track="pricing-check">
-            Start with a website check
-          </ButtonLink>
-          <Link href="/look" className={styles.featureAlt}>
-            Or take a first look now, in a few seconds
-          </Link>
-        </div>
-      </div>
-      <div className={styles.featureSide}>
-        <h3 className={styles.sideTitle}>What you get</h3>
-        <Includes items={offer.includes} />
-        <p className={styles.featureTerms}>{offer.terms}</p>
-      </div>
-    </article>
   );
 }
 

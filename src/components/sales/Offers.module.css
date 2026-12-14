@@ -17,11 +17,6 @@
   letter-spacing: -0.04em;
 }
 
-.price[data-large] .figure {
-  font-size: clamp(3.4rem, 2.2rem + 4.6vw, 6.5rem);
-  letter-spacing: -0.05em;
-}
-
 /* The scope reads as a short specification. */
 .includes {
   list-style: none;
@@ -54,110 +49,13 @@
   font-weight: 600;
 }
 
-/* The way in: the website check on a dark card */
-.feature {
-  display: grid;
-  gap: clamp(32px, 4vw, 48px);
-  padding: clamp(28px, 4.5vw, 64px);
-  border-radius: 24px;
-  scroll-margin-top: calc(var(--header-h) + 24px);
-}
-
-.featureMain {
-  display: grid;
-  gap: 18px;
-  align-content: start;
-}
-
-.wayIn {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font: 500 var(--t-label) / 1.4 var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--signal);
-}
-
-.wayIn::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--signal);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--signal) 20%, transparent);
-}
-
-.featureName {
-  font: 520 var(--t-h2) / 1 var(--font-display);
-  letter-spacing: -0.03em;
-}
-
-.featureSummary {
-  max-width: 46ch;
-  font-size: var(--t-lede);
-  line-height: 1.5;
-  color: var(--muted);
-}
-
-.featureAction {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 24px;
-  margin-top: 8px;
-}
-
-.featureAlt {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  font-size: var(--t-small);
-  font-weight: 500;
-  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
-  text-underline-offset: 0.3em;
-  transition: text-decoration-color var(--dur-hover) var(--ease-colour);
-}
-
-@media (hover: hover) {
-  :where(html:not([data-scrolling])) .featureAlt:hover {
-    text-decoration-color: currentColor;
-  }
-}
-
-.featureSide {
-  display: grid;
-  gap: 18px;
-  align-content: start;
-  padding-top: clamp(24px, 3vw, 32px);
-  border-top: 1px solid var(--rule);
-}
-
-.sideTitle {
-  font: 500 var(--t-label) / 1.4 var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.feature .includes li {
-  font-size: 1rem;
-}
-
-.featureTerms {
-  padding-top: 18px;
-  border-top: 1px solid var(--rule);
-  font-size: var(--t-small);
-  color: var(--muted);
-}
-
 /* Keep the decision and payment terms visible; supporting scope opens on request. */
 .row {
   display: grid;
   gap: clamp(24px, 4vw, 56px);
   padding-block: clamp(28px, 3.5vw, 48px);
   border-top: 1px solid var(--rule);
-  scroll-margin-top: calc(var(--header-h) + 24px);
+  scroll-margin-top: 8px;
 }
 
 .heading,
@@ -215,34 +113,10 @@
 }
 
 @media (min-width: 900px) {
-  .feature {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    column-gap: clamp(40px, 5vw, 80px);
-  }
-
-  .featureSide {
-    padding-top: 0;
-    padding-left: clamp(32px, 4vw, 56px);
-    border-top: 0;
-    border-left: 1px solid var(--rule);
-  }
-}
-
-@media (min-width: 900px) {
   .row {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   }
   .heading {
     gap: 28px;
   }
-}
-
-@media (max-width: 400px) {
-  .feature {
-    padding: clamp(16px, 5vw, 20px);
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .featureMain, .featureSide { grid-template-columns: minmax(0, 1fr); }
-  .featureName { font-size: clamp(1.7rem, 8vw, 2rem); }
-  .featureAction > a { max-width: 100%; white-space: normal; }
 }

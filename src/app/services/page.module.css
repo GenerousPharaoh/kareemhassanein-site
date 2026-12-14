@@ -151,6 +151,7 @@
   color: color-mix(in srgb, var(--case-ink) 88%, var(--case-ground));
 }
 
+.body a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
 .marketing h3 {
   font: 580 clamp(1.0625rem, 1.39vw, 1.3rem)/1.23 var(--font-display);
   letter-spacing: -.024em;

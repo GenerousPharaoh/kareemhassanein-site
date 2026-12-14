@@ -1,32 +1,53 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { SITE } from '@/content/site';
-import { OFFERS } from '@/content/offers';
-import { CallDial } from './CallDial';
 import s from './CallInvitation.module.css';
 
-type Props = { id: string; title: ReactNode; text: ReactNode; track: string; check?: boolean };
+type Props = {
+  id: string;
+  title?: ReactNode;
+  text: ReactNode;
+  track: string;
+  site?: string;
+};
 
-/** A consistent, personal invitation at the end of the supporting pages. */
-export function CallInvitation({ id, title, text, track, check = true }: Props) {
-  const price = OFFERS.find((o) => o.id === 'check')!.price;
+export function CallTitle() {
+  return <span className={s.words} data-call-title>Book a <em>call</em></span>;
+}
+
+/** The sheet sits behind the folded pocket until it opens into the request form. */
+function Invitation() {
   return (
-    <section className={s.section} aria-labelledby={id} data-invitation data-theme="dark">
+    <span className={s.envelope} aria-hidden="true">
+      <span className={s.lining} />
+      <span className={s.letter} data-call-paper>
+        <svg viewBox="0 0 960 982" fillRule="evenodd" strokeLinejoin="round" fill="currentColor" stroke="currentColor">
+          <use href="/identity/kareem-hassanein.svg#emblem" />
+        </svg>
+      </span>
+      <span className={s.front} data-call-pocket>
+        <span className={s.pocket} />
+        <span className={s.fold} />
+      </span>
+    </span>
+  );
+}
+
+export function CallInvitation({ id, title, text, track, site }: Props) {
+  const href = site ? `${SITE.bookingHref}?site=${encodeURIComponent(site)}` : SITE.bookingHref;
+  return (
+    <section id="call" className={s.section} aria-labelledby={id} data-invitation data-theme="dark">
       <div className={`container ${s.layout}`}>
-        <div className={s.copy}>
-          <h2 id={id} className={s.title}>{title}</h2>
-          <p className={s.text}>{text}</p>
-        </div>
-        <div className={s.actions}>
-          <Link href={SITE.bookingHref} className={s.call} data-track={`${track}-book`}>
-            <CallDial />
-            <span className={s.callText}>Book a{' '}<br />20-minute call</span>
-            <span className={s.arrowWindow} aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 25 25 7M7 7h18v18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
+        <h2 id={id}>
+          <Link href={href} className={s.call} data-track={track} data-call-link>
+            <CallTitle />
+            <svg className={s.arrow} viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M7 25 25 7M7 7h18v18" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <Invitation />
           </Link>
-          <div className={s.details}>
-            {check ? <Link href={SITE.checkHref} className={s.check} data-track={`${track}-check`}>Start with a website check, {price}<span aria-hidden="true">↗</span></Link> : null}
-          </div>
-        </div>
+        </h2>
+        <p className={s.text}>{title && <strong>{title}{' '}</strong>}{text}</p>
       </div>
     </section>
   );

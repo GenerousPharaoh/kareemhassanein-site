@@ -306,7 +306,7 @@ export function Header({ lightTops = [] }: { lightTops?: string[] }) {
               {[...PRIMARY, ...MORE].map((item) => (
                 <a key={item.href} href={item.href} aria-current={current(item.href)}>{item.label}</a>
               ))}
-              <a href={SITE.bookingHref} className={styles.fallbackCta} data-track="menu-book">Book a 20-minute call</a>
+              <a href={SITE.bookingHref} className={styles.fallbackCta} data-track="menu-book">Book a call</a>
             </nav>
           </details>
         </noscript>
@@ -361,7 +361,7 @@ export function Header({ lightTops = [] }: { lightTops?: string[] }) {
           <div className={styles.sheetFoot}>
             <Link href={SITE.bookingHref} prefetch={false} className={styles.sheetCta} data-track="menu-book"
               aria-current={current(SITE.bookingHref)}>
-              Book a 20-minute call<Arrow />
+              <span>Book a <em>call</em></span><Arrow />
             </Link>
             <a href={`mailto:${SITE.email}`} className={styles.email}>
               <span className="sr-only">Write to me</span>

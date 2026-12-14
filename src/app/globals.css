@@ -491,6 +491,61 @@ html:not([data-route-arrival]) body:has(main > :first-child[data-theme='light'],
 @keyframes surface-leave { to { opacity: 0; } }
 @keyframes surface-arrive { from { opacity: 0; } to { opacity: 1; } }
 
+/* The letter opens into the form. Capture the pocket separately to keep it
+   in front as it slips off. On narrow screens the heading and form trade
+   places, so leave the heading with its page to avoid crossing the paper. */
+:root:active-view-transition-type(book-call) :is([data-call-paper], [data-form-card]) { view-transition-name: call-paper; }
+:root:active-view-transition-type(book-call) [data-call-pocket] { view-transition-name: call-pocket; }
+
+@media (min-width: 900px) {
+  :root:active-view-transition-type(book-call) [data-call-title] { view-transition-name: call-title; }
+}
+
+:root:active-view-transition-type(book-call)::view-transition-old(root) {
+  animation: surface-leave 230ms ease-in both;
+}
+:root:active-view-transition-type(book-call)::view-transition-new(root) {
+  animation: surface-arrive 245ms ease-out 335ms both;
+}
+:root:active-view-transition-type(book-call)::view-transition-image-pair(site-header) {
+  background: var(--stage);
+}
+:root:active-view-transition-type(book-call)::view-transition-old(site-header) {
+  animation: surface-leave 130ms ease-in both;
+}
+:root:active-view-transition-type(book-call)::view-transition-new(site-header) {
+  animation: surface-arrive 170ms ease-out 130ms both;
+}
+
+::view-transition-group(call-title),
+::view-transition-group(call-paper) {
+  animation-duration: var(--change);
+  animation-timing-function: var(--change-curve);
+  z-index: 2;
+}
+
+::view-transition-group(call-pocket) { z-index: 3; }
+::view-transition-old(call-pocket) { animation: pocket-out 275ms ease-in both; }
+@keyframes pocket-out {
+  56% { opacity: 1; }
+  to { transform: translateY(76%); opacity: 0; }
+}
+
+::view-transition-image-pair(call-paper) {
+  background: var(--stock);
+  border-radius: 3%;
+  overflow: clip;
+}
+::view-transition-old(call-paper),
+::view-transition-new(call-paper) {
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  mix-blend-mode: normal;
+}
+::view-transition-old(call-paper) { animation: surface-leave 175ms ease-in 132ms both; }
+::view-transition-new(call-paper) { animation: surface-arrive 275ms ease-out 258ms both; }
+
 /* Shared images between a work preview and its case page */
 ::view-transition-group(*.case-morph) {
   animation-duration: 640ms;

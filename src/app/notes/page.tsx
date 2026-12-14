@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { CloseBand } from '@/components/pages/CloseBand';
-import { Keep } from '@/components/pages/Keep';
+import { CollectionData } from '@/components/site/StructuredData';
 import { pageMeta } from '@/lib/meta';
 import { NoteTitle } from '@/components/pages/NoteBody';
 import { NoteCover } from '@/components/pages/NoteCover';
@@ -9,7 +9,7 @@ import { NOTES } from '@/content/notes';
 import styles from './page.module.css';
 
 export const metadata = pageMeta({
-  title: 'Notes',
+  title: 'Notes on Google Ads and booking tracking',
   description:
     'Practical notes on what Google Ads really counts, and how to track new patients from a website and ads.',
   path: '/notes',
@@ -18,6 +18,7 @@ export const metadata = pageMeta({
 export default function NotesPage() {
   return (
     <>
+      <CollectionData path="/notes" name="Notes from the work" items={NOTES} />
       <div className={`container ${styles.page}`}>
         <header className={styles.head}>
           <h1 className={styles.heading}>Notes from the work</h1>
@@ -55,10 +56,10 @@ export default function NotesPage() {
       </div>
 
       <CloseBand
-        title="I can look at yours."
+        title="Questions about your tracking?"
         line={
           <>
-            Paste your address for a <Link href="/look">first look</Link>, or book a <Keep>20-minute</Keep> call and bring the question.
+            Bring your website address or get a <Link href="/look">first look</Link> now.
           </>
         }
         track="notes-close"

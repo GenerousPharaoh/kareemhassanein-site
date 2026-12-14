@@ -23,9 +23,7 @@
 .link {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    'label price'
-    'tag tag';
+  grid-template-areas: 'label price';
   align-items: baseline;
   column-gap: 16px;
   min-height: 64px;
@@ -52,6 +50,9 @@
   display: inline-flex;
   align-items: baseline;
   gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  row-gap: 4px;
   white-space: nowrap;
 }
 
@@ -64,27 +65,6 @@
   font: 500 clamp(1.5rem, 1.15rem + 1.2vw, 2.4rem) / 1 var(--font-display);
   letter-spacing: -0.035em;
   transition: color var(--dur-hover) var(--ease-colour);
-}
-
-.tag {
-  grid-area: tag;
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 8px;
-  font: 500 var(--t-label) / 1.4 var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--signal);
-}
-
-.tag::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--signal);
 }
 
 .foot {
@@ -120,10 +100,10 @@
   transition-duration: 0s;
 }
 
-/* Wide screens: five columns, each price set large under its name */
+/* Wide screens: four columns, each price set large under its name */
 @media (min-width: 900px) {
   .line {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     border-bottom: 1px solid var(--rule);
   }
 
@@ -148,8 +128,7 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       'label'
-      'price'
-      'tag';
+      'price';
     align-content: start;
     row-gap: 14px;
     padding: 22px 20px 26px;
@@ -157,21 +136,6 @@
 
   .cell:first-child .link {
     padding-left: 0;
-  }
-
-  .tag {
-    margin-top: 0;
-  }
-
-  /* The way in: a signal rule over the first price */
-  .cell[data-lead]::before {
-    content: '';
-    position: absolute;
-    top: -1px;
-    left: 0;
-    right: 20px;
-    height: 3px;
-    background: var(--signal);
   }
 
   .foot {

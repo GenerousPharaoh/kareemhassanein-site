@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useId, useRef, useState, useTransition, type FormEvent } from 'react';
 import styles from './LookForm.module.css';
@@ -67,6 +68,7 @@ export function LookForm({ initial = '', track, large = false, autoFocus = false
           spellCheck={false}
           enterKeyHint="go"
           placeholder="yoursite.com"
+          required
           maxLength={300}
           className={styles.input}
           value={value}
@@ -76,7 +78,7 @@ export function LookForm({ initial = '', track, large = false, autoFocus = false
         />
         <button type="submit" className={styles.button} aria-disabled={busy || undefined}>
           <span className={styles.buttonText} data-state={busy ? 'busy' : 'ready'}>
-            <span>{onPage ? 'Look' : 'First look'}</span>
+            <span>{onPage ? 'Check page' : 'First look'}</span>
             <span aria-hidden="true">Reading</span>
           </span>
           <svg className={styles.arrow} viewBox="0 0 16 16" aria-hidden="true">
@@ -86,7 +88,7 @@ export function LookForm({ initial = '', track, large = false, autoFocus = false
         <span className={styles.rule} aria-hidden="true" />
       </div>
       <p id={`${id}-note`} className={styles.note}>
-        A few seconds, read from the page itself.
+        Only public pages. <Link href="/privacy#first-look">How this works</Link>
       </p>
       <p role="status" aria-live="polite" className="sr-only">{busy ? 'Reading the page.' : ''}</p>
     </form>

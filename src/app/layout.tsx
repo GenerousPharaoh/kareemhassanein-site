@@ -8,7 +8,9 @@ import { SmoothScroll } from '@/components/site/SmoothScroll';
 import { PageTransition } from '@/components/site/PageTransition';
 import { Reveals } from '@/components/site/Reveals';
 import { MotionPreference } from '@/components/site/MotionPreference';
+import { SITE_IMAGE } from '@/lib/meta';
 import { SITE } from '@/content/site';
+import { SERVICE_AREAS } from '@/content/workFilters';
 import './globals.css';
 
 // One family for everything: Mona Sans, a grotesk with weight and width axes (the width axis sets
@@ -30,9 +32,9 @@ export const metadata: Metadata = {
     type: 'website',
     siteName: SITE.name,
     locale: 'en_CA',
-    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Kareem Hassanein: websites, online stores, booking, search and ads for businesses.' }],
+    images: [SITE_IMAGE],
   },
-  twitter: { card: 'summary_large_image', images: ['/og.png'] },
+  twitter: { card: 'summary_large_image', images: [SITE_IMAGE] },
   robots: { index: true, follow: true },
 };
 
@@ -44,6 +46,15 @@ export const viewport: Viewport = {
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': SITE.url + '/#website',
+      name: SITE.name,
+      url: SITE.url,
+      inLanguage: 'en-CA',
+      description: SITE.description,
+      publisher: { '@id': SITE.orgId },
+    },
     {
       '@type': 'Person',
       '@id': SITE.personId,
@@ -58,8 +69,20 @@ const jsonLd = {
       url: SITE.url,
       email: SITE.email,
       logo: SITE.url + '/identity/kareem-hassanein.svg',
-      description: SITE.descriptor,
+      description: SITE.description,
       founder: { '@id': SITE.personId },
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: 'Services',
+        url: SITE.url + '/services',
+        itemListElement: SERVICE_AREAS.map(({ id, label }) => ({
+          '@type': 'Offer',
+          itemOffered: {
+            '@type': 'Service', name: label, url: SITE.url + '/services#' + id,
+            provider: { '@id': SITE.orgId },
+          },
+        })),
+      },
       areaServed: [
         { '@type': 'Country', name: 'Canada' },
         { '@type': 'Country', name: 'United States' },
@@ -87,7 +110,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SmoothScroll />
         <PageTransition />
         <Reveals />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       </body>
     </html>
   );

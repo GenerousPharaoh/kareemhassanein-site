@@ -1,21 +1,16 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Suspense, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import styles from './RequestForm.module.css';
 
-export type Topic = 'call' | 'check';
 type Field = 'name' | 'email' | 'organization' | 'message';
 type Values = Record<Field, string>;
 type Errors = Partial<Record<Field, string>>;
 type Phase = 'idle' | 'sending' | 'sent' | 'failed';
 
 type Props = {
-  initialTopic: Topic;
-  /** The website check's price, as on the pricing page. */
-  checkPrice: string;
-  /** One or two sentences on what the check includes, shown when it is chosen. */
-  checkNote: string;
   /** The address replies come from, and the fallback when sending fails. */
   email: string;
 };
@@ -23,7 +18,6 @@ type Props = {
 // The contact endpoint caps the message at 5,000 characters; a topic line is added in front of it.
 const LIMIT = { name: 100, email: 200, organization: 200, message: 4800 } as const;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const CHECK_PREFILL = 'I would like to start with the website check.';
 const ORDER: Field[] = ['name', 'email', 'organization', 'message'];
 const subscribeReady = () => () => {};
 const clientReady = () => true;
@@ -33,7 +27,7 @@ const MESSAGES = {
   name: 'Please enter your name.',
   emailEmpty: 'Please enter your email address.',
   emailShape: 'Please check your email address. It should look like name@example.com.',
-  message: 'Please add a line or two about what is going on.',
+  message: 'Please add a site address or a few details about your project.',
 };
 
 function validate(v: Values): Errors {
@@ -53,18 +47,27 @@ function messageFor(f: Field, v: Values): string {
   return '';
 }
 
-export function RequestForm({ initialTopic, checkPrice, checkNote, email }: Props) {
+// Only this small reader needs the destination query. The form itself can be
+// prerendered, including the email fallback for visitors without JavaScript.
+function FirstLookSite({ onRead }: { onRead: (site: string) => void }) {
+  const site = useSearchParams().get('site')?.replace(/\s+/g, ' ').trim().slice(0, 200);
+  useEffect(() => {
+    if (site) onRead(site);
+  }, [site, onRead]);
+  return null;
+}
+
+export function RequestForm({ email }: Props) {
   // A request must not fall back to a GET containing someone's inquiry before hydration.
   const ready = useSyncExternalStore(subscribeReady, clientReady, serverReady);
   const uid = useId();
   const id = (part: string) => `${uid}-${part}`;
 
-  const [topic, setTopic] = useState<Topic>(initialTopic);
   const [values, setValues] = useState<Values>({
     name: '',
     email: '',
     organization: '',
-    message: initialTopic === 'check' ? CHECK_PREFILL : '',
+    message: '',
   });
   const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({});
   const [attempted, setAttempted] = useState(false);
@@ -77,17 +80,9 @@ export function RequestForm({ initialTopic, checkPrice, checkNote, email }: Prop
   const trapRef = useRef<HTMLInputElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
 
-  // Arriving from the first look (/book/check?site=...), the address comes along into the message.
-  // Read once the form is live on the client, and folded in during render rather than in an effect.
-  const [siteFolded, setSiteFolded] = useState(false);
-  if (ready && !siteFolded) {
-    setSiteFolded(true);
-    const site = new URLSearchParams(window.location.search).get('site')?.replace(/[\r\n\s]+/g, ' ').trim().slice(0, 200);
-    if (site && !values.message.includes(site)) {
-      const lead = values.message.trim();
-      setValues({ ...values, message: `${lead ? `${lead}\n` : ''}Site: ${site}` });
-    }
-  }
+  const prefill = useCallback((site: string) => {
+    setValues((v) => v.message ? v : { ...v, message: `Site: ${site}` });
+  }, []);
   const doneRef = useRef<HTMLHeadingElement>(null);
   const noticeRef = useRef<HTMLParagraphElement>(null);
 
@@ -112,8 +107,12 @@ export function RequestForm({ initialTopic, checkPrice, checkNote, email }: Prop
     const box = wrapRef.current?.closest<HTMLElement>('[data-form-card]') ?? wrapRef.current;
     if (box) {
       const offset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-      const top = box.getBoundingClientRect().top;
-      if (top < offset || top > window.innerHeight * 0.6) {
+      const { top, bottom } = box.getBoundingClientRect();
+      // After a phone keyboard or error notice closes, restore the heading too
+      // whenever the full confirmation will fit below it.
+      if (window.scrollY + bottom <= window.innerHeight - 16) {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      } else if (top < offset || top > window.innerHeight * 0.6) {
         window.scrollTo({ top: window.scrollY + top - offset, behavior: 'instant' });
       }
     }
@@ -145,21 +144,6 @@ export function RequestForm({ initialTopic, checkPrice, checkNote, email }: Prop
     focusField(ORDER[ORDER.indexOf(f) + 1] ?? 'message');
   };
 
-  const chooseTopic = (next: Topic) => {
-    if (phase === 'sending' || next === topic) return;
-    setTopic(next);
-    // Keep the refreshable address in step with the choice without remounting the form.
-    // The request's contents stay in component memory, never in the URL or history state.
-    const url = new URL(window.location.href);
-    url.pathname = next === 'check' ? '/book/check' : '/book';
-    window.history.replaceState({ ...window.history.state }, '', url.pathname + url.search + url.hash);
-    setValues((v) => {
-      if (next === 'check' && !v.message.trim()) return { ...v, message: CHECK_PREFILL };
-      if (next === 'call' && v.message.trim() === CHECK_PREFILL) return { ...v, message: '' };
-      return v;
-    });
-  };
-
   const fail = (text: string) => {
     setPhase('failed');
     setStatus(text);
@@ -183,7 +167,7 @@ export function RequestForm({ initialTopic, checkPrice, checkNote, email }: Prop
 
     setPhase('sending');
     setStatus('Sending your request.');
-    const topicLine = topic === 'check' ? `Topic: Website check (${checkPrice})` : 'Topic: A 20-minute call';
+    const topicLine = 'Topic: A 20-minute call';
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 20000);
     try {
@@ -230,6 +214,9 @@ export function RequestForm({ initialTopic, checkPrice, checkNote, email }: Prop
 
   return (
     <div ref={wrapRef} className={styles.wrap}>
+      <Suspense fallback={null}>
+        <FirstLookSite onRead={prefill} />
+      </Suspense>
       <noscript>
         <style>{`.${styles.form} { display: none; }`}</style>
         <p className={styles.fallback}>
@@ -260,150 +247,109 @@ export function RequestForm({ initialTopic, checkPrice, checkNote, email }: Prop
       ) : (
         <form className={styles.form} method="post" onSubmit={onSubmit} noValidate aria-busy={sending || undefined}>
           <fieldset className={styles.fields} disabled={!ready || sending}>
-          <fieldset className={styles.topics}>
-            <legend className={styles.legend}>What would you like?</legend>
-            <div className={styles.topicGrid}>
-              <label className={styles.topic}>
-                <input
-                  type="radio"
-                  name="topic"
-                  value="call"
-                  className={styles.radio}
-                  checked={topic === 'call'}
-                  onChange={() => chooseTopic('call')}
-                />
-                <span className={styles.topicText}>
-                  <span className={styles.topicName}>A 20-minute call</span>
-                </span>
-              </label>
-              <label className={styles.topic}>
-                <input
-                  type="radio"
-                  name="topic"
-                  value="check"
-                  className={styles.radio}
-                  checked={topic === 'check'}
-                  onChange={() => chooseTopic('check')}
-                  aria-describedby={id('check-note')}
-                />
-                <span className={styles.topicText}>
-                  <span className={styles.topicName}>
-                    Website check <span className={styles.price}>{checkPrice}</span>
-                  </span>
-                </span>
-              </label>
-            </div>
-            {/* Always present, so it opens and closes smoothly and describes the check option to screen readers */}
-            <Reveal show={topic === 'check'}>
-              <p id={id('check-note')} className={styles.checkNote}>
-                {checkNote}
-              </p>
-            </Reveal>
-          </fieldset>
-
-          <div className={styles.pair}>
-            <div className={styles.field}>
-              <label htmlFor={id('name')} className={styles.label}>
-                Name
-              </label>
-              <div className={styles.control}>
-                <input
-                  id={id('name')}
-                  name="name"
-                  type="text"
-                  className={styles.input}
-                  autoComplete="name"
-                  autoCapitalize="words"
-                  enterKeyHint="next"
-                  required
-                  maxLength={LIMIT.name}
-                  value={values.name}
-                  onChange={change('name')}
-                  onBlur={leave('name')}
-                  onKeyDown={onEnter}
-                  aria-invalid={err.name ? true : undefined}
-                  aria-describedby={describedBy('name')}
-                />
-                {fieldError('name')}
+            <div className={styles.pair}>
+              <div className={styles.field}>
+                <label htmlFor={id('name')} className={styles.label}>
+                  Name
+                </label>
+                <div className={styles.control}>
+                  <input
+                    id={id('name')}
+                    name="name"
+                    type="text"
+                    className={styles.input}
+                    autoComplete="name"
+                    autoCapitalize="words"
+                    enterKeyHint="next"
+                    required
+                    maxLength={LIMIT.name}
+                    value={values.name}
+                    onChange={change('name')}
+                    onBlur={leave('name')}
+                    onKeyDown={onEnter}
+                    aria-invalid={err.name ? true : undefined}
+                    aria-describedby={describedBy('name')}
+                  />
+                  {fieldError('name')}
+                </div>
+              </div>
+              <div className={styles.field}>
+                <label htmlFor={id('email')} className={styles.label}>
+                  Email
+                </label>
+                <div className={styles.control}>
+                  <input
+                    id={id('email')}
+                    name="email"
+                    type="email"
+                    inputMode="email"
+                    className={styles.input}
+                    autoComplete="email"
+                    autoCapitalize="off"
+                    spellCheck={false}
+                    enterKeyHint="next"
+                    required
+                    maxLength={LIMIT.email}
+                    value={values.email}
+                    onChange={change('email')}
+                    onBlur={leave('email')}
+                    onKeyDown={onEnter}
+                    aria-invalid={err.email ? true : undefined}
+                    aria-describedby={describedBy('email')}
+                  />
+                  {fieldError('email')}
+                </div>
               </div>
             </div>
+
             <div className={styles.field}>
-              <label htmlFor={id('email')} className={styles.label}>
-                Email
+              <label htmlFor={id('organization')} className={styles.label}>
+                Company or project <span className={styles.optional}>Optional</span>
               </label>
-              <div className={styles.control}>
-                <input
-                  id={id('email')}
-                  name="email"
-                  type="email"
-                  inputMode="email"
-                  className={styles.input}
-                  autoComplete="email"
-                  autoCapitalize="off"
-                  spellCheck={false}
-                  enterKeyHint="next"
-                  required
-                  maxLength={LIMIT.email}
-                  value={values.email}
-                  onChange={change('email')}
-                  onBlur={leave('email')}
-                  onKeyDown={onEnter}
-                  aria-invalid={err.email ? true : undefined}
-                  aria-describedby={describedBy('email')}
-                />
-                {fieldError('email')}
-              </div>
-            </div>
-          </div>
-
-          <div className={styles.field}>
-            <label htmlFor={id('organization')} className={styles.label}>
-              Company or project <span className={styles.optional}>Optional</span>
-            </label>
-            <input
-              id={id('organization')}
-              name="organization"
-              type="text"
-              className={styles.input}
-              autoComplete="organization"
-              enterKeyHint="next"
-              maxLength={LIMIT.organization}
-              value={values.organization}
-              onChange={change('organization')}
-              onKeyDown={onEnter}
-            />
-          </div>
-
-          <div className={styles.field}>
-            <label htmlFor={id('message')} className={styles.label}>
-              What is going on?
-            </label>
-            <p id={id('message-hint')} className={styles.hint}>
-              A site address or a few details about your project is plenty.
-            </p>
-            <div className={styles.control}>
-              <textarea
-                id={id('message')}
-                name="message"
-                className={`${styles.input} ${styles.textarea}`}
-                rows={4}
-                required
-                maxLength={LIMIT.message}
-                value={values.message}
-                onChange={change('message')}
-                onBlur={leave('message')}
-                aria-invalid={err.message ? true : undefined}
-                aria-describedby={describedBy('message', true)}
+              <input
+                id={id('organization')}
+                name="organization"
+                type="text"
+                className={styles.input}
+                autoComplete="organization"
+                enterKeyHint="next"
+                maxLength={LIMIT.organization}
+                value={values.organization}
+                onChange={change('organization')}
+                onKeyDown={onEnter}
               />
-              {fieldError('message')}
             </div>
-          </div>
 
-          {/* A trap for bots: hidden from people and screen readers, and named so browsers never autofill it. */}
-          <div className={styles.trap} aria-hidden="true">
-            <label htmlFor={id('trap')}>Leave this field empty</label>
-            <input ref={trapRef} id={id('trap')} name="hp_extra" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
-          </div>
+            <div className={styles.field}>
+              <label htmlFor={id('message')} className={styles.label}>
+                What would you like to discuss?
+              </label>
+              <p id={id('message-hint')} className={styles.hint}>
+                A site address or a few details about your project is plenty.
+              </p>
+              <div className={styles.control}>
+                <textarea
+                  id={id('message')}
+                  name="message"
+                  className={`${styles.input} ${styles.textarea}`}
+                  rows={3}
+                  required
+                  maxLength={LIMIT.message}
+                  value={values.message}
+                  onChange={change('message')}
+                  onBlur={leave('message')}
+                  aria-invalid={err.message ? true : undefined}
+                  aria-describedby={describedBy('message', true)}
+                />
+                {fieldError('message')}
+              </div>
+            </div>
+
+            {/* A trap for bots: hidden from people and screen readers, and named so browsers never autofill it. */}
+            <div className={styles.trap} aria-hidden="true">
+              <label htmlFor={id('trap')}>Leave this field empty</label>
+              <input ref={trapRef} id={id('trap')} name="hp_extra" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+            </div>
           </fieldset>
 
           <div className={styles.foot}>
@@ -411,7 +357,7 @@ export function RequestForm({ initialTopic, checkPrice, checkNote, email }: Prop
                 Both labels share one cell, so the button keeps its size when one replaces the other. */}
             <button type="submit" className={styles.submit} disabled={!ready} aria-disabled={sending || undefined} data-sending={sending || undefined}>
               <span className={styles.submitLabel} aria-hidden={sending || undefined}>
-                <span>{topic === 'check' ? 'Request the check' : 'Send request'}</span>
+                <span>Send request</span>
                 <svg className={styles.arrow} viewBox="0 0 16 16" aria-hidden="true">
                   <path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>

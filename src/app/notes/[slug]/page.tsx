@@ -3,15 +3,14 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CaseCard } from '@/components/pages/CaseCard';
 import { ContentsSpy } from '@/components/pages/ContentsSpy';
-import { Keep } from '@/components/pages/Keep';
+import { CallInvitation } from '@/components/pages/CallInvitation';
+import { ArticleData } from '@/components/site/StructuredData';
 import { pageMeta, SITE_IMAGE } from '@/lib/meta';
 import { NoteBody, NoteTitle } from '@/components/pages/NoteBody';
 import { NoteCover } from '@/components/pages/NoteCover';
-import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Disclosure } from '@/components/ui/Disclosure';
 import { caseBySlug } from '@/content/cases';
 import { NOTES, noteBySlug, type Block } from '@/content/notes';
-import { OFFERS } from '@/content/offers';
 import { SITE } from '@/content/site';
 import styles from './page.module.css';
 
@@ -29,8 +28,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!note) return {};
   return pageMeta({ title: note.searchTitle ?? note.title, description: note.summary, path: `/notes/${note.slug}`, type: 'article' });
 }
-
-const check = OFFERS.find((o) => o.id === 'check');
 
 type Heading = Extract<Block, { type: 'h2' }>;
 
@@ -52,18 +49,6 @@ export default async function NotePage({ params }: Props) {
       ))}
     </ol>
   );
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Article',
-    headline: note.title,
-    description: note.summary,
-    datePublished: note.published,
-    image: `${SITE.url}${SITE_IMAGE.url}`,
-    inLanguage: 'en-CA',
-    mainEntityOfPage: `${SITE.url}/notes/${note.slug}`,
-    author: { '@id': SITE.personId },
-    publisher: { '@id': SITE.orgId },
-  };
 
   return (
     <article className={styles.article}>
@@ -85,7 +70,7 @@ export default async function NotePage({ params }: Props) {
             {note.summary}
           </p>
           <p className={styles.byline}>
-            <span className={styles.author}>{SITE.name}</span>
+            <Link href="/about" className={styles.author}>{SITE.name}</Link>
             <span className={styles.when}>
               <time dateTime={note.month}>{note.monthLabel}</time>
             </span>
@@ -117,9 +102,8 @@ export default async function NotePage({ params }: Props) {
       <footer className={styles.end} aria-labelledby="end-title">
         <div className={`container ${styles.endInner}`}>
           <div className={styles.endHead} data-reveal>
-            <p className="t-label">From the work</p>
             <h2 id="end-title" className="t-h2">
-              Where this comes from
+              Related case studies
             </h2>
           </div>
           <div className={styles.cases}>
@@ -129,35 +113,20 @@ export default async function NotePage({ params }: Props) {
               </div>
             ))}
           </div>
-
-          <section className={`night ${styles.check}`} aria-labelledby="check-title" data-reveal>
-            <div className={styles.checkCopy}>
-              <p className="t-label">The website check</p>
-              <h3 id="check-title" className={styles.checkTitle}>
-                I can check yours.
-              </h3>
-              <p className={styles.checkLine}>{note.check}</p>
-            </div>
-            <div className={styles.checkSide}>
-              <p className={styles.price}>{check?.price ?? '$1,500'}</p>
-              {check?.terms ? <p className={styles.terms}>{check.terms}</p> : null}
-              <div className={styles.actions}>
-                <ButtonLink href={SITE.checkHref} arrow track={`note-check-${note.slug}`}>
-                  Start with a website check
-                </ButtonLink>
-                <ButtonLink href={SITE.bookingHref} variant="ghost" track={`note-book-${note.slug}`}>
-                  <>
-                    Book a <Keep>20-minute</Keep> call
-                  </>
-                </ButtonLink>
-              </div>
-              <p className={styles.reply}>{SITE.reply}.</p>
-            </div>
-          </section>
+          <nav className={styles.resources} aria-label="Related services">
+            <Link href="/services#search-and-ads">Search and advertising</Link>
+            <Link href="/services#enquiries-and-booking">Enquiries, booking and tracking</Link>
+          </nav>
         </div>
       </footer>
+      <CallInvitation
+        id="note-call"
+        text="We can check what your reports count as a lead or a booking."
+        track={`note-book-${note.slug}`}
+      />
 
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <ArticleData section="/notes" slug={note.slug} title={note.title} description={note.summary}
+        published={note.published} image={SITE_IMAGE.url} />
     </article>
   );
 }

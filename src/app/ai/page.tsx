@@ -13,7 +13,7 @@ import styles from './page.module.css';
 export const metadata = pageMeta({
   title: 'How I use AI',
   description:
-    'AI tools help me build. I review and test every change myself and decide what ships, and nothing published on your behalf goes live without your approval.',
+    'How I use AI to write code, draft content and test websites, and how I built job matching into Folio with the Claude API.',
   path: '/ai',
 });
 
@@ -90,7 +90,10 @@ export default function AiPage() {
               ))}
             </ul>
           </div>
-          <p className={styles.approval}>Nothing published on your behalf goes live until you have approved it.</p>
+          <p className={styles.approval}>
+            You approve the design and wording before publication.{' '}
+            <Link href="/services#search-and-ads">SEO and AI search services</Link>
+          </p>
         </Rise>
       </div>
 
