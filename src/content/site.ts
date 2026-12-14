@@ -2,10 +2,10 @@
 // booking tool later is a change here, not a rebuild.
 export const SITE = {
   name: 'Kareem Hassanein',
-  descriptor: 'Websites, booking, search and ads',
+  descriptor: 'Web design & digital marketing',
   // Kept together so a phone breaks the line before "for"
   heroLine: 'Websites, online stores, booking, search and ads for\u00a0businesses',
-  description: 'I design and build websites for businesses and personal projects, with booking, search, ads and tracking where they are needed.',
+  description: 'I build websites and apps. I help people find your business through SEO, AI search and Google Ads.',
   url: 'https://www.khassanein.bio',
   email: 'kareem.hassanein@gmail.com',
   linkedin: 'https://www.linkedin.com/in/kareemhassanein',

@@ -257,35 +257,29 @@
 .copy { position: relative; z-index: 1; pointer-events: none; }
 .actions a { pointer-events: auto; }
 .copy h1 {
-  font: 475 clamp(38px, min(7.68vw, 14.6svh), 140px)/.957 var(--font-display);
+  font: 475 clamp(38px, min(7.22vw, 13.8svh), 132px)/.957 var(--font-display);
   letter-spacing: -.062em;
 }
-.copy h1 > span { display: block; }
+.copy h1 > span { display: block; white-space: nowrap; }
 .word {
-  font: italic 1.075em/1.08 Georgia, 'Times New Roman', serif;
+  font: italic 1.085em/.96 Georgia, 'Times New Roman', serif;
   color: var(--accent);
   letter-spacing: -.047em;
   margin-left: -.023em;
   white-space: nowrap;
   transition: color var(--dissolve);
 }
-.copy h1 .word { display: grid; }
-.word i {
-  grid-area: 1/1;
-  padding: 0 .1em .12em 0;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(-.13em);
-  transition: opacity 155ms ease, visibility 0s 155ms, transform 180ms ease-in;
+.word + .word { margin-top: .085em; }
+.summary {
+  max-width: min(39vw, 41ch);
+  font-size: clamp(1rem, 1.5vw, 1.38rem);
+  margin-top: clamp(18px, 3.75svh, 40px);
+  line-height: 1.44;
+  text-wrap: pretty;
+  letter-spacing: -.016em;
+  color: var(--ivory-2);
 }
-.word i[data-active] {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  transition: opacity 260ms ease 145ms, visibility 0s, transform 355ms var(--ease-out) 120ms;
-}
-.word i:not([data-active]) { pointer-events: none; }
-.actions { display: flex; gap: clamp(23px, 3vw, 55px); margin-top: clamp(20px, 5.2svh, 70px); }
+.actions { display: flex; gap: clamp(23px, 3vw, 55px); margin-top: clamp(20px, 3.9svh, 52px); }
 .actions a, .credit a, .controls button {
   display: inline-flex;
   align-items: center;
@@ -312,11 +306,20 @@
   right: var(--inset);
   gap: clamp(16px, 2.1vw, 38px);
 }
-.credit { min-width: clamp(223px, 18vw, 320px); }
+.credit { width: clamp(270px, 21vw, 335px); }
+.project { display: grid; gap: 4px; }
+.project small {
+  font-size: .9em;
+  letter-spacing: -.005em;
+  font-weight: 420;
+  color: var(--ivory-2);
+}
 .credit a {
   width: 100%;
+  padding-block: 5px 10px;
   justify-content: space-between;
-  font-size: clamp(.89rem, 1.1vw, 1.05rem);
+  font-size: clamp(.94rem, 1.16vw, 1.13rem);
+  line-height: 1.2;
 }
 .credit svg { width: 18px; height: 18px; }
 .track { height: 2px; overflow: hidden; background: rgb(253 248 238 / .32); }
@@ -341,6 +344,14 @@
 :global(html:not([data-motion])) .controls { display: none; }
 @media (max-width: 959px) {
   .deck { gap: 15px; }
+  .credit { width: 244px; }
+}
+/* Leave room for the project caption beneath the actions in short landscape windows. */
+@media (max-width: 880px) and (max-height: 620px) {
+  .body { padding-bottom: 64px; }
+  .summary { margin-top: 14px; }
+  .actions { margin-top: 16px; }
+  .deck { bottom: 20px; }
 }
 @media (max-width: 620px), (max-width: 760px) and (max-aspect-ratio: 6/5), (max-width: 1100px) and (max-aspect-ratio: 9/10) {
   .intro {
@@ -371,7 +382,13 @@
   .light {
     background: linear-gradient(180deg, #030e1efa, #030e1e9c 6%, transparent 15%, transparent 35%, #05112191 55%, #081522a6 100%);
   }
-  .copy h1 { font-size: clamp(48px, min(15.2vw, 8.8svh), 94px); }
+  .copy h1 { font-size: clamp(43px, min(14.5vw, 7.8svh), 94px); }
+  .summary {
+    max-width: 45ch;
+    margin-top: clamp(14px, 2.2svh, 20px);
+    font-size: clamp(.97rem, 3.98vw, 1.22rem);
+    line-height: 1.38;
+  }
   .word { font-size: 1.035em; }
   .actions { margin-top: clamp(16px, 3.1svh, 26px); gap: 24px; }
   .actions a { font-size: .93rem; gap: 8px; }
@@ -379,23 +396,35 @@
   .controls { gap: 0; }
   .controls > button { border: 0; width: 44px; min-height: 44px; }
   .credit { min-width: 0; flex: 1; }
-  .credit a { gap: 4px; font-size: clamp(.77rem, 3.29vw, 1rem); min-height: 44px; }
+  .project { gap: 3px; }
+  .project small { font-size: max(.875em, .72rem); }
+  .credit a { padding-block: 4px 7px; gap: 4px; font-size: clamp(.77rem, 3.29vw, 1rem); min-height: 44px; }
   .credit svg { width: 16px; height: 16px; flex: none; }
+}
+@media (max-width: 386px) {
+  /* Keep the project name in place when a longer caption wraps onto two lines. */
+  .credit a { min-height: 57px; align-items: flex-start; }
+  .credit svg { align-self: center; }
 }
 @media (max-width: 365px) {
   .actions { gap: 14px; }
   .actions a:first-child { padding-inline: 14px; }
   .deck { gap: 4px; }
-  .copy h1 { font-size: 14.9vw; }
+  .copy h1 { font-size: 14.1vw; }
   .credit a { font-size: .75rem; line-height: 1.15; }
   .credit svg { display: none; }
 }
 
 @media (max-height: 690px) and (max-width: 620px), (max-height: 690px) and (max-width: 760px) and (max-aspect-ratio: 6/5) {
-  .body { padding-bottom: 78px; }
+  .body { padding-bottom: calc(79px + env(safe-area-inset-bottom, 0px)); }
+  .summary { font-size: .93rem; margin-top: 11px; line-height: 1.32; }
+  .open { min-height: 165px; flex-basis: 165px; }
   .deck { bottom: 12px; }
   .actions { margin-top: 12px; }
-  .copy h1 { font-size: clamp(43px, min(15vw, 8.15svh), 56px); }
+  .copy h1 { font-size: clamp(38px, min(14.2vw, 7.17svh), 55px); }
+}
+@media (max-width: 315px) and (max-height: 690px) {
+  .body { padding-bottom: calc(98px + env(safe-area-inset-bottom, 0px)); }
 }
 @media (max-height: 500px) and (min-width: 610px) {
   .body { min-height: 500px; }

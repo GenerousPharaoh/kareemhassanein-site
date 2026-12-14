@@ -15,14 +15,17 @@ import { pageMeta } from '@/lib/meta';
 import { toneOf } from '@/lib/palette';
 import styles from './page.module.css';
 
+const introduction = 'I build websites, online stores, portfolios and web apps. You can hire me for one project or for ongoing marketing, including SEO, AI search and Google Ads.';
+
 export const metadata = pageMeta({
-  title: 'Websites, online stores, search and ads',
-  description: 'I design and build websites and online stores, manage search and Google Ads, and connect forms, booking and tracking. Project work and ongoing support.',
+  title: 'Web design and digital marketing services',
+  description: introduction,
   path: '/services',
 });
 
 type Service = {
   body: string;
+  search?: string;
   detail?: string;
   link: { href: string; label: string };
   from: CaseStudy;
@@ -59,7 +62,8 @@ export default function ServicesPage() {
       media: pickLoop(folio, 'evidence--desktop'),
     },
     'search-and-ads': {
-      body: 'I look after Google profiles, search, landing pages and Google Ads. I check the search terms, the pages visitors land on and what is being recorded as a conversion.',
+      search: 'I write pages that answer your customers’ questions, manage your Google Business Profile and check how your business appears in search results and AI answers.',
+      body: 'I manage campaigns, build landing pages and check which ads lead to enquiries, bookings or sales.',
       detail: 'You pay the ad spend directly to Google, separately from my fee.',
       link: { href: '/notes/google-ads-leads-button-clicks', label: 'Read how I check ad tracking' },
       from: clinic,
@@ -81,11 +85,11 @@ export default function ServicesPage() {
         <header className={styles.head}>
           <div className={styles.heading}>
             <p className="t-label">Services</p>
-            <h1 className={styles.headline}>Websites, search and ads.</h1>
+            <h1 className={styles.headline}>Web design &amp; digital marketing.</h1>
           </div>
           <div className={styles.summary}>
             <p className="t-lede">
-              I design and build websites, online stores and personal portfolios, manage search and advertising, and connect forms, booking and tracking. You can hire me for one project or for ongoing work.
+              {introduction}
             </p>
             <ButtonLink href={SITE.bookingHref} variant="text" arrow track="services-hero-book">
               Book a 20-minute call
@@ -105,7 +109,14 @@ export default function ServicesPage() {
           <section key={service.id} id={service.id} className={styles.service} data-case-card aria-labelledby={`${service.id}-title`} style={paletteVars(service.from.palette)} data-tone={toneOf(service.from.palette)}>
             <div className={styles.copy}>
               <h2 id={`${service.id}-title`} className={styles.title}>{service.label}</h2>
-              <p className={styles.body}>{service.body}</p>
+              {service.search ? (
+                <div className={styles.marketing}>
+                  <h3>SEO and AI optimisation (AIO)</h3>
+                  <p>{service.search}</p>
+                  <h3>Google Ads</h3>
+                  <p>{service.body}</p>
+                </div>
+              ) : <p className={styles.body}>{service.body}</p>}
               {service.detail && <p className={styles.detail}>{service.detail}</p>}
               <div className={styles.actions}>
                 <Link href={service.link.href} className={styles.link}>

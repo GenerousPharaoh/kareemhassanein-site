@@ -1,8 +1,8 @@
 // The Services jump links and the matching case filters share names and URLs.
 export const SERVICE_AREAS = [
   { id: 'websites', label: 'Websites and online stores' },
-  { id: 'interactive-tools', label: 'Interactive tools' },
   { id: 'search-and-ads', label: 'Search and advertising' },
+  { id: 'interactive-tools', label: 'Interactive tools' },
   { id: 'enquiries-and-booking', label: 'Enquiries, booking and tracking' },
 ] as const;
 

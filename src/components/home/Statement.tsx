@@ -15,12 +15,12 @@ export function Statement() {
         <div className={s.copy}>
           <div>
             <h2 id="who-h" className={s.text}>
-              I build and run websites, Google profiles, booking or intake, ads and tracking for businesses and personal projects.
+              I can manage the marketing for a site you already have.
             </h2>
-            <div className={s.caption}>
-              <p>I’m Kareem Hassanein. I’ve worked in healthcare for 13 years, across different roles.</p>
-              <Link href="/about">More about me<Arrow /></Link>
-            </div>
+            <p className={s.example}>
+              At PhysioMax Wellness, the ads were optimised for taps on map directions. I set up conversion tracking and an automated booking report for the owner.
+            </p>
+            <Link href="/work/physiomax#case-found" prefetch={false} aria-label="Read the case: PhysioMax Wellness">Read the case<Arrow /></Link>
           </div>
           <nav className={s.links} aria-label="Services">
             <h2>Services</h2>
@@ -28,6 +28,10 @@ export function Statement() {
               <Link key={id} href={`/services#${id}`} prefetch={false}>{label}<Arrow /></Link>
             ))}
           </nav>
+          <div className={s.caption}>
+            <p>I’m Kareem Hassanein. I’ve worked in healthcare for 13 years, across different roles.</p>
+            <Link href="/about">More about me<Arrow /></Link>
+          </div>
         </div>
       </div>
     </section>

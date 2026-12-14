@@ -6,20 +6,19 @@ import { useEffect, useRef, useState } from 'react';
 import type { Viewport } from '@/components/work/objects/viewport';
 import { stillUrl } from '@/components/media/Picture';
 import { MotionControl } from '@/components/site/MotionControl';
+import { SITE } from '@/content/site';
 import { useReducedMotion } from '@/lib/useReducedMotion';
 import { useStudies } from './studies/useStudies';
 import s from './Home.module.css';
 
 const scenes = [
-  { slug: 'kinetikare', name: 'KinetiKare Physiotherapy', service: 'websites.' },
-  { slug: 'techniques-combat', name: 'Techniques Combat', service: 'online stores.' },
-  { slug: 'tax-relief-counsel', name: 'Tax Relief Counsel', service: 'websites.' },
-  { slug: 'folio', name: 'Folio', service: 'web apps.' },
-  { slug: 'endorphins', name: 'Endorphins', service: 'websites.' },
-  { slug: 'travel-journal', name: 'A travel journal', service: 'websites.' },
+  { slug: 'kinetikare', name: 'KinetiKare Physiotherapy', scope: 'Condition guides · Google Ads' },
+  { slug: 'techniques-combat', name: 'Techniques Combat', scope: 'Shopify · Ad tracking' },
+  { slug: 'tax-relief-counsel', name: 'Tax Relief Counsel', scope: 'Consultation forms · Tracking' },
+  { slug: 'folio', name: 'Folio', scope: 'Job matching · Pay comparisons' },
+  { slug: 'endorphins', name: 'Endorphins', scope: 'Local search · Ad landing pages' },
+  { slug: 'travel-journal', name: 'A travel journal', scope: 'Editorial design · Animation' },
 ] as const;
-
-const services = [...new Set(scenes.map(scene => scene.service))];
 
 function Arrow({ turn = 0 }: { turn?: number }) {
   return (
@@ -316,14 +315,12 @@ export function Introduction() {
           </div>
         </Link>
         <div className={s.copy}>
-          <h1 aria-label="I design and build websites, online stores and web apps.">
-            <span>I design</span>{' '}<span>and build</span>{' '}
-            <span className={s.word}>
-              {services.map(service => (
-                <i key={service} data-active={service === project.service || undefined}>{service}</i>
-              ))}
-            </span>
+          <h1>
+            <span>Web design</span>{' '}
+            <span className={s.word}>&amp; digital</span>{' '}
+            <span className={s.word}>marketing.</span>
           </h1>
+          <p className={s.summary}>{SITE.description}</p>
           <div className={s.actions}>
             <a data-section-link href="#selected-work" data-track="hero-work">Selected work<Arrow turn={90} /></a>
             <Link href="/services" data-track="hero-services">Services<Arrow turn={-45} /></Link>
@@ -334,7 +331,11 @@ export function Introduction() {
             <Link prefetch={false} href={`/work/${project.slug}`}
               onFocus={event => setReading(event.currentTarget.matches(':focus-visible'))}
               onBlur={() => setReading(false)}>
-              <span key={project.slug}>{project.name}</span><Arrow turn={-45} />
+              <span key={project.slug} className={s.project}>
+                {project.name}
+                <small>{project.scope}</small>
+              </span>
+              <Arrow turn={-45} />
             </Link>
             <div className={s.track} aria-hidden="true">
               <span data-clock key={project.slug} onAnimationEnd={() => change(1)} />
