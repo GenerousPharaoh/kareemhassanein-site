@@ -1,14 +1,10 @@
 'use client';
 
 import { type RefObject, useLayoutEffect, useRef } from 'react';
+import { poses } from './poses';
 import type { Studio, Study } from './studio';
 
 type Scene = Study | 'techniques-combat';
-
-// Same phases as the exported fallback images in scripts/objects/hero/posters.mjs.
-const poses: Record<Study, number> = {
-  kinetikare: .058, folio: .84, endorphins: .63, 'travel-journal': .88, 'tax-relief-counsel': .64,
-};
 
 function session() {
   const abort = new AbortController();

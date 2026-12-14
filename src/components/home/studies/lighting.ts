@@ -35,26 +35,41 @@ void main(){
     roll=-.34+.51*smoothstep(.15,.9,u)-.16*start;
     scale=.757+.016*sin(3.14159*u);
   }else if(subject==1){
-    // One hinge per signature. Right pages turn towards the gutter.
-    float opened=smoothstep(.015,.44,u);
-    float fan=smoothstep(.085,.465,u)-.45*smoothstep(.54,1.,u);
+    // Two leather boards, one fixed spine. Paper flexes at the loose
+    // corners while the wire clip and the lower pocket hold the other ends.
+    float open=smoothstep(.008,.345,u);
+    float settle=smoothstep(.19,.405,u)-smoothstep(.405,.74,u);
     float angle=0.;
-    if(part==1) angle=-.935+.722*opened-.082*fan;
-    if(part>1){
-      float offset=.019*float(part-2);
-      float open=smoothstep(offset,.405+offset,u);
-      angle=mix(.97,.12+(.028+.015*fan)*float(part-2),open);
-      p.y+=fan*float(part-3)*.012*clamp(.51-pos.y/.79,0.,1.);
+    float joint=0.;
+    if(part==1||part==5){
+      // The application slip slides up behind the lip as the cover unfolds.
+      if(part==5)p.y-=.027*(1.-smoothstep(.09,.42,u));
+      angle=-1.02+.56*open+.09*settle;
+      joint=-.022;
+    }else if(part>=2){
+      angle=.91-.73*smoothstep(.02,.395,u)-.05*settle;
+      joint=.022;
+      if(part==3||part==4){
+        float arc=part==4?smoothstep(.085,.33,u)-smoothstep(.33,.675,u)
+                         :smoothstep(.055,.24,u)-smoothstep(.24,.54,u);
+        // Use the same bend for the cut edge, face and rolled corners.
+        float freeEdge=clamp(part==4?(.32-pos.y)/.32:(.33+pos.y)/.35,0.,1.);
+        float k=arc*(part==4?.046:.012);
+        float slope=(part==4?-1.:1.)*k*freeEdge*5.8;
+        p.z+=k*freeEdge*freeEdge;
+        p.y-=(part==4?-1.:1.)*k*freeEdge*freeEdge*abs(slope)*.34;
+        n.yz=rotate(atan(slope))*n.yz;
+      }
     }
-    p.xz=rotate(angle)*p.xz;
+    p.xz=rotate(angle)*(p.xz-vec2(joint,0.))+vec2(joint,0.);
     n.xz=rotate(angle)*n.xz;
-    light=mix(.94,ao,part==1?.82:.25);
-    yaw=-.195*start*direction-.05+.195*sin(u*5.85);
-    pitch=.29-.438*smoothstep(0.,.62,u)+.18*smoothstep(.58,1.,u);
-    roll=-.19+.306*opened-.19*smoothstep(.405,1.,u);
-    p.y+=.068*start-.043;
-    p.z-=.129;
-    scale=.795+.016*(1.-opened);
+    light=mix(1.,ao,.86);
+    yaw=-.24*start*direction+.09-.285*smoothstep(.15,.97,u);
+    pitch=.26-.363*smoothstep(.04,.57,u)+.18*smoothstep(.55,1.,u);
+    roll=-.168+.302*open-.2*smoothstep(.345,1.,u);
+    p.y+=.034*start-.021;
+    p.z-=.117;
+    scale=.782+.03*start;
   }else if(subject==2){
     // One continuous architectural study. Keep the whole sign visible
     // above the near cutaway as the view turns towards the treatment table.
@@ -135,7 +150,7 @@ in float occlusion;
 flat in int finish;
 out vec4 result;
 uniform float progress;
-uniform sampler2D studio, atlas, leather, facade, entrance, signboard, interior;
+uniform sampler2D studio, atlas, leather, facade, entrance, signboard, interior, stationery;
 uniform highp sampler3D volume;
 uniform vec4 colour[64], optics[64];
 
@@ -201,6 +216,18 @@ void main(){
       base*=.88+marble.r*.57+fibre.g*.48+fine.a*.43;
       n=normalize(n+.205*marble.rgb+.22*fibre.rgb+.25*fine.rgb);
     }
+  }else if(kind>=30 && kind<=32){
+    // Physical print regions are packed in folio.mjs, with a texel
+    // margin so the edges of adjacent swatches stay out of the mips.
+    vec2 region=kind==30?vec2(0.,832.):kind==31?vec2(832.,640.):vec2(1472.,320.);
+    vec2 uv=vec2(tex.x,kind==32?min(.999,tex.y*2.15):tex.y);
+    vec2 sheet=vec2(6.,region.x+6.)+uv*(vec2(1024.,region.y)-12.);
+    base=pow(texture(stationery,sheet/vec2(1024.,2048.),-.46).rgb,vec3(2.2));
+    // The bottom margin on the loose application card is unprinted.
+    // Avoid extending a glyph into this area at coarse mip levels.
+    if(kind==32)base=mix(base,vec3(.94,.966,.956),smoothstep(.439,.457,tex.y));
+    rough=.85;
+    strength=.064;
   }else if(kind==3 || kind==12){
     vec2 p=tex;
     vec2 sheet=(vec2(2.,kind==12?2.:514.)+p*508.)/vec2(2048.,1024.);
@@ -214,7 +241,7 @@ void main(){
     base=mix(vec3(1.,.97,.92),pow(mark.rgb,vec3(2.2)),mark.a);
     ao=1.;
   }else if(strength>.06){
-    vec3 pores=texture(leather,st*1.14).rgb-.5;
+    vec3 pores=texture(leather,st*(subject==1?1.83:1.14)).rgb-.5;
     n=normalize(n+vec3(pores.xy*strength*1.48,0.));
     base*=1.+pores.z*strength*1.84;
   }
@@ -242,6 +269,35 @@ void main(){
   vec3 col=(base*diffuse*(1.-metal)*(1.-F)+F*spec)*ambient+emit*base;
   col+=vec3(.26,.46,.67)*edge*smoothstep(.18,.86,n.x-.45*n.y)*ao;
   if(kind==1)col+=vec3(.066,.021,.006)*(1.-ao);
+  if(subject==1){
+    if(kind>=30 && kind<=32){
+      // Matte fibres, with blue ink kept dense even at a grazing angle.
+      col=base*(.52+.72*shade)*(.32+.68*ao)+.007*spec;
+      // As the upper slip springs free, its shadow softens and moves
+      // down the sheet underneath. Both pocket seams stay stationary.
+      if(kind==31){
+        float rise=smoothstep(.085,.33,progress)-smoothstep(.33,.675,progress);
+        float d=max(0.,-.002-local.y+.01*(local.x-.293));
+        col*=1.-(.43-.18*rise)*exp(-d/(.009+.029*rise));
+      }
+      if(kind!=30){
+        float side=smoothstep(.035,.557,abs(local.x));
+        float lip=kind==31?-.308+.04*side:-.211+.074*side;
+        col*=1.-.42*exp(-max(0.,local.y-lip)/.014);
+      }
+    }
+    if(kind==29){
+      vec2 die=(tex-vec2(.505,.263))*vec2(1.66,9.58)+.5;
+      vec2 uv=vec2(die.x,.875+.125*die.y);
+      vec2 gold=texture(stationery,uv,-.4).rg;
+      float lip=texture(stationery,uv+vec2(-.004,.001)).r;
+      float inDie=step(max(abs(die.x-.5),abs(die.y-.5)),.499);
+      float specular=pow(max(0.,1.-abs(original.x+.18)),8.);
+      vec3 gilding=vec3(1.,.716,.378)*(.26+.54*shade+.62*specular+.25*light(original,.78));
+      gilding*=.37+.63*gold.g;
+      col=mix(col*(1.-lip*.78*inDie),gilding,gold.r*inDie);
+    }
+  }
   if(subject==2){
     // Light falls across the long frontage from camera left, as in
     // the storefront photograph on the new landing page.

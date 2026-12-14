@@ -1,3 +1,4 @@
+import { indexStudy, poses } from '@/components/home/studies/poses';
 import { prefersReducedMotion, subscribeMotionPreference } from '@/lib/useReducedMotion';
 import { landingFrame, type Frame } from './landing';
 import { registerObject, returningObject } from './bridge';
@@ -26,9 +27,8 @@ function animate(duration: number, draw: (t: number) => void, signal: AbortSigna
   });
 }
 
-// The globe uses the homepage renderer. Begin the lift immediately with
-// its matching poster, even on a cold connection or a low-power device.
-function globeView(source: HTMLImageElement) {
+// Start the lift with the matching poster while the renderer is loading.
+function studyView(source: HTMLImageElement, name: NonNullable<ReturnType<typeof indexStudy>>) {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d')!;
   const controller = new AbortController();
@@ -37,14 +37,17 @@ function globeView(source: HTMLImageElement) {
   void import('@/components/home/studies/studio').then(async ({ openStudio }) => {
     signal.throwIfAborted();
     const studio = await openStudio(null, signal);
-    const model = await studio.prepare('tax-relief-counsel');
+    const model = await studio.prepare(name);
     signal.throwIfAborted();
     studio.canvas.width = canvas.width;
     studio.canvas.height = canvas.height;
+    const end = name === 'folio' ? .37 : 1;
     let start: number | undefined;
     rotate = (t) => {
       start ??= t;
-      studio.draw(model, .64 + .36 * (t - start), false);
+      // A delayed arrival or Back must still finish on the displayed pose.
+      const turn = t < start ? t * ease(unit((start - t) * 5)) : t - start;
+      studio.draw(model, poses[name] + (end - poses[name]) * turn, false);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(studio.canvas, 0, 0);
     };
@@ -66,8 +69,9 @@ function globeView(source: HTMLImageElement) {
 // The GPU only draws the chosen object. All the other links stay ordinary
 // images, so the page reflows naturally and costs nothing to draw at rest.
 function carry(viewport: Viewport, { index, image: source, slug }: { index: number; image: HTMLImageElement; slug: string }) {
-  const globe = slug === 'tax-relief-counsel' ? globeView(source) : null;
-  const view = globe ?? viewport;
+  const study = indexStudy(slug);
+  const hero = study && studyView(source, study);
+  const view = hero ?? viewport;
   const { canvas } = view;
   const box = source.getBoundingClientRect();
   const matched = slug === 'endorphins' || slug === 'techniques-combat';
@@ -169,7 +173,7 @@ function carry(viewport: Viewport, { index, image: source, slug }: { index: numb
     frame.style.filter = shadow;
     return frame;
   }
-  return { lift, land, snapshot, matched, remove() { globe?.release(); source.style.visibility = ''; wrap.remove(); } };
+  return { lift, land, snapshot, matched, remove() { hero?.release(); source.style.visibility = ''; wrap.remove(); } };
 }
 
 export async function mount(stage: HTMLElement, signal: AbortSignal) {
@@ -192,7 +196,7 @@ export async function mount(stage: HTMLElement, signal: AbortSignal) {
   canvas.addEventListener('webglcontextlost', release, { once: true });
   const find = (slug: string) => {
     const index = view.pieces.findIndex(p => p.name === slug);
-    if (index < 0 && slug !== 'tax-relief-counsel') return null;
+    if (index < 0 && !indexStudy(slug)) return null;
     const image = stage.querySelector<HTMLImageElement>(`[data-object="${slug}"] img`);
     return image?.offsetWidth && image.naturalWidth ? { image, index, slug } : null;
   };
@@ -243,7 +247,7 @@ export async function mount(stage: HTMLElement, signal: AbortSignal) {
       const [arrived] = await Promise.all([
         commit(surface.snapshot()),
         animate(plates ? 575 : 235, t => {
-          if (slug !== 'tax-relief-counsel') view.draw(part.index, 1, .29 * Math.sin(Math.PI * t), plates ? unit(t * 1.14) : 0);
+          if (!indexStudy(slug)) view.draw(part.index, 1, .29 * Math.sin(Math.PI * t), plates ? unit(t * 1.14) : 0);
         }, navigation),
       ]);
       if (arrived && !navigation.aborted && !prefersReducedMotion()) await surface.land(navigation, await landingFrame(slug));

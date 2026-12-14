@@ -42,8 +42,8 @@ export async function openStudio(target: HTMLCanvasElement | null, signal: Abort
   gl.linkProgram(program);
   const uniform = (name: string) => gl.getUniformLocation(program, name);
   const anisotropy = gl.getExtension('EXT_texture_filter_anisotropic');
-  const slots = ['studio', 'atlas', 'leather', 'facade', 'entrance', 'signboard', 'interior'];
-  const textures = ['studio.png', 'atlas.webp', 'grain.webp', 'hero/exterior.webp', 'hero/entrance.webp', 'hero/sign.webp', 'hero/room.webp'];
+  const slots = ['studio', 'atlas', 'leather', 'facade', 'entrance', 'signboard', 'interior', 'stationery'];
+  const textures = ['studio.png', 'atlas.webp', 'grain.webp', 'hero/exterior.webp', 'hero/entrance.webp', 'hero/sign.webp', 'hero/room.webp', 'hero/folio-print.webp'];
   const requested = new Map<number, Promise<void>>();
   function bindTexture(unit: number) {
     let ready = requested.get(unit);
@@ -106,7 +106,9 @@ export async function openStudio(target: HTMLCanvasElement | null, signal: Abort
   }
   async function loadStudy(name: Study) {
     const isClinic = name === 'endorphins';
-    const maps = name === 'kinetikare' || name === 'tax-relief-counsel' ? [0] : isClinic ? [0,2,3,4,5,6] : name === 'travel-journal' ? [0,1,2,4] : [0,1,2];
+    const maps = name === 'folio' ? [0,2,7]
+      : isClinic ? [0,2,3,4,5,6]
+      : name === 'travel-journal' ? [0,1,2,4] : [0];
     const [main, room] = await Promise.all([
       load(name), isClinic ? load('treatment-room') : null, ...maps.map(bindTexture),
     ] as const);

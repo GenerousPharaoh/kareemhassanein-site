@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useEffect, useRef } from 'react';
 import { prefersReducedMotion, subscribeMotionPreference } from '@/lib/useReducedMotion';
+import { indexStudy } from '@/components/home/studies/poses';
 import styles from './ProjectLinks.module.css';
 
 type Project = { slug: string; name: string };
@@ -38,7 +39,7 @@ export function ProjectLinks({ projects }: { projects: Project[] }) {
       {projects.map(({ slug, name }) => (
         <Link className={styles.project} key={slug} href={`/work/${slug}`} prefetch={false} data-object={slug}>
           <span className={styles.study}>
-            <Image src={slug === 'tax-relief-counsel' ? `/objects/hero/${slug}.webp` : `/objects/${slug}.webp`}
+            <Image src={indexStudy(slug) ? `/objects/hero/${slug}.webp` : `/objects/${slug}.webp`}
               width={750} height={600} alt=""
               loading="eager" unoptimized draggable={false} />
           </span>
