@@ -264,6 +264,30 @@ export function Introduction() {
     });
   };
 
+  // The head sets this before first paint. Route transitions, back navigation
+  // and resuming playback already have a frame to start from.
+  useEffect(() => {
+    const page = document.documentElement;
+    if (!page.hasAttribute('data-opening')) return;
+    const finish = () => page.removeAttribute('data-opening');
+    if (reduced) return finish();
+    // Cached artwork is already travelling with the device. On a slower
+    // connection soften just the first frames still missing at hydration.
+    const controller = new AbortController();
+    const images = root.current!.querySelectorAll<HTMLImageElement>('[data-current] picture img, [data-active] img');
+    images.forEach((image) => {
+      if (!image.complete) image.addEventListener('load', () => {
+        image.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
+      }, { once: true, signal: controller.signal });
+    });
+    const expiry = window.setTimeout(finish, 1400);
+    return () => {
+      controller.abort();
+      window.clearTimeout(expiry);
+      finish();
+    };
+  }, [reduced]);
+
   // A pause holds both the shot and its progress bar. When motion is
   // already off, a manual change should instead show a composed still.
   useEffect(() => {

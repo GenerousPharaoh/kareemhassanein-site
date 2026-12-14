@@ -273,17 +273,17 @@ void main(){
     float warm=1.-smoothstep(-.83,.62,local.x+.38*local.y);
     if(kind==13 || kind==14){
       vec3 surface=pow(texture(facade,tex).rgb,vec3(2.2));
-      col=surface*vec3(.71,.596,.523)*(.64+.59*shade)*(.61+.39*ao);
+      col=surface*vec3(.76,.67,.59)*(.81+.41*shade)*(.68+.32*ao);
       if(kind==14){
         vec2 tree=vec2(.185+.13*original.x+local.x*.13,.18-original.y*.16);
         vec3 branches=texture(entrance,tree,2.).rgb;
-        col=col*.56+spec*.036+pow(branches,vec3(2.2))*.13;
-        col+=sky(original)*vec3(.17,.218,.21);
+        col=col*.70+spec*.022+pow(branches,vec3(2.2))*.095;
+        col+=sky(original)*vec3(.072,.137,.166);
       }
     }
     if(kind==7 || kind==8) col=base*vec3(1.13,1.06,.97);
     else col*=vec3(1.1,.97,.90)*(.89+.32*warm);
-    col+=vec3(.54,.286,.097)*pow(warm,2.7)*(.085+.42*shade);
+    col+=vec3(.36,.207,.097)*pow(warm,2.7)*(.04+.28*shade);
   }
   if(kind==9){
     vec2 reflectUV=vec2(.265+original.x*.118+local.x*.67,.72-.8*local.y-original.y*.156);

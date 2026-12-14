@@ -144,6 +144,15 @@
   transform: none;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-opening]) .header:not([data-open], [data-scrolled]) .inner {
+    animation: openNav 640ms cubic-bezier(.2, .66, .18, 1) backwards;
+  }
+}
+@keyframes openNav {
+  from { opacity: .14; translate: 0 -9px; }
+}
+
 .inner {
   height: var(--header-h);
   display: flex;

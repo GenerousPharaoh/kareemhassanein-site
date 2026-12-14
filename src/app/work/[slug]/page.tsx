@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CaseHeader, heroInHeader } from '@/components/work/CaseHeader';
 import { Gallery, HeroLoop } from '@/components/work/CaseMedia';
+import { projectScreens } from '@/components/work/projectScreens';
 import { FolioStory, folioSections } from '@/components/work/FolioStory';
 import { CloseCall } from '@/components/work/CloseCall';
 import { NOTES } from '@/content/notes';
@@ -54,19 +55,24 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
   const screensLabel = c.kind === 'app' ? 'Web app' : 'Website';
   const isFolio = c.slug === 'folio';
   const hasContext = Boolean(c.context || contextNote);
+  const feature = projectScreens(c);
+  // The gallery illustrates one item from the scope. Give it the full
+  // heading there and keep the other deliverables together in the brief.
+  const scope = c.shipped.filter((line) => line !== feature.title);
+  const sections = [
+    ...(isFolio ? folioSections : hasContext ? [{ id: 'case-short', label: 'Context' }] : []),
+    ...(c.found?.length ? [{ id: 'case-found', label: 'Initial review' }] : []),
+    { id: 'case-shipped', label: c.shippedLabel ?? 'Project scope' },
+    ...(c.measured?.length ? [{ id: 'case-measured', label: 'Results' }] : []),
+    { id: 'case-screens', label: screensLabel },
+    ...(c.pairs.length ? [{ id: 'case-before-after', label: 'Before and after' }] : []),
+  ];
 
   return (
     <article className={styles.page} style={paletteVars(c.palette)}>
       <ArticleData section="/work" slug={c.slug} title={c.name} description={c.intro} image={caseImage(c).url} />
       <CaseHeader c={c} />
-      <CaseNavigator sections={[
-        ...(isFolio ? folioSections : hasContext ? [{ id: 'case-short', label: 'Context' }] : []),
-        { id: 'case-screens', label: screensLabel },
-        ...(c.measured?.length ? [{ id: 'case-measured', label: 'Results' }] : []),
-        ...(c.found?.length ? [{ id: 'case-found', label: 'Initial review' }] : []),
-        { id: 'case-shipped', label: c.shippedLabel ?? 'Project scope' },
-        ...(c.pairs.length ? [{ id: 'case-before-after', label: 'Before and after' }] : []),
-      ]} />
+      <CaseNavigator sections={sections} />
 
       {isFolio ? <FolioStory /> : hasContext ? (
         <div className={`container ${styles.story} ${styles.first}`}>
@@ -77,9 +83,12 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
         </div>
       ) : null}
 
-      {heroInHeader(c) ? null : <HeroLoop c={c} />}
-
-      <Gallery c={c} title={screensLabel} />
+      <Ledger
+        columns={[
+          ...(c.found?.length ? [{ id: 'case-found', label: 'Initial review', items: c.found, kind: 'numbered' as const }] : []),
+          { id: 'case-shipped', label: c.shippedLabel ?? 'Project scope', items: scope, kind: 'shipped' },
+        ]}
+      />
 
       {c.measured?.length || c.credit ? (
         <div className={`container ${styles.story} ${styles.after}`}>
@@ -96,12 +105,9 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
         </div>
       ) : null}
 
-      <Ledger
-        columns={[
-          ...(c.found?.length ? [{ id: 'case-found', label: 'Initial review', items: c.found, kind: 'numbered' as const }] : []),
-          { id: 'case-shipped', label: c.shippedLabel ?? 'Project scope', items: c.shipped, kind: 'shipped' },
-        ]}
-      />
+      {heroInHeader(c) ? null : <HeroLoop c={c} />}
+
+      <Gallery c={c} feature={feature} title={screensLabel} />
 
       <Pairs pairs={c.pairs} note={c.note} />
 

@@ -10,7 +10,6 @@ import s from './SelectedWork.module.css';
 
 const phone = '(max-width: 600px)';
 const projects = [
-  { slug: 'kinetikare', photo: 'kinetikare' },
   { slug: 'techniques-combat', photo: 'techniques' },
   { slug: 'folio', photo: 'folio' },
   { slug: 'tax-relief-counsel', photo: 'counsel' },
@@ -49,24 +48,20 @@ function reel(name: keyof typeof reels, label: string, device: Loop['device']): 
 function Project({ slug, photo }: typeof projects[number]) {
   const c = requireCase(slug);
   const detail = projectScreens(c);
-  const lead = photo === 'kinetikare';
   const app = photo === 'folio';
   const counsel = photo === 'counsel';
   const guide = counsel ? pickStill(c, 'audits-top--phone') : null;
-  const strip = photo === 'techniques' ? pickLoop(c, 'film-strip--desktop') : undefined;
-  const recording = counsel ? c.hero : strip
-    ? reel('shop', strip.label, 'desktop')
-    : app ? reel('shortlist', c.plate.phone.alt, 'phone') : reel('atlas', c.hero.label, 'desktop');
+  // The hero already shows the shop's product reels. This is the main film.
+  const shop = photo === 'techniques';
+  const recording = app ? reel('shortlist', c.plate.phone.alt, 'phone') : c.hero;
   const alternate = counsel
     ? { media: phone, loop: pickLoop(c, 'home-scroll--phone') }
-    : lead
-    ? { media: phone, loop: reel('atlas-phone', pickLoop(c, 'hero-drift--phone').label, 'phone') }
     : undefined;
 
   const desktop = zoomItem(c.plate.desktop, c.intro);
   const mobile = zoomItem(c.plate.phone, c.intro);
-  const covers = strip
-    ? [posterItem(recording, screenNote(c, strip) ?? c.intro)]
+  const covers = shop
+    ? [posterItem(recording, screenNote(c, recording) ?? c.intro)]
     : app ? [mobile] : [desktop, mobile];
   const features = app ? [detail.phone, detail.desktop] : [detail.desktop, detail.phone];
   const screens = [
@@ -74,9 +69,9 @@ function Project({ slug, photo }: typeof projects[number]) {
     ...(guide ? [zoomItem(guide, c.kindLabel)] : []),
     ...features.map(screen => zoomItem(screen, screenNote(c, screen) ?? detail.title)),
     ...(app ? [zoomItem(pickStill(c, 'applications--phone'), pickLine(c.shipped, 'Application tracking')), desktop] : []),
-    ...(strip ? [desktop, mobile] : []),
+    ...(shop ? [desktop, mobile] : []),
   ];
-  const widths = lead ? [960, 1440, 2022] : [768, 1536];
+  const widths = [768, 1536];
   const asset = (width: number) => `/identity/${photo}-${width}.webp`;
   // Prefetching case routes would load their desktop posters on phones.
   const href = `/work/${slug}`;
@@ -89,15 +84,10 @@ function Project({ slug, photo }: typeof projects[number]) {
             <div className={s.guide}><Picture media={guide} sizes="(max-width: 600px) 0px, min(16vw, 254px)" /></div>
           ) : (
             <picture>
-              {lead && (
-                <source media={phone} width="1254" height="1254" sizes="calc(100vw - 40px)"
-                  srcSet={[640, 1000, 1254].map(w => `/identity/kinetikare-portrait-${w}.webp ${w}w`).join(', ')} />
-              )}
-              <img className={s.photo} alt="" width={lead ? 2022 : 1536} height={lead ? 778 : 1024}
-                src={asset(widths[widths.length - 1])}
+              <img className={s.photo} alt="" width={1536} height={1024}
+                src={asset(1536)}
                 srcSet={widths.map(w => `${asset(w)} ${w}w`).join(', ')}
-                sizes={lead ? '(max-width: 719px) 149vw, (max-width: 1070px) 117vw, (max-width: 1695px) 100vw, 1600px'
-                  : '(max-width: 719px) 100vw, (max-width: 1695px) 50vw, 790px'}
+                sizes="(max-width: 719px) 100vw, (max-width: 1695px) 50vw, 790px"
                 loading="lazy" decoding="async" />
             </picture>
           )}
@@ -109,12 +99,12 @@ function Project({ slug, photo }: typeof projects[number]) {
       <div className={s.caption}>
         <div className={s.label}>
           <h3>{c.name}</h3>
-          <p>{lead ? c.intro : c.kindLabel}</p>
+          <p>{c.kindLabel}</p>
         </div>
         <div className={s.actions}>
           <GalleryViewer items={screens}>
-            <Inspect item={covers[0]} compact={lead || counsel ? false : undefined} />
-            {(lead || counsel) && <Inspect item={covers[1]} compact />}
+            <Inspect item={covers[0]} compact={counsel ? false : undefined} />
+            {counsel && <Inspect item={covers[1]} compact />}
           </GalleryViewer>
           <Link href={href} prefetch={false} className={s.read} aria-label={`Read the case: ${c.name}`}>
             <span>Read the case</span><Arrow />

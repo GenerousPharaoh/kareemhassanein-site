@@ -22,114 +22,185 @@ void clinic(Piece& o) {
         float u=(px-1096)/262.f;
         return .363f-.738f*u/(1.43f-.43f*u);
     };
-    auto y=[](float px,float py,bool side) {
-        float u=side?(px-1096)/262.f:px/1096.f;
-        float sill=side?794-54*u:773+21*u;
-        float h=side?596-193*u:440+156*u;
-        return ground+.722f*(sill-py)/h;
+    auto height=[](float px,float py,float a,float b,float ta,float tb,float ba,float bb,float lo,float hi) {
+        float u=(px-a)/(b-a),sill=ba+(bb-ba)*u;
+        return lo+(hi-lo)*(sill-py)/(sill-(ta+(tb-ta)*u));
     };
-    // Front plane followed by the right-hand return. Coordinates in pixels
-    // keep the reveal of each of the two entrances registered to its arch.
-    auto mount=[&](int m,bool side,float a,float b,float ta,float tb,float ba,float bb,float depth,int w=4,int h=3) {
+    // Inset the brick wall behind the piers. At the exterior corner the
+    // two projecting faces meet on one shared edge, with no end caps there.
+    constexpr float front=.30f, east=.734f, corner=.77f, nose=.363f;
+    constexpr float belt=.083f, deck=.226f, crown=.367f;
+    auto wall=[&](int m,bool side,float plane,float a,float b,float ta,float tb,
+                  float ba,float bb,float low,float high,int w=6,int h=6) {
         Mark first=o.vertices.size();
-        auto pt=[&](float u,float v) {
-            float px=a+(b-a)*u,top=ta+(tb-ta)*u,bottom=ba+(bb-ba)*u;
-            float py=bottom+(top-bottom)*v;
-            return V(side?.709f+depth:x(px),y(px,py,side),side?z(px):.30f+depth);
-        };
-        o.grid(m,w,h,pt);
-        for(size_t i=first;i<o.vertices.size();i++) {
+        o.grid(m,w,h,[&](float u,float v){
+            float px=a+(b-a)*u,py=low+(high-low)*v;
+            return side?V(plane,py,z(px)):V(x(px),py,plane);
+        });
+        for(size_t i=first;i<o.vertices.size();i++){
             auto& q=o.vertices[i];
-            float u=q.u,v=q.v;
-            q.u=(a+(b-a)*u)/1383;
-            q.v=((ta+(tb-ta)*u)*(1-v)+(ba+(bb-ba)*u)*v)/885;
-        }
-        if(depth>.018f){
-            V r=side?V(-depth,0):V(0,0,-depth);
-            V l=pt(0,0),a1=pt(0,1),b1=pt(1,1),right=pt(1,0);
-            o.patch(l,l+r,a1+r,a1,stone);
-            o.patch(b1,b1+r,right+r,right,stone);
-            o.patch(a1,a1+r,b1+r,b1,coping);
-            o.patch(right,right+r,l+r,l,grout);
+            float t=ta+(tb-ta)*q.u,d=ba+(bb-ba)*q.u;
+            q.v=(t+(d-t)*q.v)/885;
+            // Leave the sky and trees out of the far edge of the photograph.
+            float edge=side?min(b,1343.f):b;
+            q.u=(a+(edge-a)*q.u)/1383;
         }
     };
-    // Continuous walls and raised roof parapets.
-    o.slab(roof,{-.03f,-.047f,-.039f},{1.47f,.556f,.666f});
-    o.slab(stone,{-.759f,-.049f,-.039f},{.02f,.551f,.675f});
-    mount(brick,false,1,1096,425,293,772,794,0,42,20);
-    mount(brick,true,1096,1355,282,394,794,741,0,24,18);
-    for(float h:{.225f,.239f})
-        o.slab(h>.23f?flashing:grout,{-.025f,h,-.036f},{1.5f,.015f,.7f});
-    o.slab(roof,{-.025f,.249f,-.036f},{1.473f,.009f,.674f});
-    for(int i=0;i<11;i++)o.slab(steel,{i*.134f-.7f,.255f,-.035f},{.003f,.003f,.67f});
-    // Window bays. The glass sits inside the metal stops.
-    auto window=[&](float left,float right,float top,float bottom,bool side=false) {
-        mount(glazing,side,left,right,top,top-2,bottom,bottom,.004f);
-        for(float u:{left,right}) {
-            float v=y(u,top,side),w=y(u,bottom,side);
-            o.slab(flashing,{side?.717f:x(u),.5f*(v+w),side?z(u):.308f},{.007f,v-w+.01f,.008f});
-        }
+    auto box=[&](int m,float l,float r,float lo,float hi,float rear,float face) {
+        o.slab(m,{(l+r)*.5f,(lo+hi)*.5f,(rear+face)*.5f},{r-l,hi-lo,face-rear});
     };
-    window(45,111,593,745);
-    window(404,449,569,746);
-    window(560,657,562,746);
-    window(1132,1169,539,741,true);
-    window(1236,1250,560,724,true);
-    window(1298,1311,572,714,true);
-    for(float a:{110.f,308.f,483.f,688.f,1001.f}) {
-        float b=a==1001?1095:a==483?520:a+(a==688?65:45);
-        float top=533-.074f*a,bottom=773+.019f*a;
-        float depth=a>600?.062f:a==483?.018f:.046f;
-        mount(brick,false,a,b,top,top-3,bottom,bottom+1,depth,4,17);
-        o.slab(coping,{.5f*(x(a)+x(b)),ground+.047f,.306f+depth},{x(b)-x(a)+.014f,.009f,.029f});
+    // Recessed shopfronts and the low roof. Its trim ends inside the
+    // taller bays so no metal projects through the masonry.
+    box(roof,-.766f,.732f,ground,.219f,-.373f,.297f);
+    box(stone,-.77f,-.763f,ground,deck,-.375f,front);
+    wall(brick,false,front,1,1040,442,307,533,454,belt,deck,42,7);
+    wall(brick,false,front,1,1040,544,464,773,793,ground,belt,42,15);
+    wall(brick,true,east,1122,1358,361,442,789,740,ground,deck,20,18);
+    box(grout,-.776f,.741f,.211f,.223f,-.382f,.31f);
+    box(flashing,-.781f,.745f,.222f,.241f,-.386f,.314f);
+    box(roof,-.765f,.733f,.24f,.244f,-.372f,.298f);
+    for(int i=0;i<11;i++)o.slab(steel,{i*.134f-.7f,.244f,-.035f},{.003f,.003f,.655f});
+
+    // Make the reveals only at exposed ends. The strip follows the
+    // stone courses on the adjacent face, including the right return.
+    auto reveal=[&](float px,float lo,float hi,float back,float outer,bool right) {
+        V p(x(px),lo,back),q(x(px),lo,outer),up(0,hi-lo);
+        if(right)swap(p,q);
+        o.patch(p,q,q+up,p+up,stone);
+    };
+    auto pier=[&](float a,float b,float ta,float tb,float height,float depth,bool end=true) {
+        wall(brick,false,depth,a,b,ta,tb,773+a*.019f,773+b*.019f,ground,height,5,14);
+        reveal(a,ground,height,front,depth,false);
+        if(end) reveal(b,ground,height,front,depth,true);
+        box(coping,x(a)-.005f,x(b)+.005f,ground+.042f,ground+.052f,front+.001f,depth+.008f);
+    };
+    pier(112,152,528,525,.074f,.347f);
+    pier(308,351,514,510,.074f,.347f);
+    pier(481,519,501,499,belt,.318f);
+    pier(686,744,478,473,belt,nose);
+    pier(993,1096,453,447,belt,nose,false);
+
+    // Horizontal stone courses across the recesses.
+    box(coping,-.767f,x(113),.071f,.079f,front-.002f,.315f);
+    box(coping,x(350),x(687),.073f,.082f,front-.002f,.321f);
+    box(coping,x(110),x(353),.068f,.078f,.299f,.355f);
+    box(coping,x(475),x(525),-.012f,-.003f,.299f,.326f);
+
+    // The signed bay wraps round the corner. A solid soffit spans both
+    // entrances, with a continuous drip edge and a recessed flat roof.
+    const float left=x(683),rear=z(1227);
+    wall(brick,false,nose,683,1096,285,230,475,446,belt,crown,24,11);
+    wall(brick,true,corner,1096,1227,233,314,446,489,belt,crown,12,11);
+    reveal(683,belt,crown,.149f,nose,false);
+    box(stone,left+.001f,corner-.002f,.087f,crown,rear,.358f);
+    box(coping,left-.008f,corner+.008f,.076f,.087f,rear-.006f,nose+.009f);
+    auto cap=[&](float l,float r,float back,float outer,float high) {
+        box(grout,l-.005f,r+.005f,high-.004f,high+.006f,back-.005f,outer+.005f);
+        box(flashing,l-.011f,r+.011f,high+.006f,high+.025f,back-.011f,outer+.011f);
+        box(roof,l+.008f,r-.008f,high+.024f,high+.028f,back+.008f,outer-.008f);
+    };
+    cap(left,corner,rear,nose,crown);
+    auto sidePier=[&](float a,float b,float ta,float tb,float height,float plane) {
+        wall(brick,true,plane,a,b,ta,tb,794-(a-1096)*.206f,794-(b-1096)*.206f,
+             ground,height,4,12);
+        box(stone,east-.003f,plane-.001f,ground,height,z(b),z(a)-.002f);
+        if(a>1096){
+            V p(east,ground,z(a)),width(plane-east,0),up(0,height-ground);
+            o.patch(p,p+width,p+width+up,p+up,brick,1004.f/1383,463.f/885,1039.f/1383,791.f/885);
+        }
+        if(a>1096)box(coping,east+.002f,plane+.006f,ground+.042f,ground+.052f,z(b)-.003f,z(a)+.003f);
+    };
+    sidePier(1096,1126,446,456,belt,corner);
+    sidePier(1202,1227,481,488,belt,corner);
+    // A lower, closed parapet on the far bay, including the short
+    // return visible from the front and a cap that follows the wall.
+    const float tail=.756f, tailTop=.303f, tailBack=z(1358), tailFront=z(1275);
+    wall(brick,true,tail,1275,1358,358,401,509,529,belt,tailTop,9,10);
+    box(stone,.643f,tail-.001f,.086f,tailTop,tailBack,tailFront-.001f);
+    V post(.643f,belt,tailFront),across(tail-.643f,0),rise(0,tailTop-belt);
+    o.patch(post,post+across,post+across+rise,post+rise,brick,962.f/1383,263.f/885,1053.f/1383,438.f/885);
+    box(coping,.645f,tail+.006f,.077f,.087f,tailBack-.003f,tailFront+.004f);
+    cap(.641f,tail,tailBack,tailFront,tailTop);
+    sidePier(1275,1293,509,513,belt,tail);
+    sidePier(1333,1358,523,528,belt,tail);
+
+    // Continuous curved transom. Sample the photo and every strip of
+    // its roof at the same points. Only the two ends need side walls.
+    auto arch=[](float u){return .317f+.023f*(1-sq(2*u-1));};
+    auto arc=[&](float u,float height,float depth){return V(x(111+240*u),arch(u)+height,depth);};
+    constexpr int steps=24;
+    Mark start=o.vertices.size();
+    o.grid(brick,steps,12,[&](float u,float v){
+        return V(x(111+240*u),.074f+v*(arch(u)-.074f),.347f);
+    });
+    for(size_t i=start;i<o.vertices.size();i++){
+        auto& q=o.vertices[i];
+        float u=q.u,t=382-38*u-14*(1-sq(2*u-1)),b=522-18*u;
+        q.v=(t+(b-t)*q.v)/885;
+        q.u=(111+240*u)/1383;
     }
-    // Two doors, one under the arched transom. The top of the brickwork
-    // stays visible between the arch and the projecting stone lintel.
+    for(int i=0;i<steps;i++) {
+        float u=float(i)/steps,v=float(i+1)/steps;
+        V p=arc(u,0,.347f),q=arc(v,0,.347f),r(0,0,-.186f),lip(0,.021f,.007f);
+        V floorP(p.x,.074f,p.z),floorQ(q.x,.074f,q.z);
+        o.patch(p,q,q+lip,p+lip,flashing);
+        o.patch(p+lip,q+lip,q+lip+r,p+lip+r,roof);
+        o.patch(floorQ+r,floorP+r,p+r,q+r,stone);
+        o.patch(p+r,p+lip+r,q+lip+r,q+r,grout);
+        if(i==0) {
+            o.patch(floorP,p,p+r,floorP+r,stone);
+            o.patch(p,p+lip,p+lip+r,p+r,flashing);
+        }
+        if(i==steps-1) {
+            o.patch(floorQ+r,q+r,q,floorQ,stone);
+            o.patch(q+r,q+lip+r,q+lip,q,flashing);
+        }
+    }
+    // Keep the arched transom outside the rectangular glass. Its frame,
+    // texture and reflection share a curve, even when the camera turns.
+    auto pane=[&](float a,float b,float ta,float tb,float ba,float bb,bool side=false,bool archTop=false){
+        const float plane=(side?east:front)+.004f;
+        auto level=[&](float px,float py){
+            return side?height(px,py,1122,1358,361,442,789,740,ground,deck):
+                        height(px,py,1,1040,544,464,773,793,ground,belt);
+        };
+        float lo=(level(a,ba)+level(b,bb))*.5f,hi=(level(a,ta)+level(b,tb))*.5f+.003f;
+        auto point=[&](float u,float v) {
+            float px=a+(b-a)*u;
+            float t=hi+(archTop?.021f*(1-sq(2*u-1)):0);
+            float h=lo+(t-lo)*v;
+            return side?V(plane,h,z(px)):V(x(px),h,plane);
+        };
+        Mark first=o.vertices.size();
+        o.grid(glazing,archTop?20:6,10,point);
+        for(size_t i=first;i<o.vertices.size();i++){
+            auto& q=o.vertices[i];
+            float top=ta+(tb-ta)*q.u-(archTop?19*(1-sq(2*q.u-1)):0);
+            q.v=(top+(ba+(bb-ba)*q.u-top)*q.v)/885;
+            q.u=(a+(b-a)*q.u)/1383;
+        }
+        for(float u:{0.f,1.f})o.slab(flashing,point(u,.5f),{.006f,hi-lo+.002f,.007f});
+        if(archTop)o.tube(flashing,[&](float u){return point(u,1)+V(0,0,.002f);},.003f,20);
+    };
+    pane(46,109,595,592,745,745);
+    pane(405,447,573,570,747,747);
+    pane(562,659,564,559,747,747);
+    pane(1129,1167,540,540,738,734,true);
+    pane(1232,1249,558,563,727,724,true);
+    pane(1298,1311,572,578,715,714,true);
     for(int main:{0,1}){
-        float a=main?803:202,b=main?956:295;
-        float mid=.5f*(x(a)+x(b)),top=main?-.094f:-.1f;
-        mount(glazing,false,a,b,main?544:584,main?542:582,main?790:779,main?790:779,.009f,8,10);
-        if(main) {
-            o.tube(flashing,[&](float t){
-                float u=t*2-1;
-                return V(mid+u*(x(b)-mid),-.022f+.029f*(1-u*u),.315f);
-            },.004f,24);
+        float a=main?804:199,b=main?957:296;
+        float mid=(x(a)+x(b))*.5f,top=main?-.091f:-.096f;
+        pane(a,b,main?548:584,main?541:582,main?790:779,main?790:779,false,main);
+        box(flashing,mid-.004f,mid+.004f,ground,top,.303f,.313f);
+        box(flashing,x(a)-.004f,x(b)+.004f,top-.005f,top+.005f,.303f,.315f);
+        for(float dir:{-1.f,1.f}){
+            float p=mid+dir*.009f;
+            o.line(steel,{p,-.235f,.317f},{p,-.189f,.317f},.0024f,8);
         }
-        for(float p:{x(a),mid,x(b)})
-            o.slab(flashing,{p,(ground+top)*.5f,.316f},{.009f,top-ground,.009f});
-        o.slab(flashing,{mid,top,.316f},{x(b)-x(a),.013f,.01f});
-        for(float side:{-1.f,1.f}){
-            float p=mid+side*.01f;
-            o.line(steel,{p,-.235f,.324f},{p,-.188f,.324f},.0025f,8);
-        }
-    }
-    mount(brick,false,686,1095,271,207,474,446,.063f,18,9);
-    mount(brick,true,1096,1227,208,297,446,481,.062f,10,9);
-    mount(brick,true,1096,1132,446,457,793,787,.062f,4,12);
-    mount(brick,true,1201,1227,478,482,772,764,.062f,4,12);
-    mount(brick,true,1261,1348,345,386,498,517,.033f,6,6);
-    mount(brick,true,1263,1287,498,504,755,750,.033f,4,9);
-    mount(brick,true,1331,1350,517,524,746,740,.033f,4,9);
-    float a=x(686),b=x(1095),c=(a+b)*.5f,back=z(1227);
-    o.slab(roof,{c,.304f,(back+.35f)*.5f},{b-a-.011f,.126f,.35f-back});
-    o.slab(flashing,{c,.38f,(back+.36f)*.5f},{b-a+.021f,.024f,.383f-back});
-    o.slab(roof,{c,.393f,(back+.36f)*.5f},{b-a-.015f,.004f,.35f-back});
-    o.slab(coping,{c,.088f,.332f},{b-a+.021f,.011f,.082f});
-    // Low curved cornice on the neighbouring bay.
-    auto arc=[&](float u){return V(x(111+240*u),.354f-.026f*sq(2*u-1),.35f);};
-    for(int i=0;i<16;i++) {
-        float u=i/16.f,v=u+.0625f;
-        auto py=[](float t){return 347-12*(1-sq(2*t-1))-12*t;};
-        mount(brick,false,111+240*u,111+240*v,py(u),py(v),526-19*u,526-19*v,.047f,1,7);
-        auto p=arc(u),q=arc(v);
-        V r(0,0,-.193f),down(0,-.088f);
-        o.patch(p,q,q+r,p+r,roof);
-        o.patch(p+down,p,p+r,p+r+down,stone);
-        o.patch(q,q+down,q+r+down,q+r,stone);
-        o.patch(p-V(0,.023f),q-V(0,.023f),q,p,flashing);
     }
     // Use the current artwork, registered over the former sign.
-    float sx=x(857),sy=y(853,305,false);
+    float sx=x(857),sy=height(853,305,683,1096,285,230,475,446,belt,crown);
     o.panel(grout,{sx,.174f,.375f},{.335f,.123f,.027f},.008f);
     o.panel(pearl,{sx,.174f,.392f},{.336f,.122f,.014f},.007f);
     face(o,sign,{sx,.174f,.4f},.31f,.091f,6);
@@ -142,5 +213,5 @@ void clinic(Piece& o) {
     for(int i=0;i<12;i++)
         o.slab(paving,{-.711f+.135f*i,ground-.003f,.378f},{.1336f,.012f,.164f});
     for(int i=0;i<6;i++)
-        o.slab(paving,{.778f,ground-.003f,-.321f+.112f*i},{.124f,.012f,.11f});
+        o.slab(paving,{.778f,ground-.003f,-.3225f+.112f*i},{.124f,.012f,.108f});
 }

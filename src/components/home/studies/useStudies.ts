@@ -45,6 +45,13 @@ function session() {
     const reverse = section.hasAttribute('data-reverse');
     const start = async () => {
       if (!host || name === 'techniques-combat') return;
+      // The poster matches the first pose. Let the compositor do the
+      // entrance before creating a GPU context and compiling shaders.
+      if (section.hasAttribute('data-initial')) {
+        const entrance = host.closest('[data-active]')?.getAnimations()[0];
+        if (entrance) await entrance.finished.catch(() => {});
+        if (signal.aborted || cancelled) return;
+      }
       const view = await ready();
       const model = await view.prepare(name);
       if (signal.aborted || cancelled) return;
@@ -92,7 +99,11 @@ function session() {
           pixels.drawImage(canvas, 0, 0);
         }
         if (!current) {
+          const cover = host.parentElement?.querySelector('img');
           host.replaceChildren(output);
+          if (section.hasAttribute('data-initial') && !cover?.naturalWidth) {
+            output.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
+          }
           current = output;
         }
         frame = requestAnimationFrame(render);

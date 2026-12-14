@@ -40,11 +40,6 @@
   --ratio: 1.5;
   --ground: #462319;
 }
-.project:first-child {
-  grid-column: 1 / -1;
-  --ratio: 2.598972;
-  --ground: #172533;
-}
 .project[data-project='folio'] { --ground: #9eaeba; }
 
 .art {
@@ -56,12 +51,6 @@
   background: var(--ground);
   border-radius: 6px;
   container-type: size;
-}
-
-.project:first-child .art {
-  aspect-ratio: auto;
-  height: clamp(min(30.5vw, 515px), 57svh, min(38vw, 615px));
-  max-height: 616px;
 }
 
 /* Crop the photograph and its recording together at every viewport. */
@@ -85,13 +74,6 @@
 .screen :is(img, video) { width: 100%; height: 100%; object-fit: fill; }
 
 /* Apertures in the full, uncropped art. */
-.project[data-project='kinetikare'] .screen {
-  left: 28%;
-  top: 15.65%;
-  width: 43.78%;
-  height: 67.4%;
-  border-radius: 1.55% / 2.6%;
-}
 .project[data-project='techniques'] .screen {
   left: 21.2%;
   top: 22.1%;
@@ -177,7 +159,7 @@
   font: 570 clamp(1.36rem, 1.88vw, 2rem)/1.06 var(--font-display);
   letter-spacing: -.044em;
 }
-.project:first-child h3 { font-size: clamp(1.62rem, 2.3vw, 2.5rem); }
+.project[data-project='counsel'] h3 { font-size: clamp(1.62rem, 2.3vw, 2.5rem); }
 .label p {
   font-size: clamp(.94rem, 1.15vw, 1.14rem);
   color: var(--muted);
@@ -234,15 +216,13 @@
 }
 
 @media (max-width: 1070px) {
-  .project:first-child .art { height: 45vw; }
   .actions { gap: 8px; }
-  .project:not(:first-child) .read { width: 44px; padding: 0; }
-  .project:not(:first-child) .read span { display: none; }
+  .project:not([data-project='counsel']) .read { width: 44px; padding: 0; }
+  .project:not([data-project='counsel']) .read span { display: none; }
 }
 
 @media (max-width: 719px) {
   .grid { grid-template-columns: minmax(0, 1fr); gap: 34px; }
-  .project:first-child .art { height: 57vw; }
   .project[data-project='folio'] .art { aspect-ratio: 1.05; }
   .caption {
     display: grid;
@@ -251,7 +231,7 @@
     padding-top: 10px;
   }
   .label { display: contents; }
-  .label h3, .project:first-child h3 { font-size: clamp(1.29rem, 5.35vw, 1.56rem); text-wrap: balance; }
+  .label h3, .project[data-project='counsel'] h3 { font-size: clamp(1.29rem, 5.35vw, 1.56rem); text-wrap: balance; }
   .label p { grid-area: 2 / 1 / auto / -1; max-width: 38ch; font-size: .94rem; line-height: 1.38; margin: 0; text-wrap: pretty; }
   .read { width: 44px; padding: 0; }
   .read span { display: none; }
@@ -263,32 +243,22 @@
 @media (max-width: 600px) {
   .inspect[data-compact='true'] { display: flex; }
   .inspect[data-compact='false'] { display: none; }
-  .project:first-child { --ratio: 1; }
-  .project:first-child .art { height: auto; aspect-ratio: 1.035; }
-  .project[data-project='kinetikare'] .screen {
-    left: 31.88%;
-    top: 7.78%;
-    width: 36.05%;
-    height: 82.45%;
-    border-radius: 10.7% / 4.7%;
-  }
 }
 
 @media (min-width: 1071px) and (min-aspect-ratio: 39 / 20) {
-  .project:first-child .label { display: flex; align-items: center; gap: 2vw; }
-  .project:first-child .label p { margin: 0; }
+  .project[data-project='counsel'] .label { display: flex; align-items: center; gap: 2vw; }
+  .project[data-project='counsel'] .label p { margin: 0; }
 }
 
-/* On the way into the work, let the full photograph open from the same
-   measure as the introduction. Content and controls are always present. */
+/* Open the full-width case as it enters. Both devices remain visible. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    :global(html[data-motion='on']) .project:first-child .art {
+    :global(html[data-motion='on']) .project[data-project='counsel'] .art {
       animation: fullWidth linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 100%;
     }
-    :global(html[data-motion='on']) .project:first-child .scene {
+    :global(html[data-motion='on']) .project[data-project='counsel'] .scene {
       animation: pullBack linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 100%;

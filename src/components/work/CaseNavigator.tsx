@@ -3,6 +3,7 @@ import s from './CaseNavigator.module.css';
 type Section = { id: string; label: string };
 
 export function CaseNavigator({ sections }: { sections: Section[] }) {
+  if (sections.length <= 2) return null;
   return (
     <nav className="container" aria-label="Case contents">
       <ul className={s.links}>

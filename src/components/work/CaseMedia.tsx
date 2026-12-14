@@ -10,7 +10,7 @@ import { toneOf } from './palette';
 import styles from './CaseMedia.module.css';
 import { GalleryViewer } from './GalleryViewer';
 import { PhoneGallery } from './PhoneGallery';
-import { projectScreens, screenNote, zoomItem } from './projectScreens';
+import { type projectScreens, screenNote, zoomItem } from './projectScreens';
 
 const shape = (r: number) => ({ ['--r' as string]: r }) as CSSProperties;
 
@@ -103,8 +103,7 @@ function Feature({ c, title, feature }: { c: CaseStudy; title: string; feature: 
   );
 }
 
-export function Gallery({ c, title }: { c: CaseStudy; title: string }) {
-  const feature = projectScreens(c);
+export function Gallery({ c, title, feature }: { c: CaseStudy; title: string; feature: ReturnType<typeof projectScreens> }) {
   const rest = c.stills.filter((screen) => screen !== feature.desktop && screen !== feature.phone);
   // A still of the same strip the hero loop already plays (Endorphins' discipline index) would repeat it.
   const repeatsHero = (s: Still) => isStrip(s) && isStrip(c.hero) && Math.abs(ratio(s) - ratio(c.hero)) < 0.1;
@@ -112,7 +111,12 @@ export function Gallery({ c, title }: { c: CaseStudy; title: string }) {
     ...c.loops.filter((l) => l.device === 'desktop').map((media) => ({ kind: 'loop' as const, media })),
     ...rest.filter((s) => s.device === 'desktop' && !repeatsHero(s)).map((media) => ({ kind: 'still' as const, media })),
   ];
-  const phones: Array<Loop | Still> = [...c.loops.filter((l) => l.device === 'phone'), ...rest.filter((s) => s.device === 'phone')];
+  // KinetiKare’s longer phone tour already opens on the drifting plates.
+  // The standalone opening still plays in the Services exhibit.
+  const phones: Array<Loop | Still> = [
+    ...c.loops.filter((l) => l.device === 'phone' && !l.src.endsWith('/hero-drift--phone.mp4')),
+    ...rest.filter((s) => s.device === 'phone'),
+  ];
   const rows = shotRows(shots);
   const captionFor = (media: Loop | Still) => screenNote(c, media);
   const items = [

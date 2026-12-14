@@ -502,11 +502,45 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   :global(html[data-motion]) .track span { animation: elapsed var(--tempo) linear both; }
-  /* Each line clears its own baseline before the next one crosses it.
-     The last line settles just as the phone finishes its wipe. */
-  :global(html[data-motion="on"]) .intro[data-initial] .headline > span {
-    animation: openLine 550ms cubic-bezier(.18, .77, .18, 1) var(--beat) backwards;
+  /* The opening travels from the light behind the devices to the foreground.
+     Use individual transforms so the device projection, page wipes and the
+     model's subsequent camera move keep their own coordinate systems. */
+  :global(html[data-opening]) .intro {
+    --settle: cubic-bezier(.2, .66, .18, 1);
   }
+  :global(html[data-opening]) .intro .art {
+    animation: illuminate 1020ms var(--settle) backwards;
+  }
+  :global(html[data-opening]) .intro .tablet {
+    animation: openTablet 970ms var(--settle) 70ms backwards;
+  }
+  :global(html[data-opening]) .intro .phone {
+    animation: openPhone 890ms var(--settle) 186ms backwards;
+  }
+  :global(html[data-opening]) .intro[data-initial] .world[data-active] {
+    animation: foreground 940ms var(--settle) 264ms backwards;
+  }
+  :global(html[data-opening]) .intro[data-initial] .headline > span {
+    animation: openLine 760ms var(--settle) calc(48ms + 2.5 * var(--beat)) backwards;
+  }
+  :global(html[data-opening]) .intro[data-initial] .summary {
+    animation: openDetail 670ms var(--settle) 305ms backwards;
+  }
+  :global(html[data-opening]) .intro .actions {
+    animation: openDetail 640ms var(--settle) 380ms backwards;
+  }
+  :global(html[data-opening]) .intro .deck {
+    animation: openDetail 620ms var(--settle) 420ms backwards;
+  }
+  :global(html[data-opening]) .intro :is(.actions, .deck):focus-within {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  :global(html[data-motion="on"]) .capture video[data-ready] {
+    transition: opacity 180ms ease-out;
+  }
+
+  /* Subsequent projects share a shorter beat with the page wipe. */
   :global(html[data-motion="on"]) .intro[data-changing] .message[data-outgoing] { opacity: 1; }
   :global(html[data-motion="on"]) .intro[data-changing] .message[data-outgoing] .headline > span {
     animation: liftLine 166ms cubic-bezier(.47, .02, .64, .29) var(--beat) both;
@@ -548,7 +582,7 @@
     animation-play-state: paused !important;
   }
   :global(html[data-motion]) .light::after { animation: sun 14s ease-in-out alternate infinite; }
-  :global(html[data-motion="on"]) .credit a span {
+  :global(html[data-motion="on"]) .intro:not([data-initial]) .credit a span {
     animation: enter 470ms cubic-bezier(.22, .89, .28, 1) both;
   }
   :global(html[data-motion]) .intro:not([data-playing]) .track span,
@@ -556,8 +590,26 @@
     animation-play-state: paused;
   }
 }
+@keyframes illuminate {
+  from { opacity: .12; scale: 1.07; }
+}
+@keyframes openTablet {
+  from { opacity: 0; translate: -46% -36%; rotate: 3deg; scale: .945; }
+  62% { opacity: 1; }
+}
+@keyframes openPhone {
+  from { opacity: 0; translate: -63% -30%; rotate: -5deg; scale: .92; }
+  65% { opacity: 1; }
+}
+@keyframes foreground {
+  from { opacity: 0; transform: translate3d(7%, 12%, 0) rotate(-7deg) scale(.87); }
+  65% { opacity: 1; }
+}
 @keyframes openLine {
-  from { opacity: .28; transform: translateY(.32em) rotate(1.2deg); }
+  from { opacity: 0; transform: translate3d(0, .55em, 0) rotate(1.1deg); }
+}
+@keyframes openDetail {
+  from { opacity: 0; transform: translate3d(0, 19px, 0); }
 }
 @keyframes liftLine {
   from { clip-path: inset(-30% -12% -32% -12%); }

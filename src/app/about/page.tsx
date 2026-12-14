@@ -18,8 +18,7 @@ export const metadata = pageMeta({
 const FACTS = [
   { term: 'Experience', lines: ['13 years in healthcare', 'Across different roles'] },
   { term: 'Education', lines: ['MSc Physiotherapy, Robert Gordon University', 'BSc Kinesiology, McMaster University'] },
-  { term: 'Mentoring', lines: ['Lab2Market Validate', 'McMaster University'] },
-  { term: 'Based in', lines: ['Burlington, Ontario', 'Working across Canada and the US'] },
+  { term: 'Based in', lines: ['Burlington, Ontario'] },
 ];
 
 const STEPS = [
@@ -103,9 +102,6 @@ export default function AboutPage() {
           <div className={styles.whyBody} data-reveal>
             <p>
               Working in healthcare, I’ve seen what happens between a patient finding a clinic online and the front desk receiving a booking.
-            </p>
-            <p>
-              At <Link href="/work/physiomax#case-found">PhysioMax Wellness</Link>, the ads counted taps for directions. I set up conversion tracking and an automated booking report for the owner.
             </p>
             <p className={styles.whyAside}>
               I also volunteer as a mentor for Lab2Market Validate at McMaster University,

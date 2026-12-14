@@ -224,6 +224,14 @@
 }
 
 @media (min-width: 960px) {
+  .column:only-child {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    align-items: start;
+    gap: var(--gap);
+  }
+
+  .column:only-child .columnTitle::before { display: none; }
+
   .ledgerGrid {
     grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
     column-gap: clamp(32px, 3.6vw, 56px);
