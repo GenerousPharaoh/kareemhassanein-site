@@ -1,4 +1,4 @@
-import { STORE_SCOPE } from './site';
+import { STORE_INTRO, STORE_SCOPE } from './site';
 import { baStill, loop, still, type Loop, type Still } from '@/lib/media';
 
 export type Palette = {
@@ -412,7 +412,7 @@ export const CASES: CaseStudy[] = [
     services: ['Theme updates', 'Product pages', 'Mobile speed', 'Ad tracking'],
     domain: 'techniquescombat.com',
     palette: { ground: '#161615', ink: '#eeeeee', muted: '#a3a3a3', rule: 'rgba(238,238,238,0.14)', accent: '#d4b04a' },
-    intro: 'I helped the owner update product pages, speed up the homepage and check ad tracking on his existing Shopify store.',
+    intro: STORE_INTRO,
     shippedLabel: 'My contribution',
     found: [
       'The tag manager was loading twice.',

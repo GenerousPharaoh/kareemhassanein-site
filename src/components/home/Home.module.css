@@ -20,6 +20,7 @@
 }
 .intro[data-reverse] { --incoming: -1; }
 .intro[data-scene="techniques-combat"], .message[data-story="techniques-combat"] { --accent: #ffb9a6; }
+.intro[data-scene="techniques-combat"] { --tempo: 5s; }
 .intro[data-scene="folio"], .message[data-story="folio"] { --accent: #c4ddf3; }
 .intro[data-scene="endorphins"], .message[data-story="endorphins"] { --accent: #cfe8c3; }
 .intro[data-scene="travel-journal"], .message[data-story="travel-journal"] { --accent: #ffd3ad; }
@@ -334,6 +335,20 @@
   text-wrap: balance;
   letter-spacing: -.016em;
   color: var(--ivory-2);
+}
+/* The store overview uses the full case introduction. Centre the extra
+   line in the existing space so the actions and devices stay put. */
+.message[data-story="techniques-combat"] {
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.message[data-story="techniques-combat"] .word:last-child { font-size: .88em; }
+.message[data-story="techniques-combat"] .summary { margin-top: clamp(15px, 3svh, 32px); }
+@media (max-width: 880px) {
+  .message[data-story="techniques-combat"] .summary { margin-top: 14px; line-height: 1.32; }
+  .message[data-story="techniques-combat"] .headline > span:not(:last-child) { font-size: .93em; }
 }
 .actions { display: flex; gap: clamp(23px, 3vw, 55px); margin-top: clamp(20px, 3.9svh, 52px); }
 .actions a, .credit a, .controls button {

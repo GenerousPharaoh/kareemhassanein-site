@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Viewport } from '@/components/work/objects/viewport';
 import { stillUrl } from '@/components/media/Picture';
 import { MotionControl } from '@/components/site/MotionControl';
-import { SITE } from '@/content/site';
+import { SITE, STORE_INTRO } from '@/content/site';
 import { useReducedMotion } from '@/lib/useReducedMotion';
 import { useStudies } from './studies/useStudies';
 import s from './Home.module.css';
@@ -19,8 +19,8 @@ const scenes = [
   },
   {
     slug: 'techniques-combat', name: 'Techniques Combat', scope: 'Shopify updates · Ad tracking',
-    title: ['Shoppable', 'video on', 'Shopify.'],
-    summary: 'I helped the owner update his existing store and check ad tracking.',
+    title: ['Shopify', 'store', 'improvements.'],
+    summary: STORE_INTRO,
   },
   {
     slug: 'tax-relief-counsel', name: 'Tax Relief Counsel', scope: 'Consultation forms · Tracking',

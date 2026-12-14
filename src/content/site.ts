@@ -32,6 +32,7 @@ export const MORE = [
 ] as const;
 
 export const STORE_SCOPE = 'Shopify store improvements';
+export const STORE_INTRO = 'I helped the owner update product pages, speed up the homepage and check ad tracking on his existing Shopify store.';
 
 // Only the navigation labels belong in the client header, never the media catalogue.
 export const FEATURED = [
