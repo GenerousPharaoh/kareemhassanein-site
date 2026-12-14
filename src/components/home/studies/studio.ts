@@ -1,8 +1,7 @@
 import { vertex, fragment } from './lighting';
 
-// The mirror pass uses the slot immediately after its room.
-const subjects = { kinetikare: 0, folio: 1, endorphins: 2, 'travel-journal': 3, 'treatment-room': 4, 'tax-relief-counsel': 6 } as const;
-export type Study = Exclude<keyof typeof subjects, 'treatment-room'>;
+const subjects = { kinetikare: 0, folio: 1, endorphins: 2, 'travel-journal': 3, 'tax-relief-counsel': 4 } as const;
+export type Study = keyof typeof subjects;
 export type Studio = Awaited<ReturnType<typeof openStudio>>;
 
 async function asset(file: string, signal: AbortSignal) {
@@ -42,8 +41,8 @@ export async function openStudio(target: HTMLCanvasElement | null, signal: Abort
   gl.linkProgram(program);
   const uniform = (name: string) => gl.getUniformLocation(program, name);
   const anisotropy = gl.getExtension('EXT_texture_filter_anisotropic');
-  const slots = ['studio', 'atlas', 'leather', 'facade', 'entrance', 'signboard', 'interior', 'stationery'];
-  const textures = ['studio.png', 'atlas.webp', 'grain.webp', 'hero/exterior.webp', 'hero/entrance.webp', 'hero/sign.webp', 'hero/room.webp', 'hero/folio-print.webp'];
+  const slots = ['studio', 'atlas', 'leather', 'facade', 'entrance', 'signboard', 'stationery'];
+  const textures = ['studio.png', 'atlas.webp', 'grain.webp', 'hero/exterior.webp', 'hero/entrance.webp', 'hero/sign.webp', 'hero/folio-print.webp'];
   const requested = new Map<number, Promise<void>>();
   function bindTexture(unit: number) {
     let ready = requested.get(unit);
@@ -71,7 +70,7 @@ export async function openStudio(target: HTMLCanvasElement | null, signal: Abort
     return ready;
   }
 
-  async function load(name: Study | 'treatment-room') {
+  async function load(name: Study) {
     const response = await asset('hero/' + name + '.mesh', signal);
     const decoded = response.body!.pipeThrough(new DecompressionStream('gzip'));
     const data = await new Response(decoded).arrayBuffer();
@@ -105,14 +104,11 @@ export async function openStudio(target: HTMLCanvasElement | null, signal: Abort
     };
   }
   async function loadStudy(name: Study) {
-    const isClinic = name === 'endorphins';
-    const maps = name === 'folio' ? [0,2,7]
-      : isClinic ? [0,2,3,4,5,6]
+    const maps = name === 'folio' ? [0,2,6]
+      : name === 'endorphins' ? [0,2,3,4,5]
       : name === 'travel-journal' ? [0,1,2,4] : [0];
-    const [main, room] = await Promise.all([
-      load(name), isClinic ? load('treatment-room') : null, ...maps.map(bindTexture),
-    ] as const);
-    return { main, room };
+    const [model] = await Promise.all([load(name), ...maps.map(bindTexture)] as const);
+    return model;
   }
 
   const cache = new Map<Study, ReturnType<typeof loadStudy>>();
@@ -160,31 +156,20 @@ export async function openStudio(target: HTMLCanvasElement | null, signal: Abort
   const colours = uniform('colour[0]'), optics = uniform('optics[0]');
   const subject = uniform('subject'), time = uniform('progress'), direction = uniform('direction');
   let bound: WebGLVertexArrayObject | undefined;
-  const paint = (model: Awaited<ReturnType<typeof load>>, reflect = false) => {
-    if (bound !== model.vao) {
-      gl.uniform4fv(colours, model.colours);
-      gl.uniform4fv(optics, model.optics);
-      bound = model.vao;
-    }
-    gl.bindVertexArray(model.vao);
-    gl.uniform1i(subject, model.subject + Number(reflect));
-    gl.drawElements(gl.TRIANGLES, model.indices, gl.UNSIGNED_SHORT, 0);
-  };
-
-  const draw = ({ main, room }: Awaited<ReturnType<typeof loadStudy>>, u: number, reverse: boolean) => {
+  const draw = (model: Awaited<ReturnType<typeof load>>, u: number, reverse: boolean) => {
     if (gl.isContextLost()) return;
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniform1f(time, u);
     gl.uniform1f(direction, reverse ? -1 : 1);
-    paint(main);
-    if (room) {
-      // The room is a cutaway in front of the elevation. Keep its mirror
-      // depth independent of the much wider building behind it.
-      gl.clear(gl.DEPTH_BUFFER_BIT);
-      paint(room, true);
-      paint(room);
+    if (bound !== model.vao) {
+      gl.uniform4fv(colours, model.colours);
+      gl.uniform4fv(optics, model.optics);
+      gl.uniform1i(subject, model.subject);
+      bound = model.vao;
     }
+    gl.bindVertexArray(model.vao);
+    gl.drawElements(gl.TRIANGLES, model.indices, gl.UNSIGNED_SHORT, 0);
   };
   return { prepare, draw, canvas, release };
 }

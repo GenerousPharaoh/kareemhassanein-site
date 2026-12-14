@@ -222,7 +222,7 @@
 }
 .world[data-project="tax-relief-counsel"] { --model-x: 76%; --model-w: 73%; --model-y: 66%; }
 .world[data-project="folio"] { --model-x: 68%; --model-w: 79%; --model-y: 63%; }
-.world[data-project="endorphins"] { --model-x: 67%; --model-w: 78%; --model-y: 65%; }
+.world[data-project="endorphins"] { --model-x: 66.5%; --model-w: 78%; --model-y: 71%; }
 .world[data-project="travel-journal"] { --model-x: 72%; --model-w: 73%; --model-y: 62%; }
 
 .model {

@@ -1,4 +1,5 @@
 // Render the static fallbacks with the live WebGL program. Run after build.mjs.
+// Optionally pass one study name, e.g. node scripts/objects/hero/posters.mjs endorphins.
 // The capture tools can be supplied separately with PLAYWRIGHT_TOOLS.
 import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
@@ -9,6 +10,8 @@ import ts from 'typescript';
 const tools = process.env.PLAYWRIGHT_TOOLS || 'C:/Work/Portfolio/captures-2026-10/_tools';
 const { chromium } = createRequire(resolve(tools, 'package.json'))('playwright-core');
 const poses = { kinetikare: .058, folio: .84, endorphins: .63, 'travel-journal': .88, 'tax-relief-counsel': .64 };
+const only = process.argv[2];
+if (only && !Object.hasOwn(poses, only)) throw new Error('Unknown study: ' + only);
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-unsafe-swiftshader'] });
 
 try {
@@ -34,6 +37,7 @@ try {
     window.studio = await openStudio(document.querySelector('canvas'), new AbortController().signal);
   });
   for (const [name, time] of Object.entries(poses)) {
+    if (only && name !== only) continue;
     const png = await page.evaluate(async ({ name, time }) => {
       const { prepare, draw, canvas } = window.studio;
       const model = await prepare(name);

@@ -7,24 +7,21 @@ layout(location=3) in vec2 uv;
 layout(location=4) in vec2 id;
 
 uniform highp int subject;
-uniform vec4 colour[64];
 uniform float progress;
 uniform float direction;
 
-out vec3 N,V,local,reflectedWindow;
+out vec3 N,V,local;
 out vec2 tex;
 out float occlusion;
 flat out int finish;
 mat2 rotate(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
 float ease(float x){return 1.-pow(max(0.,1.-x),3.);}
 void main(){
-  reflectedWindow=vec3(0.);
   float u=progress;
   int part=int(id.y+.5);
   float start=1.-ease(min(u*2.5,1.));
   vec3 p=pos,n=normal;
   float pitch=0.,yaw=0.,roll=0.,scale=1.;
-  vec2 shift=vec2(0.);
   float light=ao;
   if(subject==0){
     // Keep disc/endplate contacts registered. The camera arcs around
@@ -71,29 +68,12 @@ void main(){
     p.z-=.117;
     scale=.782+.03*start;
   }else if(subject==2){
-    // One continuous architectural study. Keep the whole sign visible
-    // above the near cutaway as the view turns towards the treatment table.
-    float move=smoothstep(.04,.89,u);
-    yaw=.63-.43*move;
-    pitch=.235-.075*move;
-    scale=.482-.042*move;
-    shift=vec2(.096+.045*move,.225+.035*move);
-  }else if(subject==4||subject==5){
-    float move=smoothstep(.015,.89,u);
-    yaw=.95-.51*move;
-    pitch=.42-.14*move;
-    scale=.465+.081*move;
-    shift=vec2(-.15+.064*move,-.08-.014*move);
-    if(subject==5){
-      // Reflect across x = -.477. Interpolate the unnormalised ray
-      // intersection so the reflected image stays inside the mirror.
-      p.x=-.954-p.x;
-      n.x=-n.x;
-      vec3 eye=8.5*vec3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch));
-      float distanceX=eye.x-p.x;
-      reflectedWindow=vec3(eye.yz*distanceX+(p.yz-eye.yz)*(eye.x+.477),distanceX);
-    }
-  }else if(subject==6){
+    // Follow the full frontage round to the sign, keeping the pavement level.
+    float move=smoothstep(.02,.94,u);
+    yaw=.64-.47*move;
+    pitch=.23-.115*move;
+    scale=.565+.043*move;
+  }else if(subject==4){
     // Arc from the Pacific coast to the Atlantic with the Washington
     // origin in view throughout the route drawing phase.
     yaw=-1.985+.48*(1.-start)+1.42*smoothstep(.065,1.17,u);
@@ -129,12 +109,8 @@ void main(){
   n.yz=rotate(pitch)*n.yz;
   p.xy=rotate(roll)*p.xy;
   n.xy=rotate(roll)*n.xy;
-  float w=1.-p.z/((subject==2||subject==4||subject==5)?8.5:3.8);
-  gl_Position=vec4((p.xy*scale+shift*w)*vec2(1.6,2.),-.76*p.z,w);
-  if(subject==4||subject==5){
-    // Draw the mirror backing behind the virtual image.
-    gl_Position.z=colour[int(id.x+.5)].a==19. ? .97*w : -.45*p.z;
-  }
+  float w=1.-p.z/(subject==2?8.5:3.8);
+  gl_Position=vec4(p.xy*scale*vec2(1.6,2.),-.76*p.z,w);
   tex=uv;
   finish=int(id.x+.5);
   local=pos;
@@ -143,14 +119,14 @@ void main(){
 
 export const fragment = `#version 300 es
 precision highp float;
-in vec3 N,V,local,reflectedWindow;
+in vec3 N,V,local;
 uniform highp int subject;
 in vec2 tex;
 in float occlusion;
 flat in int finish;
 out vec4 result;
 uniform float progress;
-uniform sampler2D studio, atlas, leather, facade, entrance, signboard, interior, stationery;
+uniform sampler2D studio, atlas, leather, facade, entrance, signboard, stationery;
 uniform highp sampler3D volume;
 uniform vec4 colour[64], optics[64];
 
@@ -175,10 +151,6 @@ vec3 sky(vec3 r){
   return env+vec3(.69,.41,.16)*sunset;
 }
 void main(){
-  if(subject==5){
-    vec2 yz=reflectedWindow.xy/reflectedWindow.z;
-    if(local.x<-.476 || yz.x<-.289 || yz.x>.328 || yz.y<-.202 || yz.y>.326)discard;
-  }
   vec4 pigment=colour[finish], params=optics[finish];
   int kind=int(pigment.a);
   float metal=params.x, rough=params.y, strength=params.z;
@@ -341,66 +313,7 @@ void main(){
     col+=vec3(.38,.76,1.)*(1.-smoothstep(.04,.105,length(ray-vec2(.35,-.52))));
   }
   if(kind==11)col+=vec3(3.,2.86,2.54)*exp(-pow(abs((progress-.36)*55.),2.));
-  if(subject==4||subject==5){
-    // Project the actual window and its upper sash onto the left wall,
-    // the floor and the treatment table in room coordinates.
-    vec2 atWindow=local.xy+vec2(.548,.665)*(local.z+.511);
-    float sun=(1.-smoothstep(.076,.108,abs(atWindow.x+.145)))*
-      (1.-smoothstep(.238,.282,abs(atWindow.y-.055)))*
-      smoothstep(.001,.022,abs(atWindow.y-.178));
-    float bounce=exp(-3.7*length(local.xz+vec2(.145,.511)));
-    float lift=.225+.34*bounce+.175*smoothstep(-.31,.32,local.y);
-    float lamp=exp(-17.*length(local.xy-vec2(.283,.392)))*smoothstep(.31,.49,-local.z);
-    if(kind==16){
-      float glow=.63*exp(-33.*abs(local.y-.40))*(.25+smoothstep(-.47,.41,local.x));
-      float bounceLight=.53+.47*tex.x;
-      col=base*(lift+glow*.25)*vec3(1.04,.947,.848)*(.22+.78*ao*ao)*bounceLight;
-      col+=vec3(2.,1.25,.54)*lamp;
-    }
-    if(kind==17){
-      vec4 knot=texture(volume,local*vec3(1.6,1.,.21))-.5;
-      float lines=texture(volume,local*vec3(4.3,.9,.27)+knot.z*.036).x;
-      vec2 table=abs(local.xz+vec2(.068,.035))-vec2(.112,.321);
-      float shadow=1.-.69*exp(-14.*length(max(vec2(0.),table)));
-      shadow*=1.-.54*exp(-8.*length(local.xz-vec2(.38,-.29)));
-      // Sample the real oak between the table and chair.
-      vec2 plank=vec2(fract(local.x*4.),fract(local.z*1.86));
-      vec2 oakUV=(vec2(1116.,698.)+plank*vec2(175.,182.))/vec2(1672.,941.);
-      vec3 oak=pow(texture(interior,oakUV).rgb,vec3(2.2));
-      base=mix(base,oak*1.46,.65);
-      col=base*(.90+.4*knot.y+.28*lines)*lift*shadow*(.05+.95*ao*ao)*(.3+tex.x)+.007*spec;
-    }
-    if(kind==18) col=vec3(1.56,1.71,1.97)+vec3(2.8)*smoothstep(.38,.56,1.-tex.y);
-    if(kind==19) col=vec3(.34,.328,.289)*(.87+.24*tex.x-.49*tex.y);
-    if(kind==20){
-      vec2 diploma=mix(mix(vec2(1086.,302.),vec2(1158.,294.),tex.x),
-                       mix(vec2(1087.,385.),vec2(1158.,382.),tex.x),tex.y);
-      col=pow(texture(interior,diploma/vec2(1672.,941.)).rgb,vec3(2.2))*.85;
-    }
-    if(kind==21){
-      float slit=abs(local.x+.063+.072*local.z-.179*(progress-.81));
-      float highlight=exp(-51.*slit);
-      float sheen=pow(clamp(n.y,0.,1.),3.);
-      col=(col*.11+vec3(.165,.151,.133)*(.016+.82*highlight)*sheen)*(.32+.68*ao);
-      col+=vec3(.13,.116,.111)*exp(-26.*abs(local.z+.166))*sheen;
-      col+=vec3(.025,.028,.032)*pow(1.-nv,5.);
-    }
-    if(kind==23){
-      float ridge=pow(1.-nv,3.);
-      col=col*.18+vec3(.017,.018,.021)*(.27+ridge*3.3)*ao;
-      col+=vec3(.19,.165,.148)*pow(max(0.,dot(n,normalize(vec3(-.72,.83,.45)))),16.);
-    }
-    if(kind==22) col*=.24+.87*smoothstep(.14,.86,tex.y);
-    if(kind<0 && metal>.21) col*=.34;
-    if(kind!=16 && kind!=18) col*=.65+.38*ao;
-    if(kind!=18 && kind!=19){
-      col+=vec3(1.,.91,.71)*sun*(base*2.3+vec3(.09))*(.41+.71*ao);
-      col+=vec3(1.0,.96,.81)*bounce*.012;
-    }
-    if(subject==5) col=col*.59+vec3(.012,.019,.023);
-    col*=vec3(1.056,.98,.91);
-  }
-  if(subject==6){
+  if(subject==4){
     if(kind==24){
       // Degree lines wrap the enamel surface at fifteen-degree intervals.
       vec2 angles=vec2(atan(local.x,local.z),asin(clamp(local.y/.535,-1.,1.)))*3.819719;
