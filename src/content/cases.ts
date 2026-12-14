@@ -404,7 +404,6 @@ export const CASES: CaseStudy[] = [
     palette: { ground: '#161615', ink: '#eeeeee', muted: '#a3a3a3', rule: 'rgba(238,238,238,0.14)', accent: '#d4b04a' },
     intro: 'A Shopify storefront with shoppable video and product pages for combat sports gear.',
     found: [
-      'Bots were creating checkouts and flooding Meta with fake checkout signals.',
       'The tag manager was loading twice.',
       'The home page’s largest paint was a slide appearing 15 seconds after load.',
     ],
@@ -416,7 +415,6 @@ export const CASES: CaseStudy[] = [
       'Privacy policy and terms pages',
     ],
     measured: [{ fact: 'Homepage LCP reduced from 15.3 s to 0.64 s', how: 'Largest Contentful Paint, measured in a phone lab test' }],
-    credit: 'The drop in fake checkouts came from the checkout protection the owner switched on.',
     plate: {
       desktop: still('techniques-combat/home-hero--desktop', 'Techniques Combat home page: a dark video hero reading “Gold Standard” over a boxer in a ring.'),
       phone: still('techniques-combat/home-hero--phone', 'Techniques Combat home page on a phone.'),
