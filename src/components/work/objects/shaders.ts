@@ -102,12 +102,13 @@ void main() {
   float metal=params.x, rough=params.y, emission=params.z, grainSize=params.w;
   vec3 base=pigment.rgb, capture=vec3(0.);
   if (pigment.a>0.) {
-    capture=texture(atlas,tex.xy/tex.z,-.42).rgb;
+    capture=texture(atlas,tex.xy/tex.z).rgb;
     base*=pow(capture,vec3(2.2));
   }
   vec3 n=normalize(N), v=normalize(V);
   if(dot(n,v)<0.) n=-n;
-  float noise=grain(local.xy*586.+local.z*61.);
+  vec2 grainUV=local.xy*586.+local.z*61.;
+  float noise=grain(grainUV)*(1.-smoothstep(.35,1.45,length(fwidth(grainUV))));
   if(grainSize>.06) {
     vec3 relief=texture(leather,vec2(2.27,2.11)*local.xy+vec2(.76,-.69)*local.z).rgb-.5;
     n=normalize(n+vec3(relief.xy*(1.66*grainSize),0.));

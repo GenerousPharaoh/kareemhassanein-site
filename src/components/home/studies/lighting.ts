@@ -133,11 +133,6 @@ uniform vec4 colour[64], optics[64];
 vec3 aces(vec3 x) {
   return pow(clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.),vec3(1./2.2));
 }
-float grain(vec2 p) {
-  vec3 v = fract(p.xyx*vec3(.1031,.1030,.0973));
-  v += dot(v,v.yxz+33.33);
-  return fract((v.x+v.y)*v.z)-.5;
-}
 vec3 light(vec3 d, float level) {
   vec2 uv=vec2(atan(d.x,d.z)/6.2831853+.5,acos(clamp(d.y,-1.,1.))/3.14159265);
   vec3 encoded=3.*texture(studio,vec2(uv.x,(clamp(uv.y,.004,.996)+level)*.25)).rgb;
@@ -159,7 +154,9 @@ void main(){
   if(dot(n,v)<0.)n=-n;
   vec3 original=reflect(-v,n);
   vec2 st=local.xy+vec2(.71,-.53)*local.z;
-  float dust=grain(643.*st);
+  // Keep the grain attached to the mesh. Mip filtering averages it
+  // at glancing angles and as the subject recedes into the page.
+  float dust=texture(volume,local*5.5).a-.5;
   float ao=clamp(occlusion,0.,1.);
   float emit=params.w;
   if(kind==1 || kind==2 || kind==5){
@@ -194,7 +191,7 @@ void main(){
     vec2 region=kind==30?vec2(0.,832.):kind==31?vec2(832.,640.):vec2(1472.,320.);
     vec2 uv=vec2(tex.x,kind==32?min(.999,tex.y*2.15):tex.y);
     vec2 sheet=vec2(6.,region.x+6.)+uv*(vec2(1024.,region.y)-12.);
-    base=pow(texture(stationery,sheet/vec2(1024.,2048.),-.46).rgb,vec3(2.2));
+    base=pow(texture(stationery,sheet/vec2(1024.,2048.)).rgb,vec3(2.2));
     // The bottom margin on the loose application card is unprinted.
     // Avoid extending a glyph into this area at coarse mip levels.
     if(kind==32)base=mix(base,vec3(.94,.966,.956),smoothstep(.439,.457,tex.y));
@@ -203,13 +200,13 @@ void main(){
   }else if(kind==3 || kind==12){
     vec2 p=tex;
     vec2 sheet=(vec2(2.,kind==12?2.:514.)+p*508.)/vec2(2048.,1024.);
-    vec3 print=texture(atlas,sheet,-.34).rgb;
+    vec3 print=texture(atlas,sheet).rgb;
     base=pow(print,vec3(2.2));
     ao=.9+.1*ao;
     strength=.1;
   }else if(kind==7 || kind==8){
     vec2 uv=kind==7?vec2(.238+.746*tex.x,tex.y):(vec2(.112,.5)+vec2(.101,-.43)*(1.-tex.y)*vec2(cos(tex.x*6.283185),sin(tex.x*6.283185)));
-    vec4 mark=texture(signboard,uv,-.4);
+    vec4 mark=texture(signboard,uv);
     base=mix(vec3(1.,.97,.92),pow(mark.rgb,vec3(2.2)),mark.a);
     ao=1.;
   }else if(strength>.06){
@@ -275,7 +272,7 @@ void main(){
     // the storefront photograph on the new landing page.
     float warm=1.-smoothstep(-.83,.62,local.x+.38*local.y);
     if(kind==13 || kind==14){
-      vec3 surface=pow(texture(facade,tex,-.48).rgb,vec3(2.2));
+      vec3 surface=pow(texture(facade,tex).rgb,vec3(2.2));
       col=surface*vec3(.71,.596,.523)*(.64+.59*shade)*(.61+.39*ao);
       if(kind==14){
         vec2 tree=vec2(.185+.13*original.x+local.x*.13,.18-original.y*.16);

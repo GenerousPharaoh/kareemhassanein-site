@@ -12,12 +12,36 @@ import { useStudies } from './studies/useStudies';
 import s from './Home.module.css';
 
 const scenes = [
-  { slug: 'kinetikare', name: 'KinetiKare Physiotherapy', scope: 'Condition guides · Google Ads' },
-  { slug: 'techniques-combat', name: 'Techniques Combat', scope: 'Shopify updates · Ad tracking' },
-  { slug: 'tax-relief-counsel', name: 'Tax Relief Counsel', scope: 'Consultation forms · Tracking' },
-  { slug: 'folio', name: 'Folio', scope: 'Job matching · Pay comparisons' },
-  { slug: 'endorphins', name: 'Endorphins', scope: 'Local search · Ad landing pages' },
-  { slug: 'travel-journal', name: 'A travel journal', scope: 'Editorial design · Animation' },
+  {
+    slug: 'kinetikare', name: 'KinetiKare Physiotherapy', scope: 'Condition guides · Google Ads',
+    title: ['Web design', '& digital', 'marketing.'],
+    summary: SITE.description,
+  },
+  {
+    slug: 'techniques-combat', name: 'Techniques Combat', scope: 'Shopify updates · Ad tracking',
+    title: ['Shoppable', 'video on', 'Shopify.'],
+    summary: 'I helped the owner update his existing store and check ad tracking.',
+  },
+  {
+    slug: 'tax-relief-counsel', name: 'Tax Relief Counsel', scope: 'Consultation forms · Tracking',
+    title: ['What does', 'this notice', 'mean?'],
+    summary: 'I built a tool that explains IRS notices and shows the response deadline.',
+  },
+  {
+    slug: 'folio', name: 'Folio', scope: 'Job matching · Pay comparisons',
+    title: ['Job search', 'by salary', '& fit.'],
+    summary: 'I built Folio to rank jobs by pay or how well they match a resumé.',
+  },
+  {
+    slug: 'endorphins', name: 'Endorphins', scope: 'Local search · Ad landing pages',
+    title: ['Clinic ads', '& online', 'booking.'],
+    summary: 'I connected the clinic’s ad pages to its live appointment calendar.',
+  },
+  {
+    slug: 'travel-journal', name: 'A travel journal', scope: 'Editorial design · Animation',
+    title: ['A travel', 'journal', 'in motion.'],
+    summary: 'I built the journal around the couple’s photos, with a stamp for each country.',
+  },
 ] as const;
 
 function Arrow({ turn = 0 }: { turn?: number }) {
@@ -171,6 +195,7 @@ function Recording({ reel, width, active, play }: {
 function Device({ phone, current, leaving, play }: ScreenProps & { phone?: boolean }) {
   return (
     <div className={phone ? s.phone : s.tablet} data-device={phone ? 'phone' : 'tablet'}>
+      <div className={s.chassis} />
       <div className={s.display}>
         {scenes.map(({ slug }, i) => {
           const active = current === i;
@@ -337,19 +362,33 @@ export function Introduction() {
           </div>
         </Link>
         <div className={s.copy}>
-          <h1>
-            <span>Web design</span>{' '}
-            <span className={s.word}>&amp; digital</span>{' '}
-            <span className={s.word}>marketing.</span>
-          </h1>
-          <p className={s.summary}>{SITE.description}</p>
+          {/* The introduction sets the height and stays the single page heading.
+              Subsequent captions share its baselines and leave both links fixed. */}
+          <div className={s.story}>
+            {scenes.map(({ slug, title, summary }, i) => {
+              if (i !== 0 && i !== current && i !== leaving) return null;
+              const Title = i === 0 ? 'h1' : 'p';
+              return (
+                <div key={slug} className={s.message} data-story={slug}
+                  data-current={current === i || undefined} data-outgoing={leaving === i || undefined}
+                  aria-hidden={i !== 0 && current !== i ? true : undefined}>
+                  <Title className={s.headline}>
+                    <span>{title[0]}</span>{' '}
+                    <span className={s.word}>{title[1]}</span>{' '}
+                    <span className={s.word}>{title[2]}</span>
+                  </Title>
+                  <p className={s.summary}>{summary}</p>
+                </div>
+              );
+            })}
+          </div>
           <div className={s.actions}>
             <a data-section-link href="#selected-work" data-track="hero-work">Selected work<Arrow turn={90} /></a>
             <Link href="/services" data-track="hero-services">Services<Arrow turn={-45} /></Link>
           </div>
         </div>
         <div className={s.deck}>
-          <div className={s.credit}>
+          <div className={s.credit} aria-live={play ? 'off' : 'polite'} aria-atomic="true">
             <Link prefetch={false} href={`/work/${project.slug}`}
               onFocus={event => setReading(event.currentTarget.matches(':focus-visible'))}
               onBlur={() => setReading(false)}>

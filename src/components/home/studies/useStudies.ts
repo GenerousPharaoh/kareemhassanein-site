@@ -1,12 +1,14 @@
 'use client';
 
 import { type RefObject, useLayoutEffect, useRef } from 'react';
+import { sampling } from '@/components/work/objects/sampling';
 import { poses } from './poses';
 import type { Studio, Study } from './studio';
 
 type Scene = Study | 'techniques-combat';
 
 function session() {
+  const samples = sampling();
   const abort = new AbortController();
   const { signal } = abort;
   let current: HTMLCanvasElement | undefined;
@@ -52,8 +54,7 @@ function session() {
       const bitmap = canvas instanceof HTMLCanvasElement ? null : output.getContext('bitmaprenderer');
       const pixels = bitmap ? null : output.getContext('2d');
       if (!bitmap && !pixels) return;
-      let last = 0, slow = 0;
-      let density = Math.min(2.5, Math.max(1.3, window.devicePixelRatio));
+      const density = samples.begin();
       const render = (now: number) => {
         if (signal.aborted || cancelled) return;
         const elapsed = Number(clock?.effect?.getComputedTiming().progress ?? 0);
@@ -73,12 +74,7 @@ function session() {
             time += (pose - start) * blend * blend;
           }
         }
-        // Keep the antialiased silhouette at device resolution. Bound the
-        // pixel budget on large displays and sustained slow frames.
-        if (last && now - last > 27 && now - last < 140) {
-          if (++slow > 7) { density = Math.max(1.12, density * .86); slow = 0; }
-        } else if (now - last < 21) slow = 0;
-        last = now;
+        samples.frame(now);
         const width = Math.max(5, Math.min(1550, Math.round(widthPx * density / 5) * 5));
         if (canvas.width !== width || canvas.height !== width * 4 / 5) {
           canvas.width = width;

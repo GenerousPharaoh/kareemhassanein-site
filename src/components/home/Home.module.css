@@ -7,7 +7,7 @@
   --accent: #ebd3b1;
   --focus: var(--ivory);
   --incoming: 1;
-  --tempo: 3.95s;
+  --tempo: 4.35s;
   --dissolve: 460ms;
   position: relative;
   margin-top: calc(-1 * var(--top));
@@ -19,11 +19,11 @@
   touch-action: pan-y pinch-zoom;
 }
 .intro[data-reverse] { --incoming: -1; }
-.intro[data-scene="techniques-combat"] { --accent: #ffb9a6; }
-.intro[data-scene="folio"] { --accent: #c4ddf3; }
-.intro[data-scene="endorphins"] { --accent: #cfe8c3; }
-.intro[data-scene="travel-journal"] { --accent: #ffd3ad; }
-.intro[data-scene="tax-relief-counsel"] { --accent: #f2d4b8; }
+.intro[data-scene="techniques-combat"], .message[data-story="techniques-combat"] { --accent: #ffb9a6; }
+.intro[data-scene="folio"], .message[data-story="folio"] { --accent: #c4ddf3; }
+.intro[data-scene="endorphins"], .message[data-story="endorphins"] { --accent: #cfe8c3; }
+.intro[data-scene="travel-journal"], .message[data-story="travel-journal"] { --accent: #ffd3ad; }
+.intro[data-scene="tax-relief-counsel"], .message[data-story="tax-relief-counsel"] { --accent: #f2d4b8; }
 .body {
   position: relative;
   display: flex;
@@ -92,15 +92,44 @@
   isolation: isolate;
 }
 .tablet, .phone {
-  --rim: clamp(1px, .25cqw, 2.5px);
   --lag: 0ms;
   position: absolute;
   translate: -50% -50%;
   --bezel: #0a0f15;
-  background: var(--bezel);
-  box-shadow:
-    0 1px 0 #c8ced2, 0 3px 0 #54606c, 0 4px 0 #10161c,
-    -4px 19px 28px -10px #01081361, -8px 36px 66px -22px #0009;
+}
+/* Draw the metal and glass as two solid surfaces. Their common curve is
+   sampled at double size before projection. A continuous brushed sidewall
+   replaces the stack of single-pixel highlights along the lower edge. */
+.chassis {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 200%;
+  transform: scale(.5);
+  transform-origin: top left;
+  border-radius: inherit;
+  z-index: -1;
+  --lip: clamp(2.7px, .54cqw, 5px);
+  --depth: clamp(4px, 1.18cqw, 10px);
+  box-shadow: -8px 38px 56px -20px #01081361, -16px 72px 132px -44px #0009;
+}
+.chassis::before, .chassis::after {
+  content: '';
+  position: absolute;
+  border-radius: inherit;
+  inset: 0;
+}
+.chassis::before {
+  transform: translateY(var(--depth));
+  background: linear-gradient(100deg, #3b454f, #82909e 8%, #465361 26%, #8999aa 66%, #667482 91%, #273442);
+  box-shadow: inset 0 -2px 2px #090e176e;
+}
+.chassis::after {
+  border: var(--lip) solid transparent;
+  background:
+    linear-gradient(var(--bezel) 0 0) padding-box,
+    linear-gradient(112deg, #b6c2cc, #828f9c 16%, #4f5e6e 46%, #758493 88%, #53606e) border-box;
 }
 .tablet {
   width: 77%;
@@ -133,9 +162,9 @@
   content: '';
   position: absolute;
   z-index: 2;
-  inset: 0;
+  inset: 1.1px;
   border-radius: 3.15% / 5.04%;
-  box-shadow: 0 0 0 3cqw var(--bezel);
+  box-shadow: 0 0 .7px 3cqw var(--bezel);
   pointer-events: none;
 }
 .phone .display::after { border-radius: 11.3% / 5.22%; }
@@ -145,12 +174,8 @@
   inset: 0;
   border-radius: inherit;
   background:
-    linear-gradient(121deg, #ffffff1a, transparent 27%, #ffffff08 37%, transparent 37.2%),
+    linear-gradient(121deg, #ffffff19, transparent 27%, #ffffff08 36%, transparent 38%),
     linear-gradient(133deg, transparent 29%, #06122209 67%, #1017272e);
-  box-shadow:
-    inset .5px 1px 0 #ffffffab,
-    inset 0 0 0 var(--rim) #99a5b0,
-    inset 0 0 0 calc(var(--rim) + 1px) #06090d;
 }
 .tablet::before, .phone::before {
   content: '';
@@ -282,26 +307,31 @@
 .intro:not([data-scene="techniques-combat"]) .light { opacity: .65; }
 .copy { position: relative; z-index: 1; pointer-events: none; }
 .actions a { pointer-events: auto; }
-.copy h1 {
+.story { position: relative; }
+.message:not(:first-child) { position: absolute; inset: 0 0 auto; }
+.message:not([data-current]) { opacity: 0; user-select: none; }
+.message[data-story="kinetikare"] { --accent: #ebd3b1; }
+.headline {
   font: 475 clamp(38px, min(7.22vw, 13.8svh), 132px)/.957 var(--font-display);
   letter-spacing: -.062em;
 }
-.copy h1 > span { display: block; white-space: nowrap; }
+.headline > span { display: block; white-space: nowrap; --beat: 0ms; transform-origin: 0 60%; }
 .word {
   font: italic 1.085em/.96 Georgia, 'Times New Roman', serif;
   color: var(--accent);
   letter-spacing: -.047em;
   margin-left: -.023em;
   white-space: nowrap;
-  transition: color var(--dissolve);
 }
 .word + .word { margin-top: .085em; }
+.headline > .word { --beat: 32ms; }
+.headline > .word + .word { --beat: 64ms; }
 .summary {
   max-width: min(39vw, 41ch);
   font-size: clamp(1rem, 1.5vw, 1.38rem);
   margin-top: clamp(18px, 3.75svh, 40px);
   line-height: 1.44;
-  text-wrap: pretty;
+  text-wrap: balance;
   letter-spacing: -.016em;
   color: var(--ivory-2);
 }
@@ -408,7 +438,7 @@
   .light {
     background: linear-gradient(180deg, #030e1efa, #030e1e9c 6%, transparent 15%, transparent 35%, #05112191 55%, #081522a6 100%);
   }
-  .copy h1 { font-size: clamp(43px, min(14.5vw, 7.8svh), 94px); }
+  .headline { font-size: clamp(43px, min(14.5vw, 7.8svh), 94px); }
   .summary {
     max-width: 45ch;
     margin-top: clamp(14px, 2.2svh, 20px);
@@ -436,7 +466,7 @@
   .actions { gap: 14px; }
   .actions a:first-child { padding-inline: 14px; }
   .deck { gap: 4px; }
-  .copy h1 { font-size: 14.1vw; }
+  .headline { font-size: 14.1vw; }
   .credit a { font-size: .75rem; line-height: 1.15; }
   .credit svg { display: none; }
 }
@@ -447,7 +477,7 @@
   .open { min-height: 165px; flex-basis: 165px; }
   .deck { bottom: 12px; }
   .actions { margin-top: 12px; }
-  .copy h1 { font-size: clamp(38px, min(14.2vw, 7.17svh), 55px); }
+  .headline { font-size: clamp(38px, min(14.2vw, 7.17svh), 55px); }
 }
 @media (max-width: 315px) and (max-height: 690px) {
   .body { padding-bottom: calc(98px + env(safe-area-inset-bottom, 0px)); }
@@ -457,6 +487,24 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   :global(html[data-motion]) .track span { animation: elapsed var(--tempo) linear both; }
+  /* Each line clears its own baseline before the next one crosses it.
+     The last line settles just as the phone finishes its wipe. */
+  :global(html[data-motion="on"]) .intro[data-initial] .headline > span {
+    animation: openLine 550ms cubic-bezier(.18, .77, .18, 1) var(--beat) backwards;
+  }
+  :global(html[data-motion="on"]) .intro[data-changing] .message[data-outgoing] { opacity: 1; }
+  :global(html[data-motion="on"]) .intro[data-changing] .message[data-outgoing] .headline > span {
+    animation: liftLine 166ms cubic-bezier(.47, .02, .64, .29) var(--beat) both;
+  }
+  :global(html[data-motion="on"]) .intro[data-changing] .message[data-current] .headline > span {
+    animation: setLine 314ms cubic-bezier(.18, .7, .19, 1) calc(190ms + var(--beat)) backwards;
+  }
+  :global(html[data-motion="on"]) .intro[data-changing] .message[data-outgoing] .summary {
+    animation: liftDetail 160ms ease-in 50ms both;
+  }
+  :global(html[data-motion="on"]) .intro[data-changing] .message[data-current] .summary {
+    animation: setDetail 307ms cubic-bezier(.18, .72, .21, 1) 242ms backwards;
+  }
   /* The incoming page travels at a fraction of the pace of its reveal.
      Keeping the old page opaque underneath avoids double-exposed type. */
   :global(html[data-motion="on"]) .intro[data-changing] .page[data-current] {
@@ -492,6 +540,32 @@
   :global(html[data-motion]) .intro:not([data-playing]) .light::after {
     animation-play-state: paused;
   }
+}
+@keyframes openLine {
+  from { opacity: .28; transform: translateY(.32em) rotate(1.2deg); }
+}
+@keyframes liftLine {
+  from { clip-path: inset(-30% -12% -32% -12%); }
+  to {
+    opacity: 0;
+    transform: translateY(calc(-.36em * var(--incoming))) rotate(calc(-1.4deg * var(--incoming)));
+    clip-path: inset(36% -12% 6% -12%);
+  }
+}
+@keyframes setLine {
+  from {
+    opacity: 0;
+    transform: translateY(calc(.4em * var(--incoming))) rotate(calc(1.6deg * var(--incoming)));
+    clip-path: inset(0 -12% 50% -12%);
+  }
+  60% { opacity: 1; }
+  to { clip-path: inset(-24% -12% -32% -12%); }
+}
+@keyframes liftDetail {
+  to { opacity: 0; transform: translateY(calc(-.42em * var(--incoming))); }
+}
+@keyframes setDetail {
+  from { opacity: 0; transform: translateY(calc(.8em * var(--incoming))); }
 }
 @keyframes elapsed { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes uncover {

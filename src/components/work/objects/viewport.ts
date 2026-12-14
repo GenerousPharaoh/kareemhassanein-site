@@ -1,3 +1,4 @@
+import { sampling } from './sampling';
 import { objectVertex, objectFragment } from './shaders';
 
 type Triple = [number, number, number];
@@ -47,7 +48,7 @@ export type Viewport = Awaited<ReturnType<typeof viewport>>;
 
 export async function viewport(canvas: HTMLCanvasElement, signal: AbortSignal) {
   const gl = canvas.getContext('webgl2', {
-    alpha: true, premultipliedAlpha: false, antialias: true, powerPreference: 'low-power',
+    alpha: true, premultipliedAlpha: true, antialias: true, powerPreference: 'low-power',
   });
   if (!gl) throw new Error('No WebGL2');
   const [geometry, studio, atlas, leather] = await Promise.all([
@@ -140,20 +141,16 @@ export async function viewport(canvas: HTMLCanvasElement, signal: AbortSignal) {
     });
     gl.bindVertexArray(null);
     if (gl.getError() !== gl.NO_ERROR) throw new Error('Scene buffers');
-    let width = 0, height = 0, limit = 2;
-    let last = 0, slow = 0;
+    const samples = sampling();
+    let width = 0, height = 0, density = 1;
     function resize(w: number, h: number) {
       width=w; height=h;
+      density = samples.begin();
     }
     function draw(active: number, lift = 0, study = 0, unfold = 0) {
       if (!width || !height || !gl || gl.isContextLost()) return;
-      const now = performance.now();
-      const elapsed = now-last;
-      if (elapsed < 105 && elapsed > 24) {
-        if (++slow > 6) { limit = Math.max(.88,limit*.72); slow = 0; }
-      } else if (elapsed < 20) slow = 0;
-      last=now;
-      const ratio = Math.min(window.devicePixelRatio,limit,1650/width);
+      samples.frame(performance.now());
+      const ratio = Math.min(density,1650/width);
       const w = Math.round(width*ratio), h = Math.round(height*ratio);
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width=w; canvas.height=h;
