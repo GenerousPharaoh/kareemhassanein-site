@@ -1,0 +1,693 @@
+.stack {
+  --focus: var(--case-focus);
+  display: grid;
+  gap: clamp(14px, 1.6vw, 20px);
+  min-width: 0;
+}
+
+.kpis {
+  margin: 0;
+  display: grid;
+  gap: clamp(10px, 1.2vw, 14px);
+}
+
+@media (min-width: 640px) {
+  .kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.kpi {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  padding: clamp(16px, 1.9vw, 22px);
+  border-radius: 14px;
+  background: var(--case-ground);
+  color: var(--case-ink);
+  box-shadow: inset 0 0 0 1px var(--case-rule);
+}
+
+.kpiLabel {
+  order: 2;
+  font: 540 0.9375rem / 1.32 var(--font-display);
+  letter-spacing: -0.015em;
+  color: var(--case-ink);
+}
+
+.kpiValue {
+  order: 1;
+  margin: 0;
+  font: 560 clamp(1.75rem, 2.5vw, 2.35rem) / 1.02 var(--font-display);
+  letter-spacing: -0.042em;
+  font-variant-numeric: tabular-nums;
+  color: var(--case-accent-text);
+}
+
+.kpiDetail {
+  order: 3;
+  margin: 2px 0 0;
+  font-size: 0.84375rem;
+  line-height: 1.46;
+  color: var(--case-muted);
+}
+
+.panel {
+  margin: 0;
+  display: grid;
+  gap: clamp(16px, 1.8vw, 22px);
+  padding: clamp(18px, 2.2vw, 26px);
+  border-radius: 16px;
+  background: var(--case-ground);
+  color: var(--case-ink);
+  box-shadow: inset 0 0 0 1px var(--case-rule);
+  min-width: 0;
+}
+
+.panelHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+}
+
+.panelTitle {
+  font: 550 clamp(1rem, 1.18vw, 1.125rem) / 1.28 var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.peakBadge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--case-accent) 15%, var(--case-ground));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--case-accent) 32%, transparent);
+  color: var(--case-accent-text);
+  font-size: 0.8125rem;
+  font-weight: 570;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* PhysioMax Goal Composition */
+.goalRows {
+  display: grid;
+  gap: 16px;
+}
+
+.goalRow {
+  display: grid;
+  gap: 7px;
+}
+
+.goalMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.goalPeriod {
+  font-weight: 540;
+}
+
+.goalNote {
+  color: var(--case-muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.goalNoteAccent {
+  color: var(--case-accent-text);
+  font-size: 0.8125rem;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+
+.segmented {
+  display: flex;
+  height: 32px;
+  border-radius: 8px;
+  overflow: clip;
+  gap: 2px;
+  background: color-mix(in srgb, var(--case-ink) 8%, var(--case-ground));
+}
+
+.seg {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding-inline: 10px;
+  font-size: 0.8125rem;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.seg > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.segWaste {
+  background: color-mix(in srgb, var(--case-ink) 15%, var(--case-ground));
+  color: var(--case-ink);
+}
+
+.segPrimary {
+  background: var(--case-accent);
+  color: #fff;
+}
+
+.segSecondary {
+  background: var(--case-ink);
+  color: var(--case-ground);
+}
+
+@media (max-width: 479px) {
+  .seg {
+    padding-inline: 7px;
+    font-size: 0.75rem;
+  }
+}
+
+/* PhysioMax Leaks */
+.legendPair {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 0.8125rem;
+  color: var(--case-muted);
+}
+
+.dotBefore,
+.dotAfter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dotBefore::before,
+.dotAfter::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+
+.dotBefore::before {
+  background: color-mix(in srgb, var(--case-ink) 22%, var(--case-ground));
+}
+
+.dotAfter::before {
+  background: var(--case-accent);
+}
+
+.leakList {
+  list-style: none;
+  display: grid;
+  gap: 14px;
+}
+
+.leakItem {
+  display: grid;
+  gap: 7px;
+}
+
+.leakTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.leakName {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 520;
+  line-height: 1.35;
+}
+
+.leakBasis {
+  display: block;
+  font-size: 0.78125rem;
+  color: var(--case-muted);
+  line-height: 1.35;
+}
+
+.leakNumbers {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.90625rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.numBefore {
+  color: var(--case-muted);
+}
+
+.numAfter {
+  color: var(--case-accent-text);
+  font-weight: 600;
+}
+
+.arrow {
+  width: 13px;
+  height: 13px;
+  color: var(--case-muted);
+}
+
+.leakTrack {
+  position: relative;
+  height: 10px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--case-ink) 7%, var(--case-ground));
+  overflow: hidden;
+}
+
+.leakBarBefore {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--case-ink) 22%, var(--case-ground));
+}
+
+.leakBarAfter {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 5px;
+  background: var(--case-accent);
+}
+
+.leakZeroMark {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--case-accent);
+}
+
+/* KinetiKare 12-month Organic Search Growth Curve */
+.curveWrap {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: stretch;
+}
+
+.yAxis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-bottom: 24px;
+  font-size: 0.75rem;
+  line-height: 1;
+  color: var(--case-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.curveMain {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.plotBox {
+  position: relative;
+  height: clamp(148px, 19vw, 192px);
+}
+
+.gridLine {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed var(--case-rule);
+  pointer-events: none;
+}
+
+.gridBase {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-top: 1px solid var(--case-rule);
+}
+
+.plotSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.dropGuide {
+  position: absolute;
+  bottom: 0;
+  width: 0;
+  border-left: 1px dashed color-mix(in srgb, var(--case-accent) 45%, transparent);
+  pointer-events: none;
+}
+
+.dot,
+.dotActive {
+  position: absolute;
+  transform: translate(-50%, 50%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  background: var(--case-ground);
+  box-shadow: 0 0 0 1.75px color-mix(in srgb, var(--case-accent) 65%, var(--case-ink));
+}
+
+.dotActive {
+  width: 8px;
+  height: 8px;
+  background: var(--case-accent);
+  box-shadow: 0 0 0 2px var(--case-ground), 0 0 0 3.2px var(--case-accent);
+}
+
+.xAxis {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  text-align: center;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  color: var(--case-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 520px) {
+  .xAxis span:not([data-mobile-keep]) {
+    visibility: hidden;
+  }
+  .xAxis span[data-mobile-keep] {
+    white-space: nowrap;
+  }
+  .xAxis span[data-edge='start'] {
+    text-align: left;
+  }
+  .xAxis span[data-edge='end'] {
+    text-align: right;
+    justify-self: end;
+  }
+}
+
+.milestones {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  padding-top: 12px;
+  border-top: 1px solid var(--case-rule);
+  font-size: 0.84375rem;
+  line-height: 1.42;
+  color: var(--case-muted);
+}
+
+.milestones strong {
+  color: var(--case-ink);
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+}
+
+.splitPanels {
+  display: grid;
+  gap: clamp(14px, 1.6vw, 20px);
+}
+
+@media (min-width: 720px) {
+  .splitPanels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.hbarList {
+  list-style: none;
+  display: grid;
+  gap: 12px;
+}
+
+.hbarRow {
+  display: grid;
+  gap: 6px;
+}
+
+.hbarMeta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+.hbarMeta strong {
+  color: var(--case-accent-text);
+  font-weight: 580;
+  white-space: nowrap;
+}
+
+.hbarTrack {
+  height: 9px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--case-ink) 8%, var(--case-ground));
+  overflow: hidden;
+}
+
+.hbarFillMuted {
+  height: 100%;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--case-ink) 26%, var(--case-ground));
+}
+
+.hbarFillAccent {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--case-accent);
+}
+
+.foundationRows {
+  display: grid;
+  gap: 16px;
+}
+
+.foundationBlock {
+  display: grid;
+  gap: 8px;
+}
+
+.indexCompare {
+  position: relative;
+  height: 12px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--case-ink) 8%, var(--case-ground));
+  overflow: hidden;
+}
+
+.indexAfter {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 6px;
+  background: var(--case-accent);
+}
+
+.indexBefore {
+  position: absolute;
+  z-index: 1;
+  inset: 0 auto 0 0;
+  border-right: 2px solid var(--case-ground);
+  background: color-mix(in srgb, var(--case-ink) 32%, var(--case-ground));
+}
+
+.dualSpeed {
+  display: grid;
+  gap: 6px;
+}
+
+.speedRowMini {
+  display: grid;
+  grid-template-columns: 3.6rem minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78125rem;
+  color: var(--case-muted);
+}
+
+/* Endorphins 14-month column chart */
+.columnsPlot {
+  display: grid;
+  gap: 8px;
+}
+
+.barsStage {
+  position: relative;
+  height: clamp(138px, 17vw, 180px);
+}
+
+.baselineRule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  border-top: 1px dashed color-mix(in srgb, var(--case-ink) 40%, transparent);
+  pointer-events: none;
+}
+
+.baselineRule span {
+  position: absolute;
+  right: 0;
+  bottom: 3px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--case-ground) 88%, transparent);
+  font-size: 0.71875rem;
+  font-weight: 540;
+  color: var(--case-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.columns {
+  position: relative;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: clamp(3px, 0.55vw, 8px);
+}
+
+.colTrack {
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  min-width: 0;
+}
+
+.barMonths {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: clamp(3px, 0.55vw, 8px);
+}
+
+.colFill {
+  width: 100%;
+  border-radius: 4px 4px 2px 2px;
+  background: color-mix(in srgb, var(--case-ink) 20%, var(--case-ground));
+}
+
+.colFill[data-phase='rebuild'] {
+  background: color-mix(in srgb, var(--case-accent) 55%, var(--case-ink) 16%);
+}
+
+.colFill[data-phase='local'] {
+  background: var(--case-accent);
+}
+
+.colLabel {
+  display: block;
+  text-align: center;
+  font-size: 0.6875rem;
+  line-height: 1.15;
+  color: var(--case-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 780px) {
+  .colLabel:not([data-mobile-keep]) {
+    visibility: hidden;
+  }
+  .colLabel[data-edge='start'] {
+    text-align: left;
+  }
+  .colLabel[data-edge='end'] {
+    text-align: right;
+    justify-self: end;
+  }
+}
+
+.phaseLegend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding-top: 12px;
+  border-top: 1px solid var(--case-rule);
+  font-size: 0.84375rem;
+  line-height: 1.4;
+  color: var(--case-ink);
+}
+
+.phaseLegend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.phaseSwatch {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 2.5px;
+  background: color-mix(in srgb, var(--case-ink) 22%, var(--case-ground));
+}
+
+.phaseLegend li[data-phase='rebuild'] .phaseSwatch {
+  background: color-mix(in srgb, var(--case-accent) 55%, var(--case-ink) 16%);
+}
+
+.phaseLegend li[data-phase='local'] .phaseSwatch {
+  background: var(--case-accent);
+}
+
+/* Techniques Combat mobile speed comparison */
+.speedRows {
+  display: grid;
+  gap: 14px;
+}
+
+.speedItem {
+  display: grid;
+  gap: 7px;
+}
+
+.speedTrack {
+  position: relative;
+  height: 14px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--case-ink) 10%, var(--case-ground));
+  overflow: hidden;
+}
+
+.targetLine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  border-left: 1.5px dashed color-mix(in srgb, var(--case-ink) 52%, transparent);
+}
+
+.targetCaption {
+  font-size: 0.78125rem;
+  color: var(--case-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.footnote {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--muted);
+}

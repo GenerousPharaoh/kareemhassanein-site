@@ -2,7 +2,8 @@ import { FirstLook } from '@/components/home/HomeEnd';
 import { CallInvitation } from '@/components/pages/CallInvitation';
 import { Introduction } from '@/components/home/Introduction';
 import { SelectedWork } from '@/components/home/SelectedWork';
-import { MarketingExample, Statement } from '@/components/home/Statement';
+import { Statement } from '@/components/home/Statement';
+import { HomeMetrics } from '@/components/metrics/HomeMetrics';
 import { SITE } from '@/content/site';
 import { pageMeta } from '@/lib/meta';
 
@@ -21,7 +22,7 @@ export default function Home() {
       <div className="paper" data-theme="light">
         <div className="container">
           <SelectedWork />
-          <MarketingExample />
+          <HomeMetrics />
         </div>
       </div>
       <FirstLook />

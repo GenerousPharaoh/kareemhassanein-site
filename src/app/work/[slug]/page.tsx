@@ -11,8 +11,10 @@ import { relatedServices } from '@/components/work/areaExamples';
 import { NextCase } from '@/components/work/NextCase';
 import { Pairs } from '@/components/work/Pairs';
 import { Credit, Ledger, MeasuredList, StoryBlock } from '@/components/work/Story';
+import { CaseMetrics } from '@/components/metrics/CaseCharts';
 import { paletteVars } from '@/components/work/palette';
 import { CASES, caseBySlug } from '@/content/cases';
+import { hasCaseMetrics } from '@/content/metrics';
 import { pageMeta } from '@/lib/meta';
 import { ArticleData } from '@/components/site/StructuredData';
 import styles from './page.module.css';
@@ -59,11 +61,12 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
   // The gallery illustrates one item from the scope. Give it the full
   // heading there and keep the other deliverables together in the brief.
   const scope = c.shipped.filter((line) => line !== feature.title);
+  const hasMeasured = Boolean(c.measured?.length || hasCaseMetrics(c.slug));
   const sections = [
     ...(isFolio ? folioSections : hasContext ? [{ id: 'case-short', label: 'Context' }] : []),
     ...(c.found?.length ? [{ id: 'case-found', label: 'Initial review' }] : []),
     { id: 'case-shipped', label: c.shippedLabel ?? 'Project scope' },
-    ...(c.measured?.length ? [{ id: 'case-measured', label: 'Results' }] : []),
+    ...(hasMeasured ? [{ id: 'case-measured', label: 'Results' }] : []),
     { id: 'case-screens', label: screensLabel },
     ...(c.pairs.length ? [{ id: 'case-before-after', label: 'Before and after' }] : []),
   ];
@@ -90,11 +93,12 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
         ]}
       />
 
-      {c.measured?.length || c.credit ? (
+      {hasMeasured || c.credit ? (
         <div className={`container ${styles.story} ${styles.after}`}>
-          {c.measured?.length ? (
+          {hasMeasured ? (
             <StoryBlock id="case-measured" label="Results">
-              <MeasuredList items={c.measured} />
+              {c.measured?.length ? <MeasuredList items={c.measured} /> : null}
+              <CaseMetrics slug={c.slug} />
               {c.credit ? <Credit>{c.credit}</Credit> : null}
             </StoryBlock>
           ) : c.credit ? (

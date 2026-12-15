@@ -1,0 +1,622 @@
+.section {
+  display: grid;
+  align-items: start;
+  gap: clamp(24px, 3vw, 44px);
+  border-top: 1px solid var(--rule);
+  padding-block: clamp(36px, 4.4vw, 72px);
+}
+
+@media (min-width: 980px) {
+  .section {
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+    column-gap: clamp(36px, 4.4vw, 68px);
+  }
+}
+
+.copy {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.copy h2 {
+  font: 490 clamp(1.85rem, 3vw, 3.2rem) / 1.08 var(--font-display);
+  letter-spacing: -0.048em;
+  text-wrap: balance;
+  max-width: 24ch;
+  margin-bottom: 4px;
+}
+
+.copy p {
+  font-size: clamp(1.02rem, 1.32vw, 1.22rem);
+  line-height: 1.5;
+  letter-spacing: -0.014em;
+  max-width: 46ch;
+  text-wrap: pretty;
+}
+
+.secondary {
+  color: var(--muted);
+}
+
+.routes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 24px;
+  margin-top: 4px;
+}
+
+.routes a {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-weight: 520;
+  letter-spacing: -0.02em;
+  text-underline-offset: 0.25em;
+  text-decoration-color: color-mix(in srgb, currentColor 32%, transparent);
+}
+
+.routes svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+/* Folder deck */
+.deck {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: -1px;
+  position: relative;
+  z-index: 2;
+}
+
+.tab {
+  position: relative;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.tabFace {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 50px;
+  padding: 8px 12px;
+  border-radius: 13px 13px 0 0;
+  background: #e9e6dd;
+  color: #2f4653;
+  border: 1px solid rgba(12, 12, 11, 0.11);
+  border-bottom-color: rgba(12, 12, 11, 0.13);
+  transition: background-color 160ms var(--ease-colour), color 160ms var(--ease-colour);
+}
+
+.tabClient {
+  font-size: clamp(0.8125rem, 0.78rem + 0.18vw, 0.9375rem);
+  font-weight: 580;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tabKind {
+  font-size: 0.75rem;
+  line-height: 1.25;
+  color: color-mix(in srgb, currentColor 76%, transparent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tab[data-tab='physiomax'] input:checked + .tabFace {
+  background: #eef1f4;
+  color: #132f45;
+  border-color: rgba(19, 47, 69, 0.14);
+  border-bottom-color: #eef1f4;
+}
+
+.tab[data-tab='kinetikare'] input:checked + .tabFace {
+  background: #f1ede4;
+  color: #1a2233;
+  border-color: rgba(26, 34, 51, 0.14);
+  border-bottom-color: #f1ede4;
+}
+
+.tab[data-tab='endorphins'] input:checked + .tabFace {
+  background: #e2eadb;
+  color: #18230f;
+  border-color: rgba(24, 35, 15, 0.14);
+  border-bottom-color: #e2eadb;
+}
+
+.tab input:focus-visible + .tabFace {
+  outline: 2px solid var(--focus);
+  outline-offset: -4px;
+}
+
+/* Stack all three sheets so switching tabs never changes the page height */
+.panels {
+  display: grid;
+}
+
+.sheet {
+  --focus: var(--case-focus);
+  grid-area: 1 / 1;
+  visibility: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: clamp(14px, 1.5vw, 18px);
+  padding: clamp(18px, 2.1vw, 26px);
+  border-radius: 0 0 18px 18px;
+  background: var(--case-ground);
+  color: var(--case-ink);
+  border: 1px solid var(--case-rule);
+  min-width: 0;
+}
+
+.deck:has([value='physiomax']:checked) .physiomax,
+.deck:has([value='kinetikare']:checked) .kinetikare,
+.deck:has([value='endorphins']:checked) .endorphins {
+  visibility: visible;
+}
+
+.sheetHead {
+  display: grid;
+  gap: 12px;
+}
+
+.eyebrow {
+  font-size: 0.8125rem;
+  font-weight: 530;
+  line-height: 1.35;
+  color: var(--case-muted);
+}
+
+.strip {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(8px, 1.1vw, 14px);
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--case-rule);
+}
+
+.stat {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  min-width: 0;
+}
+
+.stat dt {
+  order: 2;
+  font-size: 0.78125rem;
+  line-height: 1.3;
+  color: var(--case-muted);
+}
+
+.stat dd {
+  order: 1;
+  margin: 0;
+  font: 570 clamp(1.32rem, 2.05vw, 1.85rem) / 1.04 var(--font-display);
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--case-accent-text);
+}
+
+@media (max-width: 479px) {
+  .strip {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .stat {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .stat dt {
+    order: 1;
+    font-size: 0.84375rem;
+    color: var(--case-ink);
+  }
+  .stat dd {
+    order: 2;
+    font-size: 1.35rem;
+    white-space: nowrap;
+  }
+}
+
+.chartArea {
+  display: grid;
+  align-content: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.chartHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.chartTitle {
+  font: 550 0.9375rem / 1.3 var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+.badge {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--case-accent) 15%, var(--case-ground));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--case-accent) 32%, transparent);
+  color: var(--case-accent-text);
+  font-size: 0.78125rem;
+  font-weight: 570;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.78125rem;
+  color: var(--case-muted);
+}
+
+.keyBefore,
+.keyAfter {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.keyBefore::before,
+.keyAfter::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.keyBefore::before {
+  background: color-mix(in srgb, var(--case-ink) 22%, var(--case-ground));
+}
+
+.keyAfter::before {
+  background: var(--case-accent);
+}
+
+/* PhysioMax compact leak bars */
+.leaks {
+  list-style: none;
+  display: grid;
+  gap: 11px;
+}
+
+.leakRow {
+  display: grid;
+  gap: 5px;
+}
+
+.leakMeta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.84375rem;
+  line-height: 1.32;
+}
+
+.nums {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--case-muted);
+  white-space: nowrap;
+}
+
+.nums strong {
+  color: var(--case-accent-text);
+  font-weight: 600;
+}
+
+.smallArrow {
+  width: 12px;
+  height: 12px;
+}
+
+.track {
+  position: relative;
+  height: 9px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--case-ink) 7%, var(--case-ground));
+  overflow: hidden;
+}
+
+.barBefore {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--case-ink) 22%, var(--case-ground));
+}
+
+.barAfter {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 5px;
+  background: var(--case-accent);
+}
+
+.barZero {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--case-accent);
+}
+
+/* KinetiKare compact curve */
+.curveGrid {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+}
+
+.yTicks {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-bottom: 20px;
+  font-size: 0.71875rem;
+  line-height: 1;
+  color: var(--case-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.curveCol {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.plot {
+  position: relative;
+  height: 136px;
+}
+
+.hline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed var(--case-rule);
+  pointer-events: none;
+}
+
+.hbase {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-top: 1px solid var(--case-rule);
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.pt,
+.ptActive {
+  position: absolute;
+  transform: translate(-50%, 50%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.pt {
+  width: 5px;
+  height: 5px;
+  background: var(--case-ground);
+  box-shadow: 0 0 0 1.6px color-mix(in srgb, var(--case-accent) 65%, var(--case-ink));
+}
+
+.ptActive {
+  width: 7px;
+  height: 7px;
+  background: var(--case-accent);
+  box-shadow: 0 0 0 1.8px var(--case-ground), 0 0 0 3px var(--case-accent);
+}
+
+.months {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  text-align: center;
+  font-size: 0.71875rem;
+  line-height: 1.15;
+  color: var(--case-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 520px) {
+  .months span:not([data-mobile-keep]) {
+    visibility: hidden;
+  }
+  .months span[data-mobile-keep] {
+    white-space: nowrap;
+  }
+  .months span[data-edge='start'] {
+    text-align: left;
+  }
+  .months span[data-edge='end'] {
+    text-align: right;
+    justify-self: end;
+  }
+}
+
+/* Endorphins compact column chart */
+.barsWrap {
+  display: grid;
+  gap: 6px;
+}
+
+.barsBox {
+  position: relative;
+  height: 130px;
+}
+
+.base100 {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  border-top: 1px dashed color-mix(in srgb, var(--case-ink) 38%, transparent);
+  pointer-events: none;
+}
+
+.base100 span {
+  position: absolute;
+  right: 0;
+  bottom: 2px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--case-ground) 88%, transparent);
+  font-size: 0.6875rem;
+  font-weight: 540;
+  color: var(--case-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.cols {
+  position: relative;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: clamp(3px, 0.45vw, 7px);
+}
+
+.colBox {
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  min-width: 0;
+}
+
+.colTicks {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: clamp(3px, 0.45vw, 7px);
+}
+
+.colBar {
+  width: 100%;
+  border-radius: 3.5px 3.5px 1.5px 1.5px;
+  background: color-mix(in srgb, var(--case-ink) 20%, var(--case-ground));
+}
+
+.colBar[data-phase='rebuild'] {
+  background: color-mix(in srgb, var(--case-accent) 55%, var(--case-ink) 16%);
+}
+
+.colBar[data-phase='local'] {
+  background: var(--case-accent);
+}
+
+.colTick {
+  display: block;
+  text-align: center;
+  font-size: 0.6875rem;
+  line-height: 1.1;
+  color: var(--case-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 1120px) {
+  .colTick:not([data-mobile-keep]) {
+    visibility: hidden;
+  }
+  .colTick[data-edge='start'] {
+    text-align: left;
+  }
+  .colTick[data-edge='end'] {
+    text-align: right;
+    justify-self: end;
+  }
+}
+
+/* Sheet footer */
+.sheetFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--case-rule);
+  font-size: 0.8125rem;
+  color: var(--case-muted);
+}
+
+.sheetFoot a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-block: -10px;
+  color: var(--case-ink);
+  font-size: 0.875rem;
+  font-weight: 550;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  text-decoration-color: color-mix(in srgb, currentColor 32%, transparent);
+}
+
+.sheetFoot svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+@media (max-width: 379px) {
+  .tabFace {
+    padding-inline: 7px;
+  }
+  .tabClient {
+    font-size: 0.78125rem;
+  }
+  .tabKind {
+    font-size: 0.6875rem;
+  }
+}
+
+@media (hover: hover) {
+  :where(html:not([data-scrolling])) .routes a:hover,
+  :where(html:not([data-scrolling])) .sheetFoot a:hover {
+    text-decoration-color: currentColor;
+  }
+  :where(html:not([data-scrolling])) .tab:hover input:not(:checked) + .tabFace {
+    background: #e1ddd3;
+  }
+}

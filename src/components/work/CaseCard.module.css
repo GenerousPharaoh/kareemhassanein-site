@@ -215,6 +215,14 @@
   text-decoration: none;
 }
 .chapters svg { width: 15px; }
+.metricRow { justify-content: space-between; gap: 4px 16px; }
+.metricStat {
+  padding-block: 8px;
+  font-size: .875rem;
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+  color: var(--case-accent-text);
+}
 
 @media (hover: hover) {
   :where(html:not([data-scrolling])) .chapters a:hover { text-decoration: underline; text-underline-offset: .25em; }
@@ -238,5 +246,5 @@
   .media { grid-area: 1 / 2 / 3 / 3; align-self: center; }
   :global([data-layout="findings"]) .found { font-size: clamp(1rem, 1.45cqi, 1.25rem); }
   .chapters { margin-top: 20px; column-gap: 28px; }
-  .chapters a { font-size: 1rem; }
+  .chapters a, .metricStat { font-size: 1rem; }
 }

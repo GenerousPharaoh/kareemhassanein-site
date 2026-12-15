@@ -28,18 +28,3 @@ export function Statement() {
     </section>
   );
 }
-
-export function MarketingExample() {
-  return (
-    <section className={s.marketing} aria-labelledby="marketing-h">
-      <h2 id="marketing-h">I can manage the marketing for a site you already have.</h2>
-      <div>
-        <p>At PhysioMax Wellness, the ads were optimised for taps on map directions. I set up conversion tracking and an automated booking report for the owner.</p>
-        <div className={s.routes}>
-          <Link href="/work/physiomax#case-found" prefetch={false}>PhysioMax case study<Arrow /></Link>
-          <Link href="/pricing#monthly" prefetch={false}>Monthly plans<Arrow /></Link>
-        </div>
-      </div>
-    </section>
-  );
-}
