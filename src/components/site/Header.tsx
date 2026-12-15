@@ -56,7 +56,8 @@ export function Header({ lightTops = [] }: { lightTops?: string[] }) {
   const sheet = useRef<HTMLDivElement>(null);
 
   const close = useCallback((returnFocus = false) => {
-    setPhase((p) => (p === 'open' ? 'closing' : p));
+    const next = prefersReducedMotion() ? 'closed' : 'closing';
+    setPhase((p) => (p === 'open' ? next : p));
     if (returnFocus) menuButton.current?.focus({ preventScroll: true });
   }, []);
 
@@ -218,10 +219,15 @@ export function Header({ lightTops = [] }: { lightTops?: string[] }) {
 
   useLayoutEffect(() => {
     if (!open) return;
-    // This also covers reopening during the short close, while the scroll lock is still held.
+    sheet.current?.querySelector<HTMLElement>('a[href]')?.focus({ preventScroll: true });
+  }, [open]);
+
+  // Reversing a close keeps the current scroll position and the staggered
+  // entrance of the links and artwork. Start over only after a full dismissal.
+  useLayoutEffect(() => {
+    if (!menuVisible) return;
     const panel = sheet.current!;
     panel.scrollTop = 0;
-    panel.querySelector<HTMLElement>('a[href]')?.focus({ preventScroll: true });
     // Changing the motion preference inside the open menu must not replay its entrance.
     if (prefersReducedMotion()) return;
     panel.dataset.arriving = '';
@@ -230,14 +236,12 @@ export function Header({ lightTops = [] }: { lightTops?: string[] }) {
       window.clearTimeout(timer);
       delete panel.dataset.arriving;
     };
-  }, [open]);
+  }, [menuVisible]);
 
-  // The exit normally ends on the sheet's own animationend; this is the backstop (and the whole
-  // exit for reduced motion, where there is no animation).
+  // Release focus and scrolling even if the clip transition is interrupted.
   useEffect(() => {
     if (phase !== 'closing') return;
-    // The surface exits over 220ms; allow a short margin if animationend is interrupted.
-    const t = window.setTimeout(() => setPhase('closed'), prefersReducedMotion() ? 0 : 320);
+    const t = window.setTimeout(() => setPhase('closed'), 320);
     return () => window.clearTimeout(t);
   }, [phase]);
 
@@ -320,8 +324,8 @@ export function Header({ lightTops = [] }: { lightTops?: string[] }) {
         data-phase={phase}
         hidden={phase === 'closed'}
         inert={phase === 'closing'}
-        onAnimationEnd={(e) => {
-          if (e.target === e.currentTarget && phase === 'closing') setPhase('closed');
+        onTransitionEnd={(e) => {
+          if (e.target === e.currentTarget && e.propertyName === 'clip-path' && phase === 'closing') setPhase('closed');
         }}
       >
         <nav aria-label="Menu" className={`container ${styles.sheetNav}`} onClick={onSheetClick}>

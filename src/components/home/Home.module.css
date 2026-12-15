@@ -500,9 +500,9 @@
 }
 @media (hover: hover) {
   :global(html:not([data-scrolling])) .choice:hover .detail::after { opacity: 0; }
-  :global(html:not([data-scrolling])) .choice:hover::after { opacity: 1; }
+  :global(html:not([data-scrolling])) .choice:not([aria-current]):hover::after { opacity: 1; }
 }
-.choice:focus-visible::after { opacity: 1; }
+.choice:not([aria-current]):focus-visible::after { opacity: 1; }
 .project { display: grid; gap: 4px; }
 .project small {
   font-size: .9em;
@@ -534,9 +534,10 @@
 .controls .motion { --hdr-rule: rgb(247 246 239 / .46); --hdr-ink: var(--ivory); }
 .controls .motion:has([aria-disabled="true"]) { display: none; }
 @media (hover: hover) {
-  .actions a:first-child:hover { background: var(--accent); }
-  .actions a:last-child:hover, .credit a:hover { text-decoration-color: currentColor; }
-  .controls > button:hover { background: var(--ivory); border-color: var(--ivory); color: var(--deep-ink); }
+  :where(html:not([data-scrolling])) .actions a:first-child:hover { background: var(--accent); }
+  :where(html:not([data-scrolling])) .actions a:last-child:hover,
+  :where(html:not([data-scrolling])) .credit a:hover { text-decoration-color: currentColor; }
+  :where(html:not([data-scrolling])) .controls > button:hover { background: var(--ivory); border-color: var(--ivory); color: var(--deep-ink); }
 }
 :global(html:not([data-motion])) :is(.controls, .choices) { display: none; }
 :global(html:not([data-motion])) .deck { grid-template: 'caption' auto / auto; }
@@ -653,8 +654,13 @@
       width: var(--strip-w);
       justify-self: center;
     }
-    .choice:first-child::after, .choice:nth-child(2)::after { left: 0; translate: 0; }
-    .choice:last-child::after, .choice:nth-last-child(2)::after { left: auto; right: 0; translate: 0; }
+    /* In two rows a floating name would cover the caption and controls. */
+    .choice::after { content: none; }
+    @media (hover: hover) {
+      :global(html:not([data-scrolling])) .choice:not([aria-current]):hover .detail {
+        box-shadow: 0 0 0 1px var(--ivory);
+      }
+    }
     .controls { gap: 0; }
     .controls > button { border: 0; width: 44px; min-height: 44px; }
     .credit { min-width: 0; flex: 1; }

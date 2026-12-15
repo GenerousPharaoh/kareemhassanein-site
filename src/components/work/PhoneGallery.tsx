@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { prefersReducedMotion } from '@/lib/useReducedMotion';
 import styles from './CaseMedia.module.css';
 
@@ -8,23 +8,41 @@ export function PhoneGallery({ children }: { children: ReactNode }) {
   const row = useRef<HTMLUListElement>(null);
   const [position, setPosition] = useState({ canGoBack: false, canGoForward: false });
 
+  // During a smooth snap another tap should step from the requested screen,
+  // even if the browser hasn't painted the first frame of the scroll yet.
+  const destination = useRef<number | null>(null);
+  const update = useCallback(() => {
+    const list = row.current!;
+    const end = list.scrollWidth - list.clientWidth;
+    if (destination.current !== null && Math.abs(list.scrollLeft - destination.current) <= 1) {
+      destination.current = null;
+    }
+    const left = destination.current ?? list.scrollLeft;
+    const canGoBack = left > 1;
+    const canGoForward = left < end - 1;
+    setPosition((p) => p.canGoBack === canGoBack && p.canGoForward === canGoForward
+      ? p : { canGoBack, canGoForward });
+  }, []);
+
   useEffect(() => {
     const list = row.current!;
-    const update = () => {
-      const end = list.scrollWidth - list.clientWidth;
-      const canGoBack = list.scrollLeft > 1;
-      const canGoForward = list.scrollLeft < end - 1;
-      setPosition((p) => p.canGoBack === canGoBack && p.canGoForward === canGoForward
-        ? p : { canGoBack, canGoForward });
+    const reset = () => {
+      destination.current = null;
+      update();
     };
-    const observer = new ResizeObserver(update);
+    const observer = new ResizeObserver(reset);
     observer.observe(list);
-    list.addEventListener('scroll', update, { passive: true });
+    const events = new AbortController();
+    const options = { passive: true, signal: events.signal };
+    list.addEventListener('scroll', update, options);
+    list.addEventListener('pointerdown', reset, options);
+    list.addEventListener('wheel', reset, options);
+    list.addEventListener('keydown', reset, options);
     return () => {
-      list.removeEventListener('scroll', update);
+      events.abort();
       observer.disconnect();
     };
-  }, []);
+  }, [update]);
 
   function move(direction: number) {
     const list = row.current!;
@@ -32,8 +50,12 @@ export function PhoneGallery({ children }: { children: ReactNode }) {
     const last = list.scrollWidth - list.clientWidth;
     const stops = lefts.map((left) => Math.min(last, left - lefts[0]));
     if (direction < 0) stops.reverse();
-    const left = stops.find((stop) => (stop - list.scrollLeft) * direction > 1);
-    if (left !== undefined) list.scrollTo({ left, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
+    const from = destination.current ?? list.scrollLeft;
+    const left = stops.find((stop) => (stop - from) * direction > 1);
+    if (left === undefined) return;
+    destination.current = left;
+    list.scrollTo({ left, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
+    update();
   }
 
   return (

@@ -743,15 +743,30 @@
     text-underline-offset: .34em;
     text-decoration-thickness: 1px;
   }
-  .menuButton:hover { color: var(--hdr-muted); }
-  .cta:hover { background: color-mix(in srgb, var(--hdr-ink) 88%, var(--hdr-bg)); }
-  .sheetCta:hover svg { background: var(--ivory); }
-  .sheetLink:hover, .secondary a:hover, .email:hover { color: var(--accent); }
-  .project:hover .label > span, .secondary a:hover, .email:hover { text-decoration: underline; text-underline-offset: .25em; }
+  :where(html:not([data-scrolling])) .menuButton:hover { color: var(--hdr-muted); }
+  :where(html:not([data-scrolling])) .cta:hover { background: color-mix(in srgb, var(--hdr-ink) 88%, var(--hdr-bg)); }
+  :where(html:not([data-scrolling])) .sheetCta:hover svg { background: var(--ivory); }
+  :where(html:not([data-scrolling])) .sheetLink:hover,
+  :where(html:not([data-scrolling])) .secondary a:hover,
+  :where(html:not([data-scrolling])) .email:hover { color: var(--accent); }
+  :where(html:not([data-scrolling])) .project:hover .label > span,
+  :where(html:not([data-scrolling])) .secondary a:hover,
+  :where(html:not([data-scrolling])) .email:hover { text-decoration: underline; text-underline-offset: .25em; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .skip { transition: transform var(--dur-hover) var(--ease-in); }
-  .sheet[data-arriving] { animation: menu-in 320ms var(--menu-ease) both; }
+  /* A second tap reverses the wipe at its current edge. */
+  .sheet {
+    clip-path: polygon(0 0, 100% 0, 100% 122%, 0 100%);
+    transition: clip-path 320ms var(--menu-ease);
+  }
+  @starting-style {
+    .sheet[data-phase='open'] { clip-path: polygon(0 0, 100% 0, 100% 0, 0 -24%); }
+  }
+  .sheet[data-phase='closing'] {
+    clip-path: polygon(0 0, 100% 0, 100% 0, 0 -24%);
+    transition: clip-path 220ms cubic-bezier(.52, .03, .76, .52);
+  }
   .sheet[data-arriving] .index { animation: menu-content-in 400ms var(--menu-ease) both; }
   .sheet[data-arriving] .sheetLink {
     animation: menu-line 355ms var(--delay, 35ms) var(--menu-ease) both;
@@ -772,13 +787,6 @@
   .sheet[data-arriving] .frame > span {
     animation: settle 490ms var(--delay, 60ms) var(--menu-ease) both;
   }
-  .sheet[data-phase='closing'] {
-    animation: menu-out 220ms cubic-bezier(.52, .03, .76, .52) both;
-  }
-}
-@keyframes menu-in {
-  from { clip-path: polygon(0 0, 100% 0, 100% 0, 0 -24%); }
-  to { clip-path: polygon(0 0, 100% 0, 100% 122%, 0 100%); }
 }
 @keyframes menu-content-in { from { transform: translateY(-20px); } }
 @keyframes menu-line { from { opacity: 0; transform: translateY(-15px); } }
@@ -787,10 +795,6 @@
   to { clip-path: polygon(0 0, 100% 0, 100% 135%, 0 100%); }
 }
 @keyframes settle { from { transform: translate(5%, -3%) rotate(5deg) scale(.88); } }
-@keyframes menu-out {
-  from { clip-path: polygon(0 0, 100% 0, 100% 120%, 0 100%); }
-  to { clip-path: polygon(0 0, 100% 0, 100% 0, 0 -20%); }
-}
 @media (prefers-reduced-motion: reduce) {
   .header, .header *, .header::before, .header::after { transition: none; }
   .sheet[data-phase='closing'] { visibility: hidden; }

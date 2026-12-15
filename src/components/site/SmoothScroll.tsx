@@ -55,7 +55,7 @@ export function SmoothScroll() {
 
     const start = () => {
       if (lenis) return;
-      lenis = new Lenis({ lerp: 0.105, anchors: true, stopInertiaOnNavigate: true });
+      lenis = new Lenis({ lerp: 0.105, stopInertiaOnNavigate: true });
       instance = lenis;
       if (document.documentElement.style.overflow === 'hidden') lenis.stop();
       lenis.on('scroll', ScrollTrigger.update);
@@ -72,20 +72,22 @@ export function SmoothScroll() {
     };
     const sync = () => (query.matches && !prefersReducedMotion() ? start() : stop());
 
-    // Keep section jumps in step with the illustrations. A gesture
-    // cancels the move immediately. Finger scrolling itself stays native.
-    const journey = { duration: .84, easing: (t: number) => t * t * (3 - 2 * t) };
+    // One interruptible scroll for mouse, keyboard and touch. Native anchor jumps
+    // and Lenis's automatic anchor handler would otherwise both move the page.
     let cancelJourney: (() => void) | undefined;
     const glide = (section: HTMLElement) => {
+      const root = document.documentElement;
       const from = window.scrollY;
-      // Match native anchor navigation and Lenis, including space for sticky artwork.
-      const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      const padding = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
       const margin = parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
-      const distance = section.getBoundingClientRect().top - padding - margin;
-      if (prefersReducedMotion() || Math.abs(distance) < 32) {
-        section.scrollIntoView({ behavior: 'instant' });
+      const top = from + section.getBoundingClientRect().top - padding - margin;
+      const destination = Math.max(0, Math.min(top, root.scrollHeight - root.clientHeight));
+      const distance = destination - from;
+      if (prefersReducedMotion() || section.id === 'main' || Math.abs(distance) < 32) {
+        window.scrollTo({ top: destination, behavior: 'instant' });
         return;
       }
+      const duration = Math.min(840, 280 + Math.abs(distance) * 0.65);
       const start = performance.now();
       const events = new AbortController();
       let frame = 0;
@@ -95,40 +97,50 @@ export function SmoothScroll() {
         cancelJourney = undefined;
       };
       cancelJourney = cancel;
-      for (const event of ['pointerdown', 'wheel', 'keydown', 'popstate', 'orientationchange']) {
+      for (const event of ['pointerdown', 'wheel', 'keydown', 'popstate', 'orientationchange', 'route-start']) {
         window.addEventListener(event, cancel, { passive: true, signal: events.signal });
       }
       const step = (now: number) => {
         if (!section.isConnected || prefersReducedMotion()) return cancel();
-        const t = Math.max(0, Math.min(1, (now - start) / (journey.duration * 1000)));
-        window.scrollTo({ top: from + distance * journey.easing(t), behavior: 'instant' });
+        const t = Math.max(0, Math.min(1, (now - start) / duration));
+        window.scrollTo({ top: from + distance * t * t * (3 - 2 * t), behavior: 'instant' });
         if (t < 1) frame = requestAnimationFrame(step);
         else cancel();
       };
       frame = requestAnimationFrame(step);
     };
 
-    // Keyboard focus and browser scrolling can move the page between animation frames.
-    // Read that position before Lenis measures an anchor, otherwise its destination is offset.
+    // Give keyboard users the next Tab stop at the destination, even for
+    // headings that are normally outside the tab order.
+    const focusSection = (section: HTMLElement) => {
+      const target = section === document.body
+        ? document.querySelector<HTMLElement>('[data-home-link]')
+        : section.querySelector<HTMLElement>('h1, h2, h3') ?? section;
+      if (!target) return;
+      if (target.tabIndex < 0 && !target.hasAttribute('tabindex')) {
+        target.tabIndex = -1;
+        target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true });
+      }
+      target.focus({ preventScroll: true });
+    };
+
     const syncAnchor = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
       const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
       if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
       const url = new URL(link.href);
       if (url.origin !== location.origin || url.pathname !== location.pathname || url.search !== location.search || !url.hash) return;
-      lenis?.scrollTo(window.scrollY, { immediate: true, force: true });
-      const isSection = link.hasAttribute('data-section-link');
-      if (lenis) lenis.options.anchors = isSection ? journey : true;
-      if (!isSection) return;
-      cancelJourney?.();
       const section = document.getElementById(url.hash.slice(1));
       if (!section) return;
-      // Keep Back and the next Tab stop in sync without a native jump
-      // before Lenis handles the anchor as the click reaches window.
+
       event.preventDefault();
+      cancelJourney?.();
+      // Stop any remaining wheel momentum before measuring the new destination.
+      lenis?.scrollTo(window.scrollY, { immediate: true, force: true });
+      // Preserve Next's route state when going Back through section links.
       if (location.hash !== url.hash) window.history.pushState(window.history.state, '', url.hash);
-      section.querySelector<HTMLElement>('h2[tabindex], h3[tabindex]')?.focus({ preventScroll: true });
-      if (!lenis) glide(section);
+      focusSection(section);
+      glide(section);
     };
 
     // Recalculate reading distances once an expanding section has settled.

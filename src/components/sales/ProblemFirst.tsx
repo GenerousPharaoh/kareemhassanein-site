@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { prefersReducedMotion } from '@/lib/useReducedMotion';
 import { SITE } from '@/content/site';
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import styles from './ProblemFirst.module.css';
@@ -67,19 +68,46 @@ function Answer({ item }: { item: ProblemItem }) {
 export function ProblemFirst({ items }: { items: ProblemItem[] }) {
   const [current, setCurrent] = useState(0);
   const list = useRef<HTMLOListElement>(null);
+  const selectedTop = useRef<number | null>(null);
   const item = items[current];
+
+  function select(index: number, button: HTMLButtonElement) {
+    if (index === current) return;
+    selectedTop.current = button.getBoundingClientRect().top;
+    setCurrent(index);
+  }
 
   useLayoutEffect(() => {
     const el = list.current;
     if (!el) return;
+    const button = el.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!button) return;
     const measure = () => {
-      const button = el.querySelector<HTMLElement>('[aria-pressed="true"]');
-      if (!button) return;
       el.style.setProperty('--mark-y', `${button.offsetTop}px`);
       el.style.setProperty('--mark-h', `${button.offsetHeight}px`);
       el.dataset.measured = '';
     };
     measure();
+
+    const previousTop = selectedTop.current;
+    selectedTop.current = null;
+    const answer = button.nextElementSibling;
+    if (previousTop !== null && answer?.getClientRects().length) {
+      // On narrow screens, folding the previous answer can move the tapped
+      // line above the header. Keep it under the finger before the next paint.
+      const shift = button.getBoundingClientRect().top - previousTop;
+      if (Math.abs(shift) > 0.5) window.scrollBy({ top: shift, behavior: 'instant' });
+
+      // Reveal just enough of a low answer, keeping its question in view.
+      const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      const room = button.getBoundingClientRect().top - padding;
+      const overflow = answer.getBoundingClientRect().bottom + 16 - window.innerHeight;
+      const delta = Math.min(room, Math.max(0, overflow));
+      if (Math.abs(delta) > 1) {
+        window.scrollBy({ top: delta, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
+      }
+    }
+
     const resize = new ResizeObserver(measure);
     resize.observe(el);
     void document.fonts.ready.then(measure);
@@ -92,7 +120,7 @@ export function ProblemFirst({ items }: { items: ProblemItem[] }) {
         <span className={styles.marker} aria-hidden="true" />
         {items.map((it, i) => (
           <li key={it.id} className={styles.row} data-current={i === current || undefined}>
-            <button type="button" className={styles.say} aria-pressed={i === current} aria-controls="problem-answer" onClick={() => setCurrent(i)}>
+            <button type="button" className={styles.say} aria-pressed={i === current} aria-controls="problem-answer" onClick={(event) => select(i, event.currentTarget)}>
               {it.say}
             </button>
             {i === current ? (

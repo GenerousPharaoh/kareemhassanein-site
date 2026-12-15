@@ -192,13 +192,26 @@ function Recording({ reel, width, active, play }: {
     // Give the 3.8 second clip room to settle as the reader finishes the story.
     video.playbackRate = .8;
     video.muted = true;
+    // A playing event can precede the first painted frame. Keep the matching
+    // poster until the decoder hands a frame to the compositor.
+    let frame: number | undefined;
+    const reveal = () => { video.dataset.ready = ''; };
+    const playing = () => {
+      if (typeof video.requestVideoFrameCallback === 'function') frame = video.requestVideoFrameCallback(reveal);
+      else reveal();
+    };
+    if (!video.hasAttribute('data-ready')) video.addEventListener('playing', playing, { once: true });
     void video.play().catch(() => { /* The matching first frame remains. */ });
-    return () => video.pause();
+    return () => {
+      video.removeEventListener('playing', playing);
+      if (frame !== undefined) video.cancelVideoFrameCallback(frame);
+      video.pause();
+    };
   }, [active, play, reel, width]);
 
   return (
     <video ref={media} muted playsInline disablePictureInPicture preload="none"
-      onPlaying={event => { event.currentTarget.dataset.ready = ''; }} />
+      onError={event => { delete event.currentTarget.dataset.ready; }} />
   );
 }
 
@@ -480,7 +493,10 @@ export function Introduction() {
               return (
                 <button key={slug} type="button" className={s.choice} data-choice={slug}
                   aria-label={name} aria-current={current === i || undefined}
-                  onPointerEnter={() => setPrepared(i)} onFocus={() => setPrepared(i)}
+                  onPointerEnter={() => {
+                    if (!document.documentElement.hasAttribute('data-scrolling')) setPrepared(i);
+                  }}
+                  onFocus={() => setPrepared(i)}
                   onClick={() => change(0, i)}>
                   <span className={s.detail}>
                     <Image src={glove ? '/objects/techniques-combat.webp' : `/objects/hero/${slug}.webp`}

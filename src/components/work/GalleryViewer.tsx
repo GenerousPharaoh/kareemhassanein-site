@@ -78,10 +78,11 @@ export function GalleryViewer({ items, children }: { items: ZoomItem[]; children
     motion.current = { cancel: () => animation.cancel() };
   };
 
-  const choose = async (next: number, retry = false) => {
+  const choose = async (next: number, retry = false, step?: number) => {
     if (closing.current) return;
     if (next === requested.current && !retry && failed !== next) return;
-    const arrival = next === shown.current ? 0 : next > requested.current ? 1 : -1;
+    // Swipes and arrows keep their direction when wrapping past either end.
+    const arrival = next === shown.current ? 0 : step ?? Math.sign(next - requested.current);
     requested.current = next;
     const mine = ++run.current;
     setPending(next);
@@ -114,7 +115,7 @@ export function GalleryViewer({ items, children }: { items: ZoomItem[]; children
       setError('That screen could not load. Please try again.');
     } finally { window.clearTimeout(timer); }
   };
-  const move = (step: number) => void choose((requested.current + step + items.length) % items.length);
+  const move = (step: number) => void choose((requested.current + step + items.length) % items.length, false, step);
   const retryImage = () => {
     if (failed === null) return;
     const rail = strip.current;
