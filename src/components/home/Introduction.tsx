@@ -55,7 +55,7 @@ function Arrow({ turn = 0 }: { turn?: number }) {
 
 // Reuse the same DST2 mesh and lighting as the transition on /work.
 // Until the model is ready the matching C++ render fills the same space.
-function Glove({ play, active }: { play: boolean; active: boolean }) {
+function Glove({ play, active, ready }: { play: boolean; active: boolean; ready: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const surface = useRef<Promise<Viewport> | null>(null);
   const lifetime = useRef<AbortController | null>(null);
@@ -74,7 +74,7 @@ function Glove({ play, active }: { play: boolean; active: boolean }) {
   }, []);
 
   useEffect(() => {
-    if (!play) return;
+    if (!play || !ready) return;
     const canvas = ref.current!;
     if (!active && surface.current) return;
     let frame = 0;
@@ -86,7 +86,7 @@ function Glove({ play, active }: { play: boolean; active: boolean }) {
       // A manual change can also request it immediately. Reuse the buffers
       // across pauses and repeat visits to this scene.
       surface.current ??= import('@/components/work/objects/viewport')
-        .then(({ viewport }) => viewport(canvas, signal));
+        .then(({ viewport }) => viewport(canvas, signal, 'techniques-combat'));
       const view = await surface.current;
       if (cancelled || signal.aborted) return;
       const id = view.pieces.findIndex(item => item.name === 'techniques-combat');
@@ -110,18 +110,18 @@ function Glove({ play, active }: { play: boolean; active: boolean }) {
         surface.current = null;
         delete canvas.dataset.ready;
       }
-    }), active ? 0 : 1220);
+    }), active ? 0 : 2800);
     return () => {
       window.clearTimeout(timer);
       resize?.disconnect();
       cancelAnimationFrame(frame);
       cancelled = true;
     };
-  }, [play, active]);
+  }, [play, active, ready]);
 
   return (
     <div className={s.glove}>
-      <Image alt="" src="/objects/techniques-combat.webp" width={750} height={600} unoptimized loading="eager" draggable={false} />
+      <Image alt="" src={ready ? '/objects/techniques-combat.webp' : '/objects/previews/techniques-combat.webp'} width={750} height={600} unoptimized loading="eager" draggable={false} />
       <canvas ref={ref} />
     </div>
   );
@@ -184,7 +184,7 @@ function Recording({ reel, width, active, play }: {
     };
     if (!active) {
       // Load the next take during the hold, clear of the opening render.
-      const timer = window.setTimeout(load, 1350);
+      const timer = window.setTimeout(load, 2300);
       return () => window.clearTimeout(timer);
     }
     if (video.ended) return;
@@ -223,9 +223,10 @@ function Device({ phone, current, prepared, leaving, play }: ScreenProps & { pho
         {scenes.map(({ slug }, i) => {
           const active = current === i;
           const outgoing = leaving === i;
-          const next = i === (current + 1) % scenes.length;
-          const previous = i === (current + scenes.length - 1) % scenes.length;
-          if (!active && !outgoing && !next && !previous && prepared !== i) return null;
+          // During the opening only the visible device pair competes with the
+          // signature. Prepare one neighbour once the reel is actually playing.
+          const next = play && i === (current + 1) % scenes.length;
+          if (!active && !outgoing && !next && prepared !== i) return null;
           const still = phone && phoneStills[slug];
           const reel = '/objects/hero/reels/' + slug + (phone ? '-phone' : '');
           const width = phone ? 390 : 896;
@@ -350,6 +351,12 @@ export function Introduction() {
   }, [leaving, play]);
 
   const screens = { current, prepared, leaving, play };
+  const next = (current + 1) % scenes.length;
+  const previous = (current + scenes.length - 1) % scenes.length;
+  const full = (i: number) => i === current || i === leaving || i === prepared || (play && i === next);
+  const prepare = (i: number) => {
+    if (!document.documentElement.hasAttribute('data-scrolling')) setPrepared(i);
+  };
 
   const layer = (index: number) => ({
     className: s.world,
@@ -372,7 +379,8 @@ export function Introduction() {
       inView = entry.isIntersecting;
       sync();
     }, { rootMargin: '-64px 0px 0px' });
-    observer.observe(intro);
+    // The caption and controls can remain on screen after the devices leave.
+    observer.observe(intro.querySelector('[data-device="tablet"]') ?? intro);
     document.addEventListener('visibilitychange', sync);
     return () => {
       covering.disconnect();
@@ -413,7 +421,7 @@ export function Introduction() {
             {scenes.map(({ slug }, i) => (
               <div {...layer(i)} key={slug} data-project={slug}>
                 {slug === 'techniques-combat' ? (
-                  <Glove play={play} active={project.slug === slug} />
+                  <Glove play={play} active={project.slug === slug} ready={full(i)} />
                 ) : (
                   <div className={s.model} itemScope itemType="https://schema.org/ImageObject">
                     {slug === 'kinetikare' && (
@@ -423,8 +431,8 @@ export function Introduction() {
                         <link itemProp="isBasedOn" href="/objects/hero/kinetikare.txt" />
                       </>
                     )}
-                    <Image itemProp="contentUrl" src={`/objects/hero/${slug}.webp`} width={1150} height={920}
-                      unoptimized alt="" draggable={false} loading="eager" fetchPriority={i ? 'low' : 'high'} />
+                    <Image itemProp="contentUrl" src={`/objects/${full(i) ? 'hero' : 'previews'}/${slug}.webp`} width={1150} height={920}
+                      unoptimized alt="" draggable={false} loading="eager" fetchPriority={current === i ? 'high' : 'low'} />
                     <div data-stage="" />
                   </div>
                 )}
@@ -489,18 +497,15 @@ export function Introduction() {
               change(0, next);
             }}>
             {scenes.map(({ slug, name }, i) => {
-              const glove = slug === 'techniques-combat';
               return (
                 <button key={slug} type="button" className={s.choice} data-choice={slug}
                   aria-label={name} aria-current={current === i || undefined}
-                  onPointerEnter={() => {
-                    if (!document.documentElement.hasAttribute('data-scrolling')) setPrepared(i);
-                  }}
+                  onPointerEnter={() => prepare(i)}
                   onFocus={() => setPrepared(i)}
                   onClick={() => change(0, i)}>
                   <span className={s.detail}>
-                    <Image src={glove ? '/objects/techniques-combat.webp' : `/objects/hero/${slug}.webp`}
-                      alt="" unoptimized width={glove ? 750 : 1150} height={glove ? 600 : 920}
+                    <Image src={`/objects/previews/${slug}.webp`}
+                      alt="" unoptimized width={320} height={256}
                       loading="eager" draggable={false} fetchPriority="low" />
                   </span>
                   {current === i && (
@@ -513,9 +518,9 @@ export function Introduction() {
             })}
           </div>
           <div className={s.controls}>
-            <button type="button" aria-label="Previous project" onClick={() => change(-1)}><Arrow turn={180} /></button>
+            <button type="button" aria-label="Previous project" onPointerEnter={() => prepare(previous)} onFocus={() => setPrepared(previous)} onClick={() => change(-1)}><Arrow turn={180} /></button>
             <MotionControl compact className={s.motion} />
-            <button type="button" aria-label="Next project" onClick={() => change(1)}><Arrow /></button>
+            <button type="button" aria-label="Next project" onPointerEnter={() => prepare(next)} onFocus={() => setPrepared(next)} onClick={() => change(1)}><Arrow /></button>
           </div>
         </div>
       </div>

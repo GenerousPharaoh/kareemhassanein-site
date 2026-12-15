@@ -18,8 +18,8 @@ function session() {
     current?.remove();
     abort.abort();
   };
-  const ready = () => studio ??= import('./studio').then(async ({ openStudio }) => {
-    const view = await openStudio(null, signal);
+  const ready = (first: Study) => studio ??= import('./studio').then(async ({ openStudio }) => {
+    const view = await openStudio(null, signal, first);
     view.canvas.addEventListener('webglcontextlost', close, { once: true });
     return view;
   });
@@ -52,7 +52,8 @@ function session() {
         if (entrance) await entrance.finished.catch(() => {});
         if (signal.aborted || cancelled) return;
       }
-      const view = await ready();
+      const view = await ready(name);
+      if (signal.aborted || cancelled) return;
       const model = await view.prepare(name);
       if (signal.aborted || cancelled) return;
 
@@ -113,7 +114,7 @@ function session() {
     void start().catch(() => { /* The matched render stays visible. */ });
     const timer = window.setTimeout(() => {
       if (next !== 'techniques-combat' && !signal.aborted) {
-        void ready().then(view => view.prepare(next)).catch(() => {});
+        void ready(next).then(view => view.prepare(next)).catch(() => {});
       }
     }, 1180);
     return () => {

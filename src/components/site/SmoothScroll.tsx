@@ -1,8 +1,7 @@
 'use client';
 
-import Lenis from 'lenis';
+import type Lenis from 'lenis';
 import { useEffect } from 'react';
-import { getGsap } from '@/lib/gsap';
 import { prefersReducedMotion, subscribeMotionPreference } from '@/lib/useReducedMotion';
 
 let instance: Lenis | null = null;
@@ -10,11 +9,8 @@ let instance: Lenis | null = null;
 /** The running Lenis instance, when weighted scrolling is on (desktop pointers, motion allowed). */
 export const getLenis = () => instance;
 
-/**
- * Weighted, eased scrolling for mouse wheels and trackpads, on the same clock as GSAP so every
- * scroll-linked scene moves in step with it. Touch screens and reduced motion keep native scrolling.
- * Lenis follows native scroll changes (Next's scroll restoration, the keyboard, find-in-page) on its own.
- */
+/** Smooth desktop wheel input only while it has momentum. Touch, keyboard and
+ * browser restoration stay native. No idle animation loop on reading pages. */
 export function SmoothScroll() {
   // Scrolling moves the page under a resting pointer. Until the pointer itself moves again, html carries
   // data-scrolling and every hover style holds back (each :hover rule in the stylesheets is written
@@ -50,27 +46,39 @@ export function SmoothScroll() {
   useEffect(() => {
     const query = window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)');
     let lenis: Lenis | null = null;
-    const { gsap, ScrollTrigger } = getGsap();
-    const tick = (time: number) => lenis?.raf(time * 1000);
-
-    const start = () => {
-      if (lenis) return;
-      lenis = new Lenis({ lerp: 0.105, stopInertiaOnNavigate: true });
-      instance = lenis;
-      if (document.documentElement.style.overflow === 'hidden') lenis.stop();
-      lenis.on('scroll', ScrollTrigger.update);
-      gsap.ticker.add(tick);
-      gsap.ticker.lagSmoothing(0);
+    let frame = 0;
+    let disposed = false;
+    const enabled = () => !disposed && query.matches && !prefersReducedMotion();
+    const tick = () => {
+      frame = 0;
+      if (lenis?.isScrolling !== 'smooth') return;
+      lenis.raf(performance.now());
+      if (lenis.isScrolling === 'smooth') frame = requestAnimationFrame(tick);
+    };
+    const wake = () => {
+      if (!lenis || frame) return;
+      // Reset elapsed time before Lenis applies the first wheel delta after a pause.
+      lenis.raf(performance.now());
+      frame = requestAnimationFrame(tick);
     };
     const stop = () => {
-      if (!lenis) return;
-      gsap.ticker.remove(tick);
-      gsap.ticker.lagSmoothing(500, 33);
-      lenis.destroy();
+      cancelAnimationFrame(frame);
+      frame = 0;
+      lenis?.destroy();
       lenis = null;
       instance = null;
     };
-    const sync = () => (query.matches && !prefersReducedMotion() ? start() : stop());
+    const sync = () => {
+      if (!enabled()) return stop();
+      if (lenis) return;
+      void import('lenis').then(({ default: Lenis }) => {
+        if (lenis || !enabled()) return;
+        lenis = new Lenis({ lerp: 0.105, stopInertiaOnNavigate: true });
+        instance = lenis;
+        if (document.documentElement.style.overflow === 'hidden') lenis.stop();
+        lenis.on('virtual-scroll', wake);
+      }).catch(() => { /* Native wheel scrolling remains available. */ });
+    };
 
     // One interruptible scroll for mouse, keyboard and touch. Native anchor jumps
     // and Lenis's automatic anchor handler would otherwise both move the page.
@@ -153,7 +161,6 @@ export function SmoothScroll() {
         return;
       }
       lenis?.resize();
-      ScrollTrigger.refresh();
       window.dispatchEvent(new Event('content-resized'));
     };
     const observer = new ResizeObserver(([entry]) => {
@@ -169,6 +176,7 @@ export function SmoothScroll() {
     const unsubscribePreference = subscribeMotionPreference(sync);
     document.addEventListener('click', syncAnchor, true);
     return () => {
+      disposed = true;
       query.removeEventListener('change', sync);
       unsubscribePreference();
       cancelJourney?.();

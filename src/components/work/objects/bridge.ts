@@ -1,4 +1,3 @@
-import { getGsap } from '@/lib/gsap';
 import { getLenis } from '@/components/site/SmoothScroll';
 
 // The site router stays responsible for navigation, history and accessibility.
@@ -39,15 +38,11 @@ export function registerObject(open: Open) {
 // Browser history may carry the booking gallery's deep scroll offset
 // into the index on a touch device. Restore the position of the link.
 function restoreIndex({ top, slug }: Return) {
-  // ScrollTrigger records the outgoing case when its triggers revert. Its
-  // next refresh would otherwise reapply that offset after the route restored.
-  const { ScrollTrigger } = getGsap();
-  ScrollTrigger.clearScrollMemory();
   const lenis = getLenis();
   if (lenis) {
     lenis.resize();
     lenis.scrollTo(top, { immediate: true, force: true });
-  } else ScrollTrigger.getScrollFunc(window)(top);
+  } else window.scrollTo({ top, behavior: 'instant' });
   document.querySelector<HTMLElement>(`[data-object="${slug}"]`)?.focus({ preventScroll: true });
 }
 
@@ -78,7 +73,8 @@ export function objectNavigation(
   reverse = undefined;
   if (enabled && last && from === '/work/' + last.slug && to === '/work') {
     reverse = last;
-    if (last.frame) coverReturn(last.frame);
+    if (last.frame?.width) coverReturn(last.frame);
+    else reverse.frame = undefined;
     last = undefined;
     go();
     return true;

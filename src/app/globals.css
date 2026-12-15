@@ -82,7 +82,7 @@
 }
 
 html[data-opening] {
-  --handoff: 1760ms;
+  --handoff: 1080ms;
   --signature-lift: clamp(33px, 3.5vw + 21px, 72px);
 }
 

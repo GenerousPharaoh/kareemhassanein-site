@@ -7,7 +7,6 @@ import { CloseBand } from '@/components/pages/CloseBand';
 import { enter } from '@/components/pages/enter';
 import { pageMeta } from '@/lib/meta';
 import { PageHead } from '@/components/pages/PageHead';
-import { Rise } from '@/components/ui/Rise';
 import styles from './page.module.css';
 
 export const metadata = pageMeta({
@@ -67,7 +66,7 @@ export default function AiPage() {
         </section>
 
         {/* The tools' rows come up, then mine */}
-        <Rise as="section" items="li" className={styles.split} aria-labelledby="split-title" data-enter style={enter(3)}>
+        <section className={styles.split} aria-labelledby="split-title" data-enter style={enter(3)}>
           <h2 id="split-title" className="sr-only">
             Who does what
           </h2>
@@ -75,7 +74,7 @@ export default function AiPage() {
             <p className={`t-label ${styles.panelLabel}`}>The tools</p>
             <ul className={styles.list}>
               {TOOLS.map((t) => (
-                <li key={t}>{t}</li>
+                <li key={t} data-reveal>{t}</li>
               ))}
             </ul>
           </div>
@@ -86,7 +85,7 @@ export default function AiPage() {
             </p>
             <ul className={styles.list}>
               {ME.map((t) => (
-                <li key={t}>{t}</li>
+                <li key={t} data-reveal>{t}</li>
               ))}
             </ul>
           </div>
@@ -94,7 +93,7 @@ export default function AiPage() {
             You approve the design and wording before publication.{' '}
             <Link href="/services#search-and-ads">SEO and AI search services</Link>
           </p>
-        </Rise>
+        </section>
       </div>
 
       <CloseBand

@@ -23,8 +23,8 @@ export function ScrollToResult() {
     const offset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 80;
     const y = window.scrollY + top - offset;
     const lenis = getLenis();
-    if (lenis) lenis.scrollTo(y, { immediate: prefersReducedMotion() });
-    else window.scrollTo({ top: y, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
+    lenis?.scrollTo(window.scrollY, { immediate: true });
+    window.scrollTo({ top: y, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
   }, []);
   return null;
 }

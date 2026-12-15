@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ProjectPicture } from '@/components/media/ProjectPicture';
 import { Picture } from '@/components/media/Picture';
 import { LoopVideo } from '@/components/media/LoopVideo';
 import { pickLine, pickLoop, pickStill, requireCase } from '@/components/sales/pick';
@@ -83,16 +84,18 @@ function Project({ slug, photo }: typeof projects[number]) {
           {guide ? (
             <div className={s.guide}><Picture media={guide} sizes="(max-width: 600px) 0px, min(16vw, 254px)" /></div>
           ) : (
-            <picture>
+            <ProjectPicture preview={`/identity/${photo}-preview.webp`}>
+              {/* The local, pre-sized WebP sources also serve the no-script picture. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img className={s.photo} alt="" width={1536} height={1024}
                 src={asset(1536)}
                 srcSet={widths.map(w => `${asset(w)} ${w}w`).join(', ')}
                 sizes="(max-width: 719px) 100vw, (max-width: 1695px) 50vw, 790px"
                 loading="lazy" decoding="async" />
-            </picture>
+            </ProjectPicture>
           )}
           <div className={s.screen} data-browser-frame>
-            <LoopVideo loop={recording} alternate={alternate} />
+            <LoopVideo loop={recording} alternate={alternate} preview={guide ? undefined : `/identity/${photo}-screen-preview.webp`} />
           </div>
         </div>
       </Link>

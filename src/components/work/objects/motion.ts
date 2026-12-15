@@ -1,9 +1,11 @@
+import type { Studio } from '@/components/home/studies/studio';
 import { indexStudy, poses } from '@/components/home/studies/poses';
 import { prefersReducedMotion } from '@/lib/useReducedMotion';
 import { landingFrame, type Frame } from './landing';
 import { registerObject, returningObject } from './bridge';
 import { viewport, type Viewport } from './viewport';
 
+const coverDuration = 315;
 const unit = (x: number) => Math.min(1, Math.max(0, x));
 const ease = (x: number) => x * x * (3 - 2 * x);
 
@@ -27,30 +29,26 @@ function animate(duration: number, draw: (t: number) => void, signal: AbortSigna
 }
 
 // Start the lift with the matching poster while the renderer is loading.
-function studyView(source: HTMLImageElement, name: NonNullable<ReturnType<typeof indexStudy>>) {
+type Viewer = Studio | Viewport;
+function studyView(source: HTMLImageElement, pending: Promise<Viewer>, name: NonNullable<ReturnType<typeof indexStudy>>) {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d')!;
-  const controller = new AbortController();
-  const { signal } = controller;
+  let active = true;
   let rotate: ((t: number, card: number) => void) | undefined;
-  void import('@/components/home/studies/studio').then(async ({ openStudio }) => {
-    signal.throwIfAborted();
-    const studio = await openStudio(null, signal);
+  void pending.then(async studio => {
+    if (!active || !('prepare' in studio)) return;
     const model = await studio.prepare(name);
-    signal.throwIfAborted();
+    if (!active) return;
     studio.canvas.width = canvas.width;
     studio.canvas.height = canvas.height;
     const end = name === 'folio' ? .37 : .46;
-    let start: number | undefined;
     rotate = (t, card) => {
-      start ??= t;
-      // A delayed arrival or Back must still finish on the displayed pose.
-      const turn = t < start ? t * ease(unit((start - t) * 5)) : ease(unit((t - start) / Math.max(.25, 1 - start)));
+      const turn = ease(t);
       studio.draw(model, poses[name] + (end - poses[name]) * turn, false, card);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(studio.canvas, 0, 0);
     };
-  }).catch(() => controller.abort());
+  }).catch(() => { /* The poster remains in the canvas. */ });
 
   return {
     canvas,
@@ -60,18 +58,27 @@ function studyView(source: HTMLImageElement, name: NonNullable<ReturnType<typeof
       canvas.height = Math.round(height * ratio);
       ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
     },
-    draw(_index: number, t: number, card = 0) { rotate?.(t, card); },
-    release() { controller.abort(); },
+    get ready() { return !!rotate; },
+    draw(t: number, card = 0) { rotate?.(t, card); },
+    release() { active = false; },
   };
 }
 
-// The GPU only draws the chosen object. All the other links stay ordinary
-// images, so the page reflows naturally and costs nothing to draw at rest.
-function carry(viewport: Viewport, { index, image: source, slug }: { index: number; image: HTMLImageElement; slug: string }) {
+// Keep the original render under the moving surface until a real WebGL
+// frame is ready. A cold tap and a cached click both start on the same frame.
+type Lens = { canvas: HTMLCanvasElement; prepare: (slug: string) => Promise<Viewer> };
+function carry(lens: Lens, { image: source, slug }: { image: HTMLImageElement; slug: string }, back?: HTMLCanvasElement) {
   const study = indexStudy(slug);
-  const hero = study && studyView(source, study);
-  const view = hero ?? viewport;
-  const { canvas } = view;
+  // Give the globe and folder more of the same transition for their
+  // rotation. The route still starts as soon as the paper covers the page.
+  const liftDuration = study ? 680 : 520;
+  const minTurn = 250 / liftDuration;
+  const still = back && !back.hasAttribute('data-turned');
+  const hero = study && !still ? studyView(source, lens.prepare(slug), study) : undefined;
+  const canvas = hero?.canvas ?? lens.canvas;
+  let scene: Viewport | undefined;
+  let index = -1;
+  let first: number | undefined;
   const box = source.getBoundingClientRect();
   const middle = document.documentElement.clientWidth / 2;
   const width = Math.min(innerWidth * (slug === 'endorphins' ? 1.94 : 1.19), innerHeight * 1.07, 1040);
@@ -88,19 +95,52 @@ function carry(viewport: Viewport, { index, image: source, slug }: { index: numb
   canvas.style.cssText = 'position:absolute;left:50%;top:50%;max-width:none;filter:' + shadow;
   canvas.style.width = width + 'px';
   canvas.style.height = height + 'px';
-  view.resize(width, height);
+  if (hero) hero.resize(width, height);
+  else {
+    canvas.style.background = 'url("' + source.currentSrc + '") center / contain no-repeat';
+    if (!still) void lens.prepare(slug).then(view => {
+      if (!wrap.isConnected || !('pieces' in view)) return;
+      index = view.pieces.findIndex(piece => piece.name === slug);
+      if (index === -1) return;
+      view.resize(width, height);
+      scene = view;
+    }).catch(() => { /* The project still travels into its case. */ });
+  }
   wrap.append(paper, canvas);
+  // Keep the saved frame on top until the returning renderer can show
+  // that exact angle. Slow connections can finish using just the stills.
+  if (back) {
+    back.style.cssText = canvas.style.cssText;
+    back.style.background = '';
+    wrap.append(back);
+  }
   document.body.append(wrap);
   const x = box.left + box.width / 2 - middle;
   const y = box.top + box.height / 2 - innerHeight / 2;
   function place(dx: number, dy: number, scale: number, turn = 0) {
     canvas.style.transform = `translate(-50%, -50%) translate3d(${dx}px,${dy}px,0) scale(${scale}) rotate(${turn}deg)`;
+    if (back) back.style.transform = canvas.style.transform;
+  }
+  function turn(t: number) {
+    if (first === undefined) return;
+    const angle = back ? t / first : unit((t - first) / Math.max(minTurn, 1 - first));
+    if (hero) hero.draw(angle);
+    else scene?.draw(index, angle);
   }
   function lift(t: number) {
     const u = ease(t);
     place(x * (1 - u), y * (1 - u), u + (1 - u) * box.width / width);
-    paper.style.opacity = String(ease(unit(t * 1.66)));
-    view.draw(index, t);
+    paper.style.opacity = String(ease(unit(t * (back ? 1.66 : liftDuration / coverDuration))));
+    if (first === undefined && (hero?.ready || scene) && (!back || t >= minTurn)) {
+      first = t;
+      canvas.style.background = '';
+    }
+    turn(t);
+    if (back) {
+      const fade = first === undefined ? ease(unit(t / minTurn)) : 0;
+      back.style.opacity = String(fade);
+      canvas.style.opacity = String(1 - fade);
+    }
     source.style.visibility = 'hidden';
   }
   // Reveal the actual case device around the chosen detail. The screen and
@@ -128,7 +168,7 @@ function carry(viewport: Viewport, { index, image: source, slug }: { index: numb
     ];
     style.transformOrigin = `${cx}px ${cy}px`;
     try {
-      await animate(plates ? 670 : 640, t => {
+      await animate(plates ? 670 : 1160 - liftDuration, t => {
         const move = 1 - (1 - t) ** 3 * (1 + 3 * t);
         const scale = end ** move;
         const zoom = Math.min(4, scale / end);
@@ -138,8 +178,8 @@ function carry(viewport: Viewport, { index, image: source, slug }: { index: numb
         const settle = windowed(t, .3, .92);
         const x = dx * move, y = dy * move;
         const turn = target.turn * move;
-        if (plates) viewport.draw(index, 1, 0, 1 + unit(t / .83));
-        if (hero && folio && handoff < 1) hero.draw(index, 1, windowed(t, 0, .53));
+        if (plates && first !== undefined && handoff < 1) scene?.draw(index, 1, 0, 1 + unit(t / .83));
+        if (hero && first !== undefined && folio && handoff < 1) hero.draw(1, windowed(t, 0, .53));
         place(x, y, scale, turn);
         // An enlarged screen is clipped to the object's edges until the
         // two coincide. Open it out to include its own frame and shadow.
@@ -159,50 +199,103 @@ function carry(viewport: Viewport, { index, image: source, slug }: { index: numb
       companion.style.cssText = previous[1];
     }
   }
-  function snapshot(frame = document.createElement('canvas')) {
-    frame.width = Math.min(canvas.width, 1060);
+  // Let a late first tap finish its rotation while the route decodes.
+  // Never wait for a download or squeeze the turn into the final frames.
+  async function finish(frame: HTMLCanvasElement, signal: AbortSignal) {
+    const extra = first === undefined ? 0 : first + minTurn - 1;
+    if (extra > 0) await animate(liftDuration * extra, t => turn(1 + t * extra), signal, 44);
+    if (signal.aborted) return;
+    if (first !== undefined) frame.dataset.turned = '';
+    const image = first !== undefined ? canvas : source;
+    frame.width = Math.min(image === source ? source.naturalWidth : canvas.width, 1060);
     frame.height = Math.round(frame.width / 1.25);
     const ctx = frame.getContext('2d');
     if (!ctx) return;
-    ctx.drawImage(canvas, 0, 0, frame.width, frame.height);
+    ctx.drawImage(image, 0, 0, frame.width, frame.height);
     frame.style.width = width + 'px';
     frame.style.maxWidth = slug === 'endorphins' ? 'min(194vw,107vh)' : 'min(119vw,107vh)';
     frame.style.filter = shadow;
-    return frame;
   }
-  return { lift, land, snapshot, remove() { hero?.release(); source.style.visibility = ''; wrap.remove(); } };
+  const unfold = (t: number) => {
+    if (first !== undefined) scene?.draw(index, 1, .2 * Math.sin(Math.PI * t), t);
+  };
+  return { liftDuration, lift, land, finish, unfold, remove() { hero?.release(); source.style.visibility = ''; wrap.remove(); } };
 }
 
 export async function mount(stage: HTMLElement, signal: AbortSignal) {
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
-  const view = await viewport(canvas, signal);
-  if (signal.aborted || prefersReducedMotion()) { view.release(); return; }
+  if (signal.aborted || prefersReducedMotion()) return;
+  // Browsing the case list needs no GPU context or texture atlas. In
+  // particular Folio and Tax Relief Counsel use a different renderer.
+  let selected: { slug: string; controller: AbortController; view: Promise<Viewer> } | undefined;
+  const dispose = () => {
+    selected?.controller.abort();
+    selected = undefined;
+  };
+  function prepare(slug: string) {
+    if (selected?.slug === slug) return selected.view;
+    dispose();
+    const controller = new AbortController();
+    const { signal } = controller;
+    const study = indexStudy(slug);
+    const view = study
+      ? import('@/components/home/studies/studio').then(({ openStudio }) => {
+        signal.throwIfAborted();
+        return openStudio(null, signal, study);
+      })
+      : viewport(canvas, signal, slug);
+    selected = { slug, controller, view };
+    void view.then(viewer => {
+      if (!('pieces' in viewer)) return; // The studio listens for abort itself.
+      if (signal.aborted) viewer.release();
+      else signal.addEventListener('abort', viewer.release, { once: true });
+    }).catch(() => {
+      if (selected?.controller === controller) dispose();
+    });
+    return view;
+  }
+  const lens = { canvas, prepare };
   let flying = false;
+  let hover = 0;
+  const warm = (event: Event) => {
+    const link = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-object]') : null;
+    const slug = link?.dataset.object;
+    window.clearTimeout(hover);
+    if (!slug || !link || flying || !stage.hasAttribute('data-ready')) return;
+    if (event.type === 'pointerover') {
+      if (document.documentElement.hasAttribute('data-scrolling')) return;
+      hover = window.setTimeout(() => {
+        if (!flying && link.matches(':hover') && !document.documentElement.hasAttribute('data-scrolling')) void prepare(slug);
+      }, 90);
+    } else void prepare(slug);
+  };
+  for (const event of ['pointerover', 'pointerdown', 'focusin']) {
+    stage.addEventListener(event, warm, { signal, passive: true });
+  }
   let disposed = false;
   let unregister = () => {};
   const release = () => {
     disposed = true;
+    window.clearTimeout(hover);
     delete stage.dataset.ready;
     unregister();
-    if (!flying) view.release();
+    if (!flying) dispose();
     signal.removeEventListener('abort', release);
     canvas.removeEventListener('webglcontextlost', release);
   };
   signal.addEventListener('abort', release, { once: true });
   canvas.addEventListener('webglcontextlost', release, { once: true });
   const find = (slug: string) => {
-    const index = view.pieces.findIndex(p => p.name === slug);
-    if (index < 0 && !indexStudy(slug)) return null;
     const image = stage.querySelector<HTMLImageElement>(`[data-object="${slug}"] img`);
-    return image?.offsetWidth && image.naturalWidth ? { image, index, slug } : null;
+    return image?.offsetWidth && image.naturalWidth ? { image, slug } : null;
   };
   const back = returningObject();
   const home = back && find(back.slug);
   if (home) {
     const rect = home.image.getBoundingClientRect();
     if (rect.bottom > 0 && rect.top < innerHeight) {
-      const surface = carry(view, home);
+      const surface = carry(lens, home, back?.frame);
       try {
         await animate(470, t => surface.lift(1 - t), signal, 44);
       } finally {
@@ -217,29 +310,30 @@ export async function mount(stage: HTMLElement, signal: AbortSignal) {
     if (flying || !part || disposed) { await commit(); return; }
     flying = true;
     // This surface survives the route unmount until its last frame.
-    const surface = carry(view, part);
+    const surface = carry(lens, part);
     const frame = document.createElement('canvas');
+    frame.width = 0;
     let destination: Promise<Frame | undefined> | undefined;
     try {
       // Start the route as soon as the outgoing page is covered. Its images
       // decode behind the final turn. Back retains the same front-on pose.
-      await animate(520, t => {
+      await animate(surface.liftDuration, t => {
         surface.lift(t);
-        if (t >= .61 && !destination) {
+        if (t * surface.liftDuration >= coverDuration && !destination) {
           destination = commit(frame).then(ok =>
             ok && !navigation.aborted && !prefersReducedMotion() ? landingFrame(slug) : undefined,
           );
         }
-        if (t === 1) surface.snapshot(frame);
       }, navigation, 44);
-      if (slug === 'kinetikare') {
-        await animate(355, t => view.draw(part.index, 1, .2 * Math.sin(Math.PI * t), t), navigation, 44);
+      await surface.finish(frame, navigation);
+      if (slug === 'kinetikare' && frame.hasAttribute('data-turned')) {
+        await animate(315, surface.unfold, navigation, 44);
       }
       if (!navigation.aborted) await surface.land(navigation, await destination);
     } finally {
       surface.remove();
       flying = false;
-      if (disposed) view.release();
+      if (disposed) dispose();
     }
   });
 }

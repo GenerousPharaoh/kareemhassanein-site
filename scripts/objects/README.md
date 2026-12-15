@@ -28,3 +28,5 @@ The phone in `cover.ts` shows the same product, booking screen or stamp sheet on
 The clinic plates use the first frame of the drifting wall. The globe and Folio folder use the homepage renderer in `src/components/home/studies`. The globe meets the foreign accounts link and the folder releases its top listing into the first job on the shortlist.
 
 When a case capture changes, check `landing.ts` against the new still. Verify the phone and desktop layouts in both directions, including the first frame of playback and the scroll position on Back.
+
+Run `node scripts/objects/previews.mjs` after changing the scene, homepage posters, project photographs or films. This rebuilds the picker, case index and menu images, the small Selected work stills and the separate meshes and prints for the homepage and case transitions.

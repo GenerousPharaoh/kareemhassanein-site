@@ -1,3 +1,4 @@
+import { linkProgram } from './linkProgram';
 import { vertex, fragment } from './lighting';
 
 const subjects = { kinetikare: 0, folio: 1, endorphins: 2, 'travel-journal': 3, 'tax-relief-counsel': 4 } as const;
@@ -12,7 +13,7 @@ async function asset(file: string, signal: AbortSignal) {
 
 // One drawing surface serves the project studies. The glove keeps the
 // original renderer shared by the case-study links.
-export async function openStudio(target: HTMLCanvasElement | null, signal: AbortSignal) {
+export async function openStudio(target: HTMLCanvasElement | null, signal: AbortSignal, first?: Study) {
   const options: WebGLContextAttributes = {
     alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'low-power',
   };
@@ -38,7 +39,7 @@ export async function openStudio(target: HTMLCanvasElement | null, signal: Abort
     gl.attachShader(program, shader);
     gl.deleteShader(shader);
   }
-  gl.linkProgram(program);
+  const linked = linkProgram(gl, program, signal);
   const uniform = (name: string) => gl.getUniformLocation(program, name);
   const anisotropy = gl.getExtension('EXT_texture_filter_anisotropic');
   const slots = ['studio', 'atlas', 'leather', 'facade', 'entrance', 'signboard', 'stationery'];
@@ -121,15 +122,19 @@ export async function openStudio(target: HTMLCanvasElement | null, signal: Abort
     return pending;
   }
 
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    const message = gl.getProgramInfoLog(program);
+  try {
+    // The active mesh and its textures can load while the driver links.
+    await Promise.all([linked, first && prepare(first)]);
+    signal.throwIfAborted();
+  } catch (error) {
     release();
-    throw new Error(message || 'Project shaders');
+    throw error;
   }
   gl.useProgram(program);
   gl.enable(gl.DEPTH_TEST);
   slots.forEach((name, i) => {
     gl.uniform1i(uniform(name), i);
+    if (requested.has(i)) return;
     // Complete placeholder samplers while later artwork loads.
     const seed = gl.createTexture()!;
     drop.push(() => gl.deleteTexture(seed));

@@ -1,13 +1,24 @@
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
 import { useEffect, useRef } from 'react';
 import { prefersReducedMotion, subscribeMotionPreference } from '@/lib/useReducedMotion';
 import { indexStudy } from '@/components/home/studies/poses';
 import styles from './ProjectLinks.module.css';
 
 type Project = { slug: string; name: string };
+
+// Pre-sized renders keep the exact pose and transparent edges of each
+// model. Dense displays can select the original at the actual link width.
+function ProjectArt({ slug }: { slug: string }) {
+  const hero = indexStudy(slug);
+  const src = '/objects/' + (hero ? 'hero/' : '') + slug + '.webp';
+  const preview = '/objects/previews/' + slug + (hero || slug === 'techniques-combat' ? '' : '-index') + '.webp';
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={src} srcSet={preview + ' 320w, ' + src + (hero ? ' 1150w' : ' 750w')}
+    sizes="(max-width: 819px) min(36vw, 210px), min(18vw, 300px)"
+    width={750} height={600} alt="" loading="eager" decoding="async" draggable={false} />;
+}
 
 export function ProjectLinks({ projects }: { projects: Project[] }) {
   const stage = useRef<HTMLElement>(null);
@@ -39,9 +50,7 @@ export function ProjectLinks({ projects }: { projects: Project[] }) {
       {projects.map(({ slug, name }) => (
         <Link className={styles.project} key={slug} href={`/work/${slug}`} prefetch={false} data-object={slug}>
           <span className={styles.study}>
-            <Image src={indexStudy(slug) ? `/objects/hero/${slug}.webp` : `/objects/${slug}.webp`}
-              width={750} height={600} alt=""
-              loading="eager" unoptimized draggable={false} />
+            <ProjectArt slug={slug} />
           </span>
           <span className={styles.name}>
             {name}

@@ -22,7 +22,7 @@ layout(location=7) in float part;
 uniform vec4 colour[64];
 uniform float spread;
 
-uniform vec4 camera;
+uniform vec4 camera, printRegion;
 uniform float angle, straighten;
 uniform float lift, closeHeight, study;
 
@@ -75,7 +75,7 @@ void main() {
   gl_Position=vec4(xy*vec2(2.,2.*camera.y)*w/camera.x,z,w);
   N=normalize(mix(normal,n,t));
   V=normalize(mix(vec3(-position.xy,camera.w-position.z),vec3(0.,0.,1.),t));
-  tex=vec3(uv,1.);
+  tex=vec3(uv*printRegion.xy+printRegion.zw,1.);
   local=form;
   occlusion=mix(ao,1.,unfold);
   finish=int(material+.5);

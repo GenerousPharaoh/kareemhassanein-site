@@ -23,7 +23,7 @@ try {
     if (path === '/') return route.fulfill({
       contentType: 'text/html', body: '<canvas width="1150" height="920"></canvas>',
     });
-    if (path === '/studio' || path === '/lighting') {
+    if (path === '/studio' || path === '/lighting' || path === '/linkProgram') {
       const source = await readFile('src/components/home/studies' + path + '.ts', 'utf8');
       const body = ts.transpile(source, { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext });
       return route.fulfill({ contentType: 'text/javascript', body });

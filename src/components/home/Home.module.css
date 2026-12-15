@@ -747,16 +747,16 @@
 @media (prefers-reduced-motion: no-preference) {
   :global(html[data-motion]) .track span { animation: elapsed var(--tempo) linear both; }
   :global(html[data-opening]) .intro {
-    --devices: calc(var(--handoff) + 405ms);
+    --devices: calc(var(--handoff) + 258ms);
     --settle: cubic-bezier(.2, .66, .18, 1);
   }
   @media (max-width: 559px), (min-height: 680px) and (max-aspect-ratio: 1/1) {
-    :global(html[data-opening]) .intro { --devices: calc(var(--handoff) + 548ms); --lines: 522ms; }
+    :global(html[data-opening]) .intro { --devices: calc(var(--handoff) + 357ms); --lines: 369ms; }
   }
   /* Paint the device scene during the hold on the signature, while the
      cover is still opaque. Leave time to rasterize before it moves. */
   :global(html[data-opening]) .intro :is(.art, .light, .stage) {
-    animation: behindCover 1250ms step-end backwards;
+    animation: behindCover calc(var(--handoff) - 305ms) step-end backwards;
   }
   :global(html[data-opening]) .cover {
     display: block;
@@ -766,7 +766,7 @@
     background:
       radial-gradient(ellipse 80% 128% at 71% 10%, #355668, transparent 70%),
       linear-gradient(128deg, #0a1d29, #102c3b 60%, #061621);
-    animation: clearCover 690ms ease-in-out var(--handoff) both;
+    animation: clearCover 571ms ease-in-out var(--handoff) both;
   }
   .imprint {
     position: absolute;
@@ -788,17 +788,17 @@
     animation: showProject var(--devices) step-end backwards;
   }
   :global(html[data-opening]) .intro .tablet {
-    animation: openTablet 810ms var(--settle) var(--devices) backwards;
+    animation: openTablet 665ms var(--settle) var(--devices) backwards;
   }
   :global(html[data-opening]) .intro .phone {
-    animation: openPhone 705ms var(--settle) calc(var(--devices) + 90ms) backwards;
+    animation: openPhone 566ms var(--settle) calc(var(--devices) + 90ms) backwards;
   }
   :global(html[data-opening]) .intro[data-initial] .world {
     /* Travel from the selected preview to the object's own transform origin.
        The nearest size container is .open, which holds the two devices. */
     --from-x: calc(50% - var(--model-x) + 50vw - 50cqw - var(--inset) - var(--offset) - var(--space) - (1 - var(--slot)) * var(--strip-w));
     --from-y: calc(50% - var(--model-y) + 100svh - var(--top) - 50cqh - var(--bottom) - var(--row) / 2);
-    animation: foreground 740ms cubic-bezier(.28, .02, .14, 1) calc(var(--devices) + 133ms) backwards;
+    animation: foreground 660ms cubic-bezier(.28, .02, .14, 1) calc(var(--devices) + 133ms) backwards;
   }
   @media (max-width: 559px), (min-height: 680px) and (max-aspect-ratio: 1/1) {
     /* On phones the two paths separate at the signature, before the row
@@ -807,7 +807,7 @@
       --from-x: calc(50% - var(--model-x) + (var(--slot) - .5) * var(--strip-w));
       --from-y: calc(50% - var(--model-y) + 50svh + var(--signature-lift) * 1.25 - var(--top) - 48cqh);
       --start-scale: .23;
-      animation: foreground 1360ms cubic-bezier(.25, .18, .1, 1) calc(var(--handoff) + 61ms) backwards;
+      animation: foreground 1040ms cubic-bezier(.25, .18, .1, 1) calc(var(--handoff) + 61ms) backwards;
     }
     :global(html[data-opening]) .choice[aria-current] .detail { --lifted: 0; }
     :global(html[data-opening]) .choice .detail img {
@@ -820,23 +820,23 @@
   }
   :global(html[data-opening]) .message:not([data-current]) { visibility: hidden; }
   :global(html[data-opening]) .intro[data-initial] .headline > span {
-    animation: openLine 608ms var(--settle) calc(var(--handoff) + var(--lines, 441ms) + 2 * var(--beat)) backwards;
+    animation: openLine 486ms var(--settle) calc(var(--handoff) + var(--lines, 310ms) + 2 * var(--beat)) backwards;
   }
   :global(html[data-opening]) .intro[data-initial] .summary {
-    animation: openDetail 530ms var(--settle) calc(var(--handoff) + 608ms) backwards;
+    animation: openDetail 450ms var(--settle) calc(var(--handoff) + 446ms) backwards;
   }
   :global(html[data-opening]) .intro .actions {
-    animation: openDetail 475ms var(--settle) calc(var(--handoff) + 685ms) backwards;
+    animation: openDetail 412ms var(--settle) calc(var(--handoff) + 510ms) backwards;
   }
   :global(html[data-opening]) .intro :is(.credit, .controls) {
-    animation: openDetail 450ms var(--settle) calc(var(--handoff) + 742ms) backwards;
+    animation: openDetail 375ms var(--settle) calc(var(--handoff) + 602ms) backwards;
   }
   :global(html[data-opening]) .choices {
-    animation: positionChoices 810ms cubic-bezier(.65, 0, .16, 1) calc(var(--handoff) - 35ms) backwards;
+    animation: positionChoices 692ms cubic-bezier(.65, 0, .16, 1) calc(var(--handoff) - 35ms) backwards;
   }
   /* The unframed objects settle into the same buttons that control the reel. */
   :global(html[data-opening]) .choice {
-    animation: showDetail 542ms var(--settle) calc(604ms + var(--delay, 0ms)) backwards,
+    animation: showDetail 422ms var(--settle) calc(375ms + var(--delay, 0ms)) backwards,
       selectDetail 320ms ease-out calc(var(--handoff) + 390ms) backwards;
   }
   .choice:nth-child(2) { --delay: 42ms; }

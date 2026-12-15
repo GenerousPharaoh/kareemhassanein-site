@@ -36,7 +36,7 @@ const nextConfig: NextConfig = {
       // Asset generators reuse filenames, so these files cannot be cached for good. A day in the browser,
       // then the cached copy is shown at once while a fresh one is fetched behind it. They used to be
       // re-checked with the server on every use, which made pictures and loops arrive late while scrolling.
-      ...['/work-media/:path*', '/objects/hero/reels/:path*'].map(source => ({ source, headers: media })),
+      ...['/work-media/:path*', '/objects/:path*', '/identity/:path*'].map(source => ({ source, headers: media })),
     ];
   },
   async redirects() {

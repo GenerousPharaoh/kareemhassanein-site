@@ -277,10 +277,33 @@ export function PageTransition() {
       active?.skipTransition();
       arrival.current?.cancel();
     };
+    // A visible menu should not request every route. Warm the chosen page
+    // when someone reaches for a link, including keyboard and touch input.
+    let intent = 0;
+    const warmLink = (event: Event) => {
+      const link = event.target instanceof Element
+        ? event.target.closest<HTMLAnchorElement>('header a[href], a[data-object], a[data-case-preview], [data-scene] a[href]')
+        : null;
+      if (!link || link.origin !== location.origin || link.pathname === currentPath.current) return;
+      const warm = () => router.prefetch(link.pathname + link.search);
+      window.clearTimeout(intent);
+      if (event.type === 'pointerover') {
+        if (root.hasAttribute('data-scrolling')) return;
+        intent = window.setTimeout(() => {
+          if (link.matches(':hover') && !root.hasAttribute('data-scrolling')) warm();
+        }, 90);
+      } else if (event.type === 'pointerdown' || link.matches(':focus-visible')) warm();
+    };
+    const hints = new AbortController();
+    for (const event of ['pointerover', 'pointerdown', 'focusin']) {
+      document.addEventListener(event, warmLink, { passive: true, signal: hints.signal });
+    }
     document.addEventListener('click', onClick, true);
     window.addEventListener('popstate', onPopState, true);
     const unsubscribePreference = subscribeMotionPreference(onPreference);
     return () => {
+      hints.abort();
+      window.clearTimeout(intent);
       document.removeEventListener('click', onClick, true);
       window.removeEventListener('popstate', onPopState, true);
       stopObject();

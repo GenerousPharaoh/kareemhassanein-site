@@ -18,8 +18,8 @@ function ProjectArt({ slug }: { slug: typeof FEATURED[number]['slug'] }) {
   const glove = slug === 'techniques-combat';
   return (
     <span className={glove ? styles.glove : styles.model}>
-      <Image src={glove ? '/objects/techniques-combat.webp' : `/objects/hero/${slug}.webp`}
-        alt="" width={glove ? 750 : 1150} height={glove ? 600 : 920}
+      <Image src={`/objects/previews/${slug}.webp`}
+        alt="" width={320} height={256}
         unoptimized loading="eager" draggable={false} />
     </span>
   );
@@ -271,20 +271,20 @@ export function Header({ lightTops = [] }: { lightTops?: string[] }) {
         Skip to content
       </a>
       <div className={`container ${styles.inner}`}>
-        <Link ref={brand} data-home-link href="/" className={styles.mark} aria-label={`${SITE.name}, home`} tabIndex={menuVisible ? -1 : undefined} onClick={onSheetClick}>
+        <Link prefetch={false} ref={brand} data-home-link href="/" className={styles.mark} aria-label={`${SITE.name}, home`} tabIndex={menuVisible ? -1 : undefined} onClick={onSheetClick}>
           <Mark>
             <span className={styles.markLine} aria-hidden="true">{SITE.descriptor}</span>
           </Mark>
         </Link>
         <nav className={styles.nav} aria-label="Main">
           {NAV.map((item) => (
-            <Link key={item.href} href={item.href} className={styles.link} aria-current={current(item.href)}>
+            <Link prefetch={false} key={item.href} href={item.href} className={styles.link} aria-current={current(item.href)}>
               {item.label}
             </Link>
           ))}
         </nav>
         {pathname !== '/' && <MotionControl compact className={styles.motion} />}
-        <Link href={SITE.bookingHref} className={styles.cta} data-track="header-book" aria-current={pathname.startsWith('/book') ? 'page' : undefined}>
+        <Link href={SITE.bookingHref} prefetch={false} className={styles.cta} data-track="header-book" aria-current={pathname.startsWith('/book') ? 'page' : undefined}>
           Book a call<Arrow />
         </Link>
         <button

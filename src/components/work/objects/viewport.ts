@@ -1,8 +1,9 @@
+import { linkProgram } from '@/components/home/studies/linkProgram';
 import { sampling } from './sampling';
 import { objectVertex, objectFragment } from './shaders';
 
 type Triple = [number, number, number];
-type Rig = { aspect: number; field: number; eye: Triple; };
+type Rig = { aspect: number; field: number; eye: Triple; print?: [number, number, number, number]; };
 type Piece = {
   angle: number; straighten: number; vertices: number; indices: number; body: number;
   aoByteOffset: number; materialByteOffset: number;
@@ -30,15 +31,18 @@ async function bitmap(name: string, signal: AbortSignal) {
 
 /** GLB produced by scripts/objects. All five meshes use one interleaved
  * layout, with each object's material ranges contiguous in index order. */
-function parse(file: ArrayBuffer) {
+function parse(file: ArrayBuffer, single: boolean) {
   const view = new DataView(file);
-  if (view.getUint32(0,true) !== 0x46546c67 || view.getUint32(4,true) !== 2 ||
-      view.getUint32(8,true) !== file.byteLength) throw new Error('Invalid scene');
-  const jsonBytes = view.getUint32(12,true);
-  const model: Model = JSON.parse(new TextDecoder().decode(new Uint8Array(file,20,jsonBytes)));
+  if (!single && (view.getUint32(0,true) !== 0x46546c67 || view.getUint32(4,true) !== 2 ||
+      view.getUint32(8,true) !== file.byteLength)) throw new Error('Invalid scene');
+  // A compressed subject contains only the material table and its two views.
+  const jsonBytes = view.getUint32(single ? 0 : 12, true);
+  const start = single ? 4 : 20;
+  const data = (single ? 4 : 28) + jsonBytes;
+  const model: Model = JSON.parse(new TextDecoder().decode(new Uint8Array(file,start,jsonBytes)));
   const buffer = (i: number) => {
     const { byteOffset, byteLength } = model.bufferViews[i];
-    return new Uint8Array(file,28 + jsonBytes + byteOffset,byteLength);
+    return new Uint8Array(file,data + byteOffset,byteLength);
   };
   return { model, buffer };
 }
@@ -46,25 +50,20 @@ function parse(file: ArrayBuffer) {
 export const detailScale = .764;
 export type Viewport = Awaited<ReturnType<typeof viewport>>;
 
-export async function viewport(canvas: HTMLCanvasElement, signal: AbortSignal) {
+export async function viewport(canvas: HTMLCanvasElement, signal: AbortSignal, slug: string) {
+  const name = slug === 'techniques-combat' ? 'glove' : slug;
+  const single = typeof DecompressionStream !== 'undefined';
   const gl = canvas.getContext('webgl2', {
     alpha: true, premultipliedAlpha: true, antialias: true, powerPreference: 'low-power',
   });
   if (!gl) throw new Error('No WebGL2');
-  const [geometry, studio, atlas, leather] = await Promise.all([
-    get('scene.glb', signal).then((r) => r.arrayBuffer()),
-    bitmap('studio.png',signal), bitmap('atlas.webp',signal), bitmap('grain.webp',signal),
-  ]);
-  const images = [studio,atlas,leather];
+  const images: ImageBitmap[] = [];
   const destroy: (() => void)[] = [];
   function release() {
     for (const action of destroy.splice(0)) action();
   }
   try {
-    signal.throwIfAborted();
-    const { model, buffer } = parse(geometry);
-    const rig = model.scenes[0].extras;
-    function program(g: WebGL2RenderingContext, vertex: string, fragment: string) {
+    async function program(g: WebGL2RenderingContext, vertex: string, fragment: string) {
       const p = g.createProgram()!;
       destroy.push(() => g.deleteProgram(p));
       for (const [i,code] of [vertex,fragment].entries()) {
@@ -74,12 +73,28 @@ export async function viewport(canvas: HTMLCanvasElement, signal: AbortSignal) {
         g.attachShader(p,shader);
         g.deleteShader(shader);
       }
-      g.linkProgram(p);
-      if (!g.getProgramParameter(p,g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(p) ?? 'Scene shaders');
-      g.useProgram(p);
+      await linkProgram(g, p, signal);
+      signal.throwIfAborted();
       const uniform = (name: string) => g.getUniformLocation(p,name);
       return { p, uniform, camera: uniform('camera'), lift: uniform('lift') };
     }
+    // Link while the network and image decoders work. Only leather
+    // needs the grain map, all other materials use procedural shading.
+    const [enamel, geometry, studio, atlas, leather] = await Promise.all([
+      program(gl, objectVertex, objectFragment),
+      single
+        ? get('previews/' + name + '.mesh', signal)
+          .then(r => new Response(r.body!.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
+        : get('scene.glb', signal).then(r => r.arrayBuffer()),
+      bitmap('studio.png', signal),
+      bitmap(single ? 'previews/' + name + '-print.webp' : 'atlas.webp', signal),
+      name === 'glove' ? bitmap('grain.webp', signal) : undefined,
+    ]);
+    images.push(studio, atlas);
+    if (leather) images.push(leather);
+    signal.throwIfAborted();
+    const { model, buffer } = parse(geometry, single);
+    const rig = model.scenes[0].extras;
     const anisotropy = gl.getExtension('EXT_texture_filter_anisotropic');
     images.forEach((img,i) => {
       if (img.height > gl.getParameter(gl.MAX_TEXTURE_SIZE)) throw new Error('Image exceeds device limit');
@@ -97,10 +112,11 @@ export async function viewport(canvas: HTMLCanvasElement, signal: AbortSignal) {
         gl.texParameterf(gl.TEXTURE_2D,anisotropy.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(max,4));
       }
     });
-    const enamel = program(gl,objectVertex,objectFragment);
+    gl.useProgram(enamel.p);
+    gl.uniform4fv(enamel.uniform('printRegion'), rig.print ?? [1, 1, 0, 0]);
     gl.uniform1i(enamel.uniform('studio'),0);
     gl.uniform1i(enamel.uniform('atlas'),1);
-    gl.uniform1i(enamel.uniform('leather'),2);
+    gl.uniform1i(enamel.uniform('leather'), leather ? 2 : 0);
     gl.uniform1f(enamel.uniform('closeHeight'),rig.field / rig.aspect * detailScale);
     gl.uniform4f(enamel.camera,rig.field,rig.aspect,1,rig.eye[2]);
     const straighten = enamel.uniform('straighten');
