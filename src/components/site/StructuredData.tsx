@@ -1,4 +1,5 @@
 import { SITE } from '@/content/site';
+import { UPDATED } from '@/content/updated';
 
 type Section = '/notes' | '/work';
 
@@ -28,6 +29,18 @@ export function CollectionData({ path, name, items }: Collection) {
   }} />;
 }
 
+/** The About page as the profile of the person named in the layout's graph. */
+export function ProfileData({ path }: { path: string }) {
+  return <StructuredData data={{
+    '@type': 'ProfilePage',
+    url: SITE.url + path,
+    dateModified: UPDATED[path],
+    inLanguage: 'en-CA',
+    isPartOf: { '@id': SITE.url + '/#website' },
+    mainEntity: { '@id': SITE.personId },
+  }} />;
+}
+
 type Article = {
   section: Section;
   slug: string;
@@ -47,6 +60,7 @@ export function ArticleData({ section, slug, title, description, image, publishe
       headline: title,
       description,
       datePublished: published,
+      dateModified: UPDATED[section + '/' + slug],
       inLanguage: 'en-CA',
       image: SITE.url + image,
       mainEntityOfPage: url,

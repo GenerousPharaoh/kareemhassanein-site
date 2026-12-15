@@ -48,8 +48,8 @@ const nextConfig: NextConfig = {
       { source: '/work/destination-wedding', destination: '/work/wedding', permanent: true },
       { source: '/work/wedding-website', destination: '/work/wedding', permanent: true },
       // The two sector pages were folded into the one Services page.
-      { source: '/clinics', destination: '/services', permanent: false },
-      { source: '/firms', destination: '/services', permanent: false },
+      { source: '/clinics', destination: '/services', permanent: true },
+      { source: '/firms', destination: '/services', permanent: true },
     ];
   },
 };

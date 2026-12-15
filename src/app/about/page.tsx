@@ -5,6 +5,7 @@ import { CaseChips } from '@/components/pages/CaseChips';
 import { CloseBand } from '@/components/pages/CloseBand';
 import { Process } from '@/components/pages/Process';
 import { enter } from '@/components/pages/enter';
+import { ProfileData } from '@/components/site/StructuredData';
 import { pageMeta } from '@/lib/meta';
 import styles from './page.module.css';
 
@@ -62,6 +63,7 @@ const QUESTIONS = [
 export default function AboutPage() {
   return (
     <>
+      <ProfileData path="/about" />
       <div className={`paper ${styles.opening}`} data-theme="light">
       <section className={`container ${styles.hero}`} aria-labelledby="about-title">
         <div className={styles.heroCopy}>

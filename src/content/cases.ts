@@ -56,7 +56,6 @@ export const CASES: CaseStudy[] = [
     sectors: ['firms'],
     services: ['Website', 'Interactive tools', 'Intake', 'Tracking', 'Ads'],
     domain: 'taxreliefcounsel.com',
-    status: 'Launch pending',
     palette: { ground: '#112b42', ink: '#f4efe6', muted: '#c1cdd3', rule: 'rgba(244,239,230,0.18)', accent: '#e1c6a7' },
     intro: 'I built a site where visitors can look up an IRS notice by number, compare foreign account reporting options and request a consultation.',
     context: 'Existing page addresses are mapped to the replacement site. Consultation requests use the firm’s existing CRM format, so its intake automations can continue working.',

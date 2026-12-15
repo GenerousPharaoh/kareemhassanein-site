@@ -34,7 +34,8 @@ export const metadata: Metadata = {
     images: [SITE_IMAGE],
   },
   twitter: { card: 'summary_large_image', images: [SITE_IMAGE] },
-  robots: { index: true, follow: true },
+  // Lets search results show the large image and a full-length excerpt.
+  robots: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
 };
 
 export const viewport: Viewport = {
@@ -59,6 +60,15 @@ const jsonLd = {
       '@id': SITE.personId,
       name: SITE.name,
       url: SITE.url,
+      mainEntityOfPage: SITE.url + '/about',
+      jobTitle: 'Web designer and digital marketer',
+      worksFor: { '@id': SITE.orgId },
+      // The facts printed on the About page.
+      alumniOf: [
+        { '@type': 'CollegeOrUniversity', name: 'Robert Gordon University' },
+        { '@type': 'CollegeOrUniversity', name: 'McMaster University' },
+      ],
+      knowsAbout: ['Web design', 'Web development', 'Search engine optimization', 'AI search', 'Google Ads', 'Conversion tracking', 'Online booking'],
       sameAs: [SITE.linkedin, 'https://www.kinetikarephysio.com'],
     },
     {
@@ -68,6 +78,7 @@ const jsonLd = {
       url: SITE.url,
       email: SITE.email,
       logo: SITE.url + '/identity/kareem-hassanein.svg',
+      image: SITE.url + SITE_IMAGE.url,
       description: SITE.description,
       founder: { '@id': SITE.personId },
       hasOfferCatalog: {
