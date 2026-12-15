@@ -150,8 +150,8 @@ export function PhysiomaxAdsChart() {
         <figcaption className={s.panelHead}>
           <span className={s.panelTitle}>{leaks.title}</span>
           <span className={s.legendPair} aria-hidden="true">
-            <span className={s.dotBefore}>Before audit</span>
-            <span className={s.dotAfter}>After cleanup</span>
+            <span className={s.dotBefore}>Eliminated waste</span>
+            <span className={s.dotAfter}>Remaining spend</span>
           </span>
         </figcaption>
 
@@ -286,15 +286,23 @@ export function KinetikareGrowthChart() {
                     {i === 8 && <span className={s.flagStem} style={{ left: `${leftPct}%`, bottom: `${bottomPct}%`, height: `${44 - bottomPct}%` }} />}
                     {i === 9 && <span className={s.flagStem} style={{ left: `${leftPct}%`, bottom: `${bottomPct}%`, height: `${23 - bottomPct}%` }} />}
                     {i === 10 && (
-                      <span className={s.pointValue} style={{ left: `${leftPct}%`, bottom: `${bottomPct}%` }}>
+                      <span className={`${s.pointValue} ${s.restPeak}`} style={{ left: `${leftPct}%`, bottom: `${bottomPct}%` }}>
                         56x
                       </span>
                     )}
                     {i === 11 && (
-                      <span className={s.pointValueEnd} style={{ left: `${leftPct}%`, bottom: `${bottomPct}%` }}>
+                      <span className={`${s.pointValueEnd} ${s.restPeak}`} style={{ left: `${leftPct}%`, bottom: `${bottomPct}%` }}>
                         87x
                       </span>
                     )}
+                    <span
+                      className={s.hoverPointVal}
+                      data-pt-val={i}
+                      data-edge={i === 0 ? 'start' : i === n - 1 ? 'end' : undefined}
+                      style={{ left: `${leftPct}%`, bottom: `${bottomPct}%` }}
+                    >
+                      {pt.multiple >= 20 ? `${Math.round(pt.multiple)}x` : `${pt.multiple.toFixed(1)}x`}
+                    </span>
                     <span
                       className={keyPoint ? s.dotActive : s.dot}
                       data-dot={i}
@@ -332,6 +340,15 @@ export function KinetikareGrowthChart() {
             </div>
           </div>
         </div>
+
+        <ul className={s.mobileMilestones} aria-hidden="true">
+          <li>
+            <strong>Sep (6.6x):</strong> Indexing &amp; internal links fixed
+          </li>
+          <li>
+            <strong>Oct (12.2x):</strong> Imaging-report guides added
+          </li>
+        </ul>
       </figure>
 
       <div className={s.splitPanels}>
@@ -395,18 +412,22 @@ export function KinetikareGrowthChart() {
               <div className={s.dualSpeed} aria-hidden="true">
                 <div className={s.speedRowMini}>
                   <span>Before</span>
-                  <div className={s.hbarTrack}>
-                    <div className={s.hbarFillMuted} style={{ width: '88%' }} />
+                  <div className={s.miniSpeedTrack}>
+                    <div className={s.miniSpeedSlow} style={{ width: `${(canadaAndFoundation.lcpBefore / 2.5) * 100}%` }} />
                   </div>
+                  <span className={s.miniSec}>{canadaAndFoundation.lcpBefore} s</span>
                 </div>
                 <div className={s.speedRowMini}>
                   <span>After</span>
-                  <div className={s.hbarTrack}>
-                    <div
-                      className={s.hbarFillAccent}
-                      style={{ width: `${(canadaAndFoundation.lcpAfter / 2.5) * 100}%` }}
-                    />
+                  <div className={s.miniSpeedTrack}>
+                    <div className={s.hbarFillAccent} style={{ width: `${(canadaAndFoundation.lcpAfter / 2.5) * 100}%` }} />
                   </div>
+                  <strong className={s.miniSecAccent}>{canadaAndFoundation.lcpAfter} s</strong>
+                </div>
+                <div className={s.miniRuler}>
+                  <span>0 s</span>
+                  <span>1.25 s</span>
+                  <span>2.5 s good threshold</span>
                 </div>
               </div>
             </div>
@@ -454,29 +475,33 @@ export function EndorphinsSearchChart() {
               <div className={s.baselineRule} style={{ bottom: `${(series.baseline / series.max) * 100}%` }} aria-hidden="true" />
               <div className={s.gridBase} aria-hidden="true" />
 
-              {/* Era average step guides */}
+              {/* Era average step guide centered cleanly in the Jun-Jul valley */}
               <div className={s.eraAvgLine} style={{ left: '42.86%', width: '42.86%', bottom: `${(1.91 / series.max) * 100}%` }} aria-hidden="true">
                 <span>1.9x avg</span>
               </div>
 
               <div className={s.columns} aria-hidden="true">
-                {series.bars.map((bar, i) => (
-                  <div key={bar.short} className={s.colTrack} data-bar={i}>
-                    {i === 13 && (
+                {series.bars.map((bar, i) => {
+                  const pct = (bar.multiple / series.max) * 100;
+                  return (
+                    <div key={bar.short} className={s.colTrack} data-bar={i}>
+                      {i === 13 && (
+                        <span className={`${s.barTopLabel} ${s.restPeak}`} style={{ bottom: `${pct}%` }}>
+                          3.7x
+                        </span>
+                      )}
                       <span
-                        className={s.barTopLabel}
-                        style={{ bottom: `${(bar.multiple / series.max) * 100}%` }}
+                        className={s.barHoverVal}
+                        data-bar-val={i}
+                        data-edge={i === 0 ? 'start' : i === n - 1 ? 'end' : undefined}
+                        style={{ bottom: `${pct}%` }}
                       >
-                        3.7x
+                        {bar.multiple.toFixed(1)}x
                       </span>
-                    )}
-                    <div
-                      className={s.colFill}
-                      data-phase={bar.phase}
-                      style={{ height: `${(bar.multiple / series.max) * 100}%` }}
-                    />
-                  </div>
-                ))}
+                      <div className={s.colFill} data-phase={bar.phase} style={{ height: `${pct}%` }} />
+                    </div>
+                  );
+                })}
               </div>
 
               <div className={s.hitGrid} style={{ ['--n' as string]: n }}>
@@ -549,6 +574,7 @@ export function TechniquesSpeedChart() {
             <div className={s.speedTrack} aria-hidden="true">
               <div className={s.fastZone} style={{ width: `${targetLeft}%` }} />
               <div className={s.targetLine} style={{ left: `${targetLeft}%` }} />
+              <div className={s.midTickLine} style={{ left: '50%' }} />
               <div className={s.speedBarSlow} style={{ width: `${beforeWidth}%` }} />
             </div>
           </div>
@@ -561,6 +587,7 @@ export function TechniquesSpeedChart() {
             <div className={s.speedTrack} aria-hidden="true">
               <div className={s.fastZone} style={{ width: `${targetLeft}%` }} />
               <div className={s.targetLine} style={{ left: `${targetLeft}%` }} />
+              <div className={s.midTickLine} style={{ left: '50%' }} />
               <div className={s.hbarFillAccent} style={{ width: `${afterWidth}%` }} />
             </div>
           </div>

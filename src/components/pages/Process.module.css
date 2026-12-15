@@ -47,7 +47,8 @@
 .canvas {
   height: var(--art-height);
   background:
-    radial-gradient(ellipse 76% 80% at 48% 36%, #1f4656, #132e3c 62%, #0e232e 100%);
+    radial-gradient(ellipse 68% 64% at 62% 42%, rgb(42 108 112 / 0.22), transparent 72%),
+    radial-gradient(ellipse 82% 84% at 46% 34%, #1e4555, #122c3a 64%, #0c202a 100%);
 }
 
 .canvas svg {
@@ -67,7 +68,7 @@
 }
 
 .surface {
-  stroke: #dfd8c7;
+  stroke: #d7cfbd;
   stroke-width: 1.25;
 }
 
@@ -130,12 +131,18 @@
 }
 
 .step {
+  position: relative;
   display: grid;
   align-content: center;
   gap: clamp(12px, 1.4vw, 22px);
   padding-block: clamp(26px, 4vw, 48px);
   border-top: 1px solid var(--rule);
   scroll-margin-top: var(--reading-offset);
+  transition: border-color 180ms var(--ease-colour);
+}
+
+.step[data-current] {
+  border-top-color: var(--ink);
 }
 
 .step:last-child {
@@ -143,8 +150,26 @@
 }
 
 .name {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
   font: 520 clamp(1.85rem, 3.4vw, 3.6rem) / 1.06 var(--font-display);
   letter-spacing: -0.04em;
+}
+
+.name::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+  transition: background-color 180ms var(--ease-colour), box-shadow 180ms var(--ease-colour);
+}
+
+.step[data-current] .name::before {
+  background: #236c70;
+  box-shadow: 0 0 0 3px color-mix(in srgb, #236c70 18%, transparent);
 }
 
 .text {

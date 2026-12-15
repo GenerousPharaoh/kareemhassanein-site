@@ -161,9 +161,10 @@
   padding: clamp(16px, 1.9vw, 23px);
   border-radius: 0 0 18px 18px;
   background:
-    linear-gradient(180deg, var(--case-ground), color-mix(in srgb, #fff 16%, var(--case-ground)));
+    linear-gradient(180deg, var(--case-ground), color-mix(in srgb, #fff 10%, var(--case-ground)));
   color: var(--case-ink);
   border: 1px solid var(--case-rule);
+  box-shadow: 0 12px 32px -24px rgb(12 24 33 / 0.22);
   min-width: 0;
 }
 
@@ -212,8 +213,7 @@
   order: 1;
   margin: 0;
   font: 570 clamp(1.3rem, 1.95vw, 1.78rem) / 1.04 var(--font-display);
-  letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.038em;
   color: var(--case-accent-text);
 }
 
@@ -242,8 +242,8 @@
 
 .chartArea {
   display: grid;
-  align-content: space-between;
-  gap: 12px;
+  align-content: start;
+  gap: 13px;
   min-width: 0;
 }
 
@@ -253,7 +253,7 @@
   gap: 7px;
   padding: 10px 12px;
   border-radius: 11px;
-  background: color-mix(in srgb, var(--case-ink) 4%, var(--case-ground));
+  background: color-mix(in srgb, var(--case-ink) 3.8%, var(--case-ground));
   box-shadow: inset 0 0 0 1px var(--case-rule);
 }
 
@@ -269,7 +269,6 @@
   font-size: 0.75rem;
   font-weight: 570;
   color: var(--case-accent-text);
-  font-variant-numeric: tabular-nums;
 }
 
 .goalPairGrid {
@@ -323,7 +322,6 @@
   padding-inline: 8px;
   font-size: 0.735rem;
   font-weight: 560;
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
   overflow: hidden;
 }
@@ -357,7 +355,7 @@
 
 .leaksBlock {
   display: grid;
-  gap: 8px;
+  gap: 7px;
 }
 
 .chartHead {
@@ -395,12 +393,11 @@
 .badge {
   padding: 2px 9px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--case-accent) 14%, var(--case-ground));
+  background: color-mix(in srgb, var(--case-accent) 13%, var(--case-ground));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--case-accent) 34%, transparent);
   color: var(--case-accent-text);
   font-size: 0.765rem;
   font-weight: 570;
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -408,7 +405,7 @@
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  font-size: 0.765rem;
+  font-size: 0.75rem;
   color: var(--case-muted);
 }
 
@@ -428,7 +425,13 @@
 }
 
 .keyBefore::before {
-  background: color-mix(in srgb, var(--case-ink) 23%, var(--case-ground));
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      color-mix(in srgb, var(--case-ink) 30%, var(--case-ground)) 0 2px,
+      color-mix(in srgb, var(--case-ink) 14%, var(--case-ground)) 2px 4px
+    );
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--case-ink) 26%, transparent);
 }
 
 .keyAfter::before {
@@ -438,12 +441,12 @@
 .leaks {
   list-style: none;
   display: grid;
-  gap: 8px;
+  gap: 7px;
 }
 
 .leakRow {
   display: grid;
-  gap: 4px;
+  gap: 3.5px;
 }
 
 .leakMeta {
@@ -452,7 +455,7 @@
   justify-content: space-between;
   gap: 10px;
   font-size: 0.8125rem;
-  line-height: 1.28;
+  line-height: 1.26;
 }
 
 .nums {
@@ -494,12 +497,13 @@
 .barBefore {
   position: absolute;
   inset: 0 auto 0 0;
-  border-radius: 4px;
+  border-radius: 4px 2px 2px 4px;
+  border-right: 1.5px solid color-mix(in srgb, var(--case-ink) 38%, transparent);
   background:
     repeating-linear-gradient(
       -45deg,
-      color-mix(in srgb, var(--case-ink) 24%, var(--case-ground)) 0 4px,
-      color-mix(in srgb, var(--case-ink) 15%, var(--case-ground)) 4px 8px
+      color-mix(in srgb, var(--case-ink) 23%, var(--case-ground)) 0 4px,
+      color-mix(in srgb, var(--case-ink) 14%, var(--case-ground)) 4px 8px
     );
 }
 
@@ -515,9 +519,19 @@
   position: absolute;
   z-index: 1;
   inset: 0 auto 0 0;
-  width: 3.5px;
+  width: 4px;
   border-radius: 2px;
   background: var(--case-accent);
+}
+
+.leakScale {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 3px;
+  border-top: 1px solid var(--case-rule);
+  font-size: 0.71875rem;
+  color: var(--case-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 /* KinetiKare compact curve */
@@ -593,7 +607,6 @@
   font-weight: 540;
   line-height: 1.22;
   white-space: nowrap;
-  font-variant-numeric: tabular-nums;
 }
 
 .flagStem {
@@ -617,7 +630,6 @@
   margin-bottom: 8px;
   font-size: 0.71875rem;
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
   color: var(--case-accent-text);
   pointer-events: none;
 }
@@ -630,6 +642,52 @@
   transform: translateX(-72%);
 }
 
+.hoverVal,
+.colHoverVal {
+  position: absolute;
+  z-index: 4;
+  padding: 1.5px 6px;
+  border-radius: 5px;
+  background: var(--case-ink);
+  color: var(--case-ground);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hoverVal {
+  transform: translateX(-50%);
+  margin-bottom: 9px;
+}
+
+.hoverVal[data-edge='start'] {
+  transform: translateX(-15%);
+}
+
+.hoverVal[data-edge='end'] {
+  transform: translateX(-85%);
+}
+
+.colHoverVal {
+  left: 50%;
+  transform: translateX(-50%);
+  margin-bottom: 4px;
+}
+
+.colHoverVal[data-edge='start'] {
+  left: 0;
+  transform: none;
+}
+
+.colHoverVal[data-edge='end'] {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
 .pt,
 .ptActive {
   position: absolute;
@@ -637,11 +695,12 @@
   transform: translate(-50%, 50%);
   border-radius: 50%;
   pointer-events: none;
+  transition: box-shadow 140ms var(--ease-colour), background-color 140ms var(--ease-colour);
 }
 
 .pt {
-  width: 5px;
-  height: 5px;
+  width: 5.5px;
+  height: 5.5px;
   background: var(--case-ground);
   box-shadow: 0 0 0 1.6px color-mix(in srgb, var(--case-accent) 65%, var(--case-ink));
 }
@@ -693,8 +752,12 @@
   }
 }
 
+/* Zero-JS scrubbing: header readout, point halo, bar contrast, floating value pill, and axis label */
 .scrubSheet:has([data-hit]:focus-visible) .defaultReadout {
   visibility: hidden;
+}
+.scrubSheet:has([data-hit]:focus-visible) :is(.restPeak, .flagPin, .flagStem) {
+  opacity: 0;
 }
 .scrubSheet:has([data-hit='0']:focus-visible) [data-readout='0'],
 .scrubSheet:has([data-hit='1']:focus-visible) [data-readout='1'],
@@ -713,9 +776,81 @@
   visibility: visible;
 }
 
+.scrubSheet:has([data-hit='0']:focus-visible) :is([data-pt-val='0'], [data-bar-val='0']),
+.scrubSheet:has([data-hit='1']:focus-visible) :is([data-pt-val='1'], [data-bar-val='1']),
+.scrubSheet:has([data-hit='2']:focus-visible) :is([data-pt-val='2'], [data-bar-val='2']),
+.scrubSheet:has([data-hit='3']:focus-visible) :is([data-pt-val='3'], [data-bar-val='3']),
+.scrubSheet:has([data-hit='4']:focus-visible) :is([data-pt-val='4'], [data-bar-val='4']),
+.scrubSheet:has([data-hit='5']:focus-visible) :is([data-pt-val='5'], [data-bar-val='5']),
+.scrubSheet:has([data-hit='6']:focus-visible) :is([data-pt-val='6'], [data-bar-val='6']),
+.scrubSheet:has([data-hit='7']:focus-visible) :is([data-pt-val='7'], [data-bar-val='7']),
+.scrubSheet:has([data-hit='8']:focus-visible) :is([data-pt-val='8'], [data-bar-val='8']),
+.scrubSheet:has([data-hit='9']:focus-visible) :is([data-pt-val='9'], [data-bar-val='9']),
+.scrubSheet:has([data-hit='10']:focus-visible) :is([data-pt-val='10'], [data-bar-val='10']),
+.scrubSheet:has([data-hit='11']:focus-visible) :is([data-pt-val='11'], [data-bar-val='11']),
+.scrubSheet:has([data-hit='12']:focus-visible) [data-bar-val='12'],
+.scrubSheet:has([data-hit='13']:focus-visible) [data-bar-val='13'] {
+  opacity: 1;
+}
+
+.scrubSheet:has([data-hit='0']:focus-visible) [data-pt='0'],
+.scrubSheet:has([data-hit='1']:focus-visible) [data-pt='1'],
+.scrubSheet:has([data-hit='2']:focus-visible) [data-pt='2'],
+.scrubSheet:has([data-hit='3']:focus-visible) [data-pt='3'],
+.scrubSheet:has([data-hit='4']:focus-visible) [data-pt='4'],
+.scrubSheet:has([data-hit='5']:focus-visible) [data-pt='5'],
+.scrubSheet:has([data-hit='6']:focus-visible) [data-pt='6'],
+.scrubSheet:has([data-hit='7']:focus-visible) [data-pt='7'],
+.scrubSheet:has([data-hit='8']:focus-visible) [data-pt='8'],
+.scrubSheet:has([data-hit='9']:focus-visible) [data-pt='9'],
+.scrubSheet:has([data-hit='10']:focus-visible) [data-pt='10'],
+.scrubSheet:has([data-hit='11']:focus-visible) [data-pt='11'] {
+  background: var(--case-ink);
+  box-shadow: 0 0 0 2.2px var(--case-ground), 0 0 0 4.2px var(--case-accent);
+}
+
+.scrubSheet:has([data-hit='0']:focus-visible) [data-bar='0'] .colBar,
+.scrubSheet:has([data-hit='1']:focus-visible) [data-bar='1'] .colBar,
+.scrubSheet:has([data-hit='2']:focus-visible) [data-bar='2'] .colBar,
+.scrubSheet:has([data-hit='3']:focus-visible) [data-bar='3'] .colBar,
+.scrubSheet:has([data-hit='4']:focus-visible) [data-bar='4'] .colBar,
+.scrubSheet:has([data-hit='5']:focus-visible) [data-bar='5'] .colBar,
+.scrubSheet:has([data-hit='6']:focus-visible) [data-bar='6'] .colBar,
+.scrubSheet:has([data-hit='7']:focus-visible) [data-bar='7'] .colBar,
+.scrubSheet:has([data-hit='8']:focus-visible) [data-bar='8'] .colBar,
+.scrubSheet:has([data-hit='9']:focus-visible) [data-bar='9'] .colBar,
+.scrubSheet:has([data-hit='10']:focus-visible) [data-bar='10'] .colBar,
+.scrubSheet:has([data-hit='11']:focus-visible) [data-bar='11'] .colBar,
+.scrubSheet:has([data-hit='12']:focus-visible) [data-bar='12'] .colBar,
+.scrubSheet:has([data-hit='13']:focus-visible) [data-bar='13'] .colBar {
+  box-shadow: inset 0 0 0 1.5px var(--case-ink);
+}
+
+.scrubSheet:has([data-hit='0']:focus-visible) [data-tick='0'],
+.scrubSheet:has([data-hit='1']:focus-visible) [data-tick='1'],
+.scrubSheet:has([data-hit='2']:focus-visible) [data-tick='2'],
+.scrubSheet:has([data-hit='3']:focus-visible) [data-tick='3'],
+.scrubSheet:has([data-hit='4']:focus-visible) [data-tick='4'],
+.scrubSheet:has([data-hit='5']:focus-visible) [data-tick='5'],
+.scrubSheet:has([data-hit='6']:focus-visible) [data-tick='6'],
+.scrubSheet:has([data-hit='7']:focus-visible) [data-tick='7'],
+.scrubSheet:has([data-hit='8']:focus-visible) [data-tick='8'],
+.scrubSheet:has([data-hit='9']:focus-visible) [data-tick='9'],
+.scrubSheet:has([data-hit='10']:focus-visible) [data-tick='10'],
+.scrubSheet:has([data-hit='11']:focus-visible) [data-tick='11'],
+.scrubSheet:has([data-hit='12']:focus-visible) [data-tick='12'],
+.scrubSheet:has([data-hit='13']:focus-visible) [data-tick='13'] {
+  color: var(--case-ink);
+  font-weight: 600;
+  visibility: visible;
+}
+
 @media (hover: hover) {
   :where(html:not([data-scrolling])) .scrubSheet:has([data-hit]:hover) .defaultReadout {
     visibility: hidden;
+  }
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit]:hover) :is(.restPeak, .flagPin, .flagStem) {
+    opacity: 0;
   }
   :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='0']:hover) [data-readout='0'],
   :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='1']:hover) [data-readout='1'],
@@ -731,6 +866,75 @@
   :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='11']:hover) [data-readout='11'],
   :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='12']:hover) [data-readout='12'],
   :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='13']:hover) [data-readout='13'] {
+    visibility: visible;
+  }
+
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='0']:hover) :is([data-pt-val='0'], [data-bar-val='0']),
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='1']:hover) :is([data-pt-val='1'], [data-bar-val='1']),
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='2']:hover) :is([data-pt-val='2'], [data-bar-val='2']),
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='3']:hover) :is([data-pt-val='3'], [data-bar-val='3']),
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='4']:hover) :is([data-pt-val='4'], [data-bar-val='4']),
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='5']:hover) :is([data-pt-val='5'], [data-bar-val='5']),
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='6']:hover) :is([data-pt-val='6'], [data-bar-val='6']),
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='7']:hover) :is([data-pt-val='7'], [data-bar-val='7']),
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='8']:hover) :is([data-pt-val='8'], [data-bar-val='8']),
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='9']:hover) :is([data-pt-val='9'], [data-bar-val='9']),
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='10']:hover) :is([data-pt-val='10'], [data-bar-val='10']),
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='11']:hover) :is([data-pt-val='11'], [data-bar-val='11']),
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='12']:hover) [data-bar-val='12'],
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='13']:hover) [data-bar-val='13'] {
+    opacity: 1;
+  }
+
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='0']:hover) [data-pt='0'],
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='1']:hover) [data-pt='1'],
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='2']:hover) [data-pt='2'],
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='3']:hover) [data-pt='3'],
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='4']:hover) [data-pt='4'],
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='5']:hover) [data-pt='5'],
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='6']:hover) [data-pt='6'],
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='7']:hover) [data-pt='7'],
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='8']:hover) [data-pt='8'],
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='9']:hover) [data-pt='9'],
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='10']:hover) [data-pt='10'],
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='11']:hover) [data-pt='11'] {
+    background: var(--case-ink);
+    box-shadow: 0 0 0 2.2px var(--case-ground), 0 0 0 4.2px var(--case-accent);
+  }
+
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='0']:hover) [data-bar='0'] .colBar,
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='1']:hover) [data-bar='1'] .colBar,
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='2']:hover) [data-bar='2'] .colBar,
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='3']:hover) [data-bar='3'] .colBar,
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='4']:hover) [data-bar='4'] .colBar,
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='5']:hover) [data-bar='5'] .colBar,
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='6']:hover) [data-bar='6'] .colBar,
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='7']:hover) [data-bar='7'] .colBar,
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='8']:hover) [data-bar='8'] .colBar,
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='9']:hover) [data-bar='9'] .colBar,
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='10']:hover) [data-bar='10'] .colBar,
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='11']:hover) [data-bar='11'] .colBar,
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='12']:hover) [data-bar='12'] .colBar,
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='13']:hover) [data-bar='13'] .colBar {
+    box-shadow: inset 0 0 0 1.5px var(--case-ink);
+  }
+
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='0']:hover) [data-tick='0'],
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='1']:hover) [data-tick='1'],
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='2']:hover) [data-tick='2'],
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='3']:hover) [data-tick='3'],
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='4']:hover) [data-tick='4'],
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='5']:hover) [data-tick='5'],
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='6']:hover) [data-tick='6'],
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='7']:hover) [data-tick='7'],
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='8']:hover) [data-tick='8'],
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='9']:hover) [data-tick='9'],
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='10']:hover) [data-tick='10'],
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='11']:hover) [data-tick='11'],
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='12']:hover) [data-tick='12'],
+  :where(html:not([data-scrolling])) .scrubSheet:has([data-hit='13']:hover) [data-tick='13'] {
+    color: var(--case-ink);
+    font-weight: 600;
     visibility: visible;
   }
 }
@@ -770,7 +974,7 @@
 
 .barsBox {
   position: relative;
-  height: 138px;
+  height: 142px;
 }
 
 .base100 {
@@ -791,15 +995,23 @@
 
 .eraGuide span {
   position: absolute;
-  left: 0;
+  left: 50%;
+  transform: translateX(-50%);
   bottom: 3px;
-  padding: 0 5px;
+  padding: 1px 6px;
   border-radius: 4px;
-  background: color-mix(in srgb, var(--case-ground) 90%, #fff);
+  background: color-mix(in srgb, var(--case-ground) 94%, #fff);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--case-accent) 30%, var(--case-rule));
   font-size: 0.6875rem;
-  font-weight: 560;
+  font-weight: 570;
   color: var(--case-accent-text);
-  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .eraGuide span {
+    display: none;
+  }
 }
 
 .cols {
@@ -826,7 +1038,6 @@
   font-size: 0.6875rem;
   font-weight: 600;
   color: var(--case-accent-text);
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -834,6 +1045,7 @@
   width: 100%;
   border-radius: 4px 4px 1.5px 1.5px;
   background: color-mix(in srgb, var(--case-ink) 20%, var(--case-ground));
+  transition: box-shadow 140ms var(--ease-colour);
 }
 
 .colBar[data-phase='rebuild'] {
@@ -878,6 +1090,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px 16px;
+  padding-top: 2px;
   font-size: 0.78125rem;
   line-height: 1.35;
   color: var(--case-muted);
@@ -892,7 +1105,6 @@
 .eraRow strong {
   color: var(--case-ink);
   font-weight: 580;
-  font-variant-numeric: tabular-nums;
 }
 
 .eraRow li[data-phase='local'] strong {

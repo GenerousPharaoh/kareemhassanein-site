@@ -35,7 +35,13 @@ export function Process({ topics }: { topics: Topic[] }) {
           </div>
           <ul className={s.steps}>
             {topics.map(({ name, text, link }, i) => (
-              <li key={name} id={`process-${i + 1}`} className={s.step} data-process-step>
+              <li
+                key={name}
+                id={`process-${i + 1}`}
+                className={s.step}
+                data-process-step
+                data-current={i === active ? '' : undefined}
+              >
                 <h3 className={s.name} tabIndex={-1}>{name}</h3>
                 <p className={s.text}>{text}</p>
                 {link ? <Link href={link.href} className={s.more}>{link.label}<span aria-hidden="true">↗</span></Link> : null}

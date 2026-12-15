@@ -24,7 +24,7 @@
   padding: clamp(16px, 1.9vw, 22px);
   border-radius: 14px;
   background:
-    linear-gradient(180deg, color-mix(in srgb, #fff 26%, var(--case-ground)), var(--case-ground) 64%);
+    linear-gradient(180deg, color-mix(in srgb, #fff 6%, var(--case-ground)), var(--case-ground) 56%);
   color: var(--case-ink);
   box-shadow: inset 0 0 0 1px var(--case-rule);
 }
@@ -40,8 +40,7 @@
   order: 1;
   margin: 0;
   font: 570 clamp(1.8rem, 2.5vw, 2.4rem) / 1.02 var(--font-display);
-  letter-spacing: -0.042em;
-  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
   color: var(--case-accent-text);
 }
 
@@ -60,7 +59,7 @@
   padding: clamp(18px, 2.2vw, 26px);
   border-radius: 16px;
   background:
-    linear-gradient(180deg, color-mix(in srgb, #fff 22%, var(--case-ground)), var(--case-ground) 48%);
+    linear-gradient(180deg, color-mix(in srgb, #fff 5.5%, var(--case-ground)), var(--case-ground) 52%);
   color: var(--case-ink);
   box-shadow: inset 0 0 0 1px var(--case-rule);
   min-width: 0;
@@ -106,7 +105,6 @@
   color: var(--case-accent-text);
   font-size: 0.8125rem;
   font-weight: 570;
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -138,14 +136,12 @@
 .goalNote {
   color: var(--case-muted);
   font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
 }
 
 .goalNoteAccent {
   color: var(--case-accent-text);
   font-size: 0.8125rem;
   font-weight: 560;
-  font-variant-numeric: tabular-nums;
 }
 
 .segmented {
@@ -165,7 +161,6 @@
   padding-inline: 11px;
   font-size: 0.8125rem;
   font-weight: 560;
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -236,7 +231,13 @@
 
 .dotBefore::before,
 .swatchWaste::before {
-  background: color-mix(in srgb, var(--case-ink) 24%, var(--case-ground));
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      color-mix(in srgb, var(--case-ink) 30%, var(--case-ground)) 0 2px,
+      color-mix(in srgb, var(--case-ink) 14%, var(--case-ground)) 2px 4px
+    );
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--case-ink) 26%, transparent);
 }
 
 .dotAfter::before,
@@ -305,7 +306,6 @@
   color: var(--case-accent-text);
   font-size: 0.75rem;
   font-weight: 580;
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -349,12 +349,13 @@
 .leakBarBefore {
   position: absolute;
   inset: 0 auto 0 0;
-  border-radius: 6px;
+  border-radius: 6px 2px 2px 6px;
+  border-right: 1.75px solid color-mix(in srgb, var(--case-ink) 40%, transparent);
   background:
     repeating-linear-gradient(
       -45deg,
       color-mix(in srgb, var(--case-ink) 23%, var(--case-ground)) 0 5px,
-      color-mix(in srgb, var(--case-ink) 15%, var(--case-ground)) 5px 10px
+      color-mix(in srgb, var(--case-ink) 14%, var(--case-ground)) 5px 10px
     );
 }
 
@@ -370,7 +371,7 @@
   position: absolute;
   z-index: 1;
   inset: 0 auto 0 0;
-  width: 4px;
+  width: 4.5px;
   border-radius: 2px;
   background: var(--case-accent);
 }
@@ -460,7 +461,6 @@
   font-weight: 540;
   line-height: 1.25;
   white-space: nowrap;
-  font-variant-numeric: tabular-nums;
 }
 
 .flagStem {
@@ -470,11 +470,30 @@
   pointer-events: none;
 }
 
+.mobileMilestones {
+  display: none;
+  list-style: none;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--case-rule);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--case-muted);
+}
+
+.mobileMilestones strong {
+  color: var(--case-ink);
+  font-weight: 570;
+}
+
 @media (max-width: 560px) {
   .flagPin,
   .flagPinOct,
   .flagStem {
     display: none;
+  }
+  .mobileMilestones {
+    display: grid;
   }
 }
 
@@ -485,7 +504,6 @@
   margin-bottom: 10px;
   font-size: 0.75rem;
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
   color: var(--case-accent-text);
   pointer-events: none;
 }
@@ -498,6 +516,52 @@
   transform: translateX(-70%);
 }
 
+.hoverPointVal,
+.barHoverVal {
+  position: absolute;
+  z-index: 4;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--case-ink);
+  color: var(--case-ground);
+  font-size: 0.71875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hoverPointVal {
+  transform: translateX(-50%);
+  margin-bottom: 11px;
+}
+
+.hoverPointVal[data-edge='start'] {
+  transform: translateX(-15%);
+}
+
+.hoverPointVal[data-edge='end'] {
+  transform: translateX(-85%);
+}
+
+.barHoverVal {
+  left: 50%;
+  transform: translateX(-50%);
+  margin-bottom: 5px;
+}
+
+.barHoverVal[data-edge='start'] {
+  left: 0;
+  transform: none;
+}
+
+.barHoverVal[data-edge='end'] {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
 .dot,
 .dotActive {
   position: absolute;
@@ -505,7 +569,7 @@
   transform: translate(-50%, 50%);
   border-radius: 50%;
   pointer-events: none;
-  transition: transform 140ms var(--ease-out);
+  transition: box-shadow 140ms var(--ease-colour), background-color 140ms var(--ease-colour);
 }
 
 .dot {
@@ -589,9 +653,12 @@
   }
 }
 
-/* Zero-JS readout swaps on focus or non-scrolling hover */
+/* Zero-JS scrubbing: header readout, point halo, bar contrast, floating value pill, and axis label */
 .interactivePanel:has([data-hit]:focus-visible) .defaultReadout {
   visibility: hidden;
+}
+.interactivePanel:has([data-hit]:focus-visible) :is(.restPeak, .flagPin, .flagPinOct, .flagStem) {
+  opacity: 0;
 }
 .interactivePanel:has([data-hit='0']:focus-visible) [data-readout='0'],
 .interactivePanel:has([data-hit='1']:focus-visible) [data-readout='1'],
@@ -610,9 +677,81 @@
   visibility: visible;
 }
 
+.interactivePanel:has([data-hit='0']:focus-visible) :is([data-pt-val='0'], [data-bar-val='0']),
+.interactivePanel:has([data-hit='1']:focus-visible) :is([data-pt-val='1'], [data-bar-val='1']),
+.interactivePanel:has([data-hit='2']:focus-visible) :is([data-pt-val='2'], [data-bar-val='2']),
+.interactivePanel:has([data-hit='3']:focus-visible) :is([data-pt-val='3'], [data-bar-val='3']),
+.interactivePanel:has([data-hit='4']:focus-visible) :is([data-pt-val='4'], [data-bar-val='4']),
+.interactivePanel:has([data-hit='5']:focus-visible) :is([data-pt-val='5'], [data-bar-val='5']),
+.interactivePanel:has([data-hit='6']:focus-visible) :is([data-pt-val='6'], [data-bar-val='6']),
+.interactivePanel:has([data-hit='7']:focus-visible) :is([data-pt-val='7'], [data-bar-val='7']),
+.interactivePanel:has([data-hit='8']:focus-visible) :is([data-pt-val='8'], [data-bar-val='8']),
+.interactivePanel:has([data-hit='9']:focus-visible) :is([data-pt-val='9'], [data-bar-val='9']),
+.interactivePanel:has([data-hit='10']:focus-visible) :is([data-pt-val='10'], [data-bar-val='10']),
+.interactivePanel:has([data-hit='11']:focus-visible) :is([data-pt-val='11'], [data-bar-val='11']),
+.interactivePanel:has([data-hit='12']:focus-visible) [data-bar-val='12'],
+.interactivePanel:has([data-hit='13']:focus-visible) [data-bar-val='13'] {
+  opacity: 1;
+}
+
+.interactivePanel:has([data-hit='0']:focus-visible) [data-dot='0'],
+.interactivePanel:has([data-hit='1']:focus-visible) [data-dot='1'],
+.interactivePanel:has([data-hit='2']:focus-visible) [data-dot='2'],
+.interactivePanel:has([data-hit='3']:focus-visible) [data-dot='3'],
+.interactivePanel:has([data-hit='4']:focus-visible) [data-dot='4'],
+.interactivePanel:has([data-hit='5']:focus-visible) [data-dot='5'],
+.interactivePanel:has([data-hit='6']:focus-visible) [data-dot='6'],
+.interactivePanel:has([data-hit='7']:focus-visible) [data-dot='7'],
+.interactivePanel:has([data-hit='8']:focus-visible) [data-dot='8'],
+.interactivePanel:has([data-hit='9']:focus-visible) [data-dot='9'],
+.interactivePanel:has([data-hit='10']:focus-visible) [data-dot='10'],
+.interactivePanel:has([data-hit='11']:focus-visible) [data-dot='11'] {
+  background: var(--case-ink);
+  box-shadow: 0 0 0 2.5px var(--case-ground), 0 0 0 4.6px var(--case-accent);
+}
+
+.interactivePanel:has([data-hit='0']:focus-visible) [data-bar='0'] .colFill,
+.interactivePanel:has([data-hit='1']:focus-visible) [data-bar='1'] .colFill,
+.interactivePanel:has([data-hit='2']:focus-visible) [data-bar='2'] .colFill,
+.interactivePanel:has([data-hit='3']:focus-visible) [data-bar='3'] .colFill,
+.interactivePanel:has([data-hit='4']:focus-visible) [data-bar='4'] .colFill,
+.interactivePanel:has([data-hit='5']:focus-visible) [data-bar='5'] .colFill,
+.interactivePanel:has([data-hit='6']:focus-visible) [data-bar='6'] .colFill,
+.interactivePanel:has([data-hit='7']:focus-visible) [data-bar='7'] .colFill,
+.interactivePanel:has([data-hit='8']:focus-visible) [data-bar='8'] .colFill,
+.interactivePanel:has([data-hit='9']:focus-visible) [data-bar='9'] .colFill,
+.interactivePanel:has([data-hit='10']:focus-visible) [data-bar='10'] .colFill,
+.interactivePanel:has([data-hit='11']:focus-visible) [data-bar='11'] .colFill,
+.interactivePanel:has([data-hit='12']:focus-visible) [data-bar='12'] .colFill,
+.interactivePanel:has([data-hit='13']:focus-visible) [data-bar='13'] .colFill {
+  box-shadow: inset 0 0 0 1.6px var(--case-ink);
+}
+
+.interactivePanel:has([data-hit='0']:focus-visible) [data-tick='0'],
+.interactivePanel:has([data-hit='1']:focus-visible) [data-tick='1'],
+.interactivePanel:has([data-hit='2']:focus-visible) [data-tick='2'],
+.interactivePanel:has([data-hit='3']:focus-visible) [data-tick='3'],
+.interactivePanel:has([data-hit='4']:focus-visible) [data-tick='4'],
+.interactivePanel:has([data-hit='5']:focus-visible) [data-tick='5'],
+.interactivePanel:has([data-hit='6']:focus-visible) [data-tick='6'],
+.interactivePanel:has([data-hit='7']:focus-visible) [data-tick='7'],
+.interactivePanel:has([data-hit='8']:focus-visible) [data-tick='8'],
+.interactivePanel:has([data-hit='9']:focus-visible) [data-tick='9'],
+.interactivePanel:has([data-hit='10']:focus-visible) [data-tick='10'],
+.interactivePanel:has([data-hit='11']:focus-visible) [data-tick='11'],
+.interactivePanel:has([data-hit='12']:focus-visible) [data-tick='12'],
+.interactivePanel:has([data-hit='13']:focus-visible) [data-tick='13'] {
+  color: var(--case-ink);
+  font-weight: 600;
+  visibility: visible;
+}
+
 @media (hover: hover) {
   :where(html:not([data-scrolling])) .interactivePanel:has([data-hit]:hover) .defaultReadout {
     visibility: hidden;
+  }
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit]:hover) :is(.restPeak, .flagPin, .flagPinOct, .flagStem) {
+    opacity: 0;
   }
   :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='0']:hover) [data-readout='0'],
   :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='1']:hover) [data-readout='1'],
@@ -628,6 +767,75 @@
   :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='11']:hover) [data-readout='11'],
   :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='12']:hover) [data-readout='12'],
   :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='13']:hover) [data-readout='13'] {
+    visibility: visible;
+  }
+
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='0']:hover) :is([data-pt-val='0'], [data-bar-val='0']),
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='1']:hover) :is([data-pt-val='1'], [data-bar-val='1']),
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='2']:hover) :is([data-pt-val='2'], [data-bar-val='2']),
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='3']:hover) :is([data-pt-val='3'], [data-bar-val='3']),
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='4']:hover) :is([data-pt-val='4'], [data-bar-val='4']),
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='5']:hover) :is([data-pt-val='5'], [data-bar-val='5']),
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='6']:hover) :is([data-pt-val='6'], [data-bar-val='6']),
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='7']:hover) :is([data-pt-val='7'], [data-bar-val='7']),
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='8']:hover) :is([data-pt-val='8'], [data-bar-val='8']),
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='9']:hover) :is([data-pt-val='9'], [data-bar-val='9']),
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='10']:hover) :is([data-pt-val='10'], [data-bar-val='10']),
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='11']:hover) :is([data-pt-val='11'], [data-bar-val='11']),
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='12']:hover) [data-bar-val='12'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='13']:hover) [data-bar-val='13'] {
+    opacity: 1;
+  }
+
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='0']:hover) [data-dot='0'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='1']:hover) [data-dot='1'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='2']:hover) [data-dot='2'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='3']:hover) [data-dot='3'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='4']:hover) [data-dot='4'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='5']:hover) [data-dot='5'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='6']:hover) [data-dot='6'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='7']:hover) [data-dot='7'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='8']:hover) [data-dot='8'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='9']:hover) [data-dot='9'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='10']:hover) [data-dot='10'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='11']:hover) [data-dot='11'] {
+    background: var(--case-ink);
+    box-shadow: 0 0 0 2.5px var(--case-ground), 0 0 0 4.6px var(--case-accent);
+  }
+
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='0']:hover) [data-bar='0'] .colFill,
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='1']:hover) [data-bar='1'] .colFill,
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='2']:hover) [data-bar='2'] .colFill,
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='3']:hover) [data-bar='3'] .colFill,
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='4']:hover) [data-bar='4'] .colFill,
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='5']:hover) [data-bar='5'] .colFill,
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='6']:hover) [data-bar='6'] .colFill,
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='7']:hover) [data-bar='7'] .colFill,
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='8']:hover) [data-bar='8'] .colFill,
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='9']:hover) [data-bar='9'] .colFill,
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='10']:hover) [data-bar='10'] .colFill,
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='11']:hover) [data-bar='11'] .colFill,
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='12']:hover) [data-bar='12'] .colFill,
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='13']:hover) [data-bar='13'] .colFill {
+    box-shadow: inset 0 0 0 1.6px var(--case-ink);
+  }
+
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='0']:hover) [data-tick='0'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='1']:hover) [data-tick='1'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='2']:hover) [data-tick='2'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='3']:hover) [data-tick='3'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='4']:hover) [data-tick='4'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='5']:hover) [data-tick='5'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='6']:hover) [data-tick='6'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='7']:hover) [data-tick='7'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='8']:hover) [data-tick='8'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='9']:hover) [data-tick='9'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='10']:hover) [data-tick='10'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='11']:hover) [data-tick='11'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='12']:hover) [data-tick='12'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='13']:hover) [data-tick='13'] {
+    color: var(--case-ink);
+    font-weight: 600;
     visibility: visible;
   }
 }
@@ -661,7 +869,6 @@
   gap: 10px;
   font-size: 0.875rem;
   line-height: 1.35;
-  font-variant-numeric: tabular-nums;
 }
 
 .hbarMeta strong {
@@ -719,7 +926,6 @@
   color: #fff;
   font-size: 0.75rem;
   font-weight: 570;
-  font-variant-numeric: tabular-nums;
 }
 
 .indexBefore {
@@ -734,7 +940,6 @@
   color: var(--case-ink);
   font-size: 0.75rem;
   font-weight: 560;
-  font-variant-numeric: tabular-nums;
 }
 
 .dualSpeed {
@@ -744,11 +949,52 @@
 
 .speedRowMini {
   display: grid;
-  grid-template-columns: 3.6rem minmax(0, 1fr);
+  grid-template-columns: 3.3rem minmax(0, 1fr) 2.6rem;
   align-items: center;
   gap: 8px;
   font-size: 0.78125rem;
   color: var(--case-muted);
+}
+
+.miniSpeedTrack {
+  height: 11px;
+  border-radius: 5.5px;
+  background: color-mix(in srgb, var(--case-ink) 8%, var(--case-ground));
+  overflow: hidden;
+}
+
+.miniSpeedSlow {
+  height: 100%;
+  border-radius: inherit;
+  border-right: 1.5px solid color-mix(in srgb, var(--case-ink) 38%, transparent);
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      color-mix(in srgb, var(--case-ink) 25%, var(--case-ground)) 0 4px,
+      color-mix(in srgb, var(--case-ink) 15%, var(--case-ground)) 4px 8px
+    );
+}
+
+.miniSec,
+.miniSecAccent {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.miniSecAccent {
+  color: var(--case-accent-text);
+  font-weight: 600;
+}
+
+.miniRuler {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 4px;
+  border-top: 1px solid var(--case-rule);
+  font-size: 0.71875rem;
+  color: var(--case-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Endorphins 14-month column chart */
@@ -760,7 +1006,7 @@
 
 .barsStage {
   position: relative;
-  height: clamp(152px, 18vw, 194px);
+  height: clamp(156px, 18.5vw, 196px);
 }
 
 .baselineRule {
@@ -781,15 +1027,23 @@
 
 .eraAvgLine span {
   position: absolute;
-  left: 0;
+  left: 50%;
+  transform: translateX(-50%);
   bottom: 4px;
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--case-ground) 90%, #fff);
+  padding: 1.5px 7px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--case-ground) 94%, #fff);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--case-accent) 30%, var(--case-rule));
   font-size: 0.71875rem;
-  font-weight: 560;
+  font-weight: 570;
   color: var(--case-accent-text);
-  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .eraAvgLine span {
+    display: none;
+  }
 }
 
 .columns {
@@ -816,7 +1070,6 @@
   font-size: 0.71875rem;
   font-weight: 600;
   color: var(--case-accent-text);
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -824,6 +1077,7 @@
   width: 100%;
   border-radius: 5px 5px 2px 2px;
   background: color-mix(in srgb, var(--case-ink) 20%, var(--case-ground));
+  transition: box-shadow 140ms var(--ease-colour);
 }
 
 .colFill[data-phase='rebuild'] {
@@ -908,7 +1162,6 @@
 .eraStrip strong {
   color: var(--case-ink);
   font-weight: 590;
-  font-variant-numeric: tabular-nums;
 }
 
 .eraStrip li[data-phase='local'] strong {
@@ -944,7 +1197,7 @@
 
 .speedTrack {
   position: relative;
-  height: 18px;
+  height: 20px;
   border-radius: 7px;
   background: color-mix(in srgb, var(--case-ink) 9%, var(--case-ground));
   overflow: hidden;
@@ -953,7 +1206,7 @@
 .fastZone {
   position: absolute;
   inset: 0 auto 0 0;
-  background: color-mix(in srgb, var(--case-accent) 11%, transparent);
+  background: color-mix(in srgb, var(--case-accent) 13%, transparent);
 }
 
 .targetLine {
@@ -961,19 +1214,28 @@
   top: 0;
   bottom: 0;
   z-index: 2;
-  border-left: 1.5px dashed color-mix(in srgb, var(--case-accent) 72%, var(--case-ink));
+  border-left: 1.5px dashed color-mix(in srgb, var(--case-accent) 78%, var(--case-ink));
+}
+
+.midTickLine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  border-left: 1px dashed color-mix(in srgb, var(--case-ink) 18%, transparent);
 }
 
 .speedBarSlow {
   position: relative;
   z-index: 1;
   height: 100%;
-  border-radius: inherit;
+  border-radius: 7px 2px 2px 7px;
+  border-right: 1.75px solid color-mix(in srgb, var(--case-ink) 44%, transparent);
   background:
     repeating-linear-gradient(
       -45deg,
-      color-mix(in srgb, var(--case-ink) 28%, var(--case-ground)) 0 6px,
-      color-mix(in srgb, var(--case-ink) 19%, var(--case-ground)) 6px 12px
+      color-mix(in srgb, var(--case-ink) 27%, var(--case-ground)) 0 6px,
+      color-mix(in srgb, var(--case-ink) 17%, var(--case-ground)) 6px 12px
     );
 }
 
@@ -995,7 +1257,7 @@
 
 .ruler span[data-accent] {
   color: var(--case-accent-text);
-  font-weight: 560;
+  font-weight: 570;
 }
 
 .footnote {

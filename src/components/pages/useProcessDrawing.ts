@@ -39,19 +39,19 @@ export const PROCESS_SURFACES: readonly Surface[][] = [
 // Staggered travel windows, vertical arc lift and banking angle per transition (0->1, 1->2, 2->3).
 const movements: readonly Movement[][] = [
   [
-    [0.0, 0.86, -14, -3.5],
-    [0.08, 0.96, 10, 2.2],
-    [0.14, 1.0, 16, 4.0],
+    [0.0, 0.86, -14, -3.4],
+    [0.08, 0.96, 10, 2.1],
+    [0.14, 1.0, 16, 3.8],
   ],
   [
-    [0.12, 0.96, -22, 3.8],
-    [0.0, 0.86, 8, -1.8],
-    [0.06, 1.0, -18, -4.5],
+    [0.12, 0.96, -22, 3.6],
+    [0.0, 0.86, 8, -1.7],
+    [0.06, 1.0, -18, -4.2],
   ],
   [
-    [0.0, 0.86, -16, -3.2],
-    [0.1, 0.98, 12, 2.0],
-    [0.06, 0.94, 16, 4.2],
+    [0.0, 0.86, -16, -3.1],
+    [0.1, 0.98, 12, 1.9],
+    [0.06, 0.94, 16, 4.0],
   ],
 ];
 
@@ -86,6 +86,7 @@ export function useProcessDrawing(root: RefObject<HTMLElement | null>, onTopic: 
     };
     const panels = byIndex<SVGGElement>('[data-process-panel]', 'data-process-panel');
     const outlines = byIndex<SVGRectElement>('[data-process-surface]', 'data-process-surface');
+    const rims = byIndex<SVGRectElement>('[data-process-rim]', 'data-process-rim');
     const shadows = byIndex<SVGRectElement>('[data-process-shadow]', 'data-process-shadow');
     const clips = byIndex<SVGRectElement>('[data-process-clip]', 'data-process-clip');
     const details = [...drawing.querySelectorAll<SVGGElement>('[data-process-detail]')].map((element) => ({
@@ -105,12 +106,16 @@ export function useProcessDrawing(root: RefObject<HTMLElement | null>, onTopic: 
     let position: number | undefined;
 
     // In step 2 (Revisions), Surface 0 docks inside Surface 1 (the desktop preview),
-    // so keep Surface 0 painted above Surface 1 throughout the drawing.
+    // so Surface 0 stays painted above Surface 1 throughout the sequence.
     const paint = (progress: number) => {
       const clamped = clamp(progress, 0, last);
       const from = Math.min(Math.floor(clamped), last - 1);
       const to = Math.min(from + 1, last);
       const part = clamped - from;
+
+      // Docked elevation: when Surface 0 rests inside Surface 1 in Revisions (step 2), keep a subtle contact shadow.
+      const dockedFactor =
+        from === 1 ? phase(part, 0.55, 1) : from === 2 ? 1 - phase(part, 0, 0.45) : 0;
 
       const surfaces = PROCESS_SURFACES[from].map((surface, i) => {
         const [start, finish, lift, turn] = movements[from]?.[i] ?? [0, 1, 0, 0];
@@ -122,14 +127,34 @@ export function useProcessDrawing(root: RefObject<HTMLElement | null>, onTopic: 
         const raised = y + lift * arc;
         const geometry = [x, raised, w, h, radius];
 
+        const shadowDrop = (i === 0 ? 8 - 3.5 * dockedFactor : 8) + arc * 11;
+        const shadowShiftX = arc * (turn >= 0 ? 2.6 : -2.6);
+        const shadowOpacity = (i === 0 ? 0.3 - 0.14 * dockedFactor : 0.32) - arc * 0.08;
+
         attributes.forEach((attr, j) => {
           const val = geometry[j].toFixed(2);
           outlines[i]?.setAttribute(attr, val);
           clips[i]?.setAttribute(attr, val);
           if (shadows[i]) {
-            shadows[i].setAttribute(attr, j === 1 ? (raised + 8).toFixed(2) : val);
+            const sVal =
+              j === 0
+                ? (x + shadowShiftX).toFixed(2)
+                : j === 1
+                  ? (raised + shadowDrop).toFixed(2)
+                  : val;
+            shadows[i].setAttribute(attr, sVal);
           }
         });
+        if (shadows[i]) {
+          shadows[i].setAttribute('opacity', shadowOpacity.toFixed(3));
+        }
+        if (rims[i]) {
+          rims[i].setAttribute('x', (x + 1.25).toFixed(2));
+          rims[i].setAttribute('y', (raised + 1.25).toFixed(2));
+          rims[i].setAttribute('width', Math.max(0, w - 2.5).toFixed(2));
+          rims[i].setAttribute('height', Math.max(0, h - 2.5).toFixed(2));
+          rims[i].setAttribute('rx', Math.max(1, radius - 1.2).toFixed(2));
+        }
 
         const cx = x + w / 2;
         const cy = raised + h / 2;
@@ -144,7 +169,7 @@ export function useProcessDrawing(root: RefObject<HTMLElement | null>, onTopic: 
         element.style.opacity = opacity.toFixed(3);
         if (opacity <= 0.001) return;
 
-        const reveal = scene === from ? 1 : phase(travel, 0.44, 0.94);
+        const reveal = scene === from ? 1 : phase(travel, 0.42, 0.94);
         element.style.setProperty('--trace-reveal', reveal.toFixed(3));
 
         // Uniform 1:1 coordinate framing centered on the host panel so circles and strokes never warp.
@@ -163,12 +188,12 @@ export function useProcessDrawing(root: RefObject<HTMLElement | null>, onTopic: 
               ? 1
               : 0
             : scene === from
-              ? 1 - phase(part, 0.06, 0.52)
+              ? 1 - phase(part, 0.06, 0.5)
               : scene === to
-                ? phase(part, 0.4, 0.92)
+                ? phase(part, 0.42, 0.92)
                 : 0;
         element.style.opacity = opacity.toFixed(3);
-        element.style.setProperty('--trace-reveal', (scene === from ? 1 : phase(part, 0.32, 0.98)).toFixed(3));
+        element.style.setProperty('--trace-reveal', (scene === from ? 1 : phase(part, 0.3, 0.96)).toFixed(3));
       });
 
       drawing.style.setProperty('--process-position', clamped.toFixed(4));

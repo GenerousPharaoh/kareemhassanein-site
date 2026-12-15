@@ -91,14 +91,14 @@ function PhysiomaxSheet() {
           <div className={s.chartHead}>
             <span className={s.chartTitle}>{leaks.title}</span>
             <span className={s.legend} aria-hidden="true">
-              <span className={s.keyBefore}>Before</span>
-              <span className={s.keyAfter}>After</span>
+              <span className={s.keyBefore}>Eliminated waste</span>
+              <span className={s.keyAfter}>Remaining</span>
             </span>
           </div>
           <ul className={s.leaks}>
             {leaks.items.map((item) => {
               const beforeW = Math.min(100, (item.before / leaks.scaleMax) * 100);
-              const afterW = item.after > 0 ? Math.max((item.after / leaks.scaleMax) * 100, 3) : 0;
+              const afterW = item.after > 0 ? Math.max((item.after / leaks.scaleMax) * 100, 3.2) : 0;
               return (
                 <li key={item.label} className={s.leakRow}>
                   <div className={s.leakMeta}>
@@ -122,6 +122,11 @@ function PhysiomaxSheet() {
               );
             })}
           </ul>
+          <div className={s.leakScale} aria-hidden="true">
+            {leaks.ticks.map((t, idx) => (
+              <span key={t}>{idx === 0 || idx === leaks.ticks.length - 1 ? `${t} of spend` : t}</span>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -201,8 +206,8 @@ function KinetikareSheet() {
               <svg className={s.svg} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
                 <defs>
                   <linearGradient id="kk-home-grad-v2" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="var(--case-accent)" stopOpacity="0.32" />
-                    <stop offset="70%" stopColor="var(--case-accent)" stopOpacity="0.10" />
+                    <stop offset="0%" stopColor="var(--case-accent)" stopOpacity="0.34" />
+                    <stop offset="70%" stopColor="var(--case-accent)" stopOpacity="0.11" />
                     <stop offset="100%" stopColor="var(--case-accent)" stopOpacity="0.02" />
                   </linearGradient>
                 </defs>
@@ -211,7 +216,7 @@ function KinetikareSheet() {
                   d={lineD}
                   fill="none"
                   stroke="var(--case-accent)"
-                  strokeWidth="2.5"
+                  strokeWidth="2.6"
                   strokeLinecap="round"
                   vectorEffect="non-scaling-stroke"
                 />
@@ -224,17 +229,26 @@ function KinetikareSheet() {
                     {i === 8 && <span className={s.flagStem} style={{ left: `${leftPct}%`, bottom: `${bottomPct}%`, height: `${47 - bottomPct}%` }} />}
                     {i === 9 && <span className={s.flagStem} style={{ left: `${leftPct}%`, bottom: `${bottomPct}%`, height: `${24 - bottomPct}%` }} />}
                     {i === 10 && (
-                      <span className={s.ptLabel} style={{ left: `${leftPct}%`, bottom: `${bottomPct}%` }}>
+                      <span className={`${s.ptLabel} ${s.restPeak}`} style={{ left: `${leftPct}%`, bottom: `${bottomPct}%` }}>
                         56x
                       </span>
                     )}
                     {i === 11 && (
-                      <span className={s.ptLabelEnd} style={{ left: `${leftPct}%`, bottom: `${bottomPct}%` }}>
+                      <span className={`${s.ptLabelEnd} ${s.restPeak}`} style={{ left: `${leftPct}%`, bottom: `${bottomPct}%` }}>
                         87x
                       </span>
                     )}
                     <span
+                      className={s.hoverVal}
+                      data-pt-val={i}
+                      data-edge={i === 0 ? 'start' : i === n - 1 ? 'end' : undefined}
+                      style={{ left: `${leftPct}%`, bottom: `${bottomPct}%` }}
+                    >
+                      {pt.multiple >= 20 ? `${Math.round(pt.multiple)}x` : `${pt.multiple.toFixed(1)}x`}
+                    </span>
+                    <span
                       className={i >= 8 ? s.ptActive : s.pt}
+                      data-pt={i}
                       style={{ left: `${leftPct}%`, bottom: `${bottomPct}%` }}
                     />
                   </span>
@@ -257,6 +271,7 @@ function KinetikareSheet() {
               {curve.points.map((pt, i) => (
                 <span
                   key={pt.short}
+                  data-tick={i}
                   data-mobile-keep={i === 0 || i === 3 || i === 6 || i === 9 || i === 11 ? '' : undefined}
                   data-edge={i === 0 ? 'start' : i === 11 ? 'end' : undefined}
                 >
@@ -266,6 +281,24 @@ function KinetikareSheet() {
             </div>
           </div>
         </div>
+
+        <ul className={s.eraRow} aria-hidden="true">
+          <li>
+            <span className={s.eraSwatch} />
+            <span>Q1 baseline:</span>
+            <strong>1.0x</strong>
+          </li>
+          <li data-phase="rebuild">
+            <span className={s.eraSwatch} />
+            <span>Sep to Oct rebuild:</span>
+            <strong>6.6x to 12.2x</strong>
+          </li>
+          <li data-phase="local">
+            <span className={s.eraSwatch} />
+            <span>Canada in Nov:</span>
+            <strong>5.6x (+464%)</strong>
+          </li>
+        </ul>
       </div>
 
       <div className={s.sheetFoot}>
@@ -330,23 +363,27 @@ function EndorphinsSheet() {
               </div>
 
               <div className={s.cols} aria-hidden="true">
-                {series.bars.map((bar, i) => (
-                  <div key={bar.short} className={s.colBox}>
-                    {i === 13 && (
+                {series.bars.map((bar, i) => {
+                  const pct = (bar.multiple / series.max) * 100;
+                  return (
+                    <div key={bar.short} className={s.colBox} data-bar={i}>
+                      {i === 13 && (
+                        <span className={`${s.colPeak} ${s.restPeak}`} style={{ bottom: `${pct}%` }}>
+                          3.7x
+                        </span>
+                      )}
                       <span
-                        className={s.colPeak}
-                        style={{ bottom: `${(bar.multiple / series.max) * 100}%` }}
+                        className={s.colHoverVal}
+                        data-bar-val={i}
+                        data-edge={i === 0 ? 'start' : i === n - 1 ? 'end' : undefined}
+                        style={{ bottom: `${pct}%` }}
                       >
-                        3.7x
+                        {bar.multiple.toFixed(1)}x
                       </span>
-                    )}
-                    <div
-                      className={s.colBar}
-                      data-phase={bar.phase}
-                      style={{ height: `${(bar.multiple / series.max) * 100}%` }}
-                    />
-                  </div>
-                ))}
+                      <div className={s.colBar} data-phase={bar.phase} style={{ height: `${pct}%` }} />
+                    </div>
+                  );
+                })}
               </div>
 
               <div className={s.hitGrid} style={{ ['--n' as string]: n }}>
@@ -367,6 +404,7 @@ function EndorphinsSheet() {
                 <span
                   key={bar.short}
                   className={s.colTick}
+                  data-tick={i}
                   data-mobile-keep={i === 0 || i === 3 || i === 6 || i === 9 || i === 13 ? '' : undefined}
                   data-edge={i === 0 ? 'start' : i === 13 ? 'end' : undefined}
                 >
