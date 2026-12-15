@@ -2,45 +2,45 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import type { Viewport } from '@/components/work/objects/viewport';
 import { stillUrl } from '@/components/media/Picture';
+import { KhEmblem } from '@/components/site/Mark';
 import { MotionControl } from '@/components/site/MotionControl';
-import { SITE, STORE_INTRO } from '@/content/site';
 import { useReducedMotion } from '@/lib/useReducedMotion';
 import { useStudies } from './studies/useStudies';
 import s from './Home.module.css';
 
 const scenes = [
   {
-    slug: 'kinetikare', name: 'KinetiKare Physiotherapy', scope: 'Condition guides · Google Ads',
-    title: ['Web design', '& digital', 'marketing.'],
-    summary: SITE.description,
+    slug: 'kinetikare', name: 'KinetiKare Physiotherapy', scope: 'The site I built for my practice',
+    title: ['I build', 'websites', 'and apps.'],
+    summary: 'I design them, write the code and help people find your business through SEO, AI search and Google Ads.',
   },
   {
-    slug: 'techniques-combat', name: 'Techniques Combat', scope: 'Shopify updates · Ad tracking',
-    title: ['Shopify', 'store', 'improvements.'],
-    summary: STORE_INTRO,
+    slug: 'techniques-combat', name: 'Techniques Combat', scope: 'A faster homepage on mobile',
+    title: ['Gloves look', 'better in motion.'],
+    summary: 'I helped the owner redesign his Shopify homepage and product pages. Like the gloves? You can shop them right from the video.',
   },
   {
-    slug: 'tax-relief-counsel', name: 'Tax Relief Counsel', scope: 'Consultation forms · Tracking',
-    title: ['What does', 'this notice', 'mean?'],
-    summary: 'I built a tool that explains IRS notices and shows the response deadline.',
+    slug: 'tax-relief-counsel', name: 'Tax Relief Counsel', scope: 'Tax guides and client intake',
+    title: ['A D.C. firm', 'with clients', 'abroad.'],
+    summary: 'I redesigned and rebuilt the whole site, from the globe that unfolds into a map to the tool that explains an IRS letter.',
   },
   {
-    slug: 'folio', name: 'Folio', scope: 'Job matching · Pay comparisons',
-    title: ['Job search', 'by salary', '& fit.'],
-    summary: 'I built Folio to rank jobs by pay or how well they match a resumé.',
+    slug: 'folio', name: 'Folio', scope: 'A private web app',
+    title: ['A job search', 'that learns.'],
+    summary: 'I built Folio to match new jobs to your resumé each morning. Even the ones you skip help shape tomorrow’s shortlist.',
   },
   {
-    slug: 'endorphins', name: 'Endorphins', scope: 'Local search · Ad landing pages',
-    title: ['Clinic ads', '& online', 'booking.'],
-    summary: 'I connected the clinic’s ad pages to its live appointment calendar.',
+    slug: 'endorphins', name: 'Endorphins', scope: 'Local SEO and ad landing pages',
+    title: ['Endorphins,', 'redesigned.'],
+    summary: 'I rebuilt the entire site, from an interactive tour of the clinic to a booking tool that matches patients with practitioners and shows live openings.',
   },
   {
-    slug: 'travel-journal', name: 'A travel journal', scope: 'Editorial design · Animation',
-    title: ['A travel', 'journal', 'in motion.'],
-    summary: 'I built the journal around the couple’s photos, with a stamp for each country.',
+    slug: 'travel-journal', name: 'A travel journal', scope: 'Web design and animation',
+    title: ['A passport', 'for their', 'photos.'],
+    summary: 'I turned a couple’s travels into an online journal. A plane carries you into the first chapter. Every country gets a stamp.',
   },
 ] as const;
 
@@ -139,6 +139,7 @@ const phoneStills: Partial<Record<Project, string>> = {
 
 type ScreenProps = {
   current: number;
+  prepared: number | null;
   leaving: number | null;
   play: boolean;
 };
@@ -151,6 +152,13 @@ function screenSizes(stacked: string, wide: string) {
 }
 const tabletSizes = screenSizes('74vw', 'min(38vw, 780px)');
 const phoneSizes = screenSizes('21vw', 'min(11vw, 225px)');
+
+// Reels have a one-day browser cache. Update a recording and its poster
+// together without invalidating the other projects' clips.
+function reelAsset(reel: string, type: 'webp' | 'mp4', hd = false) {
+  const version = reel.endsWith('/endorphins') ? '?v=3' : hd ? '' : '?v=2';
+  return reel + (hd ? '-hd.' : '.') + type + version;
+}
 
 function Recording({ reel, width, active, play }: {
   reel: string; width: number; active: boolean; play: boolean;
@@ -172,7 +180,7 @@ function Recording({ reel, width, active, play }: {
       const pixels = video.getBoundingClientRect().width * window.devicePixelRatio;
       const hd = pixels * 1.05 > width;
       video.preload = 'auto';
-      video.src = reel + (hd ? '-hd.mp4' : '.mp4?v=2');
+      video.src = reelAsset(reel, 'mp4', hd);
     };
     if (!active) {
       // Load the next take during the hold, clear of the opening render.
@@ -181,6 +189,8 @@ function Recording({ reel, width, active, play }: {
     }
     if (video.ended) return;
     load();
+    // Give the 3.8 second clip room to settle as the reader finishes the story.
+    video.playbackRate = .8;
     video.muted = true;
     void video.play().catch(() => { /* The matching first frame remains. */ });
     return () => video.pause();
@@ -192,7 +202,7 @@ function Recording({ reel, width, active, play }: {
   );
 }
 
-function Device({ phone, current, leaving, play }: ScreenProps & { phone?: boolean }) {
+function Device({ phone, current, prepared, leaving, play }: ScreenProps & { phone?: boolean }) {
   return (
     <div className={phone ? s.phone : s.tablet} data-device={phone ? 'phone' : 'tablet'}>
       <div className={s.chassis} />
@@ -202,13 +212,13 @@ function Device({ phone, current, leaving, play }: ScreenProps & { phone?: boole
           const outgoing = leaving === i;
           const next = i === (current + 1) % scenes.length;
           const previous = i === (current + scenes.length - 1) % scenes.length;
-          if (!active && !outgoing && !next && !previous) return null;
+          if (!active && !outgoing && !next && !previous && prepared !== i) return null;
           const still = phone && phoneStills[slug];
           const reel = '/objects/hero/reels/' + slug + (phone ? '-phone' : '');
           const width = phone ? 390 : 896;
           const shot = `/work-media/${slug}/${still}--phone`;
-          const image = still ? stillUrl(shot, width) : reel + '.webp?v=2';
-          const large = still ? stillUrl(shot, 780) : reel + '-hd.webp';
+          const image = still ? stillUrl(shot, width) : reelAsset(reel, 'webp');
+          const large = still ? stillUrl(shot, 780) : reelAsset(reel, 'webp', true);
           const largeWidth = still ? 780 : phone ? 624 : 1440;
           return (
             <div key={slug} className={s.page} data-shot={slug}
@@ -248,44 +258,64 @@ export function Introduction() {
   });
   const [visible, setVisible] = useState(false);
   const [reading, setReading] = useState(false);
+  const [prepared, setPrepared] = useState<number | null>(null);
   const reduced = useReducedMotion();
   const project = scenes[current];
   const play = !reduced && visible && !reading;
   useStudies(root, project.slug, scenes[(current + 1) % scenes.length].slug, play);
   const touch = useRef<{ x: number; y: number } | null>(null);
-  const change = (step: number) => {
+  const change = (step: number, target?: number) => {
+    // A choice during the opening becomes the first project. The devices,
+    // title and selected object keep the original entrance timing.
+    if (target !== undefined && document.documentElement.hasAttribute('data-opening')) {
+      select(shot => ({ ...shot, current: target }));
+      return;
+    }
     if (reduced) root.current?.removeAttribute('data-keep-frame');
     select(shot => {
-      // Coalesce rapid taps while the old page is still partly exposed.
+      // A direct choice supersedes queued steps. Arrow taps still add up.
+      const jump = target === undefined ? step : target - shot.current;
       if (play && shot.leaving !== null) {
-        return { ...shot, pending: (shot.pending + step) % scenes.length };
+        const pending = target === undefined ? (shot.pending + step) % scenes.length : jump;
+        return { ...shot, pending };
       }
-      return advance(shot.current, step, play);
+      return jump ? advance(shot.current, jump, play) : shot;
     });
   };
 
-  // The head sets this before first paint. Route transitions, back navigation
-  // and resuming playback already have a frame to start from.
+  // Only the first full page load or an intentional reload has an opening.
+  // The head opts in before paint so hydration never restarts it.
   useEffect(() => {
     const page = document.documentElement;
     if (!page.hasAttribute('data-opening')) return;
-    const finish = () => page.removeAttribute('data-opening');
-    if (reduced) return finish();
+    const controller = new AbortController();
+    const finish = () => {
+      controller.abort();
+      page.removeAttribute('data-opening');
+    };
+    const arrival = root.current!.querySelector('[data-active]')?.getAnimations()[0];
+    if (reduced || !arrival || window.scrollY > 0) return finish();
+    // Let the compositor lead even if hydration is late. The foreground
+    // arrives last. Input can go straight to the fully working page.
+    void arrival.finished.then(finish, finish);
+    // The opening previews are already usable. Other input skips ahead.
+    const skip = (event: Event) => {
+      if (event.target instanceof Element && event.target.closest('[data-project-picker]') &&
+          event.type !== 'keydown') return;
+      finish();
+    };
+    for (const event of ['pointerdown', 'click', 'keydown', 'focusin', 'scroll', 'pagehide']) {
+      window.addEventListener(event, skip, { passive: true, signal: controller.signal });
+    }
     // Cached artwork is already travelling with the device. On a slower
     // connection soften just the first frames still missing at hydration.
-    const controller = new AbortController();
     const images = root.current!.querySelectorAll<HTMLImageElement>('[data-current] picture img, [data-active] img');
     images.forEach((image) => {
       if (!image.complete) image.addEventListener('load', () => {
         image.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
       }, { once: true, signal: controller.signal });
     });
-    const expiry = window.setTimeout(finish, 1400);
-    return () => {
-      controller.abort();
-      window.clearTimeout(expiry);
-      finish();
-    };
+    return finish;
   }, [reduced]);
 
   // A pause holds both the shot and its progress bar. When motion is
@@ -306,10 +336,11 @@ export function Introduction() {
     return () => window.clearTimeout(release);
   }, [leaving, play]);
 
-  const screens = { current, leaving, play };
+  const screens = { current, prepared, leaving, play };
 
   const layer = (index: number) => ({
     className: s.world,
+    style: { '--slot': (index + .5) / scenes.length } as CSSProperties,
     'data-active': current === index || undefined,
     'data-leaving': leaving === index || undefined,
   });
@@ -319,8 +350,10 @@ export function Introduction() {
     let inView = false;
     // An open navigation sheet covers the hero but does not change its intersection.
     const main = intro.closest('main');
-    const sync = () => setVisible(inView && !document.hidden && !main?.inert);
+    const page = document.documentElement;
+    const sync = () => setVisible(inView && !document.hidden && !main?.inert && !page.hasAttribute('data-opening'));
     const covering = new MutationObserver(sync);
+    covering.observe(page, { attributes: true, attributeFilter: ['data-opening'] });
     if (main) covering.observe(main, { attributes: true, attributeFilter: ['inert'] });
     const observer = new IntersectionObserver(([entry]) => {
       inView = entry.isIntersecting;
@@ -356,6 +389,7 @@ export function Introduction() {
         <i className={s.counsel} />
       </div>
       <div className={s.light} aria-hidden="true" />
+      <div className={s.cover} aria-hidden="true"><KhEmblem className={s.imprint} crop /></div>
 
       <div className={s.body}>
         <Link prefetch={false} href={`/work/${project.slug}`} aria-label={project.name}
@@ -386,22 +420,25 @@ export function Introduction() {
           </div>
         </Link>
         <div className={s.copy}>
-          {/* The introduction sets the height and stays the single page heading.
-              Subsequent captions share its baselines and leave both links fixed. */}
+          {/* The introduction reserves the space for the shorter project headlines
+              and keeps both actions in place as the stories change. */}
           <div className={s.story}>
             {scenes.map(({ slug, title, summary }, i) => {
-              if (i !== 0 && i !== current && i !== leaving) return null;
+              // Start the possible opening lines together so a tap never restarts them.
+              if (direction !== 0 && i !== 0 && i !== current && i !== leaving) return null;
               const Title = i === 0 ? 'h1' : 'p';
               return (
                 <div key={slug} className={s.message} data-story={slug}
                   data-current={current === i || undefined} data-outgoing={leaving === i || undefined}
                   aria-hidden={i !== 0 && current !== i ? true : undefined}>
                   <Title className={s.headline}>
-                    <span>{title[0]}</span>{' '}
-                    <span className={s.word}>{title[1]}</span>{' '}
-                    <span className={s.word}>{title[2]}</span>
+                    {title.map((line, index) => (
+                      <span key={line} className={index ? s.word : undefined}>
+                        {index > 0 && ' '}{line}
+                      </span>
+                    ))}
                   </Title>
-                  <p className={s.summary}>{summary}</p>
+                  <p className={s.summary} aria-hidden={current !== i || undefined}>{summary}</p>
                 </div>
               );
             })}
@@ -422,9 +459,42 @@ export function Introduction() {
               </span>
               <Arrow turn={-45} />
             </Link>
-            <div className={s.track} aria-hidden="true">
-              <span data-clock key={project.slug} onAnimationEnd={() => change(1)} />
-            </div>
+          </div>
+          <div className={s.choices} role="group" aria-label="Selected work" data-project-picker=""
+            onFocus={event => setReading(event.target.matches(':focus-visible'))}
+            onBlur={() => setReading(false)}
+            onKeyDown={event => {
+              const { key, currentTarget: group, target } = event;
+              const buttons = Array.from(group.querySelectorAll('button'));
+              const index = buttons.findIndex(button => button === target);
+              if (index < 0 || !['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(key)) return;
+              event.preventDefault();
+              const step = key === 'ArrowLeft' ? -1 : 1;
+              const next = key === 'Home' ? 0 : key === 'End' ? buttons.length - 1
+                : (index + buttons.length + step) % buttons.length;
+              buttons[next].focus({ preventScroll: true });
+              change(0, next);
+            }}>
+            {scenes.map(({ slug, name }, i) => {
+              const glove = slug === 'techniques-combat';
+              return (
+                <button key={slug} type="button" className={s.choice} data-choice={slug}
+                  aria-label={name} aria-current={current === i || undefined}
+                  onPointerEnter={() => setPrepared(i)} onFocus={() => setPrepared(i)}
+                  onClick={() => change(0, i)}>
+                  <span className={s.detail}>
+                    <Image src={glove ? '/objects/techniques-combat.webp' : `/objects/hero/${slug}.webp`}
+                      alt="" unoptimized width={glove ? 750 : 1150} height={glove ? 600 : 920}
+                      loading="eager" draggable={false} fetchPriority="low" />
+                  </span>
+                  {current === i && (
+                    <span className={s.track} aria-hidden="true">
+                      <span data-clock="" onAnimationEnd={() => change(1)} />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
           <div className={s.controls}>
             <button type="button" aria-label="Previous project" onClick={() => change(-1)}><Arrow turn={180} /></button>
