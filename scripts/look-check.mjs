@@ -311,7 +311,9 @@ const bookingOf = async (body) => {
   check('external booking host found', (await bookingOf('<a href="https://bookings.example.org/x">Book now</a>')).includes('Booking goes to bookings.example.org'));
   check('protocol-relative booking host found', (await bookingOf('<a href="//clinic.janeapp.com/">Book</a>')).includes('Jane'));
   check('social link is not a booking host', !(await bookingOf('<a href="https://www.facebook.com/x">Book now</a>')).includes('Booking goes to'));
-  const phone = (await look('http://fixture.test/page')).groups.find((g) => g.id === 'phone').lines[0].text;
+  const { groups } = await look('http://fixture.test/page');
+  check('Report matches the four advertised checks', groups.map((g) => g.id).join(',') === 'search,phone,booking,counting');
+  const phone = groups.find((g) => g.id === 'phone').lines[0].text;
   check('phone line says what it checked', phone === 'A phone layout is set. This does not show how the page looks on a phone.', phone);
 }
 

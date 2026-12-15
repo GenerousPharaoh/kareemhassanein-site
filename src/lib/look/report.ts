@@ -6,7 +6,7 @@ import { parse, schemaTypes, type Anchor, type Parsed } from './parse';
 
 export type Tone = 'look' | 'fine' | 'note';
 export type Line = { tone: Tone; text: string; seen?: Finding };
-export type GroupId = 'search' | 'phone' | 'booking' | 'counting' | 'wording';
+export type GroupId = 'search' | 'phone' | 'booking' | 'counting';
 export type Group = { id: GroupId; title: string; lines: Line[] };
 
 export type Report = {
@@ -67,24 +67,6 @@ const BUSINESS_TYPES = new Set([
   'LocalBusiness', 'MedicalBusiness', 'MedicalClinic', 'MedicalOrganization', 'Physiotherapy', 'Dentist', 'Physician', 'HealthAndBeautyBusiness',
   'LegalService', 'Attorney', 'ProfessionalService', 'Organization', 'Corporation', 'Store', 'OnlineStore', 'Hospital', 'Pharmacy', 'DaySpa', 'Optician',
 ]);
-
-// The words colleges and law societies restrict or question outright, then the ones that only invite a second read
-const WORDS: Array<[label: string, pattern: RegExp, strong: boolean]> = [
-  ['specialist', /\bspeciali[sz](?:t|ts|e|es|ed|ing|ation)\b/gi, true],
-  ['expert', /\bexperts?\b/gi, true],
-  ['advanced', /\badvanced\b/gi, true],
-  ['guarantee', /\bguarantee[sd]?\b/gi, true],
-  ['number one', /(?:\B#1\b|\bnumber one\b|\bno\.\s?1\b)/gi, true],
-  ['cure', /\bcures?\b|\bcured\b/gi, true],
-  ['pain-free', /\bpain[\s-]free\b/gi, true],
-  ['state-of-the-art', /\bstate[\s-]of[\s-]the[\s-]art\b/gi, true],
-  ['cutting-edge', /\bcutting[\s-]edge\b/gi, true],
-  ['world-class', /\bworld[\s-]class\b/gi, true],
-  ['top-rated', /\btop[\s-]rated\b/gi, true],
-  ['award-winning', /\baward[\s-]winning\b/gi, true],
-  ['best', /\bbest\b/gi, false],
-  ['leading', /\bleading\b/gi, false],
-];
 
 const bare = (host: string) => host.toLowerCase().replace(/^www\./, '');
 
@@ -318,23 +300,6 @@ function phoneLines(p: Parsed, fetched: { bytes: number; wait: number; truncated
   if (platform) lines.push({ tone: 'note', text: `Built on ${platform}.` });
 }
 
-function wordingLines(p: Parsed, lines: Line[]) {
-  const hits: Array<[string, number, boolean]> = [];
-  for (const [label, re, strong] of WORDS) {
-    const n = (p.text.match(re) ?? []).length;
-    if (n) hits.push([label, n, strong]);
-  }
-  hits.sort((a, b) => Number(b[2]) - Number(a[2]) || b[1] - a[1]);
-  const list = (items: typeof hits) => items.slice(0, 6).map(([label, n]) => `“${label}”${n > 1 ? ` (${n})` : ''}`).join(', ');
-  if (hits.some((h) => h[2])) {
-    lines.push({ tone: 'look', text: `Words a college or law society may question: ${list(hits)}.` });
-  } else if (hits.length) {
-    lines.push({ tone: 'note', text: `Worth a read against your rules: ${list(hits)}.` });
-  } else {
-    lines.push({ tone: 'fine', text: 'None of the words colleges and law societies usually question.' });
-  }
-}
-
 function transportLines(requested: URL, finalUrl: URL, hops: Hop[], lines: Line[]) {
   if (finalUrl.protocol !== 'https:') lines.push({ tone: 'look', text: 'The page is served without https.' });
   else if (hops.some((h) => h.url.startsWith('https:')) && requested.protocol === 'https:' && bare(requested.hostname) !== bare(finalUrl.hostname)) {
@@ -366,20 +331,17 @@ export async function look(address: string): Promise<Report> {
   const phone: Line[] = [];
   const booking: Line[] = [];
   const counting: Line[] = [];
-  const wording: Line[] = [];
   transportLines(requested, finalUrl, fetched.hops, search);
   searchLines(p, finalUrl, robots, search);
   phoneLines(p, fetched, platform, phone);
   const { destinations } = bookingLines(p, finalUrl, booking);
   countingLines(p, destinations, counting);
-  wordingLines(p, wording);
 
   const groups: Group[] = [
     { id: 'search', title: 'Search details', lines: search },
     { id: 'phone', title: 'On a phone', lines: phone },
     { id: 'booking', title: 'Booking or intake', lines: booking },
     { id: 'counting', title: 'Tracking tags', lines: counting },
-    { id: 'wording', title: 'Wording', lines: wording },
   ];
   const all = groups.flatMap((g) => g.lines);
   return {

@@ -13,12 +13,15 @@
   padding-block: 8px;
 }
 
-.findings {
-  border-top: 0;
-}
+/* Both groups expand in place. The outgoing choices immediately leave
+   the tab order, even when the animation reverses partway through. */
+.drawer { display: grid; grid-template-rows: 1fr; }
+.drawer[inert] { grid-template-rows: 0fr; visibility: hidden; }
+.clip { min-height: 0; overflow: clip; }
 
-.findings[hidden] {
-  display: none;
+@media (prefers-reduced-motion: no-preference) {
+  .drawer { transition: grid-template-rows 240ms var(--ease-out), visibility 240ms; }
+  .toggle svg { transition: transform 200ms var(--ease-out); }
 }
 
 .chip,
@@ -82,7 +85,7 @@
   .options { justify-content: center; }
   .options .chip { padding-inline: clamp(10px, 3.9vw, 21px); }
   .toggle { flex: 1; justify-content: space-between; padding-inline: 14px; }
-  .findings:not([hidden]) {
+  .findings {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

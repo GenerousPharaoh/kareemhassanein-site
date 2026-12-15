@@ -24,7 +24,6 @@ const symbols = [
   'M8 2h8q2 0 2 2v16q0 2-2 2H8q-2 0-2-2V4q0-2 2-2Zm3 17h2',
   'M3 6q0-2 2-2h14q2 0 2 2v13q0 2-2 2H5q-2 0-2-2ZM7 2v4m10-4v4M3 9h18m-13 6 2.5 2.5L16 12',
   'M3 3v18h18M8 16v-5m5 5V5m5 11V8',
-  'M4 4h16m-8 0v13m-4 0h8M4 20h16',
 ];
 
 const LOOKS_FOR = [
@@ -32,7 +31,6 @@ const LOOKS_FOR = [
   { title: 'On a phone', text: 'Mobile settings, page size, images without set dimensions, the main heading and server response time.' },
   { title: 'Booking or intake', text: 'Where your booking links lead, whether visitors can tap to call and whether the page links to a privacy policy.' },
   { title: 'Tracking tags', text: 'Signs of missing or duplicate tags and Google Ads conversions triggered by a click.' },
-  { title: 'Wording', text: 'The words a regulator may question.' },
 ];
 
 export async function generateMetadata({ searchParams }: Props) {

@@ -62,14 +62,6 @@ export const PROBLEMS: Problem[] = [
     cases: ['techniques-combat', 'kinetikare'],
   },
   {
-    id: 'wording',
-    say: 'Our wording might not pass our regulator.',
-    offer: 'fixes',
-    include: 'A wording pass',
-    note: 'Endorphins had wording a college would flag. It was rewritten to the standard, and the colleges are named in text rather than shown as logos.',
-    cases: ['endorphins', 'kinetikare'],
-  },
-  {
     id: 'pages',
     say: 'The service pages are out of date.',
     offer: 'sprint',

@@ -48,8 +48,10 @@
     flex: 0 1 340px;
   }
 
-  /* No taller than the window under the header: the row narrows to the width that gives that height */
+  /* Reserve the row before the lazy images decode. Auto margins alone shrink
+     the grid item to its unloaded contents. Keep the viewport height cap. */
   .row {
+    width: 100%;
     max-width: calc(max(380px, 100svh - var(--header-h) - 92px) * var(--rt) + (var(--n) - 1) * var(--gap));
     margin-inline: auto;
   }

@@ -88,38 +88,28 @@ export function Header({ lightTops = [] }: { lightTops?: string[] }) {
   // The header takes the colours of whatever passes under it: ivory type over the dark stage and
   // client grounds, dark type over ivory paper. Sections say which they are with .paper, .night or
   // data-theme; the default is the dark stage.
-  const [theme, setTheme] = useState<'dark' | 'light'>(() => (lightTops.includes(pathname) ? 'light' : 'dark'));
-  // When the reel's stage changes colour, the header's colours change as slowly as the stage does
-  const [slow, setSlow] = useState(false);
-  useEffect(() => {
-    let t = 0;
-    const onStage = () => {
-      setSlow(true);
-      window.clearTimeout(t);
-      t = window.setTimeout(() => setSlow(false), 1000);
-    };
-    window.addEventListener('stagechange', onStage);
-    return () => {
-      window.clearTimeout(t);
-      window.removeEventListener('stagechange', onStage);
-    };
-  }, []);
+  const openingTheme = lightTops.includes(pathname) ? 'light' : 'dark';
+  const [theme, setTheme] = useState<'dark' | 'light'>(openingTheme);
   useLayoutEffect(() => {
     let frame = 0;
     let hold = 0;
     let applied: 'dark' | 'light' | null = null;
+    const header = document.querySelector('body > header');
     const measure = (): 'dark' | 'light' => {
-      const header = document.querySelector('body > header');
+      // Hit testing can return only the root element while a navigation is
+      // being captured. Match the server-rendered header at the top.
+      if (window.scrollY <= 4) return openingTheme;
       const y = (header?.getBoundingClientRect().height ?? 72) / 2;
       const x = window.innerWidth / 2;
       const under = document.elementsFromPoint(x, y).find((el) => !el.closest('body > header'));
-      // An open menu makes main inert, which excludes its surfaces from hit testing.
-      // Geometry still identifies the incoming sheet while that menu is being dismissed.
-      const host = under?.closest('[data-theme], .paper, .night') ??
-        [...document.querySelectorAll<HTMLElement>('main [data-theme], main .paper, main .night, body > footer')].reverse().find((el) => {
+      // A snapshot or an inert menu can mask the section being restored on Back.
+      let host = under?.closest('[data-theme], .paper, .night');
+      if (!host && (document.documentElement.hasAttribute('data-route-changing') || document.getElementById('main')?.inert)) {
+        host = [...document.querySelectorAll<HTMLElement>('main [data-theme], main .paper, main .night, body > footer')].reverse().find((el) => {
           const box = el.getBoundingClientRect();
           return box.width > 0 && box.left <= x && box.right > x && box.top <= y && box.bottom > y && getComputedStyle(el).visibility !== 'hidden';
         });
+      }
       const t = host?.getAttribute('data-theme') ?? (host?.classList.contains('paper') ? 'light' : 'dark');
       return t === 'light' ? 'light' : 'dark';
     };
@@ -131,6 +121,7 @@ export function Header({ lightTops = [] }: { lightTops?: string[] }) {
     };
     // On arrival the header takes its colours at once.
     const read = () => {
+      cancelAnimationFrame(frame);
       frame = 0;
       apply(measure());
     };
@@ -150,17 +141,17 @@ export function Header({ lightTops = [] }: { lightTops?: string[] }) {
     read();
     window.addEventListener('scroll', queue, { passive: true });
     window.addEventListener('resize', queue);
-    window.addEventListener('stagechange', queue);
     window.addEventListener('route-capture', read);
+    window.addEventListener('route-settled', read);
     return () => {
       cancelAnimationFrame(frame);
       window.clearTimeout(hold);
       window.removeEventListener('scroll', queue);
       window.removeEventListener('resize', queue);
-      window.removeEventListener('stagechange', queue);
       window.removeEventListener('route-capture', read);
+      window.removeEventListener('route-settled', read);
     };
-  }, [pathname]);
+  }, [pathname, openingTheme]);
 
   // While open: the page behind cannot scroll or take focus, focus stays in the menu, Escape closes it,
   // and switching to the full navigation bar restores the page.
@@ -265,7 +256,6 @@ export function Header({ lightTops = [] }: { lightTops?: string[] }) {
       data-open={menuVisible || undefined}
       data-theme={theme}
       data-monochrome={pathname === '/work/techniques-combat' || undefined}
-      data-slow={slow || undefined}
     >
       <a href="#main" className={styles.skip} inert={menuVisible}>
         Skip to content

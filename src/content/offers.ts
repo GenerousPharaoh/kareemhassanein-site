@@ -24,7 +24,6 @@ export const OFFERS: Offer[] = [
       'Booking or intake that goes straight to each person or service',
       'An ad landing page, with live openings where the booking system allows',
       'A phone speed fix',
-      'A wording pass to your regulator’s rules',
     ],
     terms: 'Paid up front. One to two weeks. What can be counted depends on your booking system.',
   },

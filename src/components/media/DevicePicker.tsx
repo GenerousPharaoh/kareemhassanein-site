@@ -1,8 +1,52 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
+import { prefersReducedMotion, subscribeMotionPreference } from '@/lib/useReducedMotion';
 import s from './DevicePicker.module.css';
 
 export function DevicePicker({ name }: { name: string }) {
+  const picker = useRef<HTMLFieldSetElement>(null);
+
+  useEffect(() => {
+    const field = picker.current;
+    const stage = field?.closest('[data-device-preview]')?.querySelector<HTMLElement>('[data-device-stage]');
+    if (!field || !stage) return;
+
+    // The radios and CSS handle selection even before hydration. Keep the
+    // last natural height so a tap can resize from the exact frame on screen.
+    let height = stage.offsetHeight;
+    let motion: Animation | undefined;
+    const stop = () => {
+      motion?.cancel();
+      motion = undefined;
+    };
+    const measure = new ResizeObserver(() => {
+      if (!motion) height = stage.offsetHeight;
+    });
+    measure.observe(stage);
+    const switchDevice = () => {
+      const from = motion ? stage.offsetHeight : height;
+      stop();
+      height = stage.offsetHeight;
+      if (from === height || prefersReducedMotion()) return;
+      motion = stage.animate(
+        [{ height: from + 'px', overflow: 'clip' }, { height: height + 'px', overflow: 'clip' }],
+        { duration: 260, easing: 'cubic-bezier(.24,.75,.2,1)' },
+      );
+      motion.onfinish = stop;
+    };
+    field.addEventListener('change', switchDevice);
+    const unsubscribe = subscribeMotionPreference(stop);
+    return () => {
+      field.removeEventListener('change', switchDevice);
+      unsubscribe();
+      measure.disconnect();
+      stop();
+    };
+  }, []);
+
   return (
-    <fieldset className={s.devices}>
+    <fieldset ref={picker} className={s.devices}>
       <legend className="sr-only">Screen size</legend>
       <label>
         <input type="radio" name={name} value="mobile" className="sr-only" defaultChecked />

@@ -80,14 +80,14 @@ function Feature({ c, title, feature }: { c: CaseStudy; title: string; feature: 
   const { desktop, phone } = feature;
   const note = screenNote(c, desktop) ?? screenNote(c, phone);
   return (
-    <div className={styles.feature} style={shape(ratio(desktop))}>
+    <div className={styles.feature} style={shape(ratio(desktop))} data-device-preview>
       <div className={styles.focusCopy}>
         <h2 id="screens-heading" className={styles.title}>{title}</h2>
         <h3>{feature.title}</h3>
         {note && <p>{note}</p>}
         <DevicePicker name="case-device" />
       </div>
-      <div className={styles.focusScreens}>
+      <div className={styles.focusScreens} data-device-stage>
         <ScreenFrame className={styles.focusDesktop}>
           <ZoomCapture media={desktop}><Picture media={desktop} sizes="(min-width: 1100px) min(55vw, 880px), (min-width: 700px) 72vw, calc(100vw - 40px)" /></ZoomCapture>
         </ScreenFrame>

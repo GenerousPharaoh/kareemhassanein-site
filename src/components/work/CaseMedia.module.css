@@ -79,6 +79,7 @@
 
 @media (max-width: 699px) {
   .focusCopy { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+  .focusScreens { align-items: flex-start; }
   .focusCopy fieldset { grid-area: 1 / 2; justify-self: end; }
   .focusCopy h3, .focusCopy p { grid-column: 1 / -1; }
   .feature:has([value="mobile"]:checked) .focusDesktop,

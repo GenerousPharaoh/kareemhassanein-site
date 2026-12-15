@@ -10,7 +10,6 @@
   height: var(--emblem-height, 30px);
   width: auto;
   fill: var(--mark-ink, currentColor);
-  transition: fill var(--dur-ui) var(--ease-colour);
 }
 
 .copy {

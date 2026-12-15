@@ -65,7 +65,6 @@ export default function AiPage() {
           </nav>
         </section>
 
-        {/* The tools' rows come up, then mine */}
         <section className={styles.split} aria-labelledby="split-title" data-enter style={enter(3)}>
           <h2 id="split-title" className="sr-only">
             Who does what
@@ -74,7 +73,7 @@ export default function AiPage() {
             <p className={`t-label ${styles.panelLabel}`}>The tools</p>
             <ul className={styles.list}>
               {TOOLS.map((t) => (
-                <li key={t} data-reveal>{t}</li>
+                <li key={t}>{t}</li>
               ))}
             </ul>
           </div>
@@ -85,7 +84,7 @@ export default function AiPage() {
             </p>
             <ul className={styles.list}>
               {ME.map((t) => (
-                <li key={t} data-reveal>{t}</li>
+                <li key={t}>{t}</li>
               ))}
             </ul>
           </div>

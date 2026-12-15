@@ -13,7 +13,6 @@
   z-index: 50;
   padding-top: env(safe-area-inset-top, 0px);
   color: var(--hdr-ink);
-  transition: color var(--dur-ui) var(--ease-colour);
 }
 
 /* Route snapshots already animate the page. Do not tween the header's theme at the same time. */
@@ -27,8 +26,6 @@
 :global(html[data-route-changing]) .header::before {
   opacity: 1;
   background: var(--hdr-bg);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }
 
 /* Over light sheets the header turns to dark type */
@@ -57,51 +54,23 @@
   transition: none;
 }
 
-/* Over the reel, the header turns with the stage, at the stage's pace */
-.header[data-slow],
-.header[data-slow] :is(.markLine, .link, .cta, .menuIcon span) {
-  transition-duration: 0.9s;
-  transition-timing-function: var(--ease-in-out);
-}
-
-/*
-  The frosted background lives on a layer behind the content: a backdrop-filter on the header
-  itself would make it the containing block for the fixed menu sheet and collapse the sheet.
-  At the top of the page there is none, so the header sits straight on what is below it.
-*/
+/* Swap foreground and background together. Intermediate colours lose
+   contrast, especially when scrolling quickly across a light sheet. */
 .header::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: color-mix(in srgb, var(--hdr-bg) 72%, transparent);
-  -webkit-backdrop-filter: saturate(1.4) blur(18px);
-  backdrop-filter: saturate(1.4) blur(18px);
-  opacity: 0;
-  transition:
-    opacity var(--dur-ui) var(--ease-colour),
-    background-color var(--dur-ui) var(--ease-colour);
-}
-
-.header[data-scrolled]::before {
-  opacity: 1;
   background: var(--hdr-bg);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+  opacity: 0;
 }
 
-@media (max-width: 959px) {
-  .header::before {
-    transition: background-color var(--dur-ui) var(--ease-colour);
-  }
-}
+.header[data-scrolled]::before { opacity: 1; }
 
 /* While the menu is open, the header and the sheet are one solid sheet */
 .header[data-open]::before {
   opacity: 1;
   background: var(--menu-base);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
   transition: none;
 }
 
@@ -280,7 +249,6 @@
   font-size: .875rem;
   letter-spacing: -.015em;
   text-decoration: none;
-  transition: background-color var(--dur-hover) var(--ease-colour);
 }
 .cta[aria-current='page'] { display: none; }
 .cta svg { width: 15px; height: 15px; }
@@ -744,7 +712,7 @@
     text-decoration-thickness: 1px;
   }
   :where(html:not([data-scrolling])) .menuButton:hover { color: var(--hdr-muted); }
-  :where(html:not([data-scrolling])) .cta:hover { background: color-mix(in srgb, var(--hdr-ink) 88%, var(--hdr-bg)); }
+  :where(html:not([data-scrolling])) .cta:hover { transition: background-color var(--dur-hover) var(--ease-colour); background: color-mix(in srgb, var(--hdr-ink) 88%, var(--hdr-bg)); }
   :where(html:not([data-scrolling])) .sheetCta:hover svg { background: var(--ivory); }
   :where(html:not([data-scrolling])) .sheetLink:hover,
   :where(html:not([data-scrolling])) .secondary a:hover,

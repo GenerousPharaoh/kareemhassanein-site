@@ -370,19 +370,21 @@ ol {
   }
 }
 
-/* Blocks further down a page come up as they enter the screen (see Reveals.tsx) */
-@media (prefers-reduced-motion: no-preference) {
-  /* Only the arrival is animated. Waiting blocks take their place below the screen at once, so a
-     block is never seen fading out on its way to waiting. */
-  html[data-reveals] [data-reveal][data-shown] {
-    transition: translate 560ms var(--ease-out);
+/* Tie the small lift at the viewport edge to scroll position. Reading never
+   waits on a timer, even after a fast scroll or a reversal. */
+@supports (animation-timeline: view()) and (animation-range: entry-crossing 0% entry-crossing 16%) {
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-motion='on'] [data-reveal] {
+      animation: enter-edge auto linear both;
+      animation-timeline: view(block);
+      animation-range: entry-crossing 0% entry-crossing 16%;
+    }
   }
+}
 
-  /* Waiting blocks are fully drawn, a little below their place: nothing fades in on the way down a page */
-  html[data-reveals] [data-reveal]:not([data-shown]) {
-    translate: 0 24px;
-    transition: none;
-  }
+@keyframes enter-edge {
+  from { translate: 0 9px; }
+  to { translate: none; }
 }
 
 /* Internal navigation has one composed arrival, not another round of delayed entrances. */
@@ -435,8 +437,11 @@ html:not([data-route-arrival]) body:has(main > :first-child[data-theme='light'],
 :root:active-view-transition-type(page) {
   --page-out: 150ms;
   --page-in: 340ms;
-  --change: 640ms;
-  --change-curve: cubic-bezier(.67, 0, .14, 1);
+  --change: 470ms;
+  --change-curve: cubic-bezier(.46, .04, .16, 1);
+}
+@media (max-width: 699px) {
+  :root:active-view-transition-type(page) { --change: 390ms; }
 }
 
 :root:active-view-transition-type(page)::view-transition {
@@ -465,14 +470,14 @@ html:not([data-route-arrival]) body:has(main > :first-child[data-theme='light'],
   animation-name: open-view-back;
 }
 
-@keyframes recede { to { transform: translateX(-6%) scale(1.025); } }
-@keyframes recede-back { to { transform: translateX(6%) scale(1.025); } }
+@keyframes recede { 17% { transform: none; } to { transform: translateX(-3%); } }
+@keyframes recede-back { 17% { transform: none; } to { transform: translateX(3%); } }
 @keyframes open-view {
-  from { transform: translateX(6%); clip-path: polygon(100% 0,100% 0,100% 100%,116% 100%); }
+  from { transform: translateX(3%); clip-path: polygon(100% 0,100% 0,100% 100%,116% 100%); }
   to { transform: none; clip-path: polygon(-16% 0,100% 0,100% 100%,0 100%); }
 }
 @keyframes open-view-back {
-  from { transform: translateX(-6%); clip-path: polygon(0 0,-16% 0,0 100%,0 100%); }
+  from { transform: translateX(-3%); clip-path: polygon(0 0,-16% 0,0 100%,0 100%); }
   to { transform: none; clip-path: polygon(0 0,100% 0,116% 100%,0 100%); }
 }
 
@@ -482,14 +487,27 @@ html:not([data-route-arrival]) body:has(main > :first-child[data-theme='light'],
   z-index: 10;
 }
 
-::view-transition-image-pair(site-header) { isolation: isolate; }
+/* Keep the type still and let the page edge switch its colours. */
 :root:active-view-transition-type(page)::view-transition-old(site-header) {
-  animation: surface-leave 240ms linear both;
-  mix-blend-mode: plus-lighter;
+  animation: none;
+  mix-blend-mode: normal;
 }
 :root:active-view-transition-type(page)::view-transition-new(site-header) {
-  animation: surface-arrive 240ms linear both;
-  mix-blend-mode: plus-lighter;
+  animation: header-forward var(--change) var(--change-curve) both;
+  mix-blend-mode: normal;
+}
+:root:active-view-transition-type(back)::view-transition-new(site-header) {
+  animation-name: header-back;
+}
+/* Extend the diagonal to viewport height. The extra 3% at the start
+   matches the offset of the incoming page while the header stays still. */
+@keyframes header-forward {
+  from { clip-path: polygon(103% 0,103% 0,103% 100dvh,119% 100dvh); }
+  to { clip-path: polygon(-16% 0,100% 0,100% 100dvh,0 100dvh); }
+}
+@keyframes header-back {
+  from { clip-path: polygon(-3% 0,-19% 0,-3% 100dvh,-3% 100dvh); }
+  to { clip-path: polygon(0 0,100% 0,116% 100dvh,0 100dvh); }
 }
 ::view-transition-old(site-header):only-child { display: none; }
 ::view-transition-new(site-header):only-child { animation: none; }
@@ -527,6 +545,7 @@ html:not([data-route-arrival]) body:has(main > :first-child[data-theme='light'],
 /* Leave a clear path for the work itself as it moves into the new layout. */
 :root:active-view-transition-type(case-index),
 :root:active-view-transition-type(case-open) {
+  --change: 640ms;
   --change-curve: cubic-bezier(.38, 0, .16, 1);
 }
 :root:is(:active-view-transition-type(case-index), :active-view-transition-type(case-open))::view-transition {
@@ -590,7 +609,7 @@ html:not([data-route-arrival]) body:has(main > :first-child[data-theme='light'],
 
 /* A note's cover flies from the notes list into the note, and back; on any other page change it leaves and arrives with the page */
 ::view-transition-group(*.note-cover) {
-  animation-duration: 640ms;
+  animation-duration: var(--change, 470ms);
   animation-timing-function: cubic-bezier(.4, 0, .2, 1);
   z-index: 2;
 }

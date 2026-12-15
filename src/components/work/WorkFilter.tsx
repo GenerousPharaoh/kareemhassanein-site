@@ -87,9 +87,12 @@ export function WorkFilter({ children }: { children: ReactNode }) {
           </div>
         </div>
         {groups.map((group) => (
-          <div key={group.id} id={`work-${group.id}`} role="group" aria-label={group.label}
-            className={styles.findings} hidden={expanded !== group.id}>
-            {group.choices.map(chip)}
+          <div key={group.id} className={styles.drawer} inert={expanded !== group.id}>
+            <div className={styles.clip}>
+              <div id={`work-${group.id}`} role="group" aria-label={group.label} className={styles.findings}>
+                {group.choices.map(chip)}
+              </div>
+            </div>
           </div>
         ))}
         <p className="sr-only" role="status">{status}</p>

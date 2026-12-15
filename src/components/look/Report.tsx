@@ -7,7 +7,7 @@ import { LookingMark, ScrollToResult } from './ScrollToResult';
 import styles from './Report.module.css';
 
 /** Which part of the work each group of the look belongs to, for the way through to the cases. */
-const PLACE_OF: Record<GroupId, PlaceId> = { search: 'search', phone: 'site', booking: 'booking', counting: 'tracking', wording: 'site' };
+const PLACE_OF: Record<GroupId, PlaceId> = { search: 'search', phone: 'site', booking: 'booking', counting: 'tracking' };
 
 function Mark({ tone }: { tone: Line['tone'] }) {
   return <span className={styles.mark} data-tone={tone} aria-hidden="true" />;

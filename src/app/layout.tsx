@@ -6,7 +6,6 @@ import { CASES } from '@/content/cases';
 import { toneOf } from '@/lib/palette';
 import { SmoothScroll } from '@/components/site/SmoothScroll';
 import { PageTransition } from '@/components/site/PageTransition';
-import { Reveals } from '@/components/site/Reveals';
 import { MotionPreference } from '@/components/site/MotionPreference';
 import { SITE_IMAGE } from '@/lib/meta';
 import { SITE } from '@/content/site';
@@ -109,7 +108,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Footer />
         <SmoothScroll />
         <PageTransition />
-        <Reveals />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       </body>
     </html>

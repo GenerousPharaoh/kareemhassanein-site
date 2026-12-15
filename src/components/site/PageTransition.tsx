@@ -70,7 +70,7 @@ function clearCase() {
 
 /** Give visible stills a brief chance to decode before the browser takes the incoming snapshot. */
 async function prepareImages() {
-  const images = [...document.images].filter((image) => {
+  const images = [...document.querySelectorAll<HTMLImageElement>('main img')].filter((image) => {
     const box = image.getBoundingClientRect();
     return box.width > 0 && box.height > 0 && box.top < innerHeight && box.bottom > 0 && getComputedStyle(image).visibility === 'visible';
   });
@@ -106,8 +106,8 @@ export function PageTransition() {
       if (route.fallback && !prefersReducedMotion()) {
         arrival.current?.cancel();
         arrival.current = document.getElementById('main')?.animate(
-          [{ opacity: 0, transform: 'translateY(20px)' }, { opacity: 1, transform: 'none' }],
-          { duration: 340, easing: 'cubic-bezier(.16, 1, .3, 1)' },
+          [{ transform: 'translateY(10px)' }, { transform: 'none' }],
+          { duration: 240, easing: 'cubic-bezier(.16, 1, .3, 1)' },
         ) ?? null;
       }
       if (route.index) shareProjects(true);
@@ -133,6 +133,14 @@ export function PageTransition() {
     position.current = typeof savedPosition === 'number' ? savedPosition : 0;
     window.history.replaceState({ ...window.history.state, [POSITION]: position.current }, '');
 
+    // Let a new gesture take over from the snapshot as soon as the page
+    // is ready. Otherwise a fast reader scrolls underneath a frozen frame.
+    const takeOver = () => {
+      if (pending.current) return;
+      active?.skipTransition();
+      arrival.current?.cancel();
+    };
+
     const begin = (destination: string, navigate?: () => void, direction: 'forward' | 'back' = 'forward', targetPosition?: number, source?: HTMLElement | null, objectSlug?: string) => {
       window.dispatchEvent(new Event('route-start'));
       arrival.current?.cancel();
@@ -153,7 +161,12 @@ export function PageTransition() {
         navigate?.();
       }, !prefersReducedMotion())) return;
 
-      if (!document.startViewTransition || typeof ViewTransition === 'undefined' || !('types' in ViewTransition.prototype) || prefersReducedMotion()) {
+      // WebKit can lose the page when it snapshots the fixed menu and
+      // releases its scroll lock. Keep the menu intact until commit and
+      // animate the destination alone on engines without nested groups.
+      const fromMenu = !!document.querySelector('body > header[data-open]');
+      const singleSurface = fromMenu && !CSS.supports('view-transition-group', 'nearest');
+      if (singleSurface || !document.startViewTransition || typeof ViewTransition === 'undefined' || !('types' in ViewTransition.prototype) || prefersReducedMotion()) {
         root.dataset.routeArrival = direction;
         if (navigate) {
           // The same history accounting works when animation is disabled.
@@ -181,7 +194,7 @@ export function PageTransition() {
         share(source?.querySelector<HTMLElement>('[data-project][data-active] > *'), 'case-art', 'case-art');
       }
       // The outgoing mobile menu belongs to the page snapshot, not the incoming small header.
-      if (document.querySelector('body > header[data-open]')) root.dataset.routeFromMenu = '';
+      if (fromMenu) root.dataset.routeFromMenu = '';
       const committed = new Promise<void>((done) => { resolve = done; });
       const route: PendingRoute = {
         pathname: destination,
@@ -254,7 +267,7 @@ export function PageTransition() {
       if (url.origin !== location.origin || url.pathname === currentPath.current) return;
       event.preventDefault();
       // A quick second tap on the same destination must not add another history entry.
-      if (pending.current?.pathname === url.pathname) return;
+      if (pending.current?.pathname === url.pathname || (link.dataset.object && root.dataset.caseTransition === link.dataset.object)) return;
       const up = url.pathname === '/' || (url.pathname === '/work' && currentPath.current.startsWith('/work/'))
         || (url.pathname === '/notes' && currentPath.current.startsWith('/notes/'));
       const preview = link.closest('[data-case-card], [data-case-next]')?.querySelector<HTMLElement>('[data-case-preview]');
@@ -297,6 +310,9 @@ export function PageTransition() {
     const hints = new AbortController();
     for (const event of ['pointerover', 'pointerdown', 'focusin']) {
       document.addEventListener(event, warmLink, { passive: true, signal: hints.signal });
+    }
+    for (const event of ['wheel', 'touchmove', 'pointerdown', 'keydown']) {
+      window.addEventListener(event, takeOver, { capture: true, passive: true, signal: hints.signal });
     }
     document.addEventListener('click', onClick, true);
     window.addEventListener('popstate', onPopState, true);

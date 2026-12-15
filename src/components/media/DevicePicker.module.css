@@ -4,6 +4,8 @@
   margin: 0;
   border: 1px solid var(--case-rule, var(--rule));
   border-radius: 28px;
+  position: relative;
+  isolation: isolate;
 }
 .devices label {
   display: grid;
@@ -22,7 +24,21 @@
 }
 .devices label:has(:checked) {
   color: var(--case-ground, var(--paper));
+}
+
+.devices::before {
+  content: '';
+  position: absolute;
+  inset: 2px auto 2px 2px;
+  width: calc(50% - 2px);
   background: var(--case-ink, var(--ink));
+  border-radius: inherit;
+  z-index: -1;
+}
+.devices:has([value="desktop"]:checked)::before { transform: translateX(100%); }
+@media (prefers-reduced-motion: no-preference) {
+  .devices::before { transition: transform 220ms var(--ease-out); }
+  .devices label { transition: color 145ms var(--ease-colour); }
 }
 .devices label:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 3px; }
 
