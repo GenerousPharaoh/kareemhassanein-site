@@ -7,13 +7,55 @@ import { objectCommitted, objectNavigation, stopObject } from '@/components/work
 import { getLenis } from './SmoothScroll';
 import { prefersReducedMotion, subscribeMotionPreference } from '@/lib/useReducedMotion';
 
-type PendingRoute = { pathname: string; position?: number; caseSlug?: string; caseWindow?: boolean; fallback?: boolean; finish: () => void };
+type Screen = 'browser' | 'phone';
+type PendingRoute = {
+  pathname: string;
+  position?: number;
+  screens?: Screen[];
+  index?: boolean;
+  fallback?: boolean;
+  finish: () => void;
+};
 const POSITION = '__khMotionPosition';
 
-function shareCase(element: HTMLElement) {
-  element.style.viewTransitionName = 'case-exhibit';
-  element.style.setProperty('view-transition-class', 'case-morph');
+function share(element: HTMLElement | null | undefined, name: string, group: string) {
+  if (!element) return false;
+  const box = element.getBoundingClientRect();
+  if (!box.width || box.bottom <= 0 || box.top >= innerHeight) return false;
+  element.style.viewTransitionName = name;
+  element.style.setProperty('view-transition-class', group);
   element.dataset.sharedCase = '';
+  return true;
+}
+
+// The two devices move independently. A single recording in Selected work
+// can be portrait on a phone and landscape on a laptop.
+function shareScreens(source: HTMLElement, from?: Screen[]) {
+  const screens: Screen[] = [];
+  const browser = source.querySelector<HTMLElement>('[data-browser-frame], [data-device="tablet"]');
+  let phone = source.querySelector<HTMLElement>('[data-phone-frame], [data-device="phone"]');
+  const portrait = browser && browser.offsetHeight > browser.offsetWidth;
+  if (portrait) phone = browser;
+  if (!portrait && (!from || from.includes('browser')) && share(browser, 'case-exhibit', 'case-morph')) screens.push('browser');
+  if ((!from || from.includes('phone')) && share(phone, 'case-phone', 'case-morph')) screens.push('phone');
+  return screens;
+}
+
+function shareProjects(arriving: boolean) {
+  if (arriving) {
+    document.querySelectorAll<HTMLElement>('[data-object]').forEach(link => {
+      share(link.querySelector('img'), 'work-' + link.dataset.object, 'case-object');
+    });
+    return;
+  }
+  if (document.querySelector('body > header[data-open]')) {
+    document.querySelectorAll<HTMLElement>('[data-project-link]').forEach(link => {
+      share(link.querySelector('img'), 'work-' + link.dataset.projectLink, 'case-object');
+    });
+    return;
+  }
+  const current = document.querySelector<HTMLElement>('[data-scene] [data-project][data-active]');
+  if (current) share(current.querySelector<HTMLElement>(':scope > *'), 'work-' + current.dataset.project, 'case-object');
 }
 
 function clearCase() {
@@ -23,6 +65,7 @@ function clearCase() {
     delete element.dataset.sharedCase;
   });
   delete document.documentElement.dataset.caseTransition;
+  document.documentElement.style.removeProperty('--arrival-ground');
 }
 
 /** Give visible stills a brief chance to decode before the browser takes the incoming snapshot. */
@@ -67,10 +110,11 @@ export function PageTransition() {
           { duration: 340, easing: 'cubic-bezier(.16, 1, .3, 1)' },
         ) ?? null;
       }
+      if (route.index) shareProjects(true);
       const hero = document.querySelector<HTMLElement>('[data-case-hero]');
-      if (route.caseSlug && hero?.dataset.casePreview === route.caseSlug) {
-        const image = route.caseWindow ? hero.querySelector<HTMLElement>('[data-browser-frame]') : hero;
-        if (image) shareCase(image);
+      if (route.screens?.length && hero && hero.dataset.casePreview === document.documentElement.dataset.caseTransition) {
+        document.documentElement.style.setProperty('--arrival-ground', getComputedStyle(hero).getPropertyValue('--case-ground'));
+        shareScreens(hero, route.screens);
       }
       if (route.position !== undefined) {
         position.current = route.position;
@@ -120,23 +164,29 @@ export function PageTransition() {
       }
 
       let resolve: () => void;
-      // A work card and a case header arrange their phone differently. Carry their matching
-      // browser window, so the phone can arrive with the page instead of appearing mid-morph.
-      const caseWindow = !!source?.closest('[data-case-card]');
-      const shared = caseWindow ? source?.querySelector<HTMLElement>('[data-browser-frame]') : source;
-      const box = shared?.getBoundingClientRect();
-      const caseSlug = source && box && box.bottom > 0 && box.top < innerHeight && CSS.supports('view-transition-class', 'case-morph') ? source.dataset.casePreview : undefined;
-      if (shared && caseSlug) {
-        root.dataset.caseTransition = caseSlug;
-        shareCase(shared);
+      const canShare = CSS.supports('view-transition-class', 'case-morph');
+      const index = canShare && destination === '/work' && direction === 'forward' && !!navigate;
+      const slug = source?.dataset.casePreview ?? source?.dataset.scene;
+      const screens = canShare && source && slug ? shareScreens(source) : [];
+      const types = ['page', direction];
+      if (source?.hasAttribute('data-call-link')) types.push('book-call');
+      if (index) {
+        shareProjects(false);
+        types.push('case-index');
+      }
+      if (screens.length && slug) {
+        root.dataset.caseTransition = slug;
+        types.push('case-open');
+        // Preserve the foreground model's position over the home devices.
+        share(source?.querySelector<HTMLElement>('[data-project][data-active] > *'), 'case-art', 'case-art');
       }
       // The outgoing mobile menu belongs to the page snapshot, not the incoming small header.
       if (document.querySelector('body > header[data-open]')) root.dataset.routeFromMenu = '';
       const committed = new Promise<void>((done) => { resolve = done; });
       const route: PendingRoute = {
         pathname: destination,
-        caseSlug,
-        caseWindow,
+        screens,
+        index,
         position: navigate ? position.current + 1 : targetPosition,
         finish: () => {
           window.clearTimeout(captureDeadline);
@@ -161,10 +211,7 @@ export function PageTransition() {
         });
       };
 
-      const transition = document.startViewTransition({
-        update,
-        types: source?.hasAttribute('data-call-link') ? ['page', direction, 'book-call'] : ['page', direction],
-      });
+      const transition = document.startViewTransition({ update, types });
       active = transition;
       // Allow a normal uncached route and its visible images to arrive without cutting off
       // the handoff. A genuinely slow request still releases the snapshot promptly.
@@ -172,7 +219,8 @@ export function PageTransition() {
         route.fallback = true;
         transition.skipTransition();
         if (active === transition) {
-          route.caseSlug = undefined;
+          route.screens = undefined;
+          route.index = false;
           delete root.dataset.routeChanging;
           delete root.dataset.routeFromMenu;
           clearCase();
@@ -210,8 +258,11 @@ export function PageTransition() {
       const up = url.pathname === '/' || (url.pathname === '/work' && currentPath.current.startsWith('/work/'))
         || (url.pathname === '/notes' && currentPath.current.startsWith('/notes/'));
       const preview = link.closest('[data-case-card], [data-case-next]')?.querySelector<HTMLElement>('[data-case-preview]');
+      const scene = link.closest<HTMLElement>('[data-scene]');
       const source = link.hasAttribute('data-call-link') ? link
-        : preview && url.pathname === `/work/${preview.dataset.casePreview}` ? preview : null;
+        : url.hash ? null
+        : preview && url.pathname === `/work/${preview.dataset.casePreview}` ? preview
+        : scene && url.pathname === `/work/${scene.dataset.scene}` ? scene : null;
       begin(url.pathname, () => router.push(url.pathname + url.search + url.hash), up ? 'back' : 'forward', undefined, source, link.dataset.object);
     };
 

@@ -5,6 +5,7 @@ import { Picture } from '@/components/media/Picture';
 import { Plate } from '@/components/media/Plate';
 import { isWindow, LIVE_PHONE_SIZES } from './layout';
 import { toneOf } from './palette';
+import { coverPhone } from './cover';
 import styles from './CaseSurface.module.css';
 
 type Props = { c: CaseStudy; preview?: boolean };
@@ -16,6 +17,7 @@ const PREVIEW_PHONE = '(min-width: 1696px) 184px, (min-width: 960px) max(99px, c
 /** The same composition in a case header and its incoming preview. A linked preview is still. */
 export function CaseSurface({ c, preview = false }: Props) {
   const live = isWindow(c.hero);
+  const phone = coverPhone(c);
   return <div className={styles.surface} data-tone={toneOf(c.palette)}>
     {live ? <div className={styles.live}>
       <BrowserFrame domain={c.domain}>
@@ -26,9 +28,9 @@ export function CaseSurface({ c, preview = false }: Props) {
         ) : <LoopVideo loop={c.hero} className={styles.liveLoop} priority />}
       </BrowserFrame>
       <PhoneFrame className={styles.livePhone}>
-        <Picture media={c.plate.phone} sizes={preview ? PREVIEW_PHONE : LIVE_PHONE_SIZES} priority={!preview} />
+        <Picture media={phone} sizes={preview ? PREVIEW_PHONE : LIVE_PHONE_SIZES} priority={!preview} />
       </PhoneFrame>
-    </div> : <Plate desktop={c.plate.desktop} phone={c.plate.phone} domain={c.domain} priority={!preview}
+    </div> : <Plate desktop={c.plate.desktop} phone={phone} domain={c.domain} priority={!preview}
       desktopSizes={preview ? PREVIEW_DESKTOP : undefined} phoneSizes={preview ? PREVIEW_PHONE : undefined} />}
   </div>;
 }

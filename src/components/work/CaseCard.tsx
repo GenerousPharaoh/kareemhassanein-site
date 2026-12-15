@@ -2,6 +2,8 @@ import Link from 'next/link';
 import type { CaseStudy } from '@/content/cases';
 import { foundIn, placesOf } from '@/content/found';
 import { CasePreview } from './CasePreview';
+import { coverPhone } from './cover';
+import { isWindow } from './layout';
 import { areaExamples } from './areaExamples';
 import { folioSections } from './FolioStory';
 import { paletteVars } from './palette';
@@ -29,7 +31,8 @@ export function CaseCard({ c, priority = false }: { c: CaseStudy; priority?: boo
         </span>
       </div>
       <div className={styles.media} data-case-preview={c.slug}>
-        <CasePreview cover={c.plate} domain={c.domain} priority={priority}
+        <CasePreview cover={{ desktop: c.plate.desktop, phone: coverPhone(c) }} domain={c.domain} priority={priority}
+          poster={isWindow(c.hero) ? `${c.hero.poster}?v=${c.hero.v}` : undefined}
           examples={examples.map(({ id, screens }) => ({ id, screens }))} />
       </div>
       <div className={styles.body}>

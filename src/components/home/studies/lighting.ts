@@ -9,8 +9,10 @@ layout(location=4) in vec2 id;
 uniform highp int subject;
 uniform float progress;
 uniform float direction;
+uniform float transfer;
 
 out vec3 N,V,local;
+out float coverage;
 out vec2 tex;
 out float occlusion;
 flat out int finish;
@@ -111,6 +113,23 @@ void main(){
   n.xy=rotate(roll)*n.xy;
   float w=1.-p.z/(subject==2?8.5:3.8);
   gl_Position=vec4(p.xy*scale*vec2(1.6,2.),-.76*p.z,w);
+  coverage=1.;
+  if(subject==1 && transfer>0.){
+    // Slide the tab out from under its clip, flattening the paper into the
+    // shortlist. Local coordinates come from the fourth sheet in paper.hpp.
+    if(part==4){
+      vec2 card=rotate(-.01)*(pos.xy-vec2(.293,.179))/vec2(.474,.36);
+      vec2 listing=card*vec2(.28*1.6*640./274.,.56);
+      float arch=sin(transfer*3.14159265);
+      gl_Position=mix(gl_Position,vec4(listing,-.5,1.),transfer);
+      gl_Position.y+=arch*(.18-.04*card.x);
+      n=normalize(mix(n,vec3(0.,0.,1.),transfer));
+    }else{
+      gl_Position.xy*=1.-.22*transfer;
+      gl_Position.xy-=vec2(.23,.31)*transfer;
+      coverage=1.-smoothstep(.07,.86,transfer);
+    }
+  }
   tex=uv;
   finish=int(id.x+.5);
   local=pos;
@@ -120,6 +139,7 @@ void main(){
 export const fragment = `#version 300 es
 precision highp float;
 in vec3 N,V,local;
+in float coverage;
 uniform highp int subject;
 in vec2 tex;
 in float occlusion;
@@ -331,5 +351,5 @@ void main(){
     if(kind==27)col+=base*.49;
     if(kind==28)col=base*(.54+shade)+.068*spec;
   }
-  result=vec4(aces(col)*(1.+dust*strength*.55),1.);
+  result=vec4(aces(col)*(1.+dust*strength*.55),1.)*coverage;
 }`;

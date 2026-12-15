@@ -1,9 +1,8 @@
 import { indexStudy, poses } from '@/components/home/studies/poses';
-import { prefersReducedMotion, subscribeMotionPreference } from '@/lib/useReducedMotion';
+import { prefersReducedMotion } from '@/lib/useReducedMotion';
 import { landingFrame, type Frame } from './landing';
 import { registerObject, returningObject } from './bridge';
-import { detailScale, viewport, type Viewport } from './viewport';
-import { angle } from './stamp.json';
+import { viewport, type Viewport } from './viewport';
 
 const unit = (x: number) => Math.min(1, Math.max(0, x));
 const ease = (x: number) => x * x * (3 - 2 * x);
@@ -33,7 +32,7 @@ function studyView(source: HTMLImageElement, name: NonNullable<ReturnType<typeof
   const ctx = canvas.getContext('2d')!;
   const controller = new AbortController();
   const { signal } = controller;
-  let rotate: ((t: number) => void) | undefined;
+  let rotate: ((t: number, card: number) => void) | undefined;
   void import('@/components/home/studies/studio').then(async ({ openStudio }) => {
     signal.throwIfAborted();
     const studio = await openStudio(null, signal);
@@ -41,13 +40,13 @@ function studyView(source: HTMLImageElement, name: NonNullable<ReturnType<typeof
     signal.throwIfAborted();
     studio.canvas.width = canvas.width;
     studio.canvas.height = canvas.height;
-    const end = name === 'folio' ? .37 : 1;
+    const end = name === 'folio' ? .37 : .46;
     let start: number | undefined;
-    rotate = (t) => {
+    rotate = (t, card) => {
       start ??= t;
       // A delayed arrival or Back must still finish on the displayed pose.
-      const turn = t < start ? t * ease(unit((start - t) * 5)) : t - start;
-      studio.draw(model, poses[name] + (end - poses[name]) * turn, false);
+      const turn = t < start ? t * ease(unit((start - t) * 5)) : ease(unit((t - start) / Math.max(.25, 1 - start)));
+      studio.draw(model, poses[name] + (end - poses[name]) * turn, false, card);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(studio.canvas, 0, 0);
     };
@@ -61,7 +60,7 @@ function studyView(source: HTMLImageElement, name: NonNullable<ReturnType<typeof
       canvas.height = Math.round(height * ratio);
       ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
     },
-    draw(_index: number, t: number) { rotate?.(t); },
+    draw(_index: number, t: number, card = 0) { rotate?.(t, card); },
     release() { controller.abort(); },
   };
 }
@@ -74,12 +73,10 @@ function carry(viewport: Viewport, { index, image: source, slug }: { index: numb
   const view = hero ?? viewport;
   const { canvas } = view;
   const box = source.getBoundingClientRect();
-  const matched = slug === 'endorphins' || slug === 'techniques-combat';
   const middle = document.documentElement.clientWidth / 2;
   const width = Math.min(innerWidth * (slug === 'endorphins' ? 1.94 : 1.19), innerHeight * 1.07, 1040);
   const height = width / 1.25;
   const plates = slug === 'kinetikare';
-  const stamp = slug === 'travel-journal';
   const wrap = document.createElement('div');
   wrap.dataset.objectCarry = slug;
   wrap.style.cssText = 'position:fixed;inset:0;z-index:80;pointer-events:none;overflow:hidden';
@@ -106,61 +103,61 @@ function carry(viewport: Viewport, { index, image: source, slug }: { index: numb
     view.draw(index, t);
     source.style.visibility = 'hidden';
   }
-  // Keep the model opaque as it docks. Reveal the gallery in the same
-  // coordinate system, so its own photo travels exactly under the mesh.
-  async function match(target: Frame, signal: AbortSignal) {
-    const { gallery } = target;
-    if (!gallery) return;
-    const rect = gallery.getBoundingClientRect();
-    const cx = target.left + target.width / 2;
-    const cy = target.top + target.height / 2;
-    const dx = cx - middle, dy = cy - innerHeight / 2;
-    const end = target.height / (height * detailScale);
-    const origin = gallery.style.transformOrigin;
-    const transform = gallery.style.transform;
-    gallery.style.transformOrigin = `${cx - rect.left}px ${cy - rect.top}px`;
+  // Reveal the actual case device around the chosen detail. The screen and
+  // the model move about one point, right through the last frame.
+  async function land(signal: AbortSignal, target?: Frame) {
+    if (signal.aborted || prefersReducedMotion()) return;
+    if (!target) {
+      // A missing image or an opening below a short landscape window.
+      await animate(230, t => { wrap.style.opacity = String(1 - ease(t)); }, signal);
+      return;
+    }
+    const { device, companion, rect, ground, w, h, modelHeight } = target;
+    const cx = target.x - rect.left;
+    const cy = target.y - rect.top;
+    const dx = target.x - middle;
+    const dy = target.y - innerHeight / 2;
+    const end = h / (height * modelHeight);
+    const folio = slug === 'folio';
+    const style = device.style;
+    const previous = [style.cssText, companion.style.cssText];
+    const windowed = (t: number, from: number, to: number) => ease(unit((t - from) / (to - from)));
+    const initial = [
+      cy - h / 2, rect.width - cx - w / 2,
+      rect.height - cy - h / 2, cx - w / 2,
+    ];
+    style.transformOrigin = `${cx}px ${cy}px`;
     try {
-      await animate(570, (t) => {
+      await animate(plates ? 670 : 640, t => {
         const move = 1 - (1 - t) ** 3 * (1 + 3 * t);
         const scale = end ** move;
-        const reveal = ease(unit((t - .42) / .46));
-        place(dx * move, dy * move, scale);
-        if (t >= .4) {
-          const x = dx * (move - 1), y = dy * (move - 1);
-          gallery.style.transform = `translate3d(${x}px,${y}px,0) scale(${scale / end})`;
-        }
-        if (target.cropBottom) {
-          const trim = ease(unit((t - .26) / .51)) * target.cropBottom;
-          const inset = .5 - detailScale * (.5 - trim);
-          canvas.style.clipPath = `inset(0 0 ${100 * inset}%)`;
-        }
-        canvas.style.filter = drop(1 - reveal);
+        const zoom = Math.min(4, scale / end);
+        const reveal = windowed(t, .12, .68);
+        const open = windowed(t, .28, .84);
+        const handoff = windowed(t, plates ? .72 : folio ? .5 : .56, folio ? .67 : .9);
+        const settle = windowed(t, .3, .92);
+        const x = dx * move, y = dy * move;
+        const turn = target.turn * move;
+        if (plates) viewport.draw(index, 1, 0, 1 + unit(t / .83));
+        if (hero && folio && handoff < 1) hero.draw(index, 1, windowed(t, 0, .53));
+        place(x, y, scale, turn);
+        // An enlarged screen is clipped to the object's edges until the
+        // two coincide. Open it out to include its own frame and shadow.
+        style.transform = `translate3d(${x - dx}px,${y - dy}px,0) scale(${zoom})`;
+        const cuts = initial.map(edge => (edge * (1 - open) - 48 * open ** 4) + 'px');
+        style.clipPath = `inset(${cuts.join(' ')} round ${(1 - open) * Math.min(w, h) * .12}px)`;
+        style.opacity = String(windowed(t, .19, .55));
+        companion.style.opacity = String(settle);
+        companion.style.transform = `translate3d(0,${(1 - settle) * 26}px,0)`;
+        paper.style.background = `color-mix(in srgb, var(--studio), ${ground} ${100 * windowed(t, 0, .52)}%)`;
         paper.style.opacity = String(1 - reveal);
-        canvas.style.opacity = String(1 - ease(unit((t - .70) / .3)));
-      }, signal, 40);
+        canvas.style.filter = drop(1 - open);
+        canvas.style.opacity = String(1 - handoff);
+      }, signal, 48);
     } finally {
-      gallery.style.transformOrigin = origin;
-      gallery.style.transform = transform;
+      style.cssText = previous[0];
+      companion.style.cssText = previous[1];
     }
-  }
-  async function land(signal: AbortSignal, target: Frame | null) {
-    if (signal.aborted) return;
-    if (matched && target?.gallery) return match(target, signal);
-    const end = !target ? .35 : plates ? target.width / width : target.height / (height * detailScale);
-    if (plates) {
-      const clip = document.querySelector<HTMLVideoElement>('[data-case-hero] video');
-      if (clip && clip.readyState >= 2 && clip.currentTime > .2) clip.currentTime = 0;
-    }
-    const toX = target ? target.left + target.width * .5 - middle : 0;
-    const toY = target ? target.top + target.height * .5 - innerHeight * .5 : 0;
-    await animate(plates ? 600 : stamp ? 520 : 440, (t) => {
-      const u = ease(t);
-      if (t > .48) canvas.style.filter = 'none';
-      if (plates) viewport.draw(index, 1, 0, 1 + t);
-      place(toX * u, toY * u, 1 + (end - 1) * u, stamp ? u * angle : 0);
-      paper.style.opacity = String(1 - ease(unit(t * 1.6)));
-      canvas.style.opacity = String(1 - ease(unit(plates || stamp ? (t - .75) * 4 : (t - .42) / .58)));
-    }, signal);
   }
   function snapshot(frame = document.createElement('canvas')) {
     frame.width = Math.min(canvas.width, 1060);
@@ -173,7 +170,7 @@ function carry(viewport: Viewport, { index, image: source, slug }: { index: numb
     frame.style.filter = shadow;
     return frame;
   }
-  return { lift, land, snapshot, matched, remove() { hero?.release(); source.style.visibility = ''; wrap.remove(); } };
+  return { lift, land, snapshot, remove() { hero?.release(); source.style.visibility = ''; wrap.remove(); } };
 }
 
 export async function mount(stage: HTMLElement, signal: AbortSignal) {
@@ -207,7 +204,7 @@ export async function mount(stage: HTMLElement, signal: AbortSignal) {
     if (rect.bottom > 0 && rect.top < innerHeight) {
       const surface = carry(view, home);
       try {
-        await animate(470, t => surface.lift(1 - t), signal, surface.matched ? 40 : Infinity);
+        await animate(470, t => surface.lift(1 - t), signal, 44);
       } finally {
         surface.remove();
       }
@@ -220,39 +217,26 @@ export async function mount(stage: HTMLElement, signal: AbortSignal) {
     if (flying || !part || disposed) { await commit(); return; }
     flying = true;
     // This surface survives the route unmount until its last frame.
-    const off = subscribeMotionPreference(() => {});
     const surface = carry(view, part);
+    const frame = document.createElement('canvas');
+    let destination: Promise<Frame | undefined> | undefined;
     try {
-      if (surface.matched) {
-        // Fetch and position the case behind the opaque paper while the
-        // object finishes turning. The same final frame serves browser Back.
-        const frame = document.createElement('canvas');
-        let destination: Promise<Frame | null> | undefined;
-        await animate(590, t => {
-          surface.lift(t);
-          if (t >= .62 && !destination) {
-            destination = commit(frame).then(ok =>
-              ok && !navigation.aborted && !prefersReducedMotion() ? landingFrame(slug) : null,
-            );
-          }
-          if (t === 1) surface.snapshot(frame);
-        }, navigation, 40);
-        const target = await destination;
-        if (target && !navigation.aborted && !prefersReducedMotion()) await surface.land(navigation, target);
-        return;
+      // Start the route as soon as the outgoing page is covered. Its images
+      // decode behind the final turn. Back retains the same front-on pose.
+      await animate(520, t => {
+        surface.lift(t);
+        if (t >= .61 && !destination) {
+          destination = commit(frame).then(ok =>
+            ok && !navigation.aborted && !prefersReducedMotion() ? landingFrame(slug) : undefined,
+          );
+        }
+        if (t === 1) surface.snapshot(frame);
+      }, navigation, 44);
+      if (slug === 'kinetikare') {
+        await animate(355, t => view.draw(part.index, 1, .2 * Math.sin(Math.PI * t), t), navigation, 44);
       }
-      await animate(465, surface.lift, navigation);
-      if (navigation.aborted) return;
-      const plates = slug === 'kinetikare';
-      const [arrived] = await Promise.all([
-        commit(surface.snapshot()),
-        animate(plates ? 575 : 235, t => {
-          if (!indexStudy(slug)) view.draw(part.index, 1, .29 * Math.sin(Math.PI * t), plates ? unit(t * 1.14) : 0);
-        }, navigation),
-      ]);
-      if (arrived && !navigation.aborted && !prefersReducedMotion()) await surface.land(navigation, await landingFrame(slug));
+      if (!navigation.aborted) await surface.land(navigation, await destination);
     } finally {
-      off();
       surface.remove();
       flying = false;
       if (disposed) view.release();

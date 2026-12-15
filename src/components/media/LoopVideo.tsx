@@ -51,7 +51,10 @@ export function LoopVideo({ loop, className, hold = false, priority = false, alt
       frame = undefined;
       delete video.dataset.frame;
     };
-    const canStart = () => !document.hidden && !prefersReducedMotion() && ratio >= START_RATIO;
+    // Keep the first frame registered with the incoming object or shared screen.
+    const inCaseHeader = !!video.closest('[data-case-hero]');
+    const canStart = () => !document.hidden && !prefersReducedMotion() && ratio >= START_RATIO
+      && !(inCaseHeader && document.documentElement.hasAttribute('data-case-transition'));
     const sync = () => {
       if (!video.paused && (document.hidden || prefersReducedMotion() || ratio < KEEP_RATIO)) video.pause();
       if (!canStart()) {
@@ -91,6 +94,7 @@ export function LoopVideo({ loop, className, hold = false, priority = false, alt
     video.addEventListener('playing', onPlaying);
     video.addEventListener('error', resetFrame);
     document.addEventListener('visibilitychange', sync);
+    if (inCaseHeader) window.addEventListener('route-settled', sync);
     const unsubscribe = subscribeMotionPreference(sync);
 
     return () => {
@@ -99,6 +103,7 @@ export function LoopVideo({ loop, className, hold = false, priority = false, alt
       query?.removeEventListener('change', switchCapture);
       unsubscribe();
       document.removeEventListener('visibilitychange', sync);
+      window.removeEventListener('route-settled', sync);
       video.removeEventListener('playing', onPlaying);
       video.removeEventListener('error', resetFrame);
       resetFrame();

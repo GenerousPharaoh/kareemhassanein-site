@@ -156,12 +156,14 @@ export async function openStudio(target: HTMLCanvasElement | null, signal: Abort
   const colours = uniform('colour[0]'), optics = uniform('optics[0]');
   const subject = uniform('subject'), time = uniform('progress'), direction = uniform('direction');
   let bound: WebGLVertexArrayObject | undefined;
-  const draw = (model: Awaited<ReturnType<typeof load>>, u: number, reverse: boolean) => {
+  const transfer = uniform('transfer');
+  const draw = (model: Awaited<ReturnType<typeof load>>, u: number, reverse: boolean, card = 0) => {
     if (gl.isContextLost()) return;
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniform1f(time, u);
     gl.uniform1f(direction, reverse ? -1 : 1);
+    gl.uniform1f(transfer, card);
     if (bound !== model.vao) {
       gl.uniform4fv(colours, model.colours);
       gl.uniform4fv(optics, model.optics);

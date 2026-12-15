@@ -88,6 +88,7 @@ export function objectNavigation(
   const top = window.scrollY;
   const controller = new AbortController();
   active = controller;
+  document.documentElement.dataset.caseTransition = slug;
   let sent = false;
   const commit: Commit = (frame) => new Promise<boolean>((done) => {
     if (controller.signal.aborted || sent) { done(false); return; }
@@ -105,7 +106,12 @@ export function objectNavigation(
   void enter(slug,commit,controller.signal).catch(() => {
     if (!sent && !controller.signal.aborted) go();
   }).finally(() => {
-    if (active === controller) active = undefined;
+    if (active !== controller) return;
+    active = undefined;
+    if (document.documentElement.dataset.caseTransition === slug) {
+      delete document.documentElement.dataset.caseTransition;
+    }
+    window.dispatchEvent(new Event('route-settled'));
   });
   return true;
 }

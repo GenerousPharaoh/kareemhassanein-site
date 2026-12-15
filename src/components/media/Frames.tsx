@@ -27,7 +27,7 @@ export function BrowserFrame({ domain, children, className }: { domain?: string;
  */
 export function PhoneFrame({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`${styles.phoneBox} ${className ?? ''}`}>
+    <div className={`${styles.phoneBox} ${className ?? ''}`} data-phone-frame>
       <div className={styles.phone}>
         <div className={styles.screen}>{children}</div>
       </div>

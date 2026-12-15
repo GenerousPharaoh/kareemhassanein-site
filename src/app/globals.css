@@ -519,26 +519,61 @@ html:not([data-route-arrival]) body:has(main > :first-child[data-theme='light'],
   z-index: 2;
 }
 
-/* Shared images between a work preview and its case page */
+/* Leave a clear path for the work itself as it moves into the new layout. */
+:root:active-view-transition-type(case-index),
+:root:active-view-transition-type(case-open) {
+  --change-curve: cubic-bezier(.38, 0, .16, 1);
+}
+:root:is(:active-view-transition-type(case-index), :active-view-transition-type(case-open))::view-transition {
+  background: var(--arrival-ground, var(--studio));
+}
+:root:is(:active-view-transition-type(case-index), :active-view-transition-type(case-open))::view-transition-old(root) {
+  animation: leave-work 245ms ease-in both;
+}
+:root:is(:active-view-transition-type(case-index), :active-view-transition-type(case-open))::view-transition-new(root) {
+  animation: enter-work 390ms cubic-bezier(.2,.7,.16,1) 245ms both;
+}
+:root:is(:active-view-transition-type(case-index), :active-view-transition-type(case-open))::view-transition-old(site-header) {
+  animation: surface-leave 160ms ease-in both;
+}
+:root:is(:active-view-transition-type(case-index), :active-view-transition-type(case-open))::view-transition-new(site-header) {
+  animation: surface-arrive 230ms ease-out 245ms both;
+}
+@keyframes leave-work { to { opacity: 0; transform: scale(.975); } }
+@keyframes enter-work { from { opacity: 0; transform: translateY(24px); } }
+
+::view-transition-group(*.case-object),
 ::view-transition-group(*.case-morph) {
-  animation-duration: 640ms;
-  animation-timing-function: cubic-bezier(.4, 0, .2, 1);
+  animation-duration: var(--change);
+  animation-timing-function: var(--change-curve);
   z-index: 2;
 }
+::view-transition-group(case-phone) { z-index: 3; }
+::view-transition-group(case-art) { z-index: 4; }
+::view-transition-old(case-art) { animation: leave-art 360ms ease-in both; }
+@keyframes leave-art { to { opacity: 0; transform: translate(8%, 6%) scale(.82); } }
 
+::view-transition-image-pair(*.case-object),
 ::view-transition-image-pair(*.case-morph) { isolation: isolate; }
-/* Matching browser windows keep the first frame intact while the destination settles in. */
+::view-transition-old(*.case-object),
 ::view-transition-old(*.case-morph) {
-  animation: surface-leave 640ms cubic-bezier(.4, 0, .3, 1) both;
+  animation: surface-leave 155ms ease-in-out 205ms both;
   mix-blend-mode: plus-lighter;
   height: 100%;
   object-fit: fill;
 }
+::view-transition-new(*.case-object),
 ::view-transition-new(*.case-morph) {
-  animation: surface-arrive 640ms cubic-bezier(.4, 0, .3, 1) both;
+  animation: surface-arrive 155ms ease-in-out 205ms both;
   mix-blend-mode: plus-lighter;
   height: 100%;
   object-fit: fill;
+}
+::view-transition-new(*.case-object):only-child {
+  animation: enter-object 305ms cubic-bezier(.16,.75,.2,1) 335ms both;
+}
+@keyframes enter-object {
+  from { opacity: 0; transform: translateY(22%) scale(.8); }
 }
 
 /* A note's cover flies from the notes list into the note, and back; on any other page change it leaves and arrives with the page */
