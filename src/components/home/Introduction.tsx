@@ -146,12 +146,12 @@ type ScreenProps = {
 
 // Match the layout of the device screens, including the extra width at the
 // near edge of the perspective. Only one poster is fetched per screen.
-const portrait = '(max-width: 620px), (max-width: 760px) and (max-aspect-ratio: 6/5), (max-width: 1100px) and (max-aspect-ratio: 9/10)';
+const portrait = '(max-width: 559px), (min-height: 680px) and (max-aspect-ratio: 1/1)';
 function screenSizes(stacked: string, wide: string) {
   return portrait.split(', ').map(query => `${query} ${stacked}`).concat(wide).join(', ');
 }
-const tabletSizes = screenSizes('74vw', 'min(38vw, 780px)');
-const phoneSizes = screenSizes('21vw', 'min(11vw, 225px)');
+const tabletSizes = screenSizes('min(74vw, 990px)', 'min(39vw, 1000px)');
+const phoneSizes = screenSizes('min(21vw, 275px)', 'min(11vw, 270px)');
 
 // Reels have a one-day browser cache. Update a recording and its poster
 // together without invalidating the other projects' clips.
