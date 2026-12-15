@@ -15,8 +15,9 @@ import styles from './page.module.css';
 const introduction = 'I build websites, online stores, portfolios and web apps. You can hire me for one project or for ongoing marketing, including SEO, AI search and Google Ads.';
 
 export const metadata = pageMeta({
-  title: 'Web design and digital marketing services',
-  description: introduction,
+  title: 'Web design and SEO in Burlington, Ontario',
+  description:
+    'I build websites, online stores, portfolios and web apps from Burlington, Ontario. Hire me for one project or for ongoing SEO, AI search and Google Ads.',
   path: '/services',
 });
 
