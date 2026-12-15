@@ -13,7 +13,7 @@ import s from './Home.module.css';
 
 const scenes = [
   {
-    slug: 'kinetikare', name: 'KinetiKare Physiotherapy', scope: 'The site I built for my practice',
+    slug: 'kinetikare', name: 'KinetiKare Physiotherapy', scope: 'A patient education platform',
     title: ['I build', 'websites', 'and apps.'],
     summary: 'I design them, write the code and help people find your business through SEO, AI search and Google Ads.',
   },
