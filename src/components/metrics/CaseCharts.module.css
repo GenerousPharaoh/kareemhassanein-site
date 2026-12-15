@@ -23,14 +23,15 @@
   gap: 5px;
   padding: clamp(16px, 1.9vw, 22px);
   border-radius: 14px;
-  background: var(--case-ground);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, #fff 26%, var(--case-ground)), var(--case-ground) 64%);
   color: var(--case-ink);
   box-shadow: inset 0 0 0 1px var(--case-rule);
 }
 
 .kpiLabel {
   order: 2;
-  font: 540 0.9375rem / 1.32 var(--font-display);
+  font: 550 0.9375rem / 1.32 var(--font-display);
   letter-spacing: -0.015em;
   color: var(--case-ink);
 }
@@ -38,7 +39,7 @@
 .kpiValue {
   order: 1;
   margin: 0;
-  font: 560 clamp(1.75rem, 2.5vw, 2.35rem) / 1.02 var(--font-display);
+  font: 570 clamp(1.8rem, 2.5vw, 2.4rem) / 1.02 var(--font-display);
   letter-spacing: -0.042em;
   font-variant-numeric: tabular-nums;
   color: var(--case-accent-text);
@@ -58,7 +59,8 @@
   gap: clamp(16px, 1.8vw, 22px);
   padding: clamp(18px, 2.2vw, 26px);
   border-radius: 16px;
-  background: var(--case-ground);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, #fff 22%, var(--case-ground)), var(--case-ground) 48%);
   color: var(--case-ink);
   box-shadow: inset 0 0 0 1px var(--case-rule);
   min-width: 0;
@@ -67,21 +69,40 @@
 .panelHead {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 6px 16px;
+  gap: 8px 16px;
 }
 
 .panelTitle {
-  font: 550 clamp(1rem, 1.18vw, 1.125rem) / 1.28 var(--font-display);
+  font: 560 clamp(1rem, 1.18vw, 1.125rem) / 1.28 var(--font-display);
   letter-spacing: -0.02em;
 }
 
+.readoutSlot {
+  display: grid;
+  justify-items: end;
+}
+
+@media (max-width: 860px) {
+  .readoutSlot {
+    justify-items: start;
+  }
+}
+
+.readoutSlot > span {
+  grid-area: 1 / 1;
+}
+
+.monthReadout {
+  visibility: hidden;
+}
+
 .peakBadge {
-  padding: 3px 10px;
+  padding: 4px 11px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--case-accent) 15%, var(--case-ground));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--case-accent) 32%, transparent);
+  background: color-mix(in srgb, var(--case-accent) 14%, var(--case-ground));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--case-accent) 34%, transparent);
   color: var(--case-accent-text);
   font-size: 0.8125rem;
   font-weight: 570;
@@ -111,7 +132,7 @@
 }
 
 .goalPeriod {
-  font-weight: 540;
+  font-weight: 550;
 }
 
 .goalNote {
@@ -123,26 +144,27 @@
 .goalNoteAccent {
   color: var(--case-accent-text);
   font-size: 0.8125rem;
-  font-weight: 550;
+  font-weight: 560;
   font-variant-numeric: tabular-nums;
 }
 
 .segmented {
   display: flex;
-  height: 32px;
-  border-radius: 8px;
+  height: 34px;
+  border-radius: 9px;
   overflow: clip;
   gap: 2px;
   background: color-mix(in srgb, var(--case-ink) 8%, var(--case-ground));
+  box-shadow: inset 0 0 0 1px var(--case-rule);
 }
 
 .seg {
   display: flex;
   align-items: center;
   min-width: 0;
-  padding-inline: 10px;
+  padding-inline: 11px;
   font-size: 0.8125rem;
-  font-weight: 550;
+  font-weight: 560;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   overflow: hidden;
@@ -155,7 +177,12 @@
 }
 
 .segWaste {
-  background: color-mix(in srgb, var(--case-ink) 15%, var(--case-ground));
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      color-mix(in srgb, var(--case-ink) 16%, var(--case-ground)) 0 6px,
+      color-mix(in srgb, var(--case-ink) 10%, var(--case-ground)) 6px 12px
+    );
   color: var(--case-ink);
 }
 
@@ -171,47 +198,61 @@
 
 @media (max-width: 479px) {
   .seg {
-    padding-inline: 7px;
+    padding-inline: 8px;
     font-size: 0.75rem;
   }
 }
 
-/* PhysioMax Leaks */
+/* Legends */
 .legendPair {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  gap: 8px 14px;
   font-size: 0.8125rem;
   color: var(--case-muted);
 }
 
 .dotBefore,
-.dotAfter {
+.dotAfter,
+.swatchWaste,
+.swatchPrimary,
+.swatchSecondary {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
 .dotBefore::before,
-.dotAfter::before {
+.dotAfter::before,
+.swatchWaste::before,
+.swatchPrimary::before,
+.swatchSecondary::before {
   content: '';
   width: 9px;
   height: 9px;
-  border-radius: 2px;
+  border-radius: 2.5px;
 }
 
-.dotBefore::before {
-  background: color-mix(in srgb, var(--case-ink) 22%, var(--case-ground));
+.dotBefore::before,
+.swatchWaste::before {
+  background: color-mix(in srgb, var(--case-ink) 24%, var(--case-ground));
 }
 
-.dotAfter::before {
+.dotAfter::before,
+.swatchPrimary::before {
   background: var(--case-accent);
 }
 
+.swatchSecondary::before {
+  background: var(--case-ink);
+}
+
+/* PhysioMax Leaks */
 .leakList {
   list-style: none;
   display: grid;
-  gap: 14px;
+  gap: 15px;
 }
 
 .leakItem {
@@ -229,8 +270,8 @@
 .leakName {
   display: block;
   font-size: 0.9375rem;
-  font-weight: 520;
-  line-height: 1.35;
+  font-weight: 530;
+  line-height: 1.34;
 }
 
 .leakBasis {
@@ -240,14 +281,38 @@
   line-height: 1.35;
 }
 
+.leakRight {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
 .leakNumbers {
   flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   font-size: 0.90625rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.cutPill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--case-accent) 13%, var(--case-ground));
+  color: var(--case-accent-text);
+  font-size: 0.75rem;
+  font-weight: 580;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 479px) {
+  .cutPill {
+    display: none;
+  }
 }
 
 .numBefore {
@@ -267,32 +332,57 @@
 
 .leakTrack {
   position: relative;
-  height: 10px;
-  border-radius: 5px;
+  height: 12px;
+  border-radius: 6px;
   background: color-mix(in srgb, var(--case-ink) 7%, var(--case-ground));
   overflow: hidden;
+}
+
+.scaleTick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  border-left: 1px dashed color-mix(in srgb, var(--case-ink) 16%, transparent);
 }
 
 .leakBarBefore {
   position: absolute;
   inset: 0 auto 0 0;
-  border-radius: 5px;
-  background: color-mix(in srgb, var(--case-ink) 22%, var(--case-ground));
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      color-mix(in srgb, var(--case-ink) 23%, var(--case-ground)) 0 5px,
+      color-mix(in srgb, var(--case-ink) 15%, var(--case-ground)) 5px 10px
+    );
 }
 
 .leakBarAfter {
   position: absolute;
+  z-index: 1;
   inset: 0 auto 0 0;
-  border-radius: 5px;
+  border-radius: 6px;
   background: var(--case-accent);
 }
 
 .leakZeroMark {
   position: absolute;
+  z-index: 1;
   inset: 0 auto 0 0;
-  width: 3px;
+  width: 4px;
   border-radius: 2px;
   background: var(--case-accent);
+}
+
+.scaleLabels {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 4px;
+  border-top: 1px solid var(--case-rule);
+  font-size: 0.75rem;
+  color: var(--case-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 /* KinetiKare 12-month Organic Search Growth Curve */
@@ -323,7 +413,7 @@
 
 .plotBox {
   position: relative;
-  height: clamp(148px, 19vw, 192px);
+  height: clamp(164px, 21vw, 210px);
 }
 
 .gridLine {
@@ -350,20 +440,72 @@
   overflow: visible;
 }
 
-.dropGuide {
+.flagPin,
+.flagPinOct {
   position: absolute;
-  bottom: 0;
-  width: 0;
-  border-left: 1px dashed color-mix(in srgb, var(--case-accent) 45%, transparent);
+  z-index: 2;
+  transform: translateX(-100%);
+  padding-right: 6px;
   pointer-events: none;
+}
+
+.flagTag {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--case-ground) 92%, #fff);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.06), inset 0 0 0 1px color-mix(in srgb, var(--case-accent) 35%, var(--case-rule));
+  color: var(--case-ink);
+  font-size: 0.75rem;
+  font-weight: 540;
+  line-height: 1.25;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.flagStem {
+  position: absolute;
+  width: 0;
+  border-left: 1.2px dashed color-mix(in srgb, var(--case-accent) 56%, transparent);
+  pointer-events: none;
+}
+
+@media (max-width: 560px) {
+  .flagPin,
+  .flagPinOct,
+  .flagStem {
+    display: none;
+  }
+}
+
+.pointValue,
+.pointValueEnd {
+  position: absolute;
+  z-index: 2;
+  margin-bottom: 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--case-accent-text);
+  pointer-events: none;
+}
+
+.pointValue {
+  transform: translateX(-85%);
+}
+
+.pointValueEnd {
+  transform: translateX(-70%);
 }
 
 .dot,
 .dotActive {
   position: absolute;
+  z-index: 2;
   transform: translate(-50%, 50%);
   border-radius: 50%;
   pointer-events: none;
+  transition: transform 140ms var(--ease-out);
 }
 
 .dot {
@@ -378,6 +520,47 @@
   height: 8px;
   background: var(--case-accent);
   box-shadow: 0 0 0 2px var(--case-ground), 0 0 0 3.2px var(--case-accent);
+}
+
+/* Zero-JS hover & focus scrub grid */
+.hitGrid {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(var(--n, 12), minmax(0, 1fr));
+}
+
+.hitCol {
+  position: relative;
+  outline: none;
+  cursor: crosshair;
+}
+
+.hitCol::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: transparent;
+  pointer-events: none;
+}
+
+.hitCol:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--focus);
+  border-radius: 4px;
+}
+
+.hitCol:focus-visible::before {
+  background: color-mix(in srgb, var(--case-accent) 55%, transparent);
+}
+
+@media (hover: hover) {
+  :where(html:not([data-scrolling])) .hitCol:hover::before {
+    background: color-mix(in srgb, var(--case-accent) 48%, transparent);
+  }
 }
 
 .xAxis {
@@ -406,22 +589,47 @@
   }
 }
 
-.milestones {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 22px;
-  padding-top: 12px;
-  border-top: 1px solid var(--case-rule);
-  font-size: 0.84375rem;
-  line-height: 1.42;
-  color: var(--case-muted);
+/* Zero-JS readout swaps on focus or non-scrolling hover */
+.interactivePanel:has([data-hit]:focus-visible) .defaultReadout {
+  visibility: hidden;
+}
+.interactivePanel:has([data-hit='0']:focus-visible) [data-readout='0'],
+.interactivePanel:has([data-hit='1']:focus-visible) [data-readout='1'],
+.interactivePanel:has([data-hit='2']:focus-visible) [data-readout='2'],
+.interactivePanel:has([data-hit='3']:focus-visible) [data-readout='3'],
+.interactivePanel:has([data-hit='4']:focus-visible) [data-readout='4'],
+.interactivePanel:has([data-hit='5']:focus-visible) [data-readout='5'],
+.interactivePanel:has([data-hit='6']:focus-visible) [data-readout='6'],
+.interactivePanel:has([data-hit='7']:focus-visible) [data-readout='7'],
+.interactivePanel:has([data-hit='8']:focus-visible) [data-readout='8'],
+.interactivePanel:has([data-hit='9']:focus-visible) [data-readout='9'],
+.interactivePanel:has([data-hit='10']:focus-visible) [data-readout='10'],
+.interactivePanel:has([data-hit='11']:focus-visible) [data-readout='11'],
+.interactivePanel:has([data-hit='12']:focus-visible) [data-readout='12'],
+.interactivePanel:has([data-hit='13']:focus-visible) [data-readout='13'] {
+  visibility: visible;
 }
 
-.milestones strong {
-  color: var(--case-ink);
-  font-weight: 560;
-  font-variant-numeric: tabular-nums;
+@media (hover: hover) {
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit]:hover) .defaultReadout {
+    visibility: hidden;
+  }
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='0']:hover) [data-readout='0'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='1']:hover) [data-readout='1'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='2']:hover) [data-readout='2'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='3']:hover) [data-readout='3'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='4']:hover) [data-readout='4'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='5']:hover) [data-readout='5'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='6']:hover) [data-readout='6'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='7']:hover) [data-readout='7'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='8']:hover) [data-readout='8'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='9']:hover) [data-readout='9'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='10']:hover) [data-readout='10'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='11']:hover) [data-readout='11'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='12']:hover) [data-readout='12'],
+  :where(html:not([data-scrolling])) .interactivePanel:has([data-hit='13']:hover) [data-readout='13'] {
+    visibility: visible;
+  }
 }
 
 .splitPanels {
@@ -438,7 +646,7 @@
 .hbarList {
   list-style: none;
   display: grid;
-  gap: 12px;
+  gap: 13px;
 }
 
 .hbarRow {
@@ -463,7 +671,7 @@
 }
 
 .hbarTrack {
-  height: 9px;
+  height: 10px;
   border-radius: 5px;
   background: color-mix(in srgb, var(--case-ink) 8%, var(--case-ground));
   overflow: hidden;
@@ -483,7 +691,7 @@
 
 .foundationRows {
   display: grid;
-  gap: 16px;
+  gap: 18px;
 }
 
 .foundationBlock {
@@ -493,8 +701,8 @@
 
 .indexCompare {
   position: relative;
-  height: 12px;
-  border-radius: 6px;
+  height: 26px;
+  border-radius: 7px;
   background: color-mix(in srgb, var(--case-ink) 8%, var(--case-ground));
   overflow: hidden;
 }
@@ -502,21 +710,36 @@
 .indexAfter {
   position: absolute;
   inset: 0 auto 0 0;
-  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 9px;
+  border-radius: 7px;
   background: var(--case-accent);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 570;
+  font-variant-numeric: tabular-nums;
 }
 
 .indexBefore {
   position: absolute;
   z-index: 1;
   inset: 0 auto 0 0;
+  display: flex;
+  align-items: center;
+  padding-left: 9px;
   border-right: 2px solid var(--case-ground);
-  background: color-mix(in srgb, var(--case-ink) 32%, var(--case-ground));
+  background: color-mix(in srgb, var(--case-ink) 24%, var(--case-ground));
+  color: var(--case-ink);
+  font-size: 0.75rem;
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
 }
 
 .dualSpeed {
   display: grid;
-  gap: 6px;
+  gap: 7px;
 }
 
 .speedRowMini {
@@ -532,11 +755,12 @@
 .columnsPlot {
   display: grid;
   gap: 8px;
+  min-width: 0;
 }
 
 .barsStage {
   position: relative;
-  height: clamp(138px, 17vw, 180px);
+  height: clamp(152px, 18vw, 194px);
 }
 
 .baselineRule {
@@ -544,20 +768,27 @@
   left: 0;
   right: 0;
   z-index: 1;
-  border-top: 1px dashed color-mix(in srgb, var(--case-ink) 40%, transparent);
+  border-top: 1.5px dashed color-mix(in srgb, var(--case-ink) 44%, transparent);
   pointer-events: none;
 }
 
-.baselineRule span {
+.eraAvgLine {
   position: absolute;
-  right: 0;
-  bottom: 3px;
-  padding: 1px 5px;
+  z-index: 2;
+  border-top: 1.5px dashed color-mix(in srgb, var(--case-accent) 62%, var(--case-ink));
+  pointer-events: none;
+}
+
+.eraAvgLine span {
+  position: absolute;
+  left: 0;
+  bottom: 4px;
+  padding: 1px 6px;
   border-radius: 4px;
-  background: color-mix(in srgb, var(--case-ground) 88%, transparent);
+  background: color-mix(in srgb, var(--case-ground) 90%, #fff);
   font-size: 0.71875rem;
-  font-weight: 540;
-  color: var(--case-muted);
+  font-weight: 560;
+  color: var(--case-accent-text);
   font-variant-numeric: tabular-nums;
 }
 
@@ -570,30 +801,43 @@
 }
 
 .colTrack {
+  position: relative;
   height: 100%;
   display: flex;
   align-items: flex-end;
   min-width: 0;
 }
 
-.barMonths {
-  display: grid;
-  grid-template-columns: repeat(14, minmax(0, 1fr));
-  gap: clamp(3px, 0.55vw, 8px);
+.barTopLabel {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-bottom: 4px;
+  font-size: 0.71875rem;
+  font-weight: 600;
+  color: var(--case-accent-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .colFill {
   width: 100%;
-  border-radius: 4px 4px 2px 2px;
+  border-radius: 5px 5px 2px 2px;
   background: color-mix(in srgb, var(--case-ink) 20%, var(--case-ground));
 }
 
 .colFill[data-phase='rebuild'] {
-  background: color-mix(in srgb, var(--case-accent) 55%, var(--case-ink) 16%);
+  background: color-mix(in srgb, var(--case-accent) 56%, var(--case-ink) 16%);
 }
 
 .colFill[data-phase='local'] {
   background: var(--case-accent);
+}
+
+.barMonths {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: clamp(3px, 0.55vw, 8px);
 }
 
 .colLabel {
@@ -619,44 +863,78 @@
   }
 }
 
-.phaseLegend {
+.eraStrip {
   list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 20px;
-  padding-top: 12px;
+  display: grid;
+  gap: 8px;
+  padding-top: 14px;
   border-top: 1px solid var(--case-rule);
-  font-size: 0.84375rem;
-  line-height: 1.4;
-  color: var(--case-ink);
 }
 
-.phaseLegend li {
+@media (min-width: 600px) {
+  .eraStrip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+.eraStrip li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--case-ink) 4.5%, var(--case-ground));
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+@media (min-width: 600px) {
+  .eraStrip li {
+    display: grid;
+    justify-content: start;
+    gap: 3px;
+  }
+}
+
+.phaseHead {
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  color: var(--case-muted);
+}
+
+.eraStrip strong {
+  color: var(--case-ink);
+  font-weight: 590;
+  font-variant-numeric: tabular-nums;
+}
+
+.eraStrip li[data-phase='local'] strong {
+  color: var(--case-accent-text);
 }
 
 .phaseSwatch {
   flex: none;
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 2.5px;
   background: color-mix(in srgb, var(--case-ink) 22%, var(--case-ground));
 }
 
-.phaseLegend li[data-phase='rebuild'] .phaseSwatch {
-  background: color-mix(in srgb, var(--case-accent) 55%, var(--case-ink) 16%);
+.eraStrip li[data-phase='rebuild'] .phaseSwatch {
+  background: color-mix(in srgb, var(--case-accent) 56%, var(--case-ink) 16%);
 }
 
-.phaseLegend li[data-phase='local'] .phaseSwatch {
+.eraStrip li[data-phase='local'] .phaseSwatch {
   background: var(--case-accent);
 }
 
 /* Techniques Combat mobile speed comparison */
 .speedRows {
   display: grid;
-  gap: 14px;
+  gap: 15px;
 }
 
 .speedItem {
@@ -666,10 +944,16 @@
 
 .speedTrack {
   position: relative;
-  height: 14px;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--case-ink) 10%, var(--case-ground));
+  height: 18px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--case-ink) 9%, var(--case-ground));
   overflow: hidden;
+}
+
+.fastZone {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: color-mix(in srgb, var(--case-accent) 11%, transparent);
 }
 
 .targetLine {
@@ -677,13 +961,41 @@
   top: 0;
   bottom: 0;
   z-index: 2;
-  border-left: 1.5px dashed color-mix(in srgb, var(--case-ink) 52%, transparent);
+  border-left: 1.5px dashed color-mix(in srgb, var(--case-accent) 72%, var(--case-ink));
 }
 
-.targetCaption {
-  font-size: 0.78125rem;
+.speedBarSlow {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  border-radius: inherit;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      color-mix(in srgb, var(--case-ink) 28%, var(--case-ground)) 0 6px,
+      color-mix(in srgb, var(--case-ink) 19%, var(--case-ground)) 6px 12px
+    );
+}
+
+.ruler {
+  position: relative;
+  height: 18px;
+  margin-top: 2px;
+  border-top: 1px solid var(--case-rule);
+  font-size: 0.75rem;
   color: var(--case-muted);
   font-variant-numeric: tabular-nums;
+}
+
+.ruler span {
+  position: absolute;
+  top: 5px;
+  white-space: nowrap;
+}
+
+.ruler span[data-accent] {
+  color: var(--case-accent-text);
+  font-weight: 560;
 }
 
 .footnote {

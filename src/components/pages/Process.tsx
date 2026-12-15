@@ -19,7 +19,7 @@ export function Process({ topics }: { topics: Topic[] }) {
         <div id="how-i-work" className={s.intro}>
           <h2 id="how-title" className={s.heading}>How I work with you</h2>
           <p className={s.text}>
-            I share the work as I go. When you ask for a change, I send you an updated preview to try. I keep testing and refining the work between reviews.
+            I share the work as I go. You try working previews on your own screen, ask for changes directly, and see everything tested before it goes live.
           </p>
         </div>
         <div className={s.layout}>

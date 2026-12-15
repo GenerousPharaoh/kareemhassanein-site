@@ -1,217 +1,414 @@
-import { memo, useId } from 'react';
-import { Clinic } from './Clinic';
-import { initialDrawing, type Part } from './processScene';
+import { Fragment, memo, useId } from 'react';
+import { PROCESS_SURFACES } from './useProcessDrawing';
 import s from './Process.module.css';
 
-const pose = (part: Part) => ({ 'data-part': part, transform: initialDrawing[part] });
-
-function CalendarIcon() {
-  return (
-    <g>
-      <rect width="42" height="40" rx="7" fill="#fcf7ea" />
-      <path fill="#e57245" d="M0 12V7q0-7 7-7h28q7 0 7 7v5z" />
-      <path stroke="#264759" strokeWidth="3" strokeLinecap="round" d="M10-2v7m22-7v7M10 21h2m8 0h2m8 0h2M10 29h2m8 0h2m8 0h2" />
-    </g>
-  );
-}
-
-function AppointmentSheet({ id }: { id: string }) {
-  return (
-    <g {...pose('calendar')}>
-      <g {...pose('backing')}>
-        <rect x="-218" y="-160" width="436" height="354" rx="23" fill="#091e29" opacity=".25" />
-        <rect x="-218" y="-170" width="436" height="348" rx="23" fill="#dcc5a3" />
-        <rect x="-218" y="-172" width="436" height="344" rx="23" fill="#f6e6ca" />
-      </g>
-      <rect x="-218" y="-162" width="436" height="348" rx="23" fill="#142831" opacity=".23" />
-      <rect x="-218" y="-164" width="436" height="348" rx="23" fill="#c7ab88" />
-      <rect x="-218" y="-168" width="436" height="346" rx="23" fill="#eddcc1" />
-      <rect x="-218" y="-172" width="436" height="344" rx="23" fill={`url(#${id}-paper)`} />
-      <path fill="#bb4b2d" d="M-218-149q0-23 23-23h390q23 0 23 23v56h-436z" />
-      <path fill={`url(#${id}-coral)`} d="M-218-149q0-23 23-23h390q23 0 23 23v52h-436z" />
-      {[-148, -110, 110, 148].map(x => (
-        <g key={x} transform={`translate(${x} -145)`}>
-          <circle r="12" fill="#a03823" />
-          <circle cy="-2" r="10" fill="#172e37" />
-          <rect x="-6" y="-49" width="14" height="55" rx="7" fill={`url(#${id}-steel)`} />
-        </g>
-      ))}
-      <path d="M-19-133h38" stroke="#fff5db" strokeWidth="8" strokeLinecap="round" />
-      <path fill="none" stroke="#dccbb2" strokeWidth="1.4" d="M-182-40H182M-182 11H182M-182 63H182M-182 115H182M-130-77V147M-78-77V147M-26-77V147M26-77V147M78-77V147M130-77V147" />
-      {[0, 1, 2, 3, 4, 5, 6].map(i => <circle key={i} cx={-156 + i * 52} cy="-65" r="5.5" fill="#769a95" />)}
-      {[[-52, -15], [0, -15], [52, -15], [156, -15], [-156, 37], [-104, 37], [-52, 37], [0, 37], [-104, 88], [-52, 88], [52, 88], [104, 88], [156, 88], [-104, 136], [0, 136]].map(([x, y]) => (
-        <rect key={`${x}/${y}`} x={x - 9} y={y - 4} width="18" height="8" rx="4" fill="#b9c6bc" />
-      ))}
-    </g>
-  );
-}
-
-function Browser({ id }: { id: string }) {
-  return (
-    <g {...pose('desktop')}>
-      <rect x="1" y="12" width="540" height="378" rx="19" fill="#071b27" opacity=".26" />
-      <rect y="6" width="540" height="376" rx="17" fill="#b5b6a9" />
-      <rect width="540" height="376" rx="16" fill="#eee5d4" />
-      <path fill="#fffcf0" d="M0 54V16Q0 0 16 0h508q16 0 16 16v38Z" />
-      <use href={`#${id}-badge`} x="36" y="27" />
-      <path stroke="#163e4d" strokeWidth="7" strokeLinecap="round" d="M64 27h83" />
-      <path stroke="#748f93" strokeWidth="5" strokeLinecap="round" d="M301 27h29m21 0h39m21 0h30" />
-      <rect x="463" y="16" width="58" height="22" rx="11" fill="#236c70" />
-      <g {...pose('print')}>
-        <path fill="#0b2938" opacity=".22" d="M0 7h540v198H0z" />
-        <use href={`#${id}-clinic`} />
-      </g>
-      <g {...pose('lines')}>
-        <path fill="#0b2938" opacity=".18" d="M0 5h540v54H0z" />
-        <path fill="#fffcf0" d="M0 0h540v54H0z" />
-        <path stroke="#1d4854" strokeWidth="10" strokeLinecap="round" d="M28 20h185" />
-        <path stroke="#94a4a2" strokeWidth="5" strokeLinecap="round" d="M26 37h265m10 0h48" />
-        <path stroke="#226866" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" d="M482 27h29m-9-9 9 9-9 9" />
-      </g>
-      <g {...pose('times')}>
-        <rect y="6" width="540" height="70" rx="13" fill="#071e2d" opacity=".22" />
-        <rect y="3" width="540" height="70" rx="13" fill="#98b4ad" />
-        <rect width="540" height="70" rx="13" fill="#d2e7dd" />
-        <g transform="translate(23 16)"><CalendarIcon /></g>
-        <path stroke="#25515b" strokeWidth="7" strokeLinecap="round" d="M81 28h86" />
-        <path stroke="#789590" strokeWidth="5" strokeLinecap="round" d="M81 44h114" />
-        {[234, 332, 430].map(x => (
-          <g key={x} transform={`translate(${x} 17)`}>
-            <rect width="87" height="36" rx="18" fill="#227370" />
-            <circle cx="20" cy="18" r="8" fill="none" stroke="#fff9e4" strokeWidth="1.8" />
-            <path d="M20 13v5l3 2M38 18h30" stroke="#fff9e4" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-          </g>
-        ))}
-      </g>
-    </g>
-  );
-}
-
-function Phone({ id }: { id: string }) {
-  return (
-    <g {...pose('phone')}>
-      <rect x="-5" y="9" width="211" height="405" rx="34" fill="#061d2b" opacity=".3" />
-      <rect x="-2" y="-2" width="216" height="408" rx="36" fill={`url(#${id}-steel)`} />
-      <rect width="212" height="404" rx="34" fill="#0a2029" />
-      <rect x="8" y="8" width="196" height="388" rx="26" fill="#fffbef" />
-      <path stroke="#0a2029" strokeWidth="10" strokeLinecap="round" d="M84 20h44" />
-      <use href={`#${id}-badge`} transform="translate(34 52) scale(.8)" />
-      <path stroke="#254658" strokeWidth="5" strokeLinecap="round" d="M56 52h61" />
-      <path stroke="#254658" strokeWidth="3" strokeLinecap="round" d="M167 48h19m-19 8h19" />
-      <path fill="#d2e7dd" d="M8 78h196v102H8z" />
-      <g transform="translate(20 92) scale(.7)"><CalendarIcon /></g>
-      <path stroke="#2a5457" strokeWidth="6" strokeLinecap="round" d="M62 101h78" />
-      <path stroke="#86a7a1" strokeWidth="4" strokeLinecap="round" d="M62 113h96" />
-      {[22, 81, 140].map(x => (
-        <g key={x}>
-          <rect x={x} y="132" width="50" height="32" rx="16" fill="#227370" />
-          <path stroke="#fff9e4" strokeWidth="3" strokeLinecap="round" d={`M${x + 12} 148h26`} />
-        </g>
-      ))}
-      <g clipPath={`url(#${id}-crop)`}>
-        <use href={`#${id}-clinic`} transform="translate(-142 180) scale(.68)" />
-      </g>
-      <path stroke="#1e4051" strokeWidth="8" strokeLinecap="round" d="M27 335h110" />
-      <path stroke="#abc0b9" strokeWidth="5" strokeLinecap="round" d="M25 351h151M25 363h124" />
-      <path stroke="#1b3442" strokeWidth="4" strokeLinecap="round" d="M81 385h50" />
-    </g>
-  );
-}
-
-function Tools({ id }: { id: string }) {
-  return (
-    <>
-      <path data-mark="" fill="none" stroke="#da5631" strokeWidth="4.5" strokeLinecap="round" pathLength="1" strokeDasharray="1" strokeDashoffset="1"
-        d="M548 358C677 384 601 427 483 432S278 418 310 388 515 336 591 366" />
-      <g {...pose('pencil')}>
-        <path fill="#102632" opacity=".23" d="M-8 4 30-7h257q8 0 8 8v13q0 8-8 8H30Z" />
-        <path fill="#ffd59e" d="m0 0 39-14v28Z" />
-        <path fill="#d59259" d="m0 0 38 4v10Z" />
-        <path fill="#d4512d" d="M0 0 12-4v8Z" />
-        <path fill="#eb7b3e" d="M37-14h214v28H37Q27 8 35 4q-9-6 1-10-5-4 1-8" />
-        <path fill="#ffbc6c" d="M38-14h212v7H34q-3-4 4-7" />
-        <path fill="#a53c25" d="M36 4h216v10H37Q29 11 36 4" />
-        <rect x="264" y="-13" width="37" height="26" rx="7" fill="#235965" />
-        <path stroke="#6c9596" strokeLinecap="round" strokeWidth="4" d="M267-7h28" />
-        <rect x="247" y="-15" width="24" height="30" rx="3" fill={`url(#${id}-ferrule)`} />
-        <path stroke="#485757" opacity=".65" d="M251-14v28m3-28v28m10-28v28m3-28v28" />
-      </g>
-
-      <g {...pose('lens')}>
-        <g {...pose('handle')}>
-          <rect x="-14" y="87" width="28" height="69" rx="7" fill={`url(#${id}-steel)`} />
-          <rect x="-22" y="123" width="44" height="146" rx="20" fill={`url(#${id}-steel)`} />
-          <rect x="-23" y="129" width="46" height="130" rx="12" fill={`url(#${id}-grip)`} />
-          <path stroke="#092533" strokeWidth="3" strokeOpacity=".62" d="M-22 148h44m-44 5h44M-22 239h44m-44 5h44" />
-        </g>
-        <circle cy="9" r="102" fill="none" stroke="#0c2330" strokeWidth="22" strokeOpacity=".24" />
-        <circle r="110" fill={`url(#${id}-rim)`} stroke="#152f3b" strokeWidth="2" />
-        <circle r="101" fill="#173b48" stroke="#f3e9ca" strokeWidth="2" />
-        <g clipPath={`url(#${id}-glass-edge)`}>
-          <use href={`#${id}-illustration`} {...pose('zoom')} />
-          <circle r="98" fill={`url(#${id}-glint)`} />
-        </g>
-        <path d="M-86-14a87 87 0 0 1 62-70" stroke="white" strokeLinecap="round" strokeWidth="5" opacity=".73" fill="none" />
-        <path d="M88 7a88 88 0 0 1-26 55" stroke="white" strokeLinecap="round" strokeWidth="3" opacity=".55" fill="none" />
-      </g>
-    </>
-  );
-}
+// Paint Surface 0 last so it sits cleanly above Surface 1 when it docks inside the desktop preview during Revisions.
+const PAINT_ORDER = [1, 2, 0] as const;
 
 export const ProcessIllustration = memo(function ProcessIllustration() {
-  const id = useId();
+  const uid = useId();
+
+  const scenes = [
+    // Scene 0: Planning - Audit of current setup (0) + Fixed-price ranked priorities (1, 2)
+    [
+      <Fragment key="plan-audit">
+        <rect x="0" y="0" width="164" height="28" fill="#f3eee2" />
+        <line x1="0" y1="28" x2="164" y2="28" stroke="#ded7c7" strokeWidth="1" />
+        <circle cx="16" cy="14" r="3" fill="#c7bfb0" />
+        <circle cx="26" cy="14" r="3" fill="#c7bfb0" />
+        <circle cx="36" cy="14" r="3" fill="#c7bfb0" />
+        <rect x="48" y="8" width="100" height="12" rx="6" fill="#fffdf8" stroke="#dfd8c8" strokeWidth="1" />
+        <line x1="58" y1="14" x2="118" y2="14" stroke="#8a99a0" strokeWidth="2.4" strokeLinecap="round" />
+
+        {/* Inspected layers: Pages, Search, Tracking gap */}
+        <rect x="16" y="44" width="132" height="44" rx="8" fill="#f5f1e7" stroke="#dfd8c8" strokeWidth="1" />
+        <circle cx="32" cy="66" r="6" fill="#236c70" />
+        <path d="m29.5 66 2 2 3.8-4" stroke="#fffdf8" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+        <line x1="47" y1="60" x2="116" y2="60" stroke="#183442" strokeWidth="3.4" strokeLinecap="round" />
+        <line x1="47" y1="72" x2="94" y2="72" stroke="#8c9ba1" strokeWidth="2.4" strokeLinecap="round" />
+
+        <rect x="16" y="98" width="132" height="44" rx="8" fill="#f5f1e7" stroke="#dfd8c8" strokeWidth="1" />
+        <circle cx="32" cy="120" r="6" fill="#236c70" />
+        <path d="m29.5 120 2 2 3.8-4" stroke="#fffdf8" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+        <line x1="47" y1="114" x2="108" y2="114" stroke="#183442" strokeWidth="3.4" strokeLinecap="round" />
+        <line x1="47" y1="126" x2="128" y2="126" stroke="#8c9ba1" strokeWidth="2.4" strokeLinecap="round" />
+
+        <rect x="16" y="152" width="132" height="58" rx="8" fill="#fbf0ea" stroke="#d97149" strokeWidth="1.35" />
+        <circle cx="32" cy="174" r="6" fill="#d45b38" />
+        <line x1="32" y1="170.8" x2="32" y2="174.6" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" />
+        <circle cx="32" cy="177.5" r="1" fill="#fff" />
+        <line x1="47" y1="168" x2="114" y2="168" stroke="#183442" strokeWidth="3.4" strokeLinecap="round" />
+        <line x1="47" y1="180" x2="98" y2="180" stroke="#9e6d5b" strokeWidth="2.4" strokeLinecap="round" />
+
+        {/* Diagnostic lens */}
+        <circle cx="126" cy="192" r="15" fill="#fffdf8" fillOpacity="0.9" stroke="#122b3a" strokeWidth="2.4" />
+        <path d="M119 187a8 8 0 0 1 7-4" stroke="#236c70" strokeWidth="1.6" strokeLinecap="round" />
+        <line x1="137" y1="203" x2="147" y2="213" stroke="#122b3a" strokeWidth="3.4" strokeLinecap="round" />
+      </Fragment>,
+
+      <Fragment key="plan-priorities-top">
+        <rect x="18" y="18" width="22" height="22" rx="6" fill="#122b3a" />
+        <path className={s.inkTrace} pathLength="1" d="m24 29 3.6 3.6 7-7.4" stroke="#fbf9f3" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
+        <line x1="52" y1="23" x2="178" y2="23" stroke="#122b3a" strokeWidth="4" strokeLinecap="round" />
+        <line x1="52" y1="36" x2="142" y2="36" stroke="#7d8d94" strokeWidth="2.6" strokeLinecap="round" />
+        <rect x="216" y="17" width="70" height="24" rx="12" fill="#ece2cb" stroke="#cbb993" strokeWidth="1.1" />
+        <line x1="232" y1="29" x2="270" y2="29" stroke="#122b3a" strokeWidth="3" strokeLinecap="round" />
+
+        <line x1="18" y1="57" x2="286" y2="57" stroke="#e2dccd" strokeWidth="1" />
+
+        <rect x="18" y="72" width="22" height="22" rx="6" fill="#122b3a" />
+        <path className={s.inkTrace} pathLength="1" d="m24 83 3.6 3.6 7-7.4" stroke="#fbf9f3" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
+        <line x1="52" y1="77" x2="162" y2="77" stroke="#122b3a" strokeWidth="4" strokeLinecap="round" />
+        <line x1="52" y1="90" x2="128" y2="90" stroke="#7d8d94" strokeWidth="2.6" strokeLinecap="round" />
+        <rect x="216" y="71" width="70" height="24" rx="12" fill="#ece2cb" stroke="#cbb993" strokeWidth="1.1" />
+        <line x1="234" y1="83" x2="268" y2="83" stroke="#122b3a" strokeWidth="3" strokeLinecap="round" />
+      </Fragment>,
+
+      <Fragment key="plan-priorities-bottom">
+        <rect x="18" y="16" width="22" height="22" rx="6" fill="#236c70" />
+        <path className={s.inkTrace} pathLength="1" d="m24 27 3.6 3.6 7-7.4" stroke="#fbf9f3" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
+        <line x1="52" y1="21" x2="156" y2="21" stroke="#122b3a" strokeWidth="3.8" strokeLinecap="round" />
+        <line x1="52" y1="33" x2="124" y2="33" stroke="#7d8d94" strokeWidth="2.5" strokeLinecap="round" />
+        <rect x="216" y="15" width="70" height="23" rx="11.5" fill="#ece2cb" stroke="#cbb993" strokeWidth="1.1" />
+        <line x1="234" y1="26.5" x2="268" y2="26.5" stroke="#122b3a" strokeWidth="2.8" strokeLinecap="round" />
+
+        <line x1="18" y1="52" x2="286" y2="52" stroke="#e2dccd" strokeWidth="1" />
+
+        <rect x="19" y="65" width="20" height="20" rx="5.5" fill="#f7f4ec" stroke="#b9b2a3" strokeWidth="1.5" />
+        <line x1="52" y1="70" x2="140" y2="70" stroke="#8a989f" strokeWidth="3.4" strokeLinecap="round" />
+        <line x1="52" y1="82" x2="110" y2="82" stroke="#b0b8bc" strokeWidth="2.3" strokeLinecap="round" />
+        <rect x="216" y="64" width="70" height="22" rx="11" fill="#f3efe5" stroke="#dad3c3" strokeWidth="1" />
+        <line x1="236" y1="75" x2="266" y2="75" stroke="#8a989f" strokeWidth="2.5" strokeLinecap="round" />
+      </Fragment>,
+    ],
+
+    // Scene 1: Design - Two layout direction thumbnails (0, 2) + Live interactive working preview (1)
+    [
+      <Fragment key="design-option-a">
+        <rect x="10" y="10" width="94" height="14" rx="4" fill="#efebe0" />
+        <line x1="24" y1="36" x2="90" y2="36" stroke="#6f8189" strokeWidth="3.6" strokeLinecap="round" />
+        <line x1="32" y1="46" x2="82" y2="46" stroke="#9aa7ad" strokeWidth="2.4" strokeLinecap="round" />
+        <rect x="12" y="60" width="42" height="44" rx="6" fill="#ece7da" stroke="#dad3c3" strokeWidth="1" />
+        <rect x="60" y="60" width="42" height="44" rx="6" fill="#ece7da" stroke="#dad3c3" strokeWidth="1" />
+      </Fragment>,
+
+      <Fragment key="design-live-preview">
+        <rect x="0" y="0" width="354" height="34" fill="#f2ede1" />
+        <line x1="0" y1="34" x2="354" y2="34" stroke="#ddd5c4" strokeWidth="1" />
+        <circle cx="18" cy="17" r="3.2" fill="#c7bfb0" />
+        <circle cx="29" cy="17" r="3.2" fill="#c7bfb0" />
+        <circle cx="40" cy="17" r="3.2" fill="#c7bfb0" />
+        <rect x="88" y="8" width="178" height="18" rx="9" fill="#fffdf9" stroke="#dcd4c3" strokeWidth="1" />
+        <circle cx="101" cy="17" r="3.4" fill="#2a887c" />
+        <line x1="112" y1="17" x2="238" y2="17" stroke="#687b84" strokeWidth="2.4" strokeLinecap="round" />
+        <rect x="294" y="10" width="44" height="14" rx="7" fill="#122b3a" />
+
+        {/* Split hero inside working preview */}
+        <path className={s.inkTrace} pathLength="1" d="M24 62h128M24 78h102" stroke="#122b3a" strokeWidth="5.4" strokeLinecap="round" />
+        <line x1="24" y1="97" x2="146" y2="97" stroke="#788991" strokeWidth="2.8" strokeLinecap="round" />
+        <line x1="24" y1="109" x2="124" y2="109" stroke="#788991" strokeWidth="2.8" strokeLinecap="round" />
+        <rect x="24" y="125" width="74" height="22" rx="11" fill="#122b3a" />
+        <line x1="40" y1="136" x2="82" y2="136" stroke="#fbf9f3" strokeWidth="2.6" strokeLinecap="round" />
+        <line x1="110" y1="136" x2="144" y2="136" stroke="#236c70" strokeWidth="2.6" strokeLinecap="round" />
+
+        <g className={s.artwork}>
+          <rect x="184" y="52" width="146" height="96" rx="10" fill="#ece5d6" stroke="#d6ccb8" strokeWidth="1" />
+          <rect x="198" y="66" width="72" height="68" rx="6" fill="#163544" />
+          <circle cx="234" cy="96" r="16" fill="#ebd3b1" fillOpacity="0.88" />
+          <rect x="278" y="66" width="38" height="30" rx="5" fill="#236c70" />
+          <rect x="278" y="104" width="38" height="30" rx="5" fill="#d9cab0" />
+        </g>
+
+        {/* Three modular preview blocks */}
+        {[24, 128, 232].map((x, idx) => (
+          <g key={x}>
+            <rect x={x} y="168" width="98" height="78" rx="9" fill="#f4efe3" stroke="#dfd8c7" strokeWidth="1" />
+            <rect x={x + 12} y="181" width="26" height="5" rx="2.5" fill={idx === 0 ? '#236c70' : idx === 1 ? '#122b3a' : '#c67d3b'} />
+            <line x1={x + 12} y1="198" x2={x + 78} y2="198" stroke="#183442" strokeWidth="3.2" strokeLinecap="round" />
+            <line x1={x + 12} y1="211" x2={x + 66} y2="211" stroke="#8a99a0" strokeWidth="2.4" strokeLinecap="round" />
+            <line x1={x + 12} y1="223" x2={x + 54} y2="223" stroke="#8a99a0" strokeWidth="2.4" strokeLinecap="round" />
+          </g>
+        ))}
+      </Fragment>,
+
+      <Fragment key="design-option-b-selected">
+        <rect x="5" y="5" width="104" height="108" rx="8" fill="none" stroke="#236c70" strokeWidth="2" />
+        <line x1="15" y1="24" x2="54" y2="24" stroke="#122b3a" strokeWidth="3.8" strokeLinecap="round" />
+        <line x1="15" y1="34" x2="46" y2="34" stroke="#788991" strokeWidth="2.4" strokeLinecap="round" />
+        <rect x="15" y="44" width="28" height="10" rx="5" fill="#122b3a" />
+        <rect x="60" y="20" width="38" height="34" rx="5" fill="#236c70" fillOpacity="0.2" stroke="#236c70" strokeWidth="1" />
+        <rect x="15" y="66" width="25" height="34" rx="4" fill="#ece6d8" />
+        <rect x="45" y="66" width="25" height="34" rx="4" fill="#ece6d8" />
+        <rect x="75" y="66" width="25" height="34" rx="4" fill="#ece6d8" />
+        <circle cx="93" cy="20" r="9.5" fill="#236c70" />
+        <path className={s.inkTrace} pathLength="1" d="m89 20 2.6 2.7 5.2-5.4" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      </Fragment>,
+    ],
+
+    // Scene 2: Revisions - Elevated reworked module (0) inside Desktop preview (1) + Synchronised Phone preview (2)
+    [
+      <Fragment key="revise-focal-module">
+        <rect x="2" y="2" width="288" height="86" rx="9" fill="#eef6f4" stroke="#236c70" strokeWidth="1.8" />
+        <rect x="16" y="18" width="36" height="36" rx="9" fill="#236c70" />
+        <path className={s.inkTrace} pathLength="1" d="m27 36 4.5 4.5 9.5-10" stroke="#fffdf8" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+        <line x1="66" y1="27" x2="164" y2="27" stroke="#122b3a" strokeWidth="4.4" strokeLinecap="round" />
+        <line x1="66" y1="42" x2="146" y2="42" stroke="#5b7678" strokeWidth="2.8" strokeLinecap="round" />
+        <line x1="66" y1="65" x2="132" y2="65" stroke="#236c70" strokeWidth="2.6" strokeLinecap="round" />
+        <rect x="188" y="24" width="86" height="38" rx="19" fill="#122b3a" />
+        <line x1="208" y1="43" x2="254" y2="43" stroke="#fbf9f3" strokeWidth="3.2" strokeLinecap="round" />
+      </Fragment>,
+
+      <Fragment key="revise-desktop-host">
+        <rect x="0" y="0" width="332" height="32" fill="#f2ede1" />
+        <line x1="0" y1="32" x2="332" y2="32" stroke="#ddd5c4" strokeWidth="1" />
+        <circle cx="16" cy="16" r="3" fill="#c7bfb0" />
+        <circle cx="26" cy="16" r="3" fill="#c7bfb0" />
+        <circle cx="36" cy="16" r="3" fill="#c7bfb0" />
+        <rect x="82" y="8" width="168" height="16" rx="8" fill="#fffdf9" stroke="#dcd4c3" strokeWidth="1" />
+        <circle cx="94" cy="16" r="3" fill="#2a887c" />
+        <line x1="104" y1="16" x2="224" y2="16" stroke="#687b84" strokeWidth="2.2" strokeLinecap="round" />
+
+        {/* Slot at y=50..140 hosts Surface 0; lower sections sit neatly below */}
+        <rect x="20" y="156" width="140" height="80" rx="9" fill="#f3eee2" stroke="#dfd8c7" strokeWidth="1" />
+        <line x1="34" y1="176" x2="122" y2="176" stroke="#183442" strokeWidth="3.4" strokeLinecap="round" />
+        <line x1="34" y1="191" x2="138" y2="191" stroke="#8a99a0" strokeWidth="2.5" strokeLinecap="round" />
+        <line x1="34" y1="205" x2="108" y2="205" stroke="#8a99a0" strokeWidth="2.5" strokeLinecap="round" />
+
+        <rect x="172" y="156" width="140" height="80" rx="9" fill="#f3eee2" stroke="#dfd8c7" strokeWidth="1" />
+        <line x1="186" y1="176" x2="272" y2="176" stroke="#183442" strokeWidth="3.4" strokeLinecap="round" />
+        <line x1="186" y1="191" x2="290" y2="191" stroke="#8a99a0" strokeWidth="2.5" strokeLinecap="round" />
+        <line x1="186" y1="205" x2="254" y2="205" stroke="#8a99a0" strokeWidth="2.5" strokeLinecap="round" />
+      </Fragment>,
+
+      <Fragment key="revise-phone-sync">
+        <rect x="5" y="5" width="128" height="246" rx="18" fill="none" stroke="#183442" strokeWidth="2.2" />
+        <line x1="52" y1="15" x2="86" y2="15" stroke="#183442" strokeWidth="3.6" strokeLinecap="round" />
+        <line x1="16" y1="31" x2="62" y2="31" stroke="#183442" strokeWidth="3.2" strokeLinecap="round" />
+        <line x1="106" y1="29" x2="120" y2="29" stroke="#687b84" strokeWidth="2.2" strokeLinecap="round" />
+        <line x1="106" y1="34" x2="120" y2="34" stroke="#687b84" strokeWidth="2.2" strokeLinecap="round" />
+
+        {/* Matching updated focal module tested on mobile */}
+        <rect x="14" y="46" width="110" height="88" rx="9" fill="#eaf4f1" stroke="#236c70" strokeWidth="1.6" />
+        <circle cx="108" cy="60" r="8.5" fill="#236c70" />
+        <path className={s.inkTrace} pathLength="1" d="m104.3 60 2.4 2.4 4.8-5" stroke="#fff" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+        <line x1="24" y1="60" x2="86" y2="60" stroke="#122b3a" strokeWidth="3.6" strokeLinecap="round" />
+        <line x1="24" y1="73" x2="76" y2="73" stroke="#5b7678" strokeWidth="2.4" strokeLinecap="round" />
+        <rect x="24" y="92" width="90" height="28" rx="14" fill="#122b3a" />
+        <line x1="46" y1="106" x2="92" y2="106" stroke="#fbf9f3" strokeWidth="2.8" strokeLinecap="round" />
+
+        <rect x="14" y="146" width="110" height="40" rx="7" fill="#f3eee2" stroke="#dfd8c7" strokeWidth="1" />
+        <line x1="24" y1="161" x2="94" y2="161" stroke="#183442" strokeWidth="2.8" strokeLinecap="round" />
+        <line x1="24" y1="173" x2="78" y2="173" stroke="#8a99a0" strokeWidth="2.2" strokeLinecap="round" />
+
+        <rect x="14" y="194" width="110" height="36" rx="7" fill="#f3eee2" stroke="#dfd8c7" strokeWidth="1" />
+        <line x1="24" y1="208" x2="88" y2="208" stroke="#183442" strokeWidth="2.8" strokeLinecap="round" />
+        <line x1="24" y1="219" x2="70" y2="219" stroke="#8a99a0" strokeWidth="2.2" strokeLinecap="round" />
+
+        <line x1="48" y1="241" x2="90" y2="241" stroke="#183442" strokeWidth="3.2" strokeLinecap="round" />
+      </Fragment>,
+    ],
+
+    // Scene 3: After launch - Verified conversions (0), Growth curve ledger (1), Source attribution bars (2)
+    [
+      <Fragment key="launch-conversions">
+        <circle cx="28" cy="28" r="12" fill="#2a887c" />
+        <path className={s.inkTrace} pathLength="1" d="m22.5 28 3.6 3.7 7.4-7.6" stroke="#fff" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
+        <line x1="49" y1="23" x2="128" y2="23" stroke="#122b3a" strokeWidth="3.8" strokeLinecap="round" />
+        <line x1="49" y1="34" x2="102" y2="34" stroke="#7d8d94" strokeWidth="2.4" strokeLinecap="round" />
+
+        {[56, 77, 98].map((y, idx) => (
+          <g key={y}>
+            <circle cx="24" cy={y} r="4" fill={idx < 2 ? '#236c70' : '#122b3a'} />
+            <line x1="36" y1={y} x2={104 - idx * 10} y2={y} stroke="#183442" strokeWidth="2.8" strokeLinecap="round" />
+            <rect x="116" y={y - 6} width="26" height="12" rx="6" fill="#ece2cb" />
+          </g>
+        ))}
+      </Fragment>,
+
+      <Fragment key="launch-growth-chart">
+        <line x1="24" y1="25" x2="152" y2="25" stroke="#122b3a" strokeWidth="4.4" strokeLinecap="round" />
+        <rect x="226" y="15" width="64" height="20" rx="10" fill="#dff0ec" stroke="#2a887c" strokeWidth="1.1" />
+        <line x1="241" y1="25" x2="275" y2="25" stroke="#1c675d" strokeWidth="2.8" strokeLinecap="round" />
+
+        <rect x="24" y="48" width="126" height="44" rx="8" fill="#f3eee2" stroke="#dfd8c7" strokeWidth="1" />
+        <line x1="36" y1="63" x2="82" y2="63" stroke="#236c70" strokeWidth="4.6" strokeLinecap="round" />
+        <line x1="36" y1="78" x2="126" y2="78" stroke="#7d8d94" strokeWidth="2.4" strokeLinecap="round" />
+
+        <rect x="164" y="48" width="126" height="44" rx="8" fill="#f3eee2" stroke="#dfd8c7" strokeWidth="1" />
+        <line x1="176" y1="63" x2="220" y2="63" stroke="#122b3a" strokeWidth="4.6" strokeLinecap="round" />
+        <line x1="176" y1="78" x2="266" y2="78" stroke="#7d8d94" strokeWidth="2.4" strokeLinecap="round" />
+
+        {/* Gridlines & rising curve */}
+        <line x1="24" y1="122" x2="290" y2="122" stroke="#ded7c6" strokeWidth="1" strokeDasharray="3 3" />
+        <line x1="24" y1="156" x2="290" y2="156" stroke="#ded7c6" strokeWidth="1" strokeDasharray="3 3" />
+        <line x1="24" y1="190" x2="290" y2="190" stroke="#ded7c6" strokeWidth="1" strokeDasharray="3 3" />
+        <line x1="24" y1="224" x2="290" y2="224" stroke="#cfc7b4" strokeWidth="1.2" />
+
+        <path
+          className={s.artwork}
+          d="M28 214 C72 212, 102 198, 138 184 C174 170, 204 146, 238 131 C258 122, 272 116, 286 112 L286 224 L28 224 Z"
+          fill={`url(#${uid}-growth)`}
+        />
+        <path
+          className={s.inkTrace}
+          pathLength="1"
+          d="M28 214 C72 212, 102 198, 138 184 C174 170, 204 146, 238 131 C258 122, 272 116, 286 112"
+          fill="none"
+          stroke="#236c70"
+          strokeWidth="3.2"
+          strokeLinecap="round"
+        />
+        {[
+          [28, 214],
+          [138, 184],
+          [238, 131],
+          [286, 112],
+        ].map(([cx, cy], idx) => (
+          <circle
+            key={cx}
+            className={s.artwork}
+            cx={cx}
+            cy={cy}
+            r={idx === 3 ? 5 : 3.8}
+            fill={idx === 3 ? '#236c70' : '#fbf9f3'}
+            stroke="#236c70"
+            strokeWidth="2.2"
+          />
+        ))}
+      </Fragment>,
+
+      <Fragment key="launch-attribution">
+        <line x1="18" y1="22" x2="112" y2="22" stroke="#122b3a" strokeWidth="3.6" strokeLinecap="round" />
+
+        <line x1="18" y1="42" x2="78" y2="42" stroke="#6f8189" strokeWidth="2.3" strokeLinecap="round" />
+        <rect x="18" y="49" width="122" height="8" rx="4" fill="#eae4d7" />
+        <rect x="18" y="49" width="104" height="8" rx="4" fill="#122b3a" />
+
+        <line x1="18" y1="68" x2="68" y2="68" stroke="#6f8189" strokeWidth="2.3" strokeLinecap="round" />
+        <rect x="18" y="75" width="122" height="8" rx="4" fill="#eae4d7" />
+        <rect x="18" y="75" width="80" height="8" rx="4" fill="#236c70" />
+
+        <line x1="18" y1="94" x2="86" y2="94" stroke="#6f8189" strokeWidth="2.3" strokeLinecap="round" />
+        <rect x="18" y="101" width="122" height="8" rx="4" fill="#eae4d7" />
+        <rect x="18" y="101" width="54" height="8" rx="4" fill="#c98a3c" />
+      </Fragment>,
+    ],
+  ];
+
   return (
     <div className={s.canvas} aria-hidden="true">
-      <svg viewBox="0 0 720 480" fill="none">
+      <svg viewBox="0 0 560 340" fill="none">
         <defs>
-          <linearGradient id={`${id}-paper`} x2=".4" y2="1">
-            <stop stopColor="#fffdf0" />
-            <stop offset="1" stopColor="#f6ead0" />
+          <linearGradient id={`${uid}-plate`} x1="0" y1="0" x2="0.2" y2="1">
+            <stop offset="0%" stopColor="#fdfcf8" />
+            <stop offset="100%" stopColor="#f1ece0" />
           </linearGradient>
-          <linearGradient id={`${id}-coral`} x2="1" y2=".25">
-            <stop stopColor="#f29356" />
-            <stop offset="1" stopColor="#dd5935" />
+          <linearGradient id={`${uid}-growth`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#2a887c" stopOpacity="0.32" />
+            <stop offset="100%" stopColor="#2a887c" stopOpacity="0.02" />
           </linearGradient>
-          <linearGradient id={`${id}-steel`}>
-            <stop stopColor="#536b70" />
-            <stop offset=".14" stopColor="#fbf8db" />
-            <stop offset=".35" stopColor="#cdd4ca" />
-            <stop offset=".61" stopColor="#7c9396" />
-            <stop offset=".9" stopColor="#445966" />
-            <stop offset="1" stopColor="#e2d6ad" />
-          </linearGradient>
-          <linearGradient id={`${id}-rim`} href={`#${id}-steel`} x2=".62" y2=".83" />
-          <linearGradient id={`${id}-ferrule`} href={`#${id}-steel`} x2="0" y2="1" />
-          <linearGradient id={`${id}-grip`}>
-            <stop stopColor="#0c2531" />
-            <stop offset=".25" stopColor="#27505e" />
-            <stop offset=".74" stopColor="#111f2a" />
-            <stop offset="1" stopColor="#1d3f4d" />
-          </linearGradient>
-          <radialGradient id={`${id}-glint`}>
-            <stop offset=".55" stopColor="#dbffff" stopOpacity="0" />
-            <stop offset=".9" stopColor="#bce8ec" stopOpacity=".17" />
-            <stop offset="1" stopColor="#136776" stopOpacity=".48" />
-          </radialGradient>
-          <clipPath id={`${id}-crop`}><rect x="8" y="180" width="196" height="134" /></clipPath>
-          <clipPath id={`${id}-glass-edge`}><circle r="97" /></clipPath>
-          <g id={`${id}-badge`}>
-            <circle r="16" fill="#286c6b" />
-            <path fill="#fff1c7" d="M0 9Q-1-5 11-8 9 5 0 9m-3-5Q-11 5-10-6-1-4-3 4" />
-          </g>
-          <Clinic id={id} />
+          {PROCESS_SURFACES[0].map(([x, y, width, height, rx], surface) => (
+            <clipPath key={surface} id={`${uid}-clip-${surface}`}>
+              <rect data-process-clip={surface} x={x} y={y} width={width} height={height} rx={rx} />
+            </clipPath>
+          ))}
         </defs>
-        <g id={`${id}-illustration`}>
-          <Browser id={id} />
-          <Phone id={id} />
-          <AppointmentSheet id={id} />
-          <g {...pose('tick')}>
-            <circle cy="3" r="31" fill="#174e4e" />
-            <circle r="31" fill="#2a887c" stroke="#fff9e6" strokeWidth="2" />
-            <path d="m-14 0 9 9 19-20" fill="none" stroke="#fff9e6" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-          </g>
+
+        {/* Subtle drafting grid on the deep marine stage */}
+        <g opacity="0.12" stroke="#d8e3e6" strokeWidth="1">
+          <line x1="24" y1="170" x2="536" y2="170" strokeDasharray="2 6" />
+          <line x1="280" y1="20" x2="280" y2="320" strokeDasharray="2 6" />
         </g>
-        <Tools id={id} />
+
+        {/* Stage 0 support: diagnostic route connecting audit card to ranked priorities */}
+        <g className={s.support} data-process-support="0">
+          <path
+            className={s.trace}
+            pathLength="1"
+            d="M198 112 H222 M198 234 H222 M210 112 V234"
+            stroke="#ebd3b1"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+        </g>
+
+        {/* Stage 1 support: selection connector from chosen option B to live working preview */}
+        <g className={s.support} data-process-support="1">
+          <path
+            className={s.trace}
+            pathLength="1"
+            d="M148 237 H172"
+            stroke="#ebd3b1"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+        </g>
+
+        {/* Stage 2 support: cross-device verification bridge between desktop and mobile preview */}
+        <g className={s.support} data-process-support="2">
+          <path
+            className={s.trace}
+            pathLength="1"
+            d="M364 136 H390"
+            stroke="#ebd3b1"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+          <circle cx="377" cy="136" r="4" fill="#ebd3b1" />
+        </g>
+
+        {/* Stage 3 support: feedback loop connecting verified tracking & attribution to ongoing growth */}
+        <g className={s.support} data-process-support="3">
+          <path
+            className={s.trace}
+            pathLength="1"
+            d="M192 103 H212 M192 237 H212"
+            stroke="#ebd3b1"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+        </g>
+
+        {PAINT_ORDER.map((surface) => {
+          const [x, y, width, height, rx] = PROCESS_SURFACES[0][surface];
+          return (
+            <g key={surface} data-process-panel={surface}>
+              <rect
+                data-process-shadow={surface}
+                x={x}
+                y={y + 8}
+                width={width}
+                height={height}
+                rx={rx}
+                fill="#06161f"
+                opacity="0.32"
+              />
+              <rect
+                className={s.surface}
+                data-process-surface={surface}
+                x={x}
+                y={y}
+                width={width}
+                height={height}
+                rx={rx}
+                fill={`url(#${uid}-plate)`}
+              />
+              <g clipPath={`url(#${uid}-clip-${surface})`}>
+                {scenes.map((details, scene) => (
+                  <g
+                    key={scene}
+                    className={s.scene}
+                    data-scene={scene}
+                    data-process-detail={surface}
+                    transform={`translate(${x} ${y})`}
+                  >
+                    {details[surface]}
+                  </g>
+                ))}
+              </g>
+            </g>
+          );
+        })}
       </svg>
     </div>
   );

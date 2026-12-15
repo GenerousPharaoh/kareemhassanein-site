@@ -24,20 +24,20 @@ const FACTS = [
 const PROCESS = [
   {
     name: 'Planning',
-    text: 'I start with what you want to build or improve. I look at what’s already in place and give you a short list of priorities with a fixed price for each. You choose what gets done.',
+    text: 'I start with what you want to build or improve. I review your current site, search visibility or ad tracking and give you a short list of priorities with a fixed price for each. You choose what gets done.',
   },
   {
     name: 'Design',
-    text: 'I show you different layouts, then build a working version of the one you prefer. You can try it yourself and tell me what feels awkward or what’s missing.',
+    text: 'I show you different layout directions, then build a working preview of the one you prefer. You can open it yourself and tell me what feels awkward or what is missing.',
     link: { href: '/ai', label: 'How I use AI' },
   },
   {
     name: 'Revisions',
-    text: 'Say you want customers to see available appointments as soon as they open the page. I move the times to the top and test the booking from start to finish on a phone and a computer.',
+    text: 'As you try the preview, you tell me what to adjust, clarify or reorder. I update the live preview and test the flow end to end on a phone and a computer before launch.',
   },
   {
     name: 'After launch',
-    text: 'If I manage your site or campaigns, I report where enquiries, bookings and sales come from. I use those results and what you hear from customers to decide what to improve next.',
+    text: 'Once the work is live, I verify that enquiries, bookings or sales are counted properly. When I manage your site or campaigns, I report where results come from and what to improve next.',
   },
 ];
 

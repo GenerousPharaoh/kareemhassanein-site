@@ -4,9 +4,10 @@ import {
   ENDORPHINS_METRICS,
   KINETIKARE_METRICS,
   PHYSIOMAX_METRICS,
-  type MonthlyPoint,
+  type KinetikareMonthPoint,
 } from '@/content/metrics';
 import { paletteVars } from '@/lib/palette';
+import { monotonePath } from './CaseCharts';
 import s from './HomeMetrics.module.css';
 
 function Arrow() {
@@ -31,65 +32,12 @@ function SmallArrow() {
         d="M2.5 7h8.5M7.5 3.5 11 7l-3.5 3.5"
         fill="none"
         stroke="currentColor"
-        strokeWidth="1.45"
+        strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
     </svg>
   );
-}
-
-function monotonePath(points: ReadonlyArray<{ x: number; y: number }>): string {
-  const n = points.length;
-  if (n === 0) return '';
-  if (n === 1) return `M${points[0].x.toFixed(2)},${points[0].y.toFixed(2)}`;
-
-  const dx: number[] = [];
-  const m: number[] = [];
-  for (let i = 0; i < n - 1; i++) {
-    const dxi = points[i + 1].x - points[i].x;
-    const dyi = points[i + 1].y - points[i].y;
-    dx.push(dxi);
-    m.push(dyi / dxi);
-  }
-
-  const tangents: number[] = new Array(n);
-  tangents[0] = m[0];
-  tangents[n - 1] = m[n - 2];
-  for (let i = 1; i < n - 1; i++) {
-    if (m[i - 1] * m[i] <= 0) {
-      tangents[i] = 0;
-    } else {
-      const w1 = 2 * dx[i] + dx[i - 1];
-      const w2 = dx[i] + 2 * dx[i - 1];
-      tangents[i] = (w1 + w2) / (w1 / m[i - 1] + w2 / m[i]);
-    }
-  }
-
-  for (let i = 0; i < n - 1; i++) {
-    if (m[i] === 0) {
-      tangents[i] = 0;
-      tangents[i + 1] = 0;
-    } else {
-      const a = tangents[i] / m[i];
-      const b = tangents[i + 1] / m[i];
-      const h = Math.hypot(a, b);
-      if (h > 3) {
-        const t = 3 / h;
-        tangents[i] = t * a * m[i];
-        tangents[i + 1] = t * b * m[i];
-      }
-    }
-  }
-
-  let d = `M${points[0].x.toFixed(2)},${points[0].y.toFixed(2)}`;
-  for (let i = 0; i < n - 1; i++) {
-    const p0 = points[i];
-    const p1 = points[i + 1];
-    const step = dx[i] / 3;
-    d += ` C${(p0.x + step).toFixed(2)},${(p0.y + tangents[i] * step).toFixed(2)} ${(p1.x - step).toFixed(2)},${(p1.y - tangents[i + 1] * step).toFixed(2)} ${p1.x.toFixed(2)},${p1.y.toFixed(2)}`;
-  }
-  return d;
 }
 
 function PhysiomaxSheet() {
@@ -110,42 +58,75 @@ function PhysiomaxSheet() {
       </div>
 
       <div className={s.chartArea}>
-        <div className={s.chartHead}>
-          <span className={s.chartTitle}>{leaks.title}</span>
-          <span className={s.legend} aria-hidden="true">
-            <span className={s.keyBefore}>Before</span>
-            <span className={s.keyAfter}>After</span>
-          </span>
+        <div className={s.goalCompare}>
+          <div className={s.goalTitleRow}>
+            <span className={s.chartTitle}>What Google Ads optimised for</span>
+            <span className={s.goalShiftLabel}>0% to 100% bookings &amp; calls</span>
+          </div>
+          <div className={s.goalPairGrid}>
+            <div className={s.goalMini}>
+              <span className={s.goalTag}>Before (Jul to Sep)</span>
+              <div className={s.segBar} role="img" aria-label="Before: 97.5% map-direction taps, 2.5% calls">
+                <div className={s.segWaste} style={{ width: '97.5%' }}>
+                  <span>97.5% map-direction taps</span>
+                </div>
+                <div className={s.segDark} style={{ width: '2.5%' }} />
+              </div>
+            </div>
+            <div className={s.goalMini}>
+              <span className={s.goalTagAccent}>After (Oct to Dec)</span>
+              <div className={s.segBar} role="img" aria-label="After: 72% Jane bookings, 28% phone calls">
+                <div className={s.segAccent} style={{ width: '72%' }}>
+                  <span>72% Jane bookings</span>
+                </div>
+                <div className={s.segDark} style={{ width: '28%' }}>
+                  <span>28% calls</span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-        <ul className={s.leaks}>
-          {leaks.items.map((item) => {
-            const beforeW = (item.before / leaks.scaleMax) * 100;
-            const afterW = item.after > 0 ? Math.max((item.after / leaks.scaleMax) * 100, 3) : 0;
-            return (
-              <li key={item.label} className={s.leakRow}>
-                <div className={s.leakMeta}>
-                  <span>{item.label}</span>
-                  <span className={s.nums}>
-                    <span>{item.before.toFixed(1)}%</span>
-                    <SmallArrow />
-                    <strong>{item.after === 0 ? '0%' : `${item.after.toFixed(1)}%`}</strong>
-                  </span>
-                </div>
-                <div className={s.track} aria-hidden="true">
-                  <div className={s.barBefore} style={{ width: `${beforeW}%` }} />
-                  <div
-                    className={item.after === 0 ? s.barZero : s.barAfter}
-                    style={item.after > 0 ? { width: `${afterW}%` } : undefined}
-                  />
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+
+        <div className={s.leaksBlock}>
+          <div className={s.chartHead}>
+            <span className={s.chartTitle}>{leaks.title}</span>
+            <span className={s.legend} aria-hidden="true">
+              <span className={s.keyBefore}>Before</span>
+              <span className={s.keyAfter}>After</span>
+            </span>
+          </div>
+          <ul className={s.leaks}>
+            {leaks.items.map((item) => {
+              const beforeW = Math.min(100, (item.before / leaks.scaleMax) * 100);
+              const afterW = item.after > 0 ? Math.max((item.after / leaks.scaleMax) * 100, 3) : 0;
+              return (
+                <li key={item.label} className={s.leakRow}>
+                  <div className={s.leakMeta}>
+                    <span>{item.label}</span>
+                    <span className={s.nums}>
+                      <span>{item.before.toFixed(1)}%</span>
+                      <SmallArrow />
+                      <strong>{item.after === 0 ? '0%' : `${item.after.toFixed(1)}%`}</strong>
+                    </span>
+                  </div>
+                  <div className={s.track} aria-hidden="true">
+                    <div className={s.tickLine} style={{ left: '33.33%' }} />
+                    <div className={s.tickLine} style={{ left: '66.67%' }} />
+                    <div className={s.barBefore} style={{ width: `${beforeW}%` }} />
+                    <div
+                      className={item.after === 0 ? s.barZero : s.barAfter}
+                      style={item.after > 0 ? { width: `${afterW}%` } : undefined}
+                    />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </div>
 
       <div className={s.sheetFoot}>
-        <span>Google Ads · Jul to Dec 2026</span>
+        <span>Google Ads · Jul to Dec 2026 (% of conversions &amp; spend)</span>
         <Link href="/work/physiomax#case-measured" prefetch={false}>
           PhysioMax case study
           <Arrow />
@@ -159,11 +140,11 @@ function KinetikareSheet() {
   const palette = caseBySlug('kinetikare')!.palette;
   const { eyebrow, highlights, curve } = KINETIKARE_METRICS;
   const W = 600;
-  const H = 156;
+  const H = 170;
   const n = curve.points.length;
-  const coords = curve.points.map((pt: MonthlyPoint, i: number) => ({
+  const coords = curve.points.map((pt: KinetikareMonthPoint, i: number) => ({
     x: ((i + 0.5) / n) * W,
-    y: H - (pt.value / curve.max) * H,
+    y: H - (pt.multiple / curve.max) * H,
     pt,
     i,
   }));
@@ -171,7 +152,7 @@ function KinetikareSheet() {
   const areaD = `${lineD} L${coords[n - 1].x.toFixed(2)},${H} L${coords[0].x.toFixed(2)},${H} Z`;
 
   return (
-    <div id="metrics-kinetikare" className={`${s.sheet} ${s.kinetikare}`} style={paletteVars(palette)}>
+    <div id="metrics-kinetikare" className={`${s.sheet} ${s.kinetikare} ${s.scrubSheet}`} style={paletteVars(palette)}>
       <div className={s.sheetHead}>
         <p className={s.eyebrow}>{eyebrow}</p>
         <dl className={s.strip}>
@@ -187,49 +168,90 @@ function KinetikareSheet() {
       <div className={s.chartArea}>
         <div className={s.chartHead}>
           <span className={s.chartTitle}>{curve.title}</span>
-          <span className={s.badge}>Nov 56x · Dec* 87x</span>
+          <div className={s.readoutSlot} aria-hidden="true">
+            <span className={`${s.badge} ${s.defaultReadout}`}>{curve.defaultReadout}</span>
+            {curve.points.map((pt, i) => (
+              <span key={pt.month} className={`${s.badge} ${s.monthReadout}`} data-readout={i}>
+                {pt.month} · {pt.multiple.toFixed(1)}x ({pt.pctChange})
+              </span>
+            ))}
+          </div>
         </div>
 
         <div className={s.curveGrid}>
           <div className={s.yTicks} aria-hidden="true">
-            <span>90x</span>
-            <span>60x</span>
-            <span>30x</span>
-            <span>0</span>
+            {curve.ticks.map((t) => (
+              <span key={t}>{t}</span>
+            ))}
           </div>
           <div className={s.curveCol}>
-            <div className={s.plot} aria-hidden="true">
-              <div className={s.hline} style={{ bottom: '100%' }} />
-              <div className={s.hline} style={{ bottom: '66.67%' }} />
-              <div className={s.hline} style={{ bottom: '33.33%' }} />
-              <div className={s.hbase} />
-              <svg className={s.svg} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
+            <div className={s.plot}>
+              <div className={s.hline} style={{ bottom: '100%' }} aria-hidden="true" />
+              <div className={s.hline} style={{ bottom: '66.67%' }} aria-hidden="true" />
+              <div className={s.hline} style={{ bottom: '33.33%' }} aria-hidden="true" />
+              <div className={s.hbase} aria-hidden="true" />
+
+              <div className={s.flagPin} style={{ left: `${((8 + 0.5) / n) * 100}%`, bottom: '47%' }} aria-hidden="true">
+                <span>Sep · Indexing &amp; links (6.6x)</span>
+              </div>
+              <div className={s.flagPin} style={{ left: `${((9 + 0.5) / n) * 100}%`, bottom: '24%' }} aria-hidden="true">
+                <span>Oct · Imaging guides (12.2x)</span>
+              </div>
+
+              <svg className={s.svg} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
                 <defs>
-                  <linearGradient id="kk-home-grad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="var(--case-accent)" stopOpacity="0.28" />
+                  <linearGradient id="kk-home-grad-v2" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="var(--case-accent)" stopOpacity="0.32" />
+                    <stop offset="70%" stopColor="var(--case-accent)" stopOpacity="0.10" />
                     <stop offset="100%" stopColor="var(--case-accent)" stopOpacity="0.02" />
                   </linearGradient>
                 </defs>
-                <path d={areaD} fill="url(#kk-home-grad)" />
+                <path d={areaD} fill="url(#kk-home-grad-v2)" />
                 <path
                   d={lineD}
                   fill="none"
                   stroke="var(--case-accent)"
-                  strokeWidth="2.3"
+                  strokeWidth="2.5"
                   strokeLinecap="round"
                   vectorEffect="non-scaling-stroke"
                 />
               </svg>
-              {coords.map(({ pt, i }) => (
-                <span
-                  key={pt.short}
-                  className={i >= 8 ? s.ptActive : s.pt}
-                  style={{
-                    left: `${((i + 0.5) / n) * 100}%`,
-                    bottom: `${(pt.value / curve.max) * 100}%`,
-                  }}
-                />
-              ))}
+              {coords.map(({ pt, i }) => {
+                const leftPct = ((i + 0.5) / n) * 100;
+                const bottomPct = (pt.multiple / curve.max) * 100;
+                return (
+                  <span key={pt.short} aria-hidden="true">
+                    {i === 8 && <span className={s.flagStem} style={{ left: `${leftPct}%`, bottom: `${bottomPct}%`, height: `${47 - bottomPct}%` }} />}
+                    {i === 9 && <span className={s.flagStem} style={{ left: `${leftPct}%`, bottom: `${bottomPct}%`, height: `${24 - bottomPct}%` }} />}
+                    {i === 10 && (
+                      <span className={s.ptLabel} style={{ left: `${leftPct}%`, bottom: `${bottomPct}%` }}>
+                        56x
+                      </span>
+                    )}
+                    {i === 11 && (
+                      <span className={s.ptLabelEnd} style={{ left: `${leftPct}%`, bottom: `${bottomPct}%` }}>
+                        87x
+                      </span>
+                    )}
+                    <span
+                      className={i >= 8 ? s.ptActive : s.pt}
+                      style={{ left: `${leftPct}%`, bottom: `${bottomPct}%` }}
+                    />
+                  </span>
+                );
+              })}
+
+              <div className={s.hitGrid} style={{ ['--n' as string]: n }}>
+                {curve.points.map((pt, i) => (
+                  <div
+                    key={pt.month}
+                    tabIndex={0}
+                    className={s.hitCol}
+                    data-hit={i}
+                    aria-label={`${pt.month}: ${pt.multiple.toFixed(1)}x (${pt.pctChange}). ${pt.note}.`}
+                  />
+                ))}
+              </div>
             </div>
             <div className={s.months} aria-hidden="true">
               {curve.points.map((pt, i) => (
@@ -260,8 +282,9 @@ function KinetikareSheet() {
 function EndorphinsSheet() {
   const palette = caseBySlug('endorphins')!.palette;
   const { eyebrow, highlights, series } = ENDORPHINS_METRICS;
+  const n = series.bars.length;
   return (
-    <div id="metrics-endorphins" className={`${s.sheet} ${s.endorphins}`} style={paletteVars(palette)}>
+    <div id="metrics-endorphins" className={`${s.sheet} ${s.endorphins} ${s.scrubSheet}`} style={paletteVars(palette)}>
       <div className={s.sheetHead}>
         <p className={s.eyebrow}>{eyebrow}</p>
         <dl className={s.strip}>
@@ -277,40 +300,69 @@ function EndorphinsSheet() {
       <div className={s.chartArea}>
         <div className={s.chartHead}>
           <span className={s.chartTitle}>{series.title}</span>
-          <span className={s.badge}>Nov 368 (+268%)</span>
+          <div className={s.readoutSlot} aria-hidden="true">
+            <span className={`${s.badge} ${s.defaultReadout}`}>Nov 2026: 3.7x (+268%)</span>
+            {series.bars.map((bar, i) => (
+              <span key={bar.month} className={`${s.badge} ${s.monthReadout}`} data-readout={i}>
+                {bar.month} · {bar.multiple.toFixed(2)}x ({bar.pctChange})
+              </span>
+            ))}
+          </div>
         </div>
 
-        <div className={s.curveGrid} aria-hidden="true">
-          <div className={s.yTicks}>
-            <span>400</span>
-            <span>300</span>
-            <span>200</span>
-            <span>100</span>
-            <span>0</span>
+        <div className={s.curveGrid}>
+          <div className={s.yTicks} aria-hidden="true">
+            {series.ticks.map((t) => (
+              <span key={t}>{t}</span>
+            ))}
           </div>
 
           <div className={s.barsWrap}>
             <div className={s.barsBox}>
-              <div className={s.hline} style={{ bottom: '100%' }} />
-              <div className={s.hline} style={{ bottom: '75%' }} />
-              <div className={s.hline} style={{ bottom: '50%' }} />
-              <div className={s.base100} style={{ bottom: `${(series.baseline / series.max) * 100}%` }} />
-              <div className={s.hbase} />
+              <div className={s.hline} style={{ bottom: '100%' }} aria-hidden="true" />
+              <div className={s.hline} style={{ bottom: '75%' }} aria-hidden="true" />
+              <div className={s.hline} style={{ bottom: '50%' }} aria-hidden="true" />
+              <div className={s.base100} style={{ bottom: `${(series.baseline / series.max) * 100}%` }} aria-hidden="true" />
+              <div className={s.hbase} aria-hidden="true" />
 
-              <div className={s.cols}>
-                {series.bars.map((bar) => (
+              <div className={s.eraGuide} style={{ left: '42.86%', width: '42.86%', bottom: `${(1.91 / series.max) * 100}%` }} aria-hidden="true">
+                <span>1.9x avg</span>
+              </div>
+
+              <div className={s.cols} aria-hidden="true">
+                {series.bars.map((bar, i) => (
                   <div key={bar.short} className={s.colBox}>
+                    {i === 13 && (
+                      <span
+                        className={s.colPeak}
+                        style={{ bottom: `${(bar.multiple / series.max) * 100}%` }}
+                      >
+                        3.7x
+                      </span>
+                    )}
                     <div
                       className={s.colBar}
                       data-phase={bar.phase}
-                      style={{ height: `${(bar.value / series.max) * 100}%` }}
+                      style={{ height: `${(bar.multiple / series.max) * 100}%` }}
                     />
                   </div>
                 ))}
               </div>
+
+              <div className={s.hitGrid} style={{ ['--n' as string]: n }}>
+                {series.bars.map((bar, i) => (
+                  <div
+                    key={bar.month}
+                    tabIndex={0}
+                    className={s.hitCol}
+                    data-hit={i}
+                    aria-label={`${bar.month}: ${bar.multiple.toFixed(2)}x (${bar.pctChange}). ${bar.note}.`}
+                  />
+                ))}
+              </div>
             </div>
 
-            <div className={s.colTicks}>
+            <div className={s.colTicks} aria-hidden="true">
               {series.bars.map((bar, i) => (
                 <span
                   key={bar.short}
@@ -324,6 +376,16 @@ function EndorphinsSheet() {
             </div>
           </div>
         </div>
+
+        <ul className={s.eraRow} aria-hidden="true">
+          {series.phases.map((p) => (
+            <li key={p.label} data-phase={p.phase}>
+              <span className={s.eraSwatch} />
+              <span>{p.label}:</span>
+              <strong>{p.stat}</strong>
+            </li>
+          ))}
+        </ul>
       </div>
 
       <div className={s.sheetFoot}>
@@ -338,9 +400,9 @@ function EndorphinsSheet() {
 }
 
 const tabs = [
-  { id: 'physiomax', client: 'PhysioMax', kind: 'Google Ads' },
-  { id: 'kinetikare', client: 'KinetiKare', kind: 'Search growth' },
-  { id: 'endorphins', client: 'Endorphins', kind: 'Local search' },
+  { id: 'physiomax', client: PHYSIOMAX_METRICS.tabClient, kind: PHYSIOMAX_METRICS.tabKind },
+  { id: 'kinetikare', client: KINETIKARE_METRICS.tabClient, kind: KINETIKARE_METRICS.tabKind },
+  { id: 'endorphins', client: ENDORPHINS_METRICS.tabClient, kind: ENDORPHINS_METRICS.tabKind },
 ] as const;
 
 export function HomeMetrics() {

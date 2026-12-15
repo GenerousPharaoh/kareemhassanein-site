@@ -9,29 +9,39 @@ export type LeakComparison = {
   basis: string;
   before: number;
   after: number;
+  reductionLabel: string;
 };
 
-export type MonthlyPoint = {
+export type KinetikareMonthPoint = {
   month: string;
   short: string;
-  value: number;
+  multiple: number;
+  pctChange: string;
+  note: string;
   milestone?: string;
+};
+
+export type EndorphinsMonthBar = {
+  month: string;
+  short: string;
+  multiple: number;
+  pctChange: string;
+  phase: 'before' | 'rebuild' | 'local';
+  note: string;
 };
 
 export const PHYSIOMAX_METRICS = {
   slug: 'physiomax',
-  tabLabel: 'PhysioMax · Google Ads',
+  tabClient: 'PhysioMax',
+  tabKind: 'Google Ads',
   eyebrow: 'PhysioMax Wellness · Google Ads and Jane tracking',
-  headline: 'Ad conversions moved from map taps to bookings and calls.',
-  summary:
-    'Before the rebuild, 97.5% of the conversions Google Ads optimised for were taps on map directions. I connected Jane booking tracking, paused unstaffed overnight hours and blocked competitor and out-of-area searches within the same daily budget.',
   cardStat: '100% booking and call goals',
   cardLinkLabel: 'Google Ads results',
   highlights: [
     {
       value: '100%',
       label: 'Ad goals tied to bookings and calls',
-      detail: 'Replaced map-direction taps (97.5% of earlier conversions) with Jane online bookings and 60-second phone calls.',
+      detail: 'Replaced map-direction taps (97.5% of earlier conversions) with confirmed Jane online bookings and 60-second phone calls.',
     },
     {
       value: '-92%',
@@ -41,114 +51,144 @@ export const PHYSIOMAX_METRICS = {
     {
       value: '0%',
       label: 'Overnight and generic sitelink waste',
-      detail: 'Removed 12.6% midnight-to-6-a.m. spend and 14.4% zero-booking sitelink clicks while keeping the daily budget unchanged.',
+      detail: 'Eliminated 12.6% unstaffed overnight spend and 14.4% zero-booking sitelink clicks within the same daily budget.',
     },
   ] satisfies MetricHighlight[],
   goalMix: {
-    title: 'Primary conversions counted in Google Ads',
+    title: 'What Google Ads optimised for',
     before: {
-      period: 'Before rebuild (July to September 2026)',
+      period: 'Before (Jul to Sep 2026)',
       segments: [
         { label: 'Map-direction taps', pct: 97.5, tone: 'waste' as const },
-        { label: 'Ad calls', pct: 2.5, tone: 'secondary' as const },
+        { label: 'Calls', pct: 2.5, tone: 'secondary' as const },
       ],
-      note: '0% online bookings tracked',
+      summary: '97.5% map taps · 0% online bookings tracked',
     },
     after: {
-      period: 'After tracking setup (October to December 2026)',
+      period: 'After (Oct to Dec 2026)',
       segments: [
-        { label: 'Jane online bookings', pct: 72, tone: 'primary' as const },
-        { label: 'Phone calls (60 s or longer)', pct: 28, tone: 'secondary' as const },
+        { label: 'Confirmed Jane bookings', pct: 72, tone: 'primary' as const },
+        { label: 'Calls (60 s+)', pct: 28, tone: 'secondary' as const },
       ],
-      note: '0% map-direction taps in primary bidding',
+      summary: '100% bookings and calls · 0% map taps',
     },
   },
   leaks: {
-    title: 'Wasted spend cut within the same daily budget',
-    scaleMax: 16,
+    title: 'Wasted budget cut within the same daily spend',
+    scaleMax: 15,
+    ticks: ['0%', '5%', '10%', '15%'],
     items: [
       {
         label: 'Generic cross-service sitelinks',
-        basis: 'Share of total spend',
+        basis: 'Share of total ad spend',
         before: 14.4,
         after: 0,
+        reductionLabel: 'Cut to 0%',
       },
       {
         label: 'Competitor clinic searches',
         basis: 'Share of visible search spend',
         before: 14.0,
         after: 1.1,
+        reductionLabel: '-92%',
       },
       {
         label: 'Unstaffed overnight hours (12 a.m. to 6 a.m.)',
-        basis: 'Share of total spend',
+        basis: 'Share of total ad spend',
         before: 12.6,
         after: 0,
+        reductionLabel: 'Cut to 0%',
       },
       {
         label: 'Out-of-area town keywords with no bookings',
         basis: 'Share of visible search spend',
         before: 9.5,
         after: 0,
+        reductionLabel: 'Cut to 0%',
       },
     ] satisfies LeakComparison[],
   },
   footnote:
-    'Google Ads data, July to December 2026, shown as shares of reported conversions and campaign spend.',
+    'Google Ads data from July to December 2026, shown as percentages of reported conversions and campaign spend.',
 } as const;
 
 export const KINETIKARE_METRICS = {
   slug: 'kinetikare',
-  tabLabel: 'KinetiKare · Search growth',
+  tabClient: 'KinetiKare',
+  tabKind: 'Search growth',
   eyebrow: 'KinetiKare Physiotherapy · Search Console and page speed',
-  headline: '56x monthly organic search clicks after indexing fixes and new condition guides.',
-  summary:
-    'Rebuilding the condition directory and internal links raised Google index coverage from 55% to 99%. New imaging-report and condition comparison guides then lifted search visits across the autumn.',
   cardStat: '56x organic search clicks',
   cardLinkLabel: 'Search growth',
   highlights: [
     {
       value: '56x',
       label: 'Monthly organic search clicks',
-      detail: 'November 2026 compared with Q1 2026 in Google Search Console, reaching an 87x daily rate in early December.',
+      detail: 'November 2026 compared with Q1 2026 (+5,510% in Search Console), reaching an 87x daily pace in early December.',
     },
     {
       value: '+464%',
       label: 'Canadian organic search clicks',
-      detail: 'November 2026 compared with the January to September monthly average, after paid search ads were paused.',
+      detail: 'November 2026 compared with the January to September monthly average, growing after paid search ads paused.',
     },
     {
       value: '55% to 99%',
-      label: 'Sitemap pages indexed in Google',
+      label: 'Pages indexed in Google',
       detail: 'Alongside a 68% faster mobile load time (2.2 s down to 0.7 s Largest Contentful Paint).',
     },
   ] satisfies MetricHighlight[],
   curve: {
-    title: 'Daily organic search clicks, indexed to Q1 2026 average (1x)',
+    title: 'Organic Google search clicks across 2026 (vs Q1 baseline)',
+    defaultReadout: 'Nov: 56x (+5,510%) · Dec* pace: 87x',
     max: 90,
-    ticks: [0, 30, 60, 90],
+    ticks: ['90x', '60x', '30x', '1x'],
     points: [
-      { month: 'January 2026', short: 'Jan', value: 0.8 },
-      { month: 'February 2026', short: 'Feb', value: 1.2 },
-      { month: 'March 2026', short: 'Mar', value: 1.0 },
-      { month: 'April 2026', short: 'Apr', value: 1.5 },
-      { month: 'May 2026', short: 'May', value: 1.9 },
-      { month: 'June 2026', short: 'Jun', value: 2.7 },
-      { month: 'July 2026', short: 'Jul', value: 3.1 },
-      { month: 'August 2026', short: 'Aug', value: 3.8 },
-      { month: 'September 2026', short: 'Sep', value: 6.6, milestone: 'Indexing and internal links' },
-      { month: 'October 2026', short: 'Oct', value: 12.2, milestone: 'Imaging-report guides' },
-      { month: 'November 2026', short: 'Nov', value: 56.1 },
-      { month: 'December 2026 (1 to 13 Dec)', short: 'Dec*', value: 86.9 },
-    ] satisfies MonthlyPoint[],
+      { month: 'Jan 2026', short: 'Jan', multiple: 0.8, pctChange: 'Q1 baseline', note: 'Before indexing rebuild' },
+      { month: 'Feb 2026', short: 'Feb', multiple: 1.2, pctChange: 'Q1 baseline', note: 'Before indexing rebuild' },
+      { month: 'Mar 2026', short: 'Mar', multiple: 1.0, pctChange: 'Q1 baseline', note: 'Before indexing rebuild' },
+      { month: 'Apr 2026', short: 'Apr', multiple: 1.5, pctChange: '+47%', note: 'Condition library updates' },
+      { month: 'May 2026', short: 'May', multiple: 1.9, pctChange: '+86%', note: 'Condition library updates' },
+      { month: 'Jun 2026', short: 'Jun', multiple: 2.7, pctChange: '+169%', note: 'Early condition search impressions' },
+      { month: 'Jul 2026', short: 'Jul', multiple: 3.1, pctChange: '+214%', note: 'Condition comparison pages' },
+      { month: 'Aug 2026', short: 'Aug', multiple: 3.8, pctChange: '+282%', note: '55% of pages indexed' },
+      {
+        month: 'Sep 2026',
+        short: 'Sep',
+        multiple: 6.6,
+        pctChange: '+559%',
+        note: 'Server-rendered directory and internal links',
+        milestone: 'Indexing & internal links fixed',
+      },
+      {
+        month: 'Oct 2026',
+        short: 'Oct',
+        multiple: 12.2,
+        pctChange: '+1,119%',
+        note: 'Imaging-report guides launched',
+        milestone: 'Imaging-report guides added',
+      },
+      {
+        month: 'Nov 2026',
+        short: 'Nov',
+        multiple: 56.1,
+        pctChange: '+5,509%',
+        note: '99% of sitemap pages indexed',
+      },
+      {
+        month: 'Dec* 2026',
+        short: 'Dec*',
+        multiple: 86.9,
+        pctChange: '+8,586% pace',
+        note: 'Early December daily click pace (1 to 13 Dec)',
+      },
+    ] satisfies KinetikareMonthPoint[],
   },
   canadaAndFoundation: {
-    canadaTitle: 'Canadian organic search clicks (Jan to Sep average = 100)',
+    canadaTitle: 'Canadian organic search growth (vs Jan to Sep average)',
     canadaBars: [
-      { label: 'Jan to Sep avg', value: 100, display: '100', active: false },
-      { label: 'Oct 2026', value: 228, display: '228 (+128%)', active: false },
-      { label: 'Nov 2026', value: 564, display: '564 (+464%)', active: true },
-      { label: 'Dec* daily rate', value: 759, display: '759 (+659%)', active: true },
+      { label: 'Jan to Sep average', ratio: 1.0, display: '1.0x baseline', active: false },
+      { label: 'October 2026', ratio: 2.28, display: '2.3x (+128%)', active: false },
+      { label: 'November 2026', ratio: 5.64, display: '5.6x (+464%)', active: true },
+      { label: 'December* daily pace', ratio: 7.59, display: '7.6x (+659%)', active: true },
     ],
     foundationTitle: 'Indexing and mobile speed',
     indexBefore: 55,
@@ -158,28 +198,26 @@ export const KINETIKARE_METRICS = {
     lcpDropPct: 68,
   },
   footnote:
-    'Google Search Console data, January to December 2026 (daily average clicks per month indexed to Q1 2026; *December covers 1 to 13 December), and mobile Largest Contentful Paint tests.',
+    'Google Search Console data from January to December 2026 (daily average clicks per month compared with Q1 2026; *December covers 1 to 13 December), and mobile Largest Contentful Paint tests.',
 } as const;
 
 export const ENDORPHINS_METRICS = {
   slug: 'endorphins',
-  tabLabel: 'Endorphins · Local search',
+  tabClient: 'Endorphins',
+  tabKind: 'Local search',
   eyebrow: 'Endorphins Health and Wellness Centre · Search Console and Business Profile',
-  headline: '+268% monthly Google search clicks after the rebuild and Business Profile updates.',
-  summary:
-    'Rebuilding the clinic site around bookable services and practitioners nearly doubled search clicks from April onward. Updating Google Business Profile categories, structured data and Burlington page titles lifted clicks again in October and November.',
   cardStat: '+268% monthly search clicks',
   cardLinkLabel: 'Search results',
   highlights: [
     {
       value: '+268%',
       label: 'Monthly Google search clicks',
-      detail: 'November 2026 compared with the six-month average on the previous site (+402% compared with November 2025).',
+      detail: 'November 2026 (3.7x) compared with the six-month average on the previous site, and +402% vs November 2025.',
     },
     {
       value: '+93%',
       label: 'Monthly search impressions',
-      detail: 'November 2026 compared with November 2025 in Google Search Console.',
+      detail: 'November 2026 compared with November 2025 after aligning the Google Business Profile and page titles.',
     },
     {
       value: '100%',
@@ -188,33 +226,35 @@ export const ENDORPHINS_METRICS = {
     },
   ] satisfies MetricHighlight[],
   series: {
-    title: 'Monthly Google search clicks, indexed to previous site average (100)',
-    max: 400,
-    baseline: 100,
+    title: 'Monthly Google search clicks vs previous site average (1x)',
+    defaultReadout: 'Nov 2026: 3.7x (+268% vs old site)',
+    max: 4.0,
+    baseline: 1.0,
+    ticks: ['4x', '3x', '2x', '1x', '0'],
     bars: [
-      { short: "Oct '25", value: 118, phase: 'before' as const },
-      { short: "Nov '25", value: 73, phase: 'before' as const },
-      { short: "Dec '25", value: 103, phase: 'before' as const },
-      { short: "Jan '26", value: 80, phase: 'before' as const },
-      { short: "Feb '26", value: 112, phase: 'before' as const },
-      { short: "Mar '26", value: 113, phase: 'before' as const },
-      { short: "Apr '26", value: 175, phase: 'rebuild' as const },
-      { short: "May '26", value: 228, phase: 'rebuild' as const },
-      { short: "Jun '26", value: 168, phase: 'rebuild' as const },
-      { short: "Jul '26", value: 187, phase: 'rebuild' as const },
-      { short: "Aug '26", value: 213, phase: 'rebuild' as const },
-      { short: "Sep '26", value: 177, phase: 'rebuild' as const },
-      { short: "Oct '26", value: 318, phase: 'local' as const },
-      { short: "Nov '26", value: 368, phase: 'local' as const },
-    ],
+      { month: 'Oct 2025', short: "Oct '25", multiple: 1.18, pctChange: '+18%', phase: 'before', note: 'Previous clinic website' },
+      { month: 'Nov 2025', short: "Nov '25", multiple: 0.73, pctChange: '-27%', phase: 'before', note: 'Previous clinic website' },
+      { month: 'Dec 2025', short: "Dec '25", multiple: 1.03, pctChange: '+3%', phase: 'before', note: 'Previous clinic website' },
+      { month: 'Jan 2026', short: "Jan '26", multiple: 0.80, pctChange: '-20%', phase: 'before', note: 'Previous clinic website' },
+      { month: 'Feb 2026', short: "Feb '26", multiple: 1.12, pctChange: '+12%', phase: 'before', note: 'Previous clinic website' },
+      { month: 'Mar 2026', short: "Mar '26", multiple: 1.13, pctChange: '+13%', phase: 'before', note: 'Previous clinic website (1.0x 6-mo avg)' },
+      { month: 'Apr 2026', short: "Apr '26", multiple: 1.75, pctChange: '+75%', phase: 'rebuild', note: 'Rebuilt website launched' },
+      { month: 'May 2026', short: "May '26", multiple: 2.28, pctChange: '+128%', phase: 'rebuild', note: 'Service and practitioner pages' },
+      { month: 'Jun 2026', short: "Jun '26", multiple: 1.68, pctChange: '+68%', phase: 'rebuild', note: 'Rebuilt clinic website' },
+      { month: 'Jul 2026', short: "Jul '26", multiple: 1.87, pctChange: '+87%', phase: 'rebuild', note: 'Rebuilt clinic website' },
+      { month: 'Aug 2026', short: "Aug '26", multiple: 2.13, pctChange: '+113%', phase: 'rebuild', note: 'Rebuilt clinic website' },
+      { month: 'Sep 2026', short: "Sep '26", multiple: 1.77, pctChange: '+77%', phase: 'rebuild', note: 'Online booking expanded in Jane' },
+      { month: 'Oct 2026', short: "Oct '26", multiple: 3.18, pctChange: '+218%', phase: 'local', note: 'Google Business Profile categories & links aligned' },
+      { month: 'Nov 2026', short: "Nov '26", multiple: 3.68, pctChange: '+268%', phase: 'local', note: 'Burlington practitioner titles & local SEO' },
+    ] satisfies EndorphinsMonthBar[],
     phases: [
-      { label: 'Previous site (avg 100)', span: 6, phase: 'before' as const },
-      { label: 'Rebuilt site (avg 191)', span: 6, phase: 'rebuild' as const },
-      { label: 'Business Profile and titles (368 in Nov)', span: 2, phase: 'local' as const },
+      { label: 'Previous site', stat: '1.0x avg', phase: 'before' as const },
+      { label: 'Rebuilt site', stat: '1.9x avg (+91%)', phase: 'rebuild' as const },
+      { label: 'Profile & local SEO', stat: '3.7x in Nov (+268%)', phase: 'local' as const },
     ],
   },
   footnote:
-    'Google Search Console data across 14 complete months (October 2025 to November 2026), indexed to the October 2025 to March 2026 monthly average.',
+    'Google Search Console data across 14 complete months (October 2025 to November 2026), compared with the October 2025 to March 2026 monthly average (1.0x).',
 } as const;
 
 export const TECHNIQUES_METRICS = {
@@ -225,15 +265,21 @@ export const TECHNIQUES_METRICS = {
     title: 'Homepage Largest Contentful Paint on mobile',
     maxSeconds: 16,
     targetSeconds: 2.5,
-    targetLabel: '2.5 s mobile target',
+    targetLabel: '2.5 s good threshold',
     beforeSeconds: 15.3,
     beforeLabel: 'Previous theme slideshow',
     afterSeconds: 0.64,
     afterLabel: 'Updated homepage',
-    dropLabel: '96% faster',
+    dropLabel: '96% faster (24x)',
+    rulerTicks: [
+      { sec: 0, label: '0 s' },
+      { sec: 2.5, label: '2.5 s target', accent: true },
+      { sec: 8, label: '8 s' },
+      { sec: 16, label: '16 s' },
+    ],
   },
   footnote:
-    'Mobile lab tests before and after replacing the homepage slideshow and removing duplicate tag manager loads.',
+    'Mobile lab tests before and after replacing the blocking homepage slideshow and removing duplicate tag manager loads.',
 } as const;
 
 export function hasCaseMetrics(slug: string): boolean {
