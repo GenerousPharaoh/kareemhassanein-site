@@ -528,7 +528,7 @@ html:not([data-route-arrival]) body:has(main > :first-child[data-theme='light'],
   background: var(--arrival-ground, var(--studio));
 }
 :root:is(:active-view-transition-type(case-index), :active-view-transition-type(case-open))::view-transition-old(root) {
-  animation: leave-work 245ms ease-in both;
+  animation: surface-leave 245ms ease-in both;
 }
 :root:is(:active-view-transition-type(case-index), :active-view-transition-type(case-open))::view-transition-new(root) {
   animation: enter-work 390ms cubic-bezier(.2,.7,.16,1) 245ms both;
@@ -539,8 +539,15 @@ html:not([data-route-arrival]) body:has(main > :first-child[data-theme='light'],
 :root:is(:active-view-transition-type(case-index), :active-view-transition-type(case-open))::view-transition-new(site-header) {
   animation: surface-arrive 230ms ease-out 245ms both;
 }
-@keyframes leave-work { to { opacity: 0; transform: scale(.975); } }
 @keyframes enter-work { from { opacity: 0; transform: translateY(24px); } }
+
+/* The menu art travels up through the names on narrow screens. Capture
+   the names together, beneath the six independently moving images. */
+:root:active-view-transition-type(case-index) nav:has(> [data-object]) {
+  view-transition-name: work-labels;
+}
+::view-transition-group(work-labels) { animation: none; z-index: 1; }
+::view-transition-new(work-labels) { animation: surface-arrive 170ms ease-out 470ms both; }
 
 ::view-transition-group(*.case-object),
 ::view-transition-group(*.case-morph) {
@@ -570,7 +577,7 @@ html:not([data-route-arrival]) body:has(main > :first-child[data-theme='light'],
   object-fit: fill;
 }
 ::view-transition-new(*.case-object):only-child {
-  animation: enter-object 305ms cubic-bezier(.16,.75,.2,1) 335ms both;
+  animation: enter-object 225ms cubic-bezier(.16,.75,.2,1) 415ms both;
 }
 @keyframes enter-object {
   from { opacity: 0; transform: translateY(22%) scale(.8); }
