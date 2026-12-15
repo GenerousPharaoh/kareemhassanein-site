@@ -21,23 +21,23 @@ const FACTS = [
   { term: 'Based in', lines: ['Burlington, Ontario'] },
 ];
 
-const STEPS = [
+const PROCESS = [
   {
-    name: 'Assess',
-    text: 'I learn what you want to build or improve, look at what is already there, and work out what needs to happen.',
+    name: 'Planning',
+    text: 'I start with what you want to build or improve. I look at what’s already in place and give you a short list of priorities with a fixed price for each. You choose what gets done.',
   },
   {
-    name: 'Plan',
-    text: 'You get a short, ranked list with a fixed price beside each item. You choose what gets done.',
-  },
-  {
-    name: 'Build',
-    text: 'I show you the design, build the features you approve and test them on phones and computers.',
+    name: 'Design',
+    text: 'I show you different layouts, then build a working version of the one you prefer. You can try it yourself and tell me what feels awkward or what’s missing.',
     link: { href: '/ai', label: 'How I use AI' },
   },
   {
-    name: 'Run',
-    text: 'I look after the site and campaigns, check the tracking and report which sources bring in enquiries, bookings or sales.',
+    name: 'Revisions',
+    text: 'Say you want customers to see available appointments as soon as they open the page. I move the times to the top and test the booking from start to finish on a phone and a computer.',
+  },
+  {
+    name: 'After launch',
+    text: 'If I manage your site or campaigns, I report where enquiries, bookings and sales come from. I use those results and what you hear from customers to decide what to improve next.',
   },
 ];
 
@@ -111,7 +111,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <Process steps={STEPS} />
+      <Process topics={PROCESS} />
 
       <section className={`section sheet-up ${styles.hireBand}`} aria-labelledby="hire-title">
         <div className={`container ${styles.hire}`}>

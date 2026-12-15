@@ -6,9 +6,9 @@ import { ProcessIllustration } from './ProcessIllustration';
 import { useProcessDrawing } from './useProcessDrawing';
 import s from './Process.module.css';
 
-export type ProcessStep = { name: string; text: string; link?: { href: string; label: string } };
+type Topic = { name: string; text: string; link?: { href: string; label: string } };
 
-export function Process({ steps }: { steps: ProcessStep[] }) {
+export function Process({ topics }: { topics: Topic[] }) {
   const root = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
   useProcessDrawing(root, setActive);
@@ -16,27 +16,32 @@ export function Process({ steps }: { steps: ProcessStep[] }) {
   return (
     <section ref={root} className={`paper sheet-up ${s.section}`} aria-labelledby="how-title" data-process>
       <div className="container">
-        <h2 id="how-title" className={`t-h2 ${s.heading}`}>I work in four steps.</h2>
+        <div id="how-i-work" className={s.intro}>
+          <h2 id="how-title" className={s.heading}>How I work with you</h2>
+          <p className={s.text}>
+            I share the work as I go. When you ask for a change, I send you an updated preview to try. I keep testing and refining the work between reviews.
+          </p>
+        </div>
         <div className={s.layout}>
           <div className={s.drawing} data-process-drawing data-active={active}>
             <div className={s.frame}>
               <ProcessIllustration />
               <nav className={s.index} aria-label="How I work">
-                {steps.map((step, i) => (
-                  <a key={step.name} href={`#process-${i + 1}`} aria-current={i === active ? 'step' : undefined} className={s.indexLink}>{step.name}</a>
+                {topics.map((topic, i) => (
+                  <a key={topic.name} data-section-link href={`#process-${i + 1}`} aria-current={i === active ? 'location' : undefined} className={s.indexLink}>{topic.name}</a>
                 ))}
               </nav>
             </div>
           </div>
-          <ol className={s.steps}>
-            {steps.map((step, i) => (
-              <li key={step.name} id={`process-${i + 1}`} className={s.step} data-process-step>
-                <h3 className={s.name}>{step.name}</h3>
-                <p className={s.text}>{step.text}</p>
-                {step.link ? <Link href={step.link.href} className={s.more}>{step.link.label}<span aria-hidden="true">↗</span></Link> : null}
+          <ul className={s.steps}>
+            {topics.map(({ name, text, link }, i) => (
+              <li key={name} id={`process-${i + 1}`} className={s.step} data-process-step>
+                <h3 className={s.name} tabIndex={-1}>{name}</h3>
+                <p className={s.text}>{text}</p>
+                {link ? <Link href={link.href} className={s.more}>{link.label}<span aria-hidden="true">↗</span></Link> : null}
               </li>
             ))}
-          </ol>
+          </ul>
         </div>
       </div>
     </section>

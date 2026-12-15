@@ -27,76 +27,102 @@ try {
       const el=document.querySelector('[data-process-drawing]');
       return Number(el.style.getPropertyValue('--process-position'))===i&&el.dataset.active===String(i);
     },i);
+    const names=['Planning','Design','Revisions','After launch'];
+    const jump=i=>nav.getByRole('link',{name:names[i],exact:true}).click();
     await drawing.scrollIntoViewIfNeeded();
-    for(const [i,name] of ['Assess','Plan','Build','Run'].entries()) {
-      if(i===2) await drawing.evaluate(el=>{
-        const start=performance.now();
-        const panels=[...el.querySelectorAll('[data-process-panel]')];
-        window.processFrames=[];
-        const sample=now=>{
-          window.processFrames.push({
-            progress:Number(el.style.getPropertyValue('--process-position')),
-            details:panels.map(panel=>[...panel.querySelectorAll('[data-process-detail]')]
-              .reduce((sum,scene)=>sum+Number(getComputedStyle(scene).opacity),0)),
-            turns:panels.map(panel=>Number(panel.getAttribute('transform')?.match(/rotate\(([-\d.]+)/)?.[1] ?? 0)),
-          });
-          if(now-start<1800) requestAnimationFrame(sample);
-        };
-        requestAnimationFrame(sample);
-      });
-      await nav.getByRole('link',{name,exact:true}).click();
-      if(i===2) {
-        await page.waitForFunction(()=>{
-          const progress=Number(document.querySelector('[data-process-drawing]').style.getPropertyValue('--process-position'));
-          return progress>1.1&&progress<1.94;
+    await drawing.evaluate(el=>{
+      const part=name=>el.querySelector(`[data-part="${name}"]`);
+      const mark=el.querySelector('[data-mark]');
+      const length=mark.getTotalLength();
+      window.processFrames=[];
+      new MutationObserver(()=>{
+        const progress=Number(el.style.getPropertyValue('--process-position'));
+        const offset=Number(mark.getAttribute('stroke-dashoffset'));
+        const tip=part('pencil').transform.baseVal[0].matrix;
+        const point=mark.getPointAtLength((1-offset)*length);
+        window.processFrames.push({
+          progress,
+          miss:offset>0 && offset<1 && progress<1 ? Math.hypot(point.x-tip.e,point.y-tip.f) : null,
+          times:part('times').getBoundingClientRect().top,
+          print:part('print').getBoundingClientRect().top,
+          phone:part('phone').getBoundingClientRect().left,
         });
+      }).observe(el,{attributes:true,attributeFilter:['style']});
+    });
+    for(const [i,name] of names.entries()) {
+      await jump(i);
+      if(i===2) {
+        await page.waitForFunction(()=>window.processFrames.some(f=>f.progress>1.1&&f.progress<1.94));
         await page.screenshot({path:path.join(out,`morph-${width}-middle.png`)});
       }
       await waitForStep(i);
-      assert.equal(await nav.getByRole('link',{name,exact:true}).getAttribute('aria-current'),'step');
-      assert.ok(await drawing.locator(`[data-scene="${i}"]`).evaluateAll(elements=>elements.every(el=>getComputedStyle(el).opacity==='1')));
-      assert.ok(await drawing.locator('[data-process-panel]').evaluateAll(elements=>elements.every(el=>el.transform.baseVal.getItem(0).angle===0)));
-      if(i!==2) await page.screenshot({path:path.join(out,`morph-${width}-${name.toLowerCase()}.png`)});
-      if(i===2) {
-        const frames=await page.evaluate(()=>window.processFrames);
-        assert.ok(new Set(frames.filter(f=>f.progress>1&&f.progress<2).map(f=>f.progress)).size>5,'The illustration must move through intermediate positions');
-        assert.ok(frames.every(f=>f.details.every(opacity=>Math.abs(opacity-1)<0.01)),'A panel lost its linework during the change');
-        assert.ok(frames.some(f=>f.turns[0]<-2&&f.turns[2]>2),'Panels should travel along distinct arcs');
-        await page.screenshot({path:path.join(out,`morph-${width}-finished.png`)});
-      }
+      assert.equal(await nav.getByRole('link',{name,exact:true}).getAttribute('aria-current'),'location');
+      const state=await drawing.evaluate(el=>{
+        const art=el.querySelector('svg').getBoundingClientRect();
+        const inFrame=selector=>{
+          const r=el.querySelector(selector).getBoundingClientRect();
+          return r.width>0 && r.height>0 && r.left>=art.left && r.top>=art.top && r.right<=art.right && r.bottom<=art.bottom;
+        };
+        return [
+          inFrame('[data-part="lens"] > circle[r="110"]'),
+          inFrame('[data-part="pencil"]'),
+          inFrame('[data-part="phone"] > rect[width="216"]'),
+          inFrame('[data-part="calendar"]'),
+        ];
+      });
+      assert.deepEqual(state,[[true,false,false,false],[false,true,false,false],[false,false,true,false],[true,false,false,true]][i],name);
+      await page.screenshot({path:path.join(out,`drawing-${width}-${i}.png`)});
     }
-    // Reverse before the first movement ends, then let Build settle.
-    await nav.getByRole('link',{name:'Plan',exact:true}).click();
+    const frames=await page.evaluate(()=>window.processFrames);
+    const marks=frames.filter(f=>f.miss!==null);
+    assert.ok(marks.length>1 && marks.every(f=>f.miss<.1),'The pencil must follow its line');
+    const revision=frames.filter(f=>f.progress>=1&&f.progress<=2);
+    assert.ok(new Set(revision.map(f=>f.progress)).size>5,'Missing intermediate illustrations');
+    assert.ok(revision[0].times>revision[0].print && revision.at(-1).times<revision.at(-1).print,'Openings must move above the illustration');
+    assert.ok(revision.at(-1).phone<revision[0].phone,'The phone should move into view');
+
+    // Change direction during the return trip.
+    await jump(1);
     await page.waitForFunction(()=>{
       const progress=Number(document.querySelector('[data-process-drawing]').style.getPropertyValue('--process-position'));
       return progress<2.8&&progress>1.1;
     });
-    await nav.getByRole('link',{name:'Build',exact:true}).click();
+    await jump(2);
     await waitForStep(2);
-    assert.equal(await drawing.locator('[data-process-surface]').first().getAttribute('width'),'318.00');
-    await nav.getByRole('link',{name:'Run',exact:true}).click();
+    await jump(3);
+    await waitForStep(3);
     await page.emulateMedia({reducedMotion:'reduce'});
     await page.waitForFunction(()=>document.documentElement.dataset.motion==='off');
-    await nav.getByRole('link',{name:'Assess',exact:true}).click();
+    await jump(0);
     await waitForStep(0);
-    await nav.getByRole('link',{name:'Run',exact:true}).click();
+    await jump(3);
     await waitForStep(3);
     await page.waitForTimeout(240);
     assert.equal(await progress(),3,'The reduced-motion drawing should remain still');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-    assert.deepEqual(errors,[]);
-    checks.push(`${width}: four complete drawings, continuous detail, rapid reversal and reduced motion`);
-    console.log('PASS '+checks.at(-1));
-    await page.goto(base+'/ai',{waitUntil:'networkidle'});
+
+    // A topic jump must retain the router state needed to return from the AI page.
+    await jump(1);
+    await waitForStep(1);
+    await page.locator('[data-process]').getByRole('link',{name:'How I use AI',exact:true}).click();
+    await page.waitForURL(base+'/ai');
     assert.ok(!(await page.locator('main').innerText()).includes('stay in your name'));
-    assert.ok((await page.locator('main').innerText()).includes('until you have approved it'));
+    assert.ok((await page.locator('main').innerText()).includes('You approve the design and wording before publication.'));
     await page.screenshot({path:path.join(out,`ai-${width}.png`),fullPage:true});
+    await page.goBack();
+    await page.waitForSelector('[data-process-drawing]');
+    await waitForStep(1);
+    assert.deepEqual(errors,[]);
+    checks.push(`${width}: pencil alignment, booking revision, reversal, reduced motion and Back`);
+    console.log('PASS '+checks.at(-1));
     await ctx.close();
   }
   const ctx=await context({viewport:{width:390,height:844},javaScriptEnabled:false});
   const page=await ctx.newPage();await page.goto(base+'/about',{waitUntil:'networkidle'});
   assert.equal(await page.locator('[data-process-step]').count(),4);
-  assert.ok(await page.locator('[data-scene="0"]').evaluateAll(elements=>elements.every(el=>getComputedStyle(el).opacity==='1')));
+  await page.locator('[data-process-drawing]').scrollIntoViewIfNeeded();
+  assert.ok(await page.locator('[data-part="desktop"]').isVisible());
+  assert.ok(await page.locator('[data-part="lens"] > circle[r="110"]').isVisible());
   assert.equal(await page.locator('h1').count(),1);
   checks.push('No JavaScript: complete process text and a finished illustration');console.log('PASS '+checks.at(-1));
   await ctx.close();

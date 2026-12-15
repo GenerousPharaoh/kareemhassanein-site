@@ -27,10 +27,10 @@ try {
     const drawing=page.locator('[data-process-drawing]');
     const nav=page.getByRole('navigation',{name:'How I work'});
     await drawing.scrollIntoViewIfNeeded();
-    for(const [i,name] of ['Assess','Plan','Build','Run'].entries()) {
+    for(const [i,name] of ['Planning','Design','Revisions','After launch'].entries()) {
       await nav.getByRole('link',{name,exact:true}).click();
       await page.waitForFunction(i=>document.querySelector('[data-process-drawing]').dataset.active===String(i),i);
-      assert.equal(await nav.getByRole('link',{name,exact:true}).getAttribute('aria-current'),'step');
+      assert.equal(await nav.getByRole('link',{name,exact:true}).getAttribute('aria-current'),'location');
       const box=await page.locator(`#process-${i+1}`).boundingBox();
       assert.ok(box.y>=0 && box.y<height-120,`Readable step ${name}: ${JSON.stringify(box)}`);
       if(height>600 && width<900) assert.ok(box.y>=(await drawing.boundingBox()).y+(await drawing.boundingBox()).height-1,'Sticky drawing cannot cover the active heading');

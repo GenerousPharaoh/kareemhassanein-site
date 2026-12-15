@@ -72,13 +72,16 @@ export function SmoothScroll() {
     };
     const sync = () => (query.matches && !prefersReducedMotion() ? start() : stop());
 
-    // Keep the Selected work jump in step with the project entrance. A gesture
+    // Keep section jumps in step with the illustrations. A gesture
     // cancels the move immediately. Finger scrolling itself stays native.
     const journey = { duration: .84, easing: (t: number) => t * t * (3 - 2 * t) };
     let cancelJourney: (() => void) | undefined;
     const glide = (section: HTMLElement) => {
       const from = window.scrollY;
-      const distance = section.getBoundingClientRect().top - (document.querySelector('body > header')?.clientHeight ?? 0);
+      // Match native anchor navigation and Lenis, including space for sticky artwork.
+      const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      const margin = parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
+      const distance = section.getBoundingClientRect().top - padding - margin;
       if (prefersReducedMotion() || Math.abs(distance) < 32) {
         section.scrollIntoView({ behavior: 'instant' });
         return;
@@ -124,7 +127,7 @@ export function SmoothScroll() {
       // before Lenis handles the anchor as the click reaches window.
       event.preventDefault();
       if (location.hash !== url.hash) window.history.pushState(window.history.state, '', url.hash);
-      section.querySelector<HTMLElement>('h2[tabindex]')?.focus({ preventScroll: true });
+      section.querySelector<HTMLElement>('h2[tabindex], h3[tabindex]')?.focus({ preventScroll: true });
       if (!lenis) glide(section);
     };
 
