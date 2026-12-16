@@ -20,8 +20,24 @@
 .clip { min-height: 0; overflow: clip; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .drawer { transition: grid-template-rows 240ms var(--ease-out), visibility 240ms; }
-  .toggle svg { transition: transform 200ms var(--ease-out); }
+  :global([data-work-stage]:not([data-prepaint])) .drawer { transition: grid-template-rows 240ms var(--ease-out), visibility 240ms; }
+  :global([data-work-stage]:not([data-prepaint])) .toggle svg { transition: transform 200ms var(--ease-out); }
+}
+
+:global([data-work-stage][data-prepaint][data-group='services']) .drawer[data-drawer='services'],
+:global([data-work-stage][data-prepaint][data-group='findings']) .drawer[data-drawer='findings'] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
+:global([data-work-stage][data-prepaint][data-group='services']) .toggle[data-toggle='services'],
+:global([data-work-stage][data-prepaint][data-group='findings']) .toggle[data-toggle='findings'] {
+  border-color: currentColor;
+}
+
+:global([data-work-stage][data-prepaint][data-group='services']) .toggle[data-toggle='services'] svg,
+:global([data-work-stage][data-prepaint][data-group='findings']) .toggle[data-toggle='findings'] svg {
+  transform: rotate(180deg);
 }
 
 .chip,
@@ -40,9 +56,27 @@
   cursor: pointer;
 }
 
-.chip[aria-pressed='true'] {
+.chip[aria-pressed='true'],
+:global([data-work-stage][data-prepaint][data-filter='clinics']) .chip[data-chip='clinics'],
+:global([data-work-stage][data-prepaint][data-filter='stores']) .chip[data-chip='stores'],
+:global([data-work-stage][data-prepaint][data-filter='firms']) .chip[data-chip='firms'],
+:global([data-work-stage][data-prepaint][data-filter='beyond']) .chip[data-chip='beyond'],
+:global([data-work-stage][data-prepaint][data-filter='websites']) .chip[data-chip='websites'],
+:global([data-work-stage][data-prepaint][data-filter='search-and-ads']) .chip[data-chip='search-and-ads'],
+:global([data-work-stage][data-prepaint][data-filter='interactive-tools']) .chip[data-chip='interactive-tools'],
+:global([data-work-stage][data-prepaint][data-filter='enquiries-and-booking']) .chip[data-chip='enquiries-and-booking'],
+:global([data-work-stage][data-prepaint][data-filter='ads']) .chip[data-chip='ads'],
+:global([data-work-stage][data-prepaint][data-filter='booking']) .chip[data-chip='booking'],
+:global([data-work-stage][data-prepaint][data-filter='tracking']) .chip[data-chip='tracking'],
+:global([data-work-stage][data-prepaint][data-filter='site']) .chip[data-chip='site'],
+:global([data-work-stage][data-prepaint][data-filter='search']) .chip[data-chip='search'] {
   color: var(--stage);
   background: var(--ink);
+}
+
+:global([data-work-stage][data-prepaint]:not([data-filter='all'])) .chip[data-chip='all'] {
+  color: var(--muted);
+  background: transparent;
 }
 
 .toggle {
@@ -93,63 +127,63 @@
 }
 
 /* Each project carries its concrete examples. Suppress empty sections as well as empty cards. */
-.results[data-filter="websites"] :is([data-sectors], [data-group]):not(:has([data-area="websites"])),
-.results[data-filter="interactive-tools"] :is([data-sectors], [data-group]):not(:has([data-area="interactive-tools"])),
-.results[data-filter="search-and-ads"] :is([data-sectors], [data-group]):not(:has([data-area="search-and-ads"])),
-.results[data-filter="enquiries-and-booking"] :is([data-sectors], [data-group]):not(:has([data-area="enquiries-and-booking"])),
-.results[data-layout="service"] [data-group-line] { display: none; }
-.results[data-filter="websites"] [data-area="websites"],
-.results[data-filter="interactive-tools"] [data-area="interactive-tools"],
-.results[data-filter="search-and-ads"] [data-area="search-and-ads"],
-.results[data-filter="enquiries-and-booking"] [data-area="enquiries-and-booking"] { display: block; }
+:global([data-work-stage][data-filter="websites"]) .results :is([data-sectors], [data-group]):not(:has([data-area="websites"])),
+:global([data-work-stage][data-filter="interactive-tools"]) .results :is([data-sectors], [data-group]):not(:has([data-area="interactive-tools"])),
+:global([data-work-stage][data-filter="search-and-ads"]) .results :is([data-sectors], [data-group]):not(:has([data-area="search-and-ads"])),
+:global([data-work-stage][data-filter="enquiries-and-booking"]) .results :is([data-sectors], [data-group]):not(:has([data-area="enquiries-and-booking"])),
+:global([data-work-stage][data-layout="service"]) .results [data-group-line] { display: none; }
+:global([data-work-stage][data-filter="websites"]) .results [data-area="websites"],
+:global([data-work-stage][data-filter="interactive-tools"]) .results [data-area="interactive-tools"],
+:global([data-work-stage][data-filter="search-and-ads"]) .results [data-area="search-and-ads"],
+:global([data-work-stage][data-filter="enquiries-and-booking"]) .results [data-area="enquiries-and-booking"] { display: block; }
 
 /* Filtering: cards carry data-sectors, sections carry data-group */
 
-.results[data-filter='firms'] [data-sectors]:not([data-sectors~='firms']),
-.results[data-filter='clinics'] [data-sectors]:not([data-sectors~='clinics']),
-.results[data-filter='stores'] [data-sectors]:not([data-sectors~='stores']),
-.results[data-filter='stores'] [data-group='beyond'],
-.results[data-filter='firms'] [data-group='beyond'],
-.results[data-filter='clinics'] [data-group='beyond'],
-.results[data-filter='beyond'] [data-group='practices'] {
+:global([data-work-stage][data-filter='firms']) .results [data-sectors]:not([data-sectors~='firms']),
+:global([data-work-stage][data-filter='clinics']) .results [data-sectors]:not([data-sectors~='clinics']),
+:global([data-work-stage][data-filter='stores']) .results [data-sectors]:not([data-sectors~='stores']),
+:global([data-work-stage][data-filter='stores']) .results [data-group='beyond'],
+:global([data-work-stage][data-filter='firms']) .results [data-group='beyond'],
+:global([data-work-stage][data-filter='clinics']) .results [data-group='beyond'],
+:global([data-work-stage][data-filter='beyond']) .results [data-group='practices'] {
   display: none;
 }
 
 /* By what I found: only the cases with a finding in that place, each showing those findings */
 
-.results[data-filter='ads'] [data-places]:not([data-places~='ads']),
-.results[data-filter='booking'] [data-places]:not([data-places~='booking']),
-.results[data-filter='tracking'] [data-places]:not([data-places~='tracking']),
-.results[data-filter='site'] [data-places]:not([data-places~='site']),
-.results[data-filter='search'] [data-places]:not([data-places~='search']),
-.results[data-filter='ads'] [data-group]:not(:has([data-places~='ads'])),
-.results[data-filter='booking'] [data-group]:not(:has([data-places~='booking'])),
-.results[data-filter='tracking'] [data-group]:not(:has([data-places~='tracking'])),
-.results[data-filter='site'] [data-group]:not(:has([data-places~='site'])),
-.results[data-filter='search'] [data-group]:not(:has([data-places~='search'])),
-.results:is([data-filter='ads'], [data-filter='booking'], [data-filter='tracking'], [data-filter='site'], [data-filter='search']) [data-group-line] {
+:global([data-work-stage][data-filter='ads']) .results [data-places]:not([data-places~='ads']),
+:global([data-work-stage][data-filter='booking']) .results [data-places]:not([data-places~='booking']),
+:global([data-work-stage][data-filter='tracking']) .results [data-places]:not([data-places~='tracking']),
+:global([data-work-stage][data-filter='site']) .results [data-places]:not([data-places~='site']),
+:global([data-work-stage][data-filter='search']) .results [data-places]:not([data-places~='search']),
+:global([data-work-stage][data-filter='ads']) .results [data-group]:not(:has([data-places~='ads'])),
+:global([data-work-stage][data-filter='booking']) .results [data-group]:not(:has([data-places~='booking'])),
+:global([data-work-stage][data-filter='tracking']) .results [data-group]:not(:has([data-places~='tracking'])),
+:global([data-work-stage][data-filter='site']) .results [data-group]:not(:has([data-places~='site'])),
+:global([data-work-stage][data-filter='search']) .results [data-group]:not(:has([data-places~='search'])),
+:global([data-work-stage]:is([data-filter='ads'], [data-filter='booking'], [data-filter='tracking'], [data-filter='site'], [data-filter='search'])) .results [data-group-line] {
   display: none;
 }
 
-.results[data-filter='ads'] [data-found],
-.results[data-filter='booking'] [data-found],
-.results[data-filter='tracking'] [data-found],
-.results[data-filter='site'] [data-found],
-.results[data-filter='search'] [data-found] {
+:global([data-work-stage][data-filter='ads']) .results [data-found],
+:global([data-work-stage][data-filter='booking']) .results [data-found],
+:global([data-work-stage][data-filter='tracking']) .results [data-found],
+:global([data-work-stage][data-filter='site']) .results [data-found],
+:global([data-work-stage][data-filter='search']) .results [data-found] {
   display: grid;
 }
 
-.results[data-filter='ads'] [data-found] > :not([data-place='ads']),
-.results[data-filter='booking'] [data-found] > :not([data-place='booking']),
-.results[data-filter='tracking'] [data-found] > :not([data-place='tracking']),
-.results[data-filter='site'] [data-found] > :not([data-place='site']),
-.results[data-filter='search'] [data-found] > :not([data-place='search']) {
+:global([data-work-stage][data-filter='ads']) .results [data-found] > :not([data-place='ads']),
+:global([data-work-stage][data-filter='booking']) .results [data-found] > :not([data-place='booking']),
+:global([data-work-stage][data-filter='tracking']) .results [data-found] > :not([data-place='tracking']),
+:global([data-work-stage][data-filter='site']) .results [data-found] > :not([data-place='site']),
+:global([data-work-stage][data-filter='search']) .results [data-found] > :not([data-place='search']) {
   display: none;
 }
 
 /* Shown on its own, the second group sits as close to the chips as the first one does */
 
-.results[data-filter='beyond'] [data-group='beyond'],
-.results:is([data-filter='ads'], [data-filter='booking'], [data-filter='tracking'], [data-filter='site'], [data-filter='search']) [data-group='beyond']:first-child {
+:global([data-work-stage][data-filter='beyond']) .results [data-group='beyond'],
+:global([data-work-stage]:is([data-filter='ads'], [data-filter='booking'], [data-filter='tracking'], [data-filter='site'], [data-filter='search'])) .results [data-group='beyond']:first-child {
   padding-top: 0;
 }

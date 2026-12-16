@@ -109,6 +109,18 @@
 }
 
 /* PhysioMax Goal Composition */
+.physioPanels {
+  display: grid;
+  gap: clamp(14px, 1.6vw, 20px);
+}
+
+@media (min-width: 980px) {
+  .physioPanels {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: stretch;
+  }
+}
+
 .goalRows {
   display: grid;
   gap: 16px;

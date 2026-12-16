@@ -30,7 +30,7 @@
   text-wrap: balance;
 }
 
-.cover:has(+ [data-work-filter]:not([data-work-filter="all"])) nav { display: none; }
+.stage:not([data-filter="all"]) .cover nav { display: none; }
 @media (max-width: 819px) {
   .intro { gap: 10px; padding-top: 20px; }
   .cover { padding-bottom: 15px; }

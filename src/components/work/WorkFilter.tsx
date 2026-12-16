@@ -1,7 +1,9 @@
 'use client';
 
-import { useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { getLenis } from '@/components/site/SmoothScroll';
 import { PLACES, SERVICE_AREAS, type PlaceId, type ServiceId } from '@/content/workFilters';
+import { prefersReducedMotion } from '@/lib/useReducedMotion';
 import { ServiceContext } from './CasePreview';
 import styles from './WorkFilter.module.css';
 
@@ -43,13 +45,104 @@ export function WorkFilter({ children }: { children: ReactNode }) {
   const filter = useSyncExternalStore(subscribeFilter, savedFilter, initialFilter);
   const [open, setOpen] = useState<string | null>();
   const [status, setStatus] = useState('');
+  const barRef = useRef<HTMLDivElement>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const anchorRef = useRef<{ id: FilterId; top: number } | null>(null);
+  const prevRectsRef = useRef<Map<HTMLElement, DOMRect> | null>(null);
+  const flipAnimsRef = useRef<Animation[]>([]);
+
   const active = groups.find((group) => group.choices.some(({ id }) => id === filter))?.id;
   const expanded = open === undefined ? active : open;
   const layout = active === 'findings' ? 'findings' : active === 'services' ? 'service'
     : filter === 'firms' || filter === 'stores' ? 'detail' : 'grid';
 
-  const choose = (id: FilterId) => {
+  useEffect(() => {
+    return () => {
+      flipAnimsRef.current.forEach((anim) => anim.cancel());
+      flipAnimsRef.current = [];
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    // Skip the intermediate server-snapshot pass before useSyncExternalStore commits savedFilter().
+    if (filter !== savedFilter()) return;
+    const stage = document.getElementById('work-stage');
+    let prepaintFrame = 0;
+    if (stage) {
+      stage.setAttribute('data-filter', filter);
+      stage.setAttribute('data-layout', layout);
+      stage.removeAttribute('data-group');
+      if (stage.hasAttribute('data-prepaint')) {
+        prepaintFrame = requestAnimationFrame(() => stage.removeAttribute('data-prepaint'));
+      }
+    }
+
+    const anchor = anchorRef.current;
+    anchorRef.current = null;
+    if (anchor && barRef.current) {
+      const target = barRef.current.querySelector<HTMLElement>(`[data-chip="${anchor.id}"]`);
+      if (target) {
+        const shift = target.getBoundingClientRect().top - anchor.top;
+        if (Math.abs(shift) > 0.5) {
+          window.scrollBy({ top: shift, behavior: 'instant' });
+          getLenis()?.scrollTo(window.scrollY, { immediate: true, force: true });
+        }
+      }
+    }
+
+    const prevRects = prevRectsRef.current;
+    prevRectsRef.current = null;
+    if (!prevRects || !resultsRef.current || prefersReducedMotion()) return;
+
+    const anims: Animation[] = [];
+    const items = resultsRef.current.querySelectorAll<HTMLElement>('li[data-sectors]');
+    for (const el of items) {
+      const next = el.getBoundingClientRect();
+      if (!next.width || !next.height) continue;
+      if (next.bottom < -40 || next.top > window.innerHeight + 120) continue;
+      const prev = prevRects.get(el);
+      if (prev) {
+        const dx = Math.max(-240, Math.min(240, prev.left - next.left));
+        const dy = Math.max(-140, Math.min(140, prev.top - next.top));
+        if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
+          anims.push(
+            el.animate(
+              [{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }],
+              { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+            ),
+          );
+        }
+      } else if (prevRects.size > 0) {
+        anims.push(
+          el.animate(
+            [{ translate: '0 12px' }, { translate: '0 0' }],
+            { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+          ),
+        );
+      }
+    }
+    flipAnimsRef.current = anims;
+    return () => {
+      if (prepaintFrame) cancelAnimationFrame(prepaintFrame);
+    };
+  }, [filter, layout]);
+
+  const choose = (id: FilterId, button: HTMLButtonElement) => {
     if (id === filter) return;
+    anchorRef.current = { id, top: button.getBoundingClientRect().top };
+    flipAnimsRef.current.forEach((anim) => anim.cancel());
+    flipAnimsRef.current = [];
+    if (!prefersReducedMotion() && resultsRef.current) {
+      const map = new Map<HTMLElement, DOMRect>();
+      for (const el of resultsRef.current.querySelectorAll<HTMLElement>('li[data-sectors]')) {
+        const rect = el.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) map.set(el, rect);
+      }
+      prevRectsRef.current = map;
+    } else {
+      prevRectsRef.current = null;
+    }
+
     const url = new URL(window.location.href);
     if (id === 'all') url.searchParams.delete('filter');
     else url.searchParams.set('filter', id);
@@ -61,19 +154,27 @@ export function WorkFilter({ children }: { children: ReactNode }) {
   };
 
   const chip = ({ id, label }: { id: FilterId; label: string }) => (
-    <button key={id} type="button" className={styles.chip} aria-pressed={filter === id} onClick={() => choose(id)}>
+    <button
+      key={id}
+      type="button"
+      className={styles.chip}
+      data-chip={id}
+      aria-pressed={filter === id}
+      onClick={(event) => choose(id, event.currentTarget)}
+    >
       {label}
     </button>
   );
 
   return (
     <>
-      <div className={`container ${styles.bar}`} data-work-filter={filter}>
+      <div ref={barRef} className={`container ${styles.bar}`} data-work-filter={filter}>
         <div className={styles.options} role="group" aria-label="Filter case studies">
           {SECTORS.map(chip)}
           <div className={styles.groups}>
             {groups.map((group) => (
               <button key={group.id} type="button" className={styles.toggle}
+                data-toggle={group.id}
                 aria-expanded={expanded === group.id}
                 aria-controls={`work-${group.id}`}
                 data-selected={active === group.id || undefined}
@@ -87,7 +188,7 @@ export function WorkFilter({ children }: { children: ReactNode }) {
           </div>
         </div>
         {groups.map((group) => (
-          <div key={group.id} className={styles.drawer} inert={expanded !== group.id}>
+          <div key={group.id} className={styles.drawer} data-drawer={group.id} inert={expanded !== group.id}>
             <div className={styles.clip}>
               <div id={`work-${group.id}`} role="group" aria-label={group.label} className={styles.findings}>
                 {group.choices.map(chip)}
@@ -97,7 +198,7 @@ export function WorkFilter({ children }: { children: ReactNode }) {
         ))}
         <p className="sr-only" role="status">{status}</p>
       </div>
-      <div className={styles.results} data-filter={filter} data-layout={layout}>
+      <div ref={resultsRef} className={styles.results} data-work-results="">
         <ServiceContext value={active === 'services' ? filter : null}>{children}</ServiceContext>
       </div>
     </>

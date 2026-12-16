@@ -145,6 +145,10 @@ export function SmoothScroll() {
       cancelJourney?.();
       // Stop any remaining wheel momentum before measuring the new destination.
       lenis?.scrollTo(window.scrollY, { immediate: true, force: true });
+      if (link.hasAttribute('data-open-included')) {
+        const details = section.querySelector<HTMLDetailsElement>('details[data-disclosure]');
+        if (details && !details.open) details.open = true;
+      }
       // Preserve Next's route state when going Back through section links.
       if (location.hash !== url.hash) window.history.pushState(window.history.state, '', url.hash);
       focusSection(section);

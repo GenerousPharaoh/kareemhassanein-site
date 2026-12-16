@@ -8,6 +8,7 @@ import {
 } from '@/content/metrics';
 import { paletteVars } from '@/lib/palette';
 import { monotonePath } from './CaseCharts';
+import { MetricsDeck } from './MetricsDeck';
 import s from './HomeMetrics.module.css';
 
 function Arrow() {
@@ -466,7 +467,7 @@ export function HomeMetrics() {
         </div>
       </div>
 
-      <fieldset className={s.deck}>
+      <MetricsDeck className={s.deck}>
         <legend className="sr-only">Search and Google Ads metrics by project</legend>
         <div className={s.tabs}>
           {tabs.map((tab, i) => (
@@ -492,7 +493,7 @@ export function HomeMetrics() {
           <KinetikareSheet />
           <EndorphinsSheet />
         </div>
-      </fieldset>
+      </MetricsDeck>
     </section>
   );
 }

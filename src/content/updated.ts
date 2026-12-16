@@ -4,7 +4,7 @@
 export const UPDATED: Record<string, string> = {
   '/': '2026-12-15',
   '/work': '2026-12-15',
-  '/services': '2026-12-14',
+  '/services': '2026-12-15',
   '/pricing': '2026-12-15',
   '/about': '2026-12-15',
   '/notes': '2026-12-13',

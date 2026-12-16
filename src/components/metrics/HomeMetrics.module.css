@@ -98,7 +98,10 @@
   color: #2f4653;
   border: 1px solid rgba(12, 12, 11, 0.11);
   border-bottom-color: rgba(12, 12, 11, 0.13);
-  transition: background-color 160ms var(--ease-colour), color 160ms var(--ease-colour);
+  transition:
+    background-color 200ms var(--ease-colour),
+    color 200ms var(--ease-colour),
+    border-color 200ms var(--ease-colour);
 }
 
 .tabClient {
@@ -148,7 +151,27 @@
 
 /* Stack all three sheets so switching tabs never changes the page height */
 .panels {
+  --panel-ground: #eef1f4;
+  --panel-rule: rgba(19, 47, 69, 0.14);
   display: grid;
+  border-radius: 0 0 18px 18px;
+  background-color: var(--panel-ground);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.26));
+  border: 1px solid var(--panel-rule);
+  box-shadow: 0 12px 32px -24px rgb(12 24 33 / 0.22);
+  transition:
+    background-color 200ms var(--ease-colour),
+    border-color 200ms var(--ease-colour);
+}
+
+.deck:has([value='kinetikare']:checked) .panels {
+  --panel-ground: #f1ede4;
+  --panel-rule: rgba(26, 34, 51, 0.14);
+}
+
+.deck:has([value='endorphins']:checked) .panels {
+  --panel-ground: #e2eadb;
+  --panel-rule: rgba(24, 35, 15, 0.14);
 }
 
 .sheet {
@@ -160,11 +183,7 @@
   gap: clamp(12px, 1.3vw, 16px);
   padding: clamp(16px, 1.9vw, 23px);
   border-radius: 0 0 18px 18px;
-  background:
-    linear-gradient(180deg, var(--case-ground), color-mix(in srgb, #fff 10%, var(--case-ground)));
   color: var(--case-ink);
-  border: 1px solid var(--case-rule);
-  box-shadow: 0 12px 32px -24px rgb(12 24 33 / 0.22);
   min-width: 0;
 }
 
@@ -172,6 +191,25 @@
 .deck:has([value='kinetikare']:checked) .kinetikare,
 .deck:has([value='endorphins']:checked) .endorphins {
   visibility: visible;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-motion='off'])) .deck[data-switched]:has([value='physiomax']:checked) .physiomax,
+  :global(html:not([data-motion='off'])) .deck[data-switched]:has([value='kinetikare']:checked) .kinetikare,
+  :global(html:not([data-motion='off'])) .deck[data-switched]:has([value='endorphins']:checked) .endorphins {
+    animation: sheet-in 210ms var(--ease-out) both;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
 }
 
 .sheetHead {

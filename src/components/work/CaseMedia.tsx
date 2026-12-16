@@ -103,12 +103,12 @@ function Feature({ c, title, feature }: { c: CaseStudy; title: string; feature: 
   );
 }
 
-export function Gallery({ c, title, feature }: { c: CaseStudy; title: string; feature: ReturnType<typeof projectScreens> }) {
+export function Gallery({ c, title, feature, excludeLoop }: { c: CaseStudy; title: string; feature: ReturnType<typeof projectScreens>; excludeLoop?: Loop }) {
   const rest = c.stills.filter((screen) => screen !== feature.desktop && screen !== feature.phone);
   // A still of the same strip the hero loop already plays (Endorphins' discipline index) would repeat it.
   const repeatsHero = (s: Still) => isStrip(s) && isStrip(c.hero) && Math.abs(ratio(s) - ratio(c.hero)) < 0.1;
   const shots: Shot[] = [
-    ...c.loops.filter((l) => l.device === 'desktop').map((media) => ({ kind: 'loop' as const, media })),
+    ...c.loops.filter((l) => l.device === 'desktop' && l !== excludeLoop).map((media) => ({ kind: 'loop' as const, media })),
     ...rest.filter((s) => s.device === 'desktop' && !repeatsHero(s)).map((media) => ({ kind: 'still' as const, media })),
   ];
   // KinetiKare’s longer phone tour already opens on the drifting plates.

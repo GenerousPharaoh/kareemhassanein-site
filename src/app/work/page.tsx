@@ -22,6 +22,8 @@ const projects = ['kinetikare', 'techniques-combat', 'tax-relief-counsel', 'foli
   return { slug, name: project.short };
 });
 
+const PREPAINT_STAGE = `(()=>{try{const q=new URLSearchParams(location.search).get('filter')||history.state?.__khWorkFilter;if(!q||q==='all')return;const sv=['websites','search-and-ads','interactive-tools','enquiries-and-booking'],fd=['ads','booking','tracking','site','search'],sc=['clinics','stores','firms','beyond'];const g=sv.includes(q)?'services':fd.includes(q)?'findings':sc.includes(q)?'':null;if(g===null)return;const l=g==='findings'?'findings':g==='services'?'service':q==='firms'||q==='stores'?'detail':'grid';const s=document.getElementById('work-stage');if(s){s.setAttribute('data-filter',q);s.setAttribute('data-layout',l);s.setAttribute('data-prepaint','');if(g)s.setAttribute('data-group',g)}}catch{}})()`;
+
 export default function WorkPage() {
   return (
     <>
@@ -31,7 +33,9 @@ export default function WorkPage() {
         <style>{'[data-work-filter]{display:none}'}</style>
       </noscript>
 
-      <div className={styles.cover} data-theme="light">
+      <div id="work-stage" className={styles.stage} data-work-stage="" data-filter="all" data-layout="grid" suppressHydrationWarning>
+        <script dangerouslySetInnerHTML={{ __html: PREPAINT_STAGE }} />
+        <div className={styles.cover} data-theme="light">
         <div className="container">
           <header className={styles.intro}>
             <h1 className={styles.title}>Case studies</h1>
@@ -73,6 +77,7 @@ export default function WorkPage() {
           </ul>
         </section>
       </WorkFilter>
+      </div>
 
       <CloseCall
         track="work"

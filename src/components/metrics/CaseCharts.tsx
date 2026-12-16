@@ -97,104 +97,106 @@ export function PhysiomaxAdsChart() {
     <div className={s.stack}>
       <MetricHighlights items={highlights} />
 
-      <figure className={s.panel}>
-        <figcaption className={s.panelHead}>
-          <span className={s.panelTitle}>{goalMix.title}</span>
-          <span className={s.legendPair} aria-hidden="true">
-            <span className={s.swatchWaste}>Map taps</span>
-            <span className={s.swatchPrimary}>Online bookings</span>
-            <span className={s.swatchSecondary}>Phone calls</span>
-          </span>
-        </figcaption>
+      <div className={s.physioPanels}>
+        <figure className={s.panel}>
+          <figcaption className={s.panelHead}>
+            <span className={s.panelTitle}>{goalMix.title}</span>
+            <span className={s.legendPair} aria-hidden="true">
+              <span className={s.swatchWaste}>Map taps</span>
+              <span className={s.swatchPrimary}>Online bookings</span>
+              <span className={s.swatchSecondary}>Phone calls</span>
+            </span>
+          </figcaption>
 
-        <div className={s.goalRows}>
-          <div className={s.goalRow}>
-            <div className={s.goalMeta}>
-              <span className={s.goalPeriod}>{goalMix.before.period}</span>
-              <span className={s.goalNote}>{goalMix.before.summary}</span>
-            </div>
-            <div
-              className={s.segmented}
-              role="img"
-              aria-label="Before rebuild: 97.5% map-direction taps, 2.5% calls, 0% online bookings"
-            >
-              <div className={`${s.seg} ${s.segWaste}`} style={{ width: '97.5%' }}>
-                <span>Map-direction taps · 97.5%</span>
+          <div className={s.goalRows}>
+            <div className={s.goalRow}>
+              <div className={s.goalMeta}>
+                <span className={s.goalPeriod}>{goalMix.before.period}</span>
+                <span className={s.goalNote}>{goalMix.before.summary}</span>
               </div>
-              <div className={`${s.seg} ${s.segSecondary}`} style={{ width: '2.5%' }} />
+              <div
+                className={s.segmented}
+                role="img"
+                aria-label="Before rebuild: 97.5% map-direction taps, 2.5% calls, 0% online bookings"
+              >
+                <div className={`${s.seg} ${s.segWaste}`} style={{ width: '97.5%' }}>
+                  <span>Map-direction taps · 97.5%</span>
+                </div>
+                <div className={`${s.seg} ${s.segSecondary}`} style={{ width: '2.5%' }} />
+              </div>
+            </div>
+
+            <div className={s.goalRow}>
+              <div className={s.goalMeta}>
+                <span className={s.goalPeriod}>{goalMix.after.period}</span>
+                <span className={s.goalNoteAccent}>{goalMix.after.summary}</span>
+              </div>
+              <div
+                className={s.segmented}
+                role="img"
+                aria-label="After tracking setup: 72% confirmed Jane bookings, 28% phone calls 60 seconds or longer"
+              >
+                <div className={`${s.seg} ${s.segPrimary}`} style={{ width: '72%' }}>
+                  <span>Confirmed Jane bookings · 72%</span>
+                </div>
+                <div className={`${s.seg} ${s.segSecondary}`} style={{ width: '28%' }}>
+                  <span>Calls · 28%</span>
+                </div>
+              </div>
             </div>
           </div>
+        </figure>
 
-          <div className={s.goalRow}>
-            <div className={s.goalMeta}>
-              <span className={s.goalPeriod}>{goalMix.after.period}</span>
-              <span className={s.goalNoteAccent}>{goalMix.after.summary}</span>
-            </div>
-            <div
-              className={s.segmented}
-              role="img"
-              aria-label="After tracking setup: 72% confirmed Jane bookings, 28% phone calls 60 seconds or longer"
-            >
-              <div className={`${s.seg} ${s.segPrimary}`} style={{ width: '72%' }}>
-                <span>Confirmed Jane bookings · 72%</span>
-              </div>
-              <div className={`${s.seg} ${s.segSecondary}`} style={{ width: '28%' }}>
-                <span>Calls · 28%</span>
-              </div>
-            </div>
+        <figure className={s.panel}>
+          <figcaption className={s.panelHead}>
+            <span className={s.panelTitle}>{leaks.title}</span>
+            <span className={s.legendPair} aria-hidden="true">
+              <span className={s.dotBefore}>Eliminated waste</span>
+              <span className={s.dotAfter}>Remaining spend</span>
+            </span>
+          </figcaption>
+
+          <ul className={s.leakList}>
+            {leaks.items.map((item) => {
+              const beforeWidth = Math.min(100, (item.before / leaks.scaleMax) * 100);
+              const afterWidth = item.after > 0 ? Math.max((item.after / leaks.scaleMax) * 100, 3) : 0;
+              return (
+                <li key={item.label} className={s.leakItem}>
+                  <div className={s.leakTop}>
+                    <div>
+                      <span className={s.leakName}>{item.label}</span>
+                      <span className={s.leakBasis}>{item.basis}</span>
+                    </div>
+                    <div className={s.leakRight}>
+                      <span className={s.leakNumbers}>
+                        <span className={s.numBefore}>{item.before.toFixed(1)}%</span>
+                        <ArrowGlyph />
+                        <strong className={s.numAfter}>{item.after === 0 ? '0%' : `${item.after.toFixed(1)}%`}</strong>
+                      </span>
+                      <span className={s.cutPill}>{item.reductionLabel}</span>
+                    </div>
+                  </div>
+                  <div className={s.leakTrack} aria-hidden="true">
+                    <div className={s.scaleTick} style={{ left: '33.33%' }} />
+                    <div className={s.scaleTick} style={{ left: '66.67%' }} />
+                    <div className={s.leakBarBefore} style={{ width: `${beforeWidth}%` }} />
+                    <div
+                      className={item.after === 0 ? s.leakZeroMark : s.leakBarAfter}
+                      style={item.after > 0 ? { width: `${afterWidth}%` } : undefined}
+                    />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+
+          <div className={s.scaleLabels} aria-hidden="true">
+            {leaks.ticks.map((tick) => (
+              <span key={tick}>{tick} of spend</span>
+            ))}
           </div>
-        </div>
-      </figure>
-
-      <figure className={s.panel}>
-        <figcaption className={s.panelHead}>
-          <span className={s.panelTitle}>{leaks.title}</span>
-          <span className={s.legendPair} aria-hidden="true">
-            <span className={s.dotBefore}>Eliminated waste</span>
-            <span className={s.dotAfter}>Remaining spend</span>
-          </span>
-        </figcaption>
-
-        <ul className={s.leakList}>
-          {leaks.items.map((item) => {
-            const beforeWidth = Math.min(100, (item.before / leaks.scaleMax) * 100);
-            const afterWidth = item.after > 0 ? Math.max((item.after / leaks.scaleMax) * 100, 3) : 0;
-            return (
-              <li key={item.label} className={s.leakItem}>
-                <div className={s.leakTop}>
-                  <div>
-                    <span className={s.leakName}>{item.label}</span>
-                    <span className={s.leakBasis}>{item.basis}</span>
-                  </div>
-                  <div className={s.leakRight}>
-                    <span className={s.leakNumbers}>
-                      <span className={s.numBefore}>{item.before.toFixed(1)}%</span>
-                      <ArrowGlyph />
-                      <strong className={s.numAfter}>{item.after === 0 ? '0%' : `${item.after.toFixed(1)}%`}</strong>
-                    </span>
-                    <span className={s.cutPill}>{item.reductionLabel}</span>
-                  </div>
-                </div>
-                <div className={s.leakTrack} aria-hidden="true">
-                  <div className={s.scaleTick} style={{ left: '33.33%' }} />
-                  <div className={s.scaleTick} style={{ left: '66.67%' }} />
-                  <div className={s.leakBarBefore} style={{ width: `${beforeWidth}%` }} />
-                  <div
-                    className={item.after === 0 ? s.leakZeroMark : s.leakBarAfter}
-                    style={item.after > 0 ? { width: `${afterWidth}%` } : undefined}
-                  />
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-
-        <div className={s.scaleLabels} aria-hidden="true">
-          {leaks.ticks.map((tick) => (
-            <span key={tick}>{tick} of spend</span>
-          ))}
-        </div>
-      </figure>
+        </figure>
+      </div>
 
       <p className={s.footnote}>{footnote}</p>
     </div>

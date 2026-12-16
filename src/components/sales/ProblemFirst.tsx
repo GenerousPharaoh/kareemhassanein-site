@@ -46,7 +46,11 @@ function Answer({ item }: { item: ProblemItem }) {
             ))}
           </ul>
         ) : null}
-        <Link href={item.offer ? `#${item.offer.id}` : SITE.bookingHref} className={styles.go}>
+        <Link
+          href={item.offer ? `#${item.offer.id}` : SITE.bookingHref}
+          className={styles.go}
+          data-open-included={item.offer ? '' : undefined}
+        >
           {item.offer ? 'See the offer' : 'Book a call'}
           <svg viewBox="0 0 16 16" aria-hidden="true">
             {!item.offer ? (

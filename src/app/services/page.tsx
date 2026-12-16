@@ -2,9 +2,8 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { BrowserFrame } from '@/components/media/Frames';
 import { LoopVideo } from '@/components/media/LoopVideo';
-import { Picture } from '@/components/media/Picture';
 import { CloseCall } from '@/components/sales/CloseCall';
-import { pickLoop, pickStill, requireCase } from '@/components/sales/pick';
+import { pickLoop, requireCase } from '@/components/sales/pick';
 import { paletteVars } from '@/components/sales/style';
 import type { CaseStudy } from '@/content/cases';
 import { SERVICE_AREAS, type ServiceId } from '@/content/workFilters';
@@ -83,7 +82,7 @@ export default function ServicesPage() {
       detail: 'You pay the ad spend directly to Google, separately from my fee.',
       link: { href: '/notes/google-ads-leads-button-clicks', label: 'Read how I check ad tracking' },
       from: clinic,
-      media: <Picture media={pickStill(clinic, 'lp-physio--desktop')} sizes="(min-width: 900px) 52vw, 92vw" />,
+      media: <LoopVideo loop={pickLoop(clinic, 'lp-scene--desktop')} />,
     },
     'enquiries-and-booking': {
       body: 'I connect your forms and booking system to the tools your team uses to follow up. I test where each enquiry arrives and what information comes through.',

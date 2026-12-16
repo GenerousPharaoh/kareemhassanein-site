@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { CaseHeader, heroInHeader } from '@/components/work/CaseHeader';
-import { Gallery, HeroLoop } from '@/components/work/CaseMedia';
+import { CaseHeader } from '@/components/work/CaseHeader';
+import { Gallery } from '@/components/work/CaseMedia';
+import { ResultsStage, ReviewTransform, ScopeShowcase, showcaseLoopFor } from '@/components/work/CaseMiddle';
 import { projectScreens } from '@/components/work/projectScreens';
 import { FolioStory, folioSections } from '@/components/work/FolioStory';
 import { CloseCall } from '@/components/work/CloseCall';
@@ -10,8 +11,7 @@ import { NOTES } from '@/content/notes';
 import { relatedServices } from '@/components/work/areaExamples';
 import { NextCase } from '@/components/work/NextCase';
 import { Pairs } from '@/components/work/Pairs';
-import { Credit, Ledger, MeasuredList, StoryBlock } from '@/components/work/Story';
-import { CaseMetrics } from '@/components/metrics/CaseCharts';
+import { Ledger } from '@/components/work/Story';
 import { paletteVars } from '@/components/work/palette';
 import { CASES, caseBySlug } from '@/content/cases';
 import { hasCaseMetrics } from '@/content/metrics';
@@ -58,18 +58,35 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
   const isFolio = c.slug === 'folio';
   const hasContext = Boolean(c.context || contextNote);
   const feature = projectScreens(c);
+  const showcase = showcaseLoopFor(c);
+  const hasCharts = hasCaseMetrics(c.slug);
   // The gallery illustrates one item from the scope. Give it the full
   // heading there and keep the other deliverables together in the brief.
   const scope = c.shipped.filter((line) => line !== feature.title);
-  const hasMeasured = Boolean(c.measured?.length || hasCaseMetrics(c.slug));
-  const sections = [
-    ...(isFolio ? folioSections : hasContext ? [{ id: 'case-short', label: 'Context' }] : []),
-    ...(c.found?.length ? [{ id: 'case-found', label: 'Initial review' }] : []),
-    { id: 'case-shipped', label: c.shippedLabel ?? 'Project scope' },
-    ...(hasMeasured ? [{ id: 'case-measured', label: 'Results' }] : []),
-    { id: 'case-screens', label: screensLabel },
-    ...(c.pairs.length ? [{ id: 'case-before-after', label: 'Before and after' }] : []),
-  ];
+  const hasMeasured = Boolean(c.measured?.length || hasCharts);
+  const hasReviewTransform = Boolean(c.found?.length && c.pairs.length);
+  const sections = isFolio
+    ? [
+        ...folioSections,
+        { id: 'case-shipped', label: c.shippedLabel ?? 'Project scope' },
+        { id: 'case-screens', label: screensLabel },
+      ]
+    : hasReviewTransform
+      ? [
+          { id: 'case-found', label: 'Initial review' },
+          { id: 'case-before-after', label: 'Before and after' },
+          { id: 'case-shipped', label: c.shippedLabel ?? 'Project scope' },
+          ...(hasMeasured ? [{ id: 'case-measured', label: 'Results' }] : []),
+          { id: 'case-screens', label: screensLabel },
+        ]
+      : [
+          ...(hasContext ? [{ id: 'case-short', label: 'Context' }] : []),
+          ...(c.found?.length ? [{ id: 'case-found', label: 'Initial review' }] : []),
+          { id: 'case-shipped', label: c.shippedLabel ?? 'Project scope' },
+          ...(hasMeasured ? [{ id: 'case-measured', label: 'Results' }] : []),
+          { id: 'case-screens', label: screensLabel },
+          ...(c.pairs.length ? [{ id: 'case-before-after', label: 'Before and after' }] : []),
+        ];
 
   return (
     <article className={styles.page} style={paletteVars(c.palette)}>
@@ -77,43 +94,31 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
       <CaseHeader c={c} />
       <CaseNavigator sections={sections} />
 
-      {isFolio ? <FolioStory /> : hasContext ? (
-        <div className={`container ${styles.story} ${styles.first}`}>
-          <StoryBlock id="case-short" label="Project context">
-            {c.context ? <p className={styles.summary}>{c.context}</p> : null}
-            {contextNote ? <p className={styles.aside}>{contextNote}</p> : null}
-          </StoryBlock>
-        </div>
+      {isFolio ? <FolioStory /> : hasReviewTransform ? <ReviewTransform c={c} /> : null}
+
+      {!hasReviewTransform && c.found?.length ? (
+        <Ledger
+          columns={[
+            { id: 'case-found', label: 'Initial review', items: c.found, kind: 'numbered' },
+          ]}
+        />
       ) : null}
 
-      <Ledger
-        columns={[
-          ...(c.found?.length ? [{ id: 'case-found', label: 'Initial review', items: c.found, kind: 'numbered' as const }] : []),
-          { id: 'case-shipped', label: c.shippedLabel ?? 'Project scope', items: scope, kind: 'shipped' },
-        ]}
+      <ScopeShowcase
+        c={c}
+        scope={scope}
+        showcase={showcase}
+        contextNote={contextNote}
+        showCredit={!hasReviewTransform && !hasMeasured}
       />
 
-      {hasMeasured || c.credit ? (
-        <div className={`container ${styles.story} ${styles.after}`}>
-          {hasMeasured ? (
-            <StoryBlock id="case-measured" label="Results">
-              {c.measured?.length ? <MeasuredList items={c.measured} /> : null}
-              <CaseMetrics slug={c.slug} />
-              {c.credit ? <Credit>{c.credit}</Credit> : null}
-            </StoryBlock>
-          ) : c.credit ? (
-            <StoryBlock id="case-credit" label="Credit">
-              <p className={styles.summary}>{c.credit}</p>
-            </StoryBlock>
-          ) : null}
-        </div>
+      {hasMeasured ? (
+        <ResultsStage c={c} hasCharts={hasCharts} showCredit={!hasReviewTransform} />
       ) : null}
 
-      {heroInHeader(c) ? null : <HeroLoop c={c} />}
+      <Gallery c={c} feature={feature} title={screensLabel} excludeLoop={showcase} />
 
-      <Gallery c={c} feature={feature} title={screensLabel} />
-
-      <Pairs pairs={c.pairs} note={c.note} />
+      {!hasReviewTransform ? <Pairs pairs={c.pairs} note={c.note} /> : null}
 
       <nav className={`container ${styles.related}`} aria-label="Related services and reading">
         <h2>Related services</h2>
