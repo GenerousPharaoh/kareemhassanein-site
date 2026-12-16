@@ -104,7 +104,13 @@ function Feature({ c, title, feature }: { c: CaseStudy; title: string; feature: 
 }
 
 export function Gallery({ c, title, feature, excludeLoop }: { c: CaseStudy; title: string; feature: ReturnType<typeof projectScreens>; excludeLoop?: Loop }) {
-  const rest = c.stills.filter((screen) => screen !== feature.desktop && screen !== feature.phone);
+  // Nor does the gallery repeat, as a still, what the recording beside the scope already shows in use.
+  const shown = excludeLoop?.src.split('/').pop()!.split('--')[0];
+  const repeatsScope = (s: Still) => {
+    const name = s.src.split('/').pop()!.split('--')[0];
+    return s.device === 'desktop' && !!shown && (shown === name || shown.startsWith(name + '-'));
+  };
+  const rest = c.stills.filter((screen) => screen !== feature.desktop && screen !== feature.phone && !repeatsScope(screen));
   // A still of the same strip the hero loop already plays (Endorphins' discipline index) would repeat it.
   const repeatsHero = (s: Still) => isStrip(s) && isStrip(c.hero) && Math.abs(ratio(s) - ratio(c.hero)) < 0.1;
   const shots: Shot[] = [

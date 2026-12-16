@@ -254,7 +254,7 @@ export function KinetikareGrowthChart() {
 
               {/* Direct milestone flags positioned in the open upper-middle canvas */}
               <div className={s.flagPin} style={{ left: `${((8 + 0.5) / n) * 100}%`, bottom: '44%' }} aria-hidden="true">
-                <span className={s.flagTag}>Sep · Indexing &amp; links (6.6x)</span>
+                <span className={s.flagTag}>Sep · Internal links (6.6x)</span>
               </div>
               <div className={s.flagPinOct} style={{ left: `${((9 + 0.5) / n) * 100}%`, bottom: '23%' }} aria-hidden="true">
                 <span className={s.flagTag}>Oct · Imaging guides (12.2x)</span>
@@ -345,7 +345,7 @@ export function KinetikareGrowthChart() {
 
         <ul className={s.mobileMilestones} aria-hidden="true">
           <li>
-            <strong>Sep (6.6x):</strong> Indexing &amp; internal links fixed
+            <strong>Sep (6.6x):</strong> Internal links fixed
           </li>
           <li>
             <strong>Oct (12.2x):</strong> Imaging-report guides added
@@ -381,25 +381,6 @@ export function KinetikareGrowthChart() {
             <span className={s.panelTitle}>{canadaAndFoundation.foundationTitle}</span>
           </figcaption>
           <div className={s.foundationRows}>
-            <div className={s.foundationBlock}>
-              <div className={s.hbarMeta}>
-                <span>Pages indexed in Google</span>
-                <span className={s.leakNumbers}>
-                  <span className={s.numBefore}>{canadaAndFoundation.indexBefore}%</span>
-                  <ArrowGlyph />
-                  <strong className={s.numAfter}>{canadaAndFoundation.indexAfter}%</strong>
-                </span>
-              </div>
-              <div className={s.indexCompare} aria-hidden="true">
-                <div className={s.indexBefore} style={{ width: `${canadaAndFoundation.indexBefore}%` }}>
-                  <span>55% before</span>
-                </div>
-                <div className={s.indexAfter} style={{ width: `${canadaAndFoundation.indexAfter}%` }}>
-                  <span>99% after</span>
-                </div>
-              </div>
-            </div>
-
             <div className={s.foundationBlock}>
               <div className={s.hbarMeta}>
                 <span>Mobile Largest Contentful Paint</span>

@@ -198,7 +198,7 @@ function KinetikareSheet() {
               <div className={s.hbase} aria-hidden="true" />
 
               <div className={s.flagPin} style={{ left: `${((8 + 0.5) / n) * 100}%`, bottom: '47%' }} aria-hidden="true">
-                <span>Sep · Indexing &amp; links (6.6x)</span>
+                <span>Sep · Internal links (6.6x)</span>
               </div>
               <div className={s.flagPin} style={{ left: `${((9 + 0.5) / n) * 100}%`, bottom: '24%' }} aria-hidden="true">
                 <span>Oct · Imaging guides (12.2x)</span>

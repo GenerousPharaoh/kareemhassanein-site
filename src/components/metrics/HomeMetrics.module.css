@@ -579,6 +579,16 @@
   gap: 8px;
 }
 
+/* The last point stands on the top line; its label needs room under the badge. */
+.kinetikare .curveGrid { margin-top: 10px; }
+
+/* The three sheets share one height, so each of these charts grows into whatever the tallest leaves. */
+.scrubSheet .chartArea { grid-template-rows: auto minmax(0, 1fr) auto; align-content: stretch; }
+.scrubSheet .curveCol, .scrubSheet .barsWrap { grid-template-rows: minmax(0, 1fr) auto; }
+.scrubSheet .curveCol { display: grid; }
+.scrubSheet .plot { height: auto; min-height: 162px; }
+.scrubSheet .barsBox { height: auto; min-height: 142px; }
+
 .yTicks {
   display: flex;
   flex-direction: column;

@@ -151,9 +151,6 @@ export const CASES: CaseStudy[] = [
       'Google Business Profile categories and clinic information',
       'An advertising budget model and account handover guide',
     ],
-    measured: [
-      { fact: '39 page addresses confirmed indexed', how: 'Search Console check during the project' },
-    ],
     credit: 'The 2024 screens are the Internet Archive’s copies of the previous site: the home page as archived on 18 August 2024, the services page on 10 October 2024.',
     mediaNotes: {
       'endorphins/lp-physio--desktop': 'Appointment availability comes from Jane, connecting the ad landing page to the clinic’s booking system.',
@@ -230,7 +227,7 @@ export const CASES: CaseStudy[] = [
       'Jane booking links and conversion tracking',
       'Google Ads and an automated booking report for the owner',
       'Privacy and terms pages for the site’s forms',
-      'Search Console setup and page indexing checks',
+      'Search Console setup',
     ],
     measured: [
       { fact: 'All 11 practitioners bookable directly' },

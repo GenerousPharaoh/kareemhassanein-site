@@ -156,8 +156,7 @@ const phoneSizes = screenSizes('min(21vw, 275px)', 'min(11vw, 270px)');
 // Reels have a one-day browser cache. Update a recording and its poster
 // together without invalidating the other projects' clips.
 function reelAsset(reel: string, type: 'webp' | 'mp4', hd = false) {
-  const version = reel.endsWith('/endorphins') ? '?v=3' : hd ? '' : '?v=2';
-  return reel + (hd ? '-hd.' : '.') + type + version;
+  return reel + (hd ? '-hd.' : '.') + type + '?v=4';
 }
 
 function Recording({ reel, width, active, play }: {
@@ -189,8 +188,6 @@ function Recording({ reel, width, active, play }: {
     }
     if (video.ended) return;
     load();
-    // Give the 3.8 second clip room to settle as the reader finishes the story.
-    video.playbackRate = .8;
     video.muted = true;
     // A playing event can precede the first painted frame. Keep the matching
     // poster until the decoder hands a frame to the compositor.

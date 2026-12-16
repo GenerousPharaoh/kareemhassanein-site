@@ -57,10 +57,10 @@ function ledIn(input, output, maxBytes) {
   const last = path.join(os.tmpdir(), `kh-last-${process.pid}.png`);
   execFileSync(ffmpeg, ['-y', '-loglevel', 'error', '-sseof', '-0.08', '-i', input, '-update', '1', '-frames:v', '1', last]);
   const graph =
-    `[0:v]fps=30,format=yuv420p,setsar=1[still];[1:v]fps=30,format=yuv420p,setsar=1[main];` +
+    `[0:v]fps=60,format=yuv420p,setsar=1[still];[1:v]fps=60,format=yuv420p,setsar=1[main];` +
     `[still][main]xfade=transition=fade:duration=${LEAD_FADE}:offset=${LEAD_HOLD},format=yuv420p[out]`;
   for (let crf = 22; crf <= 34; crf += 2) {
-    execFileSync(ffmpeg, ['-y', '-loglevel', 'error', '-loop', '1', '-framerate', '30', '-t', String(LEAD_HOLD + LEAD_FADE), '-i', last, '-i', input, '-filter_complex', graph, '-map', '[out]', '-c:v', 'libx264', '-preset', 'slow', '-crf', String(crf), '-profile:v', 'high', '-movflags', '+faststart', '-an', output]);
+    execFileSync(ffmpeg, ['-y', '-loglevel', 'error', '-loop', '1', '-framerate', '60', '-t', String(LEAD_HOLD + LEAD_FADE), '-i', last, '-i', input, '-filter_complex', graph, '-map', '[out]', '-c:v', 'libx264', '-preset', 'slow', '-crf', String(crf), '-profile:v', 'high', '-movflags', '+faststart', '-an', output]);
     if (fs.statSync(output).size <= maxBytes) break;
   }
   fs.unlinkSync(last);

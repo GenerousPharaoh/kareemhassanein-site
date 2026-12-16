@@ -12,7 +12,8 @@ const features: Record<string, [scope: string, desktop: string, phone: string]> 
   'tax-relief-counsel': ['Interactive tax tools', 'decoder', 'decoder'],
   endorphins: ['Three ad landing pages', 'lp-physio', 'lp-physio'],
   kinetikare: ['Condition guides', 'atlas', 'atlas'],
-  physiomax: ['A body chart', 'treat', 'treat'],
+  // The body chart plays beside the scope above, so the gallery leads with the pages around it.
+  physiomax: ['Service, practitioner', 'care', 'service'],
   'travel-journal': ['Travel pages', 'stamps', 'travels-top'],
   wedding: ['Wedding details', 'lima', 'rsvp'],
 };

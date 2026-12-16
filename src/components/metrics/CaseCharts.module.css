@@ -118,8 +118,13 @@
 @media (min-width: 980px) {
   .physioPanels {
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    align-items: start;
   }
+
+  /* Beside the taller list of cuts, the two bars grow to fill the panel. */
+  .physioPanels > .panel:first-child { grid-template-rows: auto 1fr; align-content: stretch; }
+  .physioPanels .goalRows { grid-template-rows: 1fr 1fr; gap: 22px; }
+  .physioPanels .goalRow { grid-template-rows: auto 1fr; }
+  .physioPanels .segmented { height: auto; min-height: 34px; }
 }
 
 .goalRows {
@@ -919,40 +924,13 @@
   gap: 8px;
 }
 
-.indexCompare {
-  position: relative;
-  height: 26px;
-  border-radius: 7px;
-  background: color-mix(in srgb, var(--case-ink) 8%, var(--case-ground));
-  overflow: hidden;
-}
-
-.indexAfter {
-  position: absolute;
-  inset: 0 auto 0 0;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding-right: 9px;
-  border-radius: 7px;
-  background: var(--case-accent);
-  color: #fff;
-  font-size: 0.75rem;
-  font-weight: 570;
-}
-
-.indexBefore {
-  position: absolute;
-  z-index: 1;
-  inset: 0 auto 0 0;
-  display: flex;
-  align-items: center;
-  padding-left: 9px;
-  border-right: 2px solid var(--case-ground);
-  background: color-mix(in srgb, var(--case-ink) 24%, var(--case-ground));
-  color: var(--case-ink);
-  font-size: 0.75rem;
-  font-weight: 560;
+/* Beside the four bars of search growth, the two speed bars take the same height. */
+@media (min-width: 720px) {
+  .splitPanels > .panel:last-child { grid-template-rows: auto 1fr; align-content: stretch; }
+  .foundationRows, .foundationBlock { grid-template-rows: 1fr; }
+  .foundationBlock { grid-template-rows: auto 1fr; gap: 12px; }
+  .foundationBlock .dualSpeed { grid-template-rows: 1fr 1fr auto; gap: 12px; }
+  .foundationBlock .miniSpeedTrack { height: 100%; min-height: 11px; border-radius: 8px; }
 }
 
 .dualSpeed {

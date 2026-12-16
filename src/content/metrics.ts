@@ -131,9 +131,9 @@ export const KINETIKARE_METRICS = {
       detail: 'November 2026 compared with the January to September monthly average, growing after paid search ads paused.',
     },
     {
-      value: '55% to 99%',
-      label: 'Pages indexed in Google',
-      detail: 'Alongside a 68% faster mobile load time (2.2 s down to 0.7 s Largest Contentful Paint).',
+      value: '-68%',
+      label: 'Mobile load time',
+      detail: 'Largest Contentful Paint in mobile tests, down from 2.2 s to 0.7 s.',
     },
   ] satisfies MetricHighlight[],
   curve: {
@@ -142,21 +142,21 @@ export const KINETIKARE_METRICS = {
     max: 90,
     ticks: ['90x', '60x', '30x', '1x'],
     points: [
-      { month: 'Jan 2026', short: 'Jan', multiple: 0.8, pctChange: 'Q1 baseline', note: 'Before indexing rebuild' },
-      { month: 'Feb 2026', short: 'Feb', multiple: 1.2, pctChange: 'Q1 baseline', note: 'Before indexing rebuild' },
-      { month: 'Mar 2026', short: 'Mar', multiple: 1.0, pctChange: 'Q1 baseline', note: 'Before indexing rebuild' },
+      { month: 'Jan 2026', short: 'Jan', multiple: 0.8, pctChange: 'Q1 baseline', note: 'Before the rebuild' },
+      { month: 'Feb 2026', short: 'Feb', multiple: 1.2, pctChange: 'Q1 baseline', note: 'Before the rebuild' },
+      { month: 'Mar 2026', short: 'Mar', multiple: 1.0, pctChange: 'Q1 baseline', note: 'Before the rebuild' },
       { month: 'Apr 2026', short: 'Apr', multiple: 1.5, pctChange: '+47%', note: 'Condition library updates' },
       { month: 'May 2026', short: 'May', multiple: 1.9, pctChange: '+86%', note: 'Condition library updates' },
       { month: 'Jun 2026', short: 'Jun', multiple: 2.7, pctChange: '+169%', note: 'Early condition search impressions' },
       { month: 'Jul 2026', short: 'Jul', multiple: 3.1, pctChange: '+214%', note: 'Condition comparison pages' },
-      { month: 'Aug 2026', short: 'Aug', multiple: 3.8, pctChange: '+282%', note: '55% of pages indexed' },
+      { month: 'Aug 2026', short: 'Aug', multiple: 3.8, pctChange: '+282%', note: 'Before the September rebuild' },
       {
         month: 'Sep 2026',
         short: 'Sep',
         multiple: 6.6,
         pctChange: '+559%',
         note: 'Server-rendered directory and internal links',
-        milestone: 'Indexing & internal links fixed',
+        milestone: 'Internal links fixed',
       },
       {
         month: 'Oct 2026',
@@ -171,7 +171,7 @@ export const KINETIKARE_METRICS = {
         short: 'Nov',
         multiple: 56.1,
         pctChange: '+5,509%',
-        note: '99% of sitemap pages indexed',
+        note: 'First full month after the rebuild',
       },
       {
         month: 'Dec* 2026',
@@ -190,9 +190,7 @@ export const KINETIKARE_METRICS = {
       { label: 'November 2026', ratio: 5.64, display: '5.6x (+464%)', active: true },
       { label: 'December* daily pace', ratio: 7.59, display: '7.6x (+659%)', active: true },
     ],
-    foundationTitle: 'Indexing and mobile speed',
-    indexBefore: 55,
-    indexAfter: 99,
+    foundationTitle: 'Mobile speed',
     lcpBefore: 2.2,
     lcpAfter: 0.7,
     lcpDropPct: 68,
@@ -212,7 +210,7 @@ export const ENDORPHINS_METRICS = {
     {
       value: '+268%',
       label: 'Monthly Google search clicks',
-      detail: 'November 2026 (3.7x) compared with the six-month average on the previous site, and +402% vs November 2025.',
+      detail: 'November 2026 (3.7x) compared with the six-month average on the previous site.',
     },
     {
       value: '+93%',
@@ -220,9 +218,9 @@ export const ENDORPHINS_METRICS = {
       detail: 'November 2026 compared with November 2025 after aligning the Google Business Profile and page titles.',
     },
     {
-      value: '100%',
-      label: 'Public clinic pages indexed',
-      detail: 'Every public service and practitioner page indexed, with cross-domain Jane booking tracking.',
+      value: '+402%',
+      label: 'Search clicks year over year',
+      detail: 'November 2026 compared with November 2025, on the previous site.',
     },
   ] satisfies MetricHighlight[],
   series: {

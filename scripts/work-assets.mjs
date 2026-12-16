@@ -38,7 +38,7 @@ export const ASSETS = {
     loops: [
       ['loops/home-hold--phone.mp4', 'home-scroll--phone'],
       ['loops/home-hold--desktop.mp4', 'home-scroll--desktop'],
-      ['loops/decoder--desktop.mp4', 'decoder--desktop'],
+      ['loops/decoder--desktop.mp4', 'decoder--desktop', { from: SMOOTH, cleanLoop: true }],
       ['loops/map--desktop.mp4', 'map--desktop', { from: SMOOTH, cleanLoop: true }],
     ],
   },
@@ -74,12 +74,12 @@ export const ASSETS = {
       ['before/old-2024-services--desktop.png', 'old-services--desktop', { ba: true, only: 'ba' }],
     ],
     loops: [
-      ['loops/hero-index--desktop.mp4', 'hero-index--desktop'],
+      ['loops/hero-index--desktop.mp4', 'hero-index--desktop', { from: SMOOTH, cleanLoop: true }],
       ['loops/lp-scene--desktop.mp4', 'lp-scene--desktop', { from: SMOOTH, cleanLoop: true }],
-      ['loops/clinic-scene--desktop.mp4', 'clinic-scene--desktop'],
-      ['loops/team-filter--desktop.mp4', 'team-filter--desktop'],
-      ['loops/home-scroll--phone.mp4', 'home-scroll--phone'],
-      ['loops/lp-scroll--phone.mp4', 'lp-scroll--phone'],
+      ['loops/clinic-scene--desktop.mp4', 'clinic-scene--desktop', { from: SMOOTH, cleanLoop: true }],
+      ['loops/team-filter--desktop.mp4', 'team-filter--desktop', { from: SMOOTH, cleanLoop: true }],
+      ['loops/home-scroll--phone.mp4', 'home-scroll--phone', { from: SMOOTH, cleanLoop: true }],
+      ['loops/lp-scroll--phone.mp4', 'lp-scroll--phone', { from: SMOOTH, cleanLoop: true }],
     ],
   },
   physiomax: {
@@ -100,7 +100,7 @@ export const ASSETS = {
     ],
     loops: [
       ['loops/treat-chart--desktop.mp4', 'treat-chart--desktop', { from: SMOOTH, cleanLoop: true }],
-      ['loops/home-scroll--phone.mp4', 'home-scroll--phone'],
+      ['loops/home-scroll--phone.mp4', 'home-scroll--phone', { from: SMOOTH, cleanLoop: true }],
     ],
   },
   kinetikare: {
@@ -125,13 +125,13 @@ export const ASSETS = {
       ['stills/condition-map--phone.png', 'page-map--phone'],
     ],
     loops: [
-      ['loops/hero-drift--desktop.mp4', 'hero-drift--desktop'],
-      ['loops/hero-drift--phone.mp4', 'hero-drift--phone'],
-      ['loops/atlas-scroll--desktop.mp4', 'atlas-scroll--desktop'],
+      ['loops/hero-drift--desktop.mp4', 'hero-drift--desktop', { from: SMOOTH, cleanLoop: true }],
+      ['loops/hero-drift--phone.mp4', 'hero-drift--phone', { from: SMOOTH, cleanLoop: true }],
+      ['loops/atlas-scroll--desktop.mp4', 'atlas-scroll--desktop', { from: SMOOTH, cleanLoop: true }],
       ['loops/quiz--desktop.mp4', 'quiz--desktop', { from: SMOOTH, cleanLoop: true }],
-      ['loops/reviews--desktop.mp4', 'reviews--desktop'],
-      ['loops/home-scroll--phone.mp4', 'home-scroll--phone'],
-      ['loops/condition-scroll--phone.mp4', 'condition-scroll--phone'],
+      ['loops/reviews--desktop.mp4', 'reviews--desktop', { from: SMOOTH, cleanLoop: true }],
+      ['loops/home-scroll--phone.mp4', 'home-scroll--phone', { from: SMOOTH, cleanLoop: true }],
+      ['loops/condition-scroll--phone.mp4', 'condition-scroll--phone', { from: SMOOTH, cleanLoop: true }],
     ],
   },
   'techniques-combat': {
@@ -154,10 +154,10 @@ export const ASSETS = {
       ['before/old-product--desktop.png', 'old-product--desktop', { ba: true, only: 'ba' }],
     ],
     loops: [
-      ['loops/hero-film--desktop.mp4', 'hero-film--desktop', { from: EARLIER }],
-      ['loops/hero-film--phone.mp4', 'hero-film--phone', { from: EARLIER }],
+      ['loops/hero-film--desktop.mp4', 'hero-film--desktop', { from: SMOOTH, cleanLoop: true }],
+      ['loops/hero-film--phone.mp4', 'hero-film--phone', { from: SMOOTH, cleanLoop: true }],
       ['loops/film-strip--desktop.mp4', 'film-strip--desktop', { from: SMOOTH, cleanLoop: true }],
-      ['loops/product-scroll--phone.mp4', 'product-scroll--phone'],
+      ['loops/product-scroll--phone.mp4', 'product-scroll--phone', { from: SMOOTH, cleanLoop: true }],
     ],
   },
   folio: {
@@ -172,9 +172,9 @@ export const ASSETS = {
       ['stills/light/applications--phone.png', 'applications--phone'],
     ],
     loops: [
-      ['loops/today--desktop.mp4', 'today--desktop'],
+      ['loops/today--desktop.mp4', 'today--desktop', { from: SMOOTH, cleanLoop: true }],
       ['loops/evidence--desktop.mp4', 'evidence--desktop', { from: SMOOTH, cleanLoop: true }],
-      ['loops/pay--phone.mp4', 'pay--phone'],
+      ['loops/pay--phone.mp4', 'pay--phone', { from: SMOOTH, cleanLoop: true }],
     ],
   },
   'travel-journal': {
@@ -189,9 +189,9 @@ export const ASSETS = {
       ['stills/footer--desktop.png', 'footer--desktop'],
     ],
     loops: [
-      ['loops/opening--desktop.mp4', 'opening--desktop', { once: true }],
-      ['loops/home-chapter--desktop.mp4', 'chapter--desktop'],
-      ['loops/travels-scroll--phone.mp4', 'travels-scroll--phone'],
+      ['loops/opening--desktop.mp4', 'opening--desktop', { once: true, from: SMOOTH }],
+      ['loops/chapter--desktop.mp4', 'chapter--desktop', { from: SMOOTH, cleanLoop: true }],
+      ['loops/travels-scroll--phone.mp4', 'travels-scroll--phone', { from: SMOOTH, cleanLoop: true }],
     ],
   },
   wedding: {
@@ -211,7 +211,7 @@ export const ASSETS = {
     loops: [
       ['loops/opening--desktop.mp4', 'opening--desktop', { once: true }],
       ['loops/itinerary--desktop.mp4', 'itinerary--desktop', { from: SMOOTH, cleanLoop: true }],
-      ['loops/home-scroll--phone.mp4', 'home-scroll--phone'],
+      ['loops/home-scroll--phone.mp4', 'home-scroll--phone', { from: SMOOTH, cleanLoop: true }],
     ],
   },
 };

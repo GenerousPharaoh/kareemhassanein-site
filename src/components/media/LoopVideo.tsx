@@ -19,9 +19,13 @@ type Props = {
 
 const START_RATIO = 0.25;
 const KEEP_RATIO = 0.1;
+/** Nearly whole on screen: two such recordings sit side by side, and both may play. */
+const WHOLE_RATIO = 0.8;
+/** A playing recording keeps its turn until this much more of another one is showing. */
 const SWITCH_MARGIN = 0.14;
+const MOST = 2;
 const START_DELAY = 200;
-const RATIO_THRESHOLDS = [0, KEEP_RATIO, START_RATIO, 0.4, 0.55, 0.7, 0.85, 1];
+const RATIO_THRESHOLDS = [0, KEEP_RATIO, START_RATIO, 0.4, 0.55, 0.7, WHOLE_RATIO, 0.9, 1];
 
 type Entry = {
   el: HTMLVideoElement;
@@ -39,45 +43,27 @@ function centerDistance(el: HTMLElement): number {
   return Math.abs((r.top + r.bottom) / 2 - window.innerHeight / 2);
 }
 
-/** Allow only the single most visible LoopVideo to decode at a time, with hysteresis to prevent restarts. */
+/**
+ * Decide which recordings play. The one showing most plays, and a second joins it only when both are
+ * nearly whole on screen, as in a row of two. A neighbour scrolling past would otherwise cost the one
+ * being watched its frames. Pausing keeps the position, so nothing starts over.
+ */
 function coordinateVideos() {
-  let current: Entry | null = null;
-  let best: Entry | null = null;
-
+  const ready: Entry[] = [];
   for (const entry of entries) {
-    if (!entry.eligible()) {
-      entry.pause();
-      continue;
-    }
-    if (entry.isPlaying() && entry.ratio >= KEEP_RATIO) {
-      if (!current || entry.ratio > current.ratio) current = entry;
-    }
-    if (entry.ratio >= START_RATIO) {
-      if (
-        !best ||
-        entry.ratio > best.ratio + 0.02 ||
-        (Math.abs(entry.ratio - best.ratio) <= 0.02 && centerDistance(entry.el) < centerDistance(best.el))
-      ) {
-        best = entry;
-      }
-    }
+    if (entry.eligible() && entry.ratio >= (entry.isPlaying() ? KEEP_RATIO : START_RATIO)) ready.push(entry);
   }
-
-  let winner: Entry | null = best;
-  if (current) {
-    if (!best || best === current) {
-      winner = current;
-    } else if (
-      current.ratio >= START_RATIO &&
-      best.ratio < current.ratio + SWITCH_MARGIN &&
-      !(current.ratio >= 0.98 && best.ratio >= 0.98 && centerDistance(best.el) + 60 < centerDistance(current.el))
-    ) {
-      winner = current;
-    }
-  }
-
+  const score = new Map(ready.map((entry) => [entry, entry.ratio + (entry.isPlaying() ? SWITCH_MARGIN : 0)]));
+  const distance = new Map(ready.map((entry) => [entry, centerDistance(entry.el)]));
+  ready.sort((a, b) => {
+    const whole = Number(b.ratio >= WHOLE_RATIO) - Number(a.ratio >= WHOLE_RATIO);
+    if (whole) return whole;
+    if (a.ratio >= WHOLE_RATIO) return distance.get(a)! - distance.get(b)!;
+    return score.get(b)! - score.get(a)!;
+  });
+  const chosen = new Set(ready.filter((entry, i) => i === 0 || (i < MOST && entry.ratio >= WHOLE_RATIO)));
   for (const entry of entries) {
-    if (entry === winner) entry.schedulePlay();
+    if (chosen.has(entry)) entry.schedulePlay();
     else entry.pause();
   }
 }
