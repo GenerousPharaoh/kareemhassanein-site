@@ -4,6 +4,8 @@
 export const CAPTURES = 'C:/Work/Portfolio/captures-2026-11-30';
 // The earlier shoot, still the source of a few "before" screens and the Maps listing (entries with `from`).
 export const EARLIER = 'C:/Work/Portfolio/captures-2026-10';
+// Frame-by-frame smooth loops that return cleanly to frame 0 (no seamless crossfade needed).
+export const SMOOTH = 'C:/Work/Portfolio/captures-2026-12-16';
 
 // still: [source path relative to the case folder, output name, options]
 // options.crop: sharp extract box in source pixels; options.ba: also export a before/after copy
@@ -37,7 +39,7 @@ export const ASSETS = {
       ['loops/home-hold--phone.mp4', 'home-scroll--phone'],
       ['loops/home-hold--desktop.mp4', 'home-scroll--desktop'],
       ['loops/decoder--desktop.mp4', 'decoder--desktop'],
-      ['loops/map--desktop.mp4', 'map--desktop'],
+      ['loops/map--desktop.mp4', 'map--desktop', { from: SMOOTH, cleanLoop: true }],
     ],
   },
   endorphins: {
@@ -73,7 +75,7 @@ export const ASSETS = {
     ],
     loops: [
       ['loops/hero-index--desktop.mp4', 'hero-index--desktop'],
-      ['loops/lp-scene--desktop.mp4', 'lp-scene--desktop'],
+      ['loops/lp-scene--desktop.mp4', 'lp-scene--desktop', { from: SMOOTH, cleanLoop: true }],
       ['loops/clinic-scene--desktop.mp4', 'clinic-scene--desktop'],
       ['loops/team-filter--desktop.mp4', 'team-filter--desktop'],
       ['loops/home-scroll--phone.mp4', 'home-scroll--phone'],
@@ -97,7 +99,7 @@ export const ASSETS = {
       ['before/old-service-aug--desktop.png', 'old-service--desktop', { ba: true, only: 'ba', from: EARLIER, crop: { left: 0, top: 0, width: 2880, height: 1264 } }],
     ],
     loops: [
-      ['loops/treat-chart--desktop.mp4', 'treat-chart--desktop'],
+      ['loops/treat-chart--desktop.mp4', 'treat-chart--desktop', { from: SMOOTH, cleanLoop: true }],
       ['loops/home-scroll--phone.mp4', 'home-scroll--phone'],
     ],
   },
@@ -126,7 +128,7 @@ export const ASSETS = {
       ['loops/hero-drift--desktop.mp4', 'hero-drift--desktop'],
       ['loops/hero-drift--phone.mp4', 'hero-drift--phone'],
       ['loops/atlas-scroll--desktop.mp4', 'atlas-scroll--desktop'],
-      ['loops/quiz--desktop.mp4', 'quiz--desktop'],
+      ['loops/quiz--desktop.mp4', 'quiz--desktop', { from: SMOOTH, cleanLoop: true }],
       ['loops/reviews--desktop.mp4', 'reviews--desktop'],
       ['loops/home-scroll--phone.mp4', 'home-scroll--phone'],
       ['loops/condition-scroll--phone.mp4', 'condition-scroll--phone'],
@@ -154,7 +156,7 @@ export const ASSETS = {
     loops: [
       ['loops/hero-film--desktop.mp4', 'hero-film--desktop', { from: EARLIER }],
       ['loops/hero-film--phone.mp4', 'hero-film--phone', { from: EARLIER }],
-      ['loops/film-strip--desktop.mp4', 'film-strip--desktop'],
+      ['loops/film-strip--desktop.mp4', 'film-strip--desktop', { from: SMOOTH, cleanLoop: true }],
       ['loops/product-scroll--phone.mp4', 'product-scroll--phone'],
     ],
   },
@@ -171,7 +173,7 @@ export const ASSETS = {
     ],
     loops: [
       ['loops/today--desktop.mp4', 'today--desktop'],
-      ['loops/evidence--desktop.mp4', 'evidence--desktop'],
+      ['loops/evidence--desktop.mp4', 'evidence--desktop', { from: SMOOTH, cleanLoop: true }],
       ['loops/pay--phone.mp4', 'pay--phone'],
     ],
   },
@@ -208,7 +210,7 @@ export const ASSETS = {
     ],
     loops: [
       ['loops/opening--desktop.mp4', 'opening--desktop', { once: true }],
-      ['loops/itinerary--desktop.mp4', 'itinerary--desktop'],
+      ['loops/itinerary--desktop.mp4', 'itinerary--desktop', { from: SMOOTH, cleanLoop: true }],
       ['loops/home-scroll--phone.mp4', 'home-scroll--phone'],
     ],
   },

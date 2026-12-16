@@ -80,7 +80,10 @@ import { buildWallAssets } from './build-wall-assets.mjs';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const OUT = path.join(ROOT, 'public', 'work-media');
 const GEN = path.join(ROOT, 'src', 'content', 'media.generated.ts');
-const only = process.argv[2];
+const onlyArg = process.argv.slice(2).find((a) => !a.startsWith('--'));
+const only = onlyArg;
+const onlyLoopsArg = process.argv.slice(2).find((a) => a.startsWith('--only-loop='));
+const onlyLoops = onlyLoopsArg ? new Set(onlyLoopsArg.slice('--only-loop='.length).split(',').filter(Boolean)) : null;
 
 const DESKTOP_W = [960, 1600, 2400];
 const PHONE_W = [390, 780, 1170];
@@ -124,21 +127,24 @@ async function encode(input, crop, widths, base) {
 
 for (const [slug, cfg] of Object.entries(ASSETS)) {
   if (only && only !== slug) continue;
+  if (onlyLoops && !cfg.loops.some(([, name]) => onlyLoops.has(`${slug}/${name}`))) continue;
   const dir = path.join(OUT, slug);
   const captures = path.join(cfg.captureRoot || CAPTURES, cfg.dir);
   // Removed captures must leave the registry too, including the homepage wall's source list.
-  const names = {
-    stills: new Set(cfg.stills.filter(([, , opts]) => opts?.only !== 'ba').map(([, name]) => `${slug}/${name}`)),
-    ba: new Set(cfg.stills.filter(([, , opts]) => opts?.ba).map(([, name]) => `${slug}/${name}`)),
-    loops: new Set(cfg.loops.map(([, name]) => `${slug}/${name}`)),
-  };
-  for (const kind of Object.keys(names)) {
-    for (const key of Object.keys(data[kind])) {
-      if (key.startsWith(`${slug}/`) && !names[kind].has(key)) delete data[kind][key];
+  if (!onlyLoops) {
+    const names = {
+      stills: new Set(cfg.stills.filter(([, , opts]) => opts?.only !== 'ba').map(([, name]) => `${slug}/${name}`)),
+      ba: new Set(cfg.stills.filter(([, , opts]) => opts?.ba).map(([, name]) => `${slug}/${name}`)),
+      loops: new Set(cfg.loops.map(([, name]) => `${slug}/${name}`)),
+    };
+    for (const kind of Object.keys(names)) {
+      for (const key of Object.keys(data[kind])) {
+        if (key.startsWith(`${slug}/`) && !names[kind].has(key)) delete data[kind][key];
+      }
     }
   }
   fs.mkdirSync(dir, { recursive: true });
-  for (const [rel, name, opts = {}] of cfg.stills) {
+  for (const [rel, name, opts = {}] of (onlyLoops ? [] : cfg.stills)) {
     const input = path.join(opts.from ? path.join(opts.from, cfg.dir) : captures, rel);
     if (!fs.existsSync(input)) {
       console.log('MISSING', input);
@@ -154,6 +160,7 @@ for (const [slug, cfg] of Object.entries(ASSETS)) {
     console.log(slug, name);
   }
   for (const [rel, name, opts = {}] of cfg.loops) {
+    if (onlyLoops && !onlyLoops.has(`${slug}/${name}`)) continue;
     const input = path.join(opts.from ? path.join(opts.from, cfg.dir) : captures, rel);
     if (!fs.existsSync(input)) {
       console.log('MISSING', input);
@@ -161,17 +168,17 @@ for (const [slug, cfg] of Object.entries(ASSETS)) {
     }
     const output = path.join(dir, `${name}.mp4`);
     const phone = name.includes('--phone');
-    // An opening sequence plays once: it is led in from its own finished frame. Everything else repeats,
-    // so it is joined end to start. Either way the still is the frame the file starts on.
-    const joined = !opts.once && seamless(input, output, 1.7 * 1024 * 1024);
+    // An opening sequence plays once: it is led in from its own finished frame.
+    // Loops marked `cleanLoop` already return to their opening frame, so skip seamless().
+    const joined = !opts.once && !opts.cleanLoop && seamless(input, output, 1.7 * 1024 * 1024);
     const led = Boolean(opts.once) && ledIn(input, output, 1.7 * 1024 * 1024);
     if (!joined && !led) await writeWithRetry(() => fs.copyFileSync(input, output));
-    const poster = joined || led ? firstFrame(output) : fs.readFileSync(input.replace('.mp4', '--poster.jpg'));
+    const poster = joined || led || opts.cleanLoop ? firstFrame(output) : fs.readFileSync(input.replace('.mp4', '--poster.jpg'));
     const pm = await sharp(poster).metadata();
     const pw = Math.min(pm.width, phone ? 780 : 1600);
     await writeWithRetry(() => sharp(poster).resize({ width: pw }).webp({ quality: 80 }).toFile(path.join(dir, `${name}-poster.webp`)));
     data.loops[`${slug}/${name}`] = { w: pw, h: Math.round((pm.height * pw) / pm.width), bytes: fs.statSync(output).size, ...(opts.once ? { once: true } : {}) };
-    console.log(slug, name, joined ? 'loop (joined)' : led ? 'opening (led in)' : 'loop');
+    console.log(slug, name, joined ? 'loop (joined)' : led ? 'opening (led in)' : opts.cleanLoop ? 'loop (clean return)' : 'loop');
   }
 }
 
@@ -187,4 +194,4 @@ await writeWithRetry(() => fs.writeFileSync(
     `export const LOOPS: Record<string, LoopInfo> = ${JSON.stringify(out.loops, null, 1)};\n`
 ));
 console.log('wrote', GEN);
-await buildWallAssets(only);
+if (!onlyLoops) await buildWallAssets(only);

@@ -79,6 +79,7 @@ export function WorkFilter({ children }: { children: ReactNode }) {
 
     const anchor = anchorRef.current;
     anchorRef.current = null;
+    let barResidual = 0;
     if (anchor && barRef.current) {
       const target = barRef.current.querySelector<HTMLElement>(`[data-chip="${anchor.id}"]`);
       if (target) {
@@ -87,38 +88,57 @@ export function WorkFilter({ children }: { children: ReactNode }) {
           window.scrollBy({ top: shift, behavior: 'instant' });
           getLenis()?.scrollTo(window.scrollY, { immediate: true, force: true });
         }
+        barResidual = anchor.top - target.getBoundingClientRect().top;
       }
     }
 
     const prevRects = prevRectsRef.current;
     prevRectsRef.current = null;
-    if (!prevRects || !resultsRef.current || prefersReducedMotion()) return;
+    if ((!prevRects && Math.abs(barResidual) <= 1) || prefersReducedMotion()) {
+      return () => {
+        if (prepaintFrame) cancelAnimationFrame(prepaintFrame);
+      };
+    }
 
     const anims: Animation[] = [];
-    const items = resultsRef.current.querySelectorAll<HTMLElement>('li[data-sectors]');
-    for (const el of items) {
-      const next = el.getBoundingClientRect();
-      if (!next.width || !next.height) continue;
-      if (next.bottom < -40 || next.top > window.innerHeight + 120) continue;
-      const prev = prevRects.get(el);
-      if (prev) {
-        const dx = Math.max(-240, Math.min(240, prev.left - next.left));
-        const dy = Math.max(-140, Math.min(140, prev.top - next.top));
-        if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
+    // When scrollY clamps at 0 (top of /work), glide the filter bar smoothly with the cards.
+    if (barRef.current && Math.abs(barResidual) > 1) {
+      const dyBar = Math.max(-360, Math.min(360, barResidual));
+      anims.push(
+        barRef.current.animate(
+          [{ translate: `0 ${dyBar}px` }, { translate: '0 0' }],
+          { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+        ),
+      );
+    }
+
+    if (prevRects && resultsRef.current) {
+      const maxDy = Math.max(140, Math.min(360, Math.abs(barResidual) + 24));
+      const items = resultsRef.current.querySelectorAll<HTMLElement>('li[data-sectors]');
+      for (const el of items) {
+        const next = el.getBoundingClientRect();
+        if (!next.width || !next.height) continue;
+        if (next.bottom < -40 || next.top > window.innerHeight + 120) continue;
+        const prev = prevRects.get(el);
+        if (prev) {
+          const dx = Math.max(-240, Math.min(240, prev.left - next.left));
+          const dy = Math.max(-maxDy, Math.min(maxDy, prev.top - next.top));
+          if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
+            anims.push(
+              el.animate(
+                [{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }],
+                { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+              ),
+            );
+          }
+        } else if (prevRects.size > 0) {
           anims.push(
             el.animate(
-              [{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }],
-              { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+              [{ translate: '0 12px' }, { translate: '0 0' }],
+              { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
             ),
           );
         }
-      } else if (prevRects.size > 0) {
-        anims.push(
-          el.animate(
-            [{ translate: '0 12px' }, { translate: '0 0' }],
-            { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
-          ),
-        );
       }
     }
     flipAnimsRef.current = anims;

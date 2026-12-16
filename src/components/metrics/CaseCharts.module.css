@@ -55,6 +55,7 @@
 .panel {
   margin: 0;
   display: grid;
+  align-content: start;
   gap: clamp(16px, 1.8vw, 22px);
   padding: clamp(18px, 2.2vw, 26px);
   border-radius: 16px;
@@ -117,7 +118,7 @@
 @media (min-width: 980px) {
   .physioPanels {
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    align-items: stretch;
+    align-items: start;
   }
 }
 

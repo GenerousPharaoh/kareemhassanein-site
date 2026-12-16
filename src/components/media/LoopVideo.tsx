@@ -19,7 +19,68 @@ type Props = {
 
 const START_RATIO = 0.25;
 const KEEP_RATIO = 0.1;
+const SWITCH_MARGIN = 0.14;
 const START_DELAY = 200;
+const RATIO_THRESHOLDS = [0, KEEP_RATIO, START_RATIO, 0.4, 0.55, 0.7, 0.85, 1];
+
+type Entry = {
+  el: HTMLVideoElement;
+  ratio: number;
+  eligible: () => boolean;
+  isPlaying: () => boolean;
+  pause: () => void;
+  schedulePlay: () => void;
+};
+
+const entries = new Set<Entry>();
+
+function centerDistance(el: HTMLElement): number {
+  const r = el.getBoundingClientRect();
+  return Math.abs((r.top + r.bottom) / 2 - window.innerHeight / 2);
+}
+
+/** Allow only the single most visible LoopVideo to decode at a time, with hysteresis to prevent restarts. */
+function coordinateVideos() {
+  let current: Entry | null = null;
+  let best: Entry | null = null;
+
+  for (const entry of entries) {
+    if (!entry.eligible()) {
+      entry.pause();
+      continue;
+    }
+    if (entry.isPlaying() && entry.ratio >= KEEP_RATIO) {
+      if (!current || entry.ratio > current.ratio) current = entry;
+    }
+    if (entry.ratio >= START_RATIO) {
+      if (
+        !best ||
+        entry.ratio > best.ratio + 0.02 ||
+        (Math.abs(entry.ratio - best.ratio) <= 0.02 && centerDistance(entry.el) < centerDistance(best.el))
+      ) {
+        best = entry;
+      }
+    }
+  }
+
+  let winner: Entry | null = best;
+  if (current) {
+    if (!best || best === current) {
+      winner = current;
+    } else if (
+      current.ratio >= START_RATIO &&
+      best.ratio < current.ratio + SWITCH_MARGIN &&
+      !(current.ratio >= 0.98 && best.ratio >= 0.98 && centerDistance(best.el) + 60 < centerDistance(current.el))
+    ) {
+      winner = current;
+    }
+  }
+
+  for (const entry of entries) {
+    if (entry === winner) entry.schedulePlay();
+    else entry.pause();
+  }
+}
 
 export function LoopVideo({ loop, className, hold = false, priority = false, alternate, preview }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
@@ -32,7 +93,6 @@ export function LoopVideo({ loop, className, hold = false, priority = false, alt
     if (!video) return;
 
     const query = alternate && window.matchMedia(alternate.media);
-    let ratio = 0;
     let startTimer: number | undefined;
     let frame: number | undefined;
     const showFrame = () => {
@@ -56,71 +116,91 @@ export function LoopVideo({ loop, className, hold = false, priority = false, alt
     // Keep the first frame registered with the incoming object or shared screen.
     const gallery = video.closest('[data-phone-gallery]');
     const inCaseHeader = !!video.closest('[data-case-hero]');
-    const canStart = () => !document.hidden && !prefersReducedMotion() && ratio >= START_RATIO
-      && !(inCaseHeader && document.documentElement.hasAttribute('data-case-transition'));
-    const sync = () => {
-      if (!video.paused && (document.hidden || prefersReducedMotion() || ratio < KEEP_RATIO)) video.pause();
-      if (!canStart()) {
-        window.clearTimeout(startTimer);
-        startTimer = undefined;
-        return;
-      }
-      if (startTimer !== undefined || !video.paused || video.ended || video.error) return;
-      startTimer = window.setTimeout(() => {
-        startTimer = undefined;
-        if (!canStart()) return;
-        if (!video.hasAttribute('src')) {
-          const capture = query?.matches && alternate?.loop;
-          if (capture && capture.hold) return;
-          video.loop = !(capture ? capture.once : loop.once);
-          video.src = capture ? `${capture.src}?v=${capture.v}` : src;
+
+    const entry: Entry = {
+      el: video,
+      ratio: 0,
+      eligible: () =>
+        !document.hidden &&
+        !prefersReducedMotion() &&
+        !video.ended &&
+        !video.error &&
+        !(query?.matches && alternate?.loop?.hold) &&
+        !(inCaseHeader && document.documentElement.hasAttribute('data-case-transition')),
+      isPlaying: () => !video.paused && !video.ended,
+      pause: () => {
+        if (startTimer !== undefined) {
+          window.clearTimeout(startTimer);
+          startTimer = undefined;
         }
-        void video.play().catch(() => {});
-      }, gallery ? 300 : START_DELAY);
+        if (!video.paused) video.pause();
+      },
+      schedulePlay: () => {
+        if (!entry.eligible() || entry.ratio < KEEP_RATIO) return;
+        if (startTimer !== undefined || !video.paused || video.ended || video.error) return;
+        startTimer = window.setTimeout(() => {
+          startTimer = undefined;
+          if (!entry.eligible() || entry.ratio < KEEP_RATIO) return;
+          if (!video.hasAttribute('src')) {
+            const capture = query?.matches && alternate?.loop;
+            if (capture && capture.hold) return;
+            video.loop = !(capture ? capture.once : loop.once);
+            video.src = capture ? `${capture.src}?v=${capture.v}` : src;
+          }
+          void video.play().catch(() => {});
+        }, gallery ? 300 : START_DELAY);
+      },
     };
+    entries.add(entry);
+
     // A passing screen should never start a decoder halfway through a
     // swipe. Once the row settles, play only the recording still in view.
     const onSwipe = () => {
       if (startTimer === undefined) return;
       window.clearTimeout(startTimer);
       startTimer = undefined;
-      sync();
+      coordinateVideos();
     };
     gallery?.addEventListener('scroll', onSwipe, { passive: true });
     // On rotation, discard the outgoing frame. The matching poster is
     // already selected by <picture>, even if playback is paused.
     const switchCapture = () => {
-      video.pause();
+      entry.pause();
       video.removeAttribute('src');
       video.load();
       resetFrame();
-      sync();
+      coordinateVideos();
     };
     query?.addEventListener('change', switchCapture);
-    // The lower pause threshold keeps playback steady at the edge of the viewport.
-    const observer = new IntersectionObserver(([entry]) => {
-      ratio = entry.intersectionRatio;
-      sync();
-    }, { threshold: [KEEP_RATIO, START_RATIO] });
+    const observer = new IntersectionObserver(
+      ([io]) => {
+        entry.ratio = io.intersectionRatio;
+        coordinateVideos();
+      },
+      { threshold: RATIO_THRESHOLDS },
+    );
     observer.observe(video);
     video.addEventListener('playing', onPlaying);
+    video.addEventListener('ended', coordinateVideos);
     video.addEventListener('error', resetFrame);
-    document.addEventListener('visibilitychange', sync);
-    if (inCaseHeader) window.addEventListener('route-settled', sync);
-    const unsubscribe = subscribeMotionPreference(sync);
+    document.addEventListener('visibilitychange', coordinateVideos);
+    if (inCaseHeader) window.addEventListener('route-settled', coordinateVideos);
+    const unsubscribe = subscribeMotionPreference(coordinateVideos);
 
     return () => {
-      window.clearTimeout(startTimer);
+      entry.pause();
+      entries.delete(entry);
       observer.disconnect();
       gallery?.removeEventListener('scroll', onSwipe);
       query?.removeEventListener('change', switchCapture);
       unsubscribe();
-      document.removeEventListener('visibilitychange', sync);
-      window.removeEventListener('route-settled', sync);
+      document.removeEventListener('visibilitychange', coordinateVideos);
+      window.removeEventListener('route-settled', coordinateVideos);
       video.removeEventListener('playing', onPlaying);
+      video.removeEventListener('ended', coordinateVideos);
       video.removeEventListener('error', resetFrame);
       resetFrame();
-      video.pause();
+      coordinateVideos();
     };
   }, [src, stillOnly, alternate, loop.once]);
 
