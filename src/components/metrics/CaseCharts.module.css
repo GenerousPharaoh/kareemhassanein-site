@@ -1256,3 +1256,10 @@
   line-height: 1.5;
   color: var(--muted);
 }
+
+/* On a phone the target label would touch "0 s": start it at its own line instead of centring it there */
+@media (max-width: 520px) {
+  .ruler span[data-accent] {
+    transform: translateX(-4px) !important;
+  }
+}
