@@ -254,8 +254,8 @@ function Device({ phone, current, prepared, leaving, play }: ScreenProps & { pho
 }
 
 // Every part of a change has settled by then: the last headline line at
-// 140 + 48 + 300ms, the incoming object at 120 + 360ms.
-const RELEASE = 500;
+// 150 + 48 + 300ms, the incoming object at 120 + 360ms, with a frame to spare.
+const RELEASE = 520;
 
 function advance(current: number, step: number, animate: boolean) {
   return {

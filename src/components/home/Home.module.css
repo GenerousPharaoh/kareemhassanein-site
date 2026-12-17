@@ -339,7 +339,7 @@
   font: 475 clamp(38px, min(7.22vw, 13.8svh), 132px)/.957 var(--font-display);
   letter-spacing: -.062em;
 }
-.headline > span { display: block; white-space: nowrap; --beat: 0ms; --step: 0ms; transform-origin: 0 60%; }
+.headline > span { display: block; white-space: nowrap; --beat: 0ms; --step: 0ms; --cascade: 0ms; transform-origin: 0 60%; }
 .word {
   font: italic 1.085em/.96 Georgia, 'Times New Roman', serif;
   color: var(--accent);
@@ -350,9 +350,10 @@
 .word + .word { margin-top: .085em; }
 /* Keep the phrase together without shrinking the rest of the title. */
 .message[data-story="techniques-combat"] .word { font-size: .87em; }
-/* --beat staggers the opening, --step each later change. */
-.headline > .word { --beat: 32ms; --step: 24ms; }
-.headline > .word + .word { --beat: 64ms; --step: 48ms; }
+/* --beat staggers the opening. In a later change --step staggers the lines
+   that leave and --cascade the lines that arrive. */
+.headline > .word { --beat: 32ms; --step: 16ms; --cascade: 24ms; }
+.headline > .word + .word { --beat: 64ms; --step: 32ms; --cascade: 48ms; }
 .summary {
   max-width: min(39vw, 41ch);
   min-height: 3lh;
@@ -869,14 +870,14 @@
 
   /* One choreography for every change. The outgoing project moves on the
      first frame, the incoming one overlaps it, and everything has settled
-     by 490ms. RELEASE in Introduction.tsx and EXIT in useStudies.ts follow
+     by 500ms. RELEASE in Introduction.tsx and EXIT in useStudies.ts follow
      these times: keep the three in step. */
   :global(html[data-motion="on"]) .intro[data-changing] .message[data-outgoing] { opacity: 1; }
   :global(html[data-motion="on"]) .intro[data-changing] .message[data-outgoing] .headline > span {
-    animation: liftLine 150ms cubic-bezier(.4, .14, .72, .44) var(--step) both;
+    animation: liftLine 130ms cubic-bezier(.4, .14, .72, .44) var(--step) both;
   }
   :global(html[data-motion="on"]) .intro[data-changing] .message[data-current] .headline > span {
-    animation: setLine 300ms cubic-bezier(.18, .7, .19, 1) calc(140ms + var(--step)) backwards;
+    animation: setLine 300ms cubic-bezier(.18, .7, .19, 1) calc(150ms + var(--cascade)) backwards;
   }
   :global(html[data-motion="on"]) .intro[data-changing] .message[data-outgoing] .summary {
     animation: liftDetail 140ms cubic-bezier(.4, .1, .75, .5) 24ms both;
