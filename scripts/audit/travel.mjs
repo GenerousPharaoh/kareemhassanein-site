@@ -153,7 +153,9 @@ function inspect() {
   };
   const focus = document.activeElement;
   const images = [...document.querySelectorAll('main img')].filter((img) => inView(img) && visible(img));
-  const brokenImages = [...document.querySelectorAll('main img')].filter((img) => inView(img) && visible(img) && (!img.complete || !img.naturalWidth)).map((img) => (img.currentSrc || img.src).split('/').slice(-2).join('/'));
+  // Behind an open dialog only the dialog's own pictures matter.
+  const imageScope = document.querySelector('dialog[open]') ? 'dialog[open] img' : 'main img';
+  const brokenImages = [...document.querySelectorAll(imageScope)].filter((img) => inView(img) && visible(img) && (!img.complete || !img.naturalWidth)).map((img) => (img.currentSrc || img.src).split('/').slice(-2).join('/'));
   const videos = [...document.querySelectorAll('main video')].filter((v) => inView(v) && visible(v)).map((v) => ({
     src: (v.currentSrc || v.querySelector('source')?.src || '').split('/').slice(-2).join('/').split('?')[0],
     paused: v.paused, ready: v.readyState, t: Math.round(v.currentTime * 100) / 100, poster: !!v.poster,
@@ -325,9 +327,12 @@ class Traveller {
     await this.ctx.close().catch(() => {});
   }
 
-  async settle(expected, { first = false, timeout = 9000 } = {}) {
-    const ok = await this.page.waitForFunction((exp) => {
+  async settle(expected, { first = false, timeout = 9000, since = -1 } = {}) {
+    const ok = await this.page.waitForFunction(({ exp, since }) => {
       const html = document.documentElement;
+      // A step that changes page has not begun until the site has seen it (WebKit can update the
+      // address a few frames before it dispatches popstate).
+      if (since >= 0 && !window.__nav.log.slice(since).some((e) => e.type === 'route-start')) return false;
       const here = location.pathname + location.search;
       const want = exp === null ? null : exp.split('#')[0];
       const at = want === null || here === want || location.pathname === want || (want.endsWith('/') && location.pathname.startsWith(want) && location.pathname !== want);
@@ -335,7 +340,7 @@ class Traveller {
         && !document.querySelector('[data-object-carry],[data-object-return]') && !(window.__nav && window.__nav.vt);
       window.__settleCount = done ? (window.__settleCount || 0) + 1 : 0;
       return window.__settleCount > 8;
-    }, expected, { timeout, polling: 'raf' }).then(() => true, () => false);
+    }, { exp: expected, since }, { timeout, polling: 'raf' }).then(() => true, () => false);
     if (!first) await this.page.waitForTimeout(450);
     return ok;
   }
@@ -457,15 +462,18 @@ class Traveller {
 
   // One visitor action and everything we expect afterwards.
   async step(label, action, expect) {
-    const before = await this.page.evaluate(() => ({ y: Math.round(scrollY), history: history.length, log: window.__nav.log.length, shifts: window.__nav.shifts.length, vtCount: window.__nav.vtCount })).catch(() => ({ y: 0, history: 0, log: 0, shifts: 0, vtCount: 0 }));
+    const before = await this.page.evaluate(() => ({ y: Math.round(scrollY), path: location.pathname + location.search, history: history.length, log: window.__nav.log.length, shifts: window.__nav.shifts.length, vtCount: window.__nav.vtCount })).catch(() => ({ y: 0, path: '', history: 0, log: 0, shifts: 0, vtCount: 0 }));
+    // Same-document steps (sections, filters, dialogs) and full loads do not start a route.
+    const changesPage = expect.path !== null && expect.path.split('#')[0] !== before.path && !expect.noRoute;
     await this.startFilm();
     const t0 = Date.now();
     let actionError = null;
     try { await action(this.page); } catch (e) { actionError = e.message.split('\n')[0]; }
-    const settled = await this.settle(expect.path, { timeout: expect.timeout ?? 9000 });
+    const settled = await this.settle(expect.path, { timeout: expect.timeout ?? 9000, since: changesPage ? before.log : -1 });
     const settleMs = Date.now() - t0;
-    // Watch a little longer for late layout shifts and media.
+    // Watch a little longer for late layout shifts and media; a glide has to finish first.
     await this.page.waitForTimeout(expect.linger ?? 700);
+    if (expect.glide) await this.page.waitForFunction(() => new Promise((r) => { const y = scrollY; setTimeout(() => r(Math.abs(scrollY - y) < 1), 250); }), null, { timeout: 3000, polling: 50 }).catch(() => {});
     const film = await this.stopFilm();
     let state;
     try { state = await this.page.evaluate(inspect); } catch (e) { state = { error: e.message }; }
@@ -512,7 +520,7 @@ class Traveller {
     if (state.dialogs && !expect.dialog) problems.push('dialog left open');
     if (state.headerOpen && !expect.menu) problems.push('menu left open');
     if (state.sharedLeft) problems.push(state.sharedLeft + ' shared transition names left behind');
-    if (!expect.menu && state.headerTheme && state.groundTheme && state.headerTheme !== state.groundTheme) problems.push(`header ${state.headerTheme} over ${state.groundTheme} ground`);
+    if (!expect.menu && !expect.dialog && state.headerTheme && state.groundTheme && state.headerTheme !== state.groundTheme) problems.push(`header ${state.headerTheme} over ${state.groundTheme} ground`);
     if (state.hiddenObjects) problems.push(state.hiddenObjects + ' work objects left hidden');
     if (state.brokenImages?.length) problems.push('images not loaded: ' + state.brokenImages.slice(0, 3).join(', '));
     if (state.faded?.length) problems.push('still faded: ' + state.faded.join(' | '));
@@ -621,8 +629,8 @@ function trip(name, start, selector, dest, { prepare, within, destScroll = 'top'
     if (!dest) dest = await t.hrefOf(selector);
     await t.click('forward', selector, { path: dest, scroll: hash ? 'hash' : destScroll, hash, glide: !!hash }, { within });
     await t.mark('to');
-    await t.back('back', { path: t.marks.from.path.split('#')[0], scroll: 'restore', mark: 'from' });
-    await t.forward('forward again', { path: dest, scroll: 'restore', mark: 'to' });
+    await t.back('back', { path: t.marks.from.path.split('#')[0], scroll: 'restore', mark: 'from', glide: !!hash });
+    await t.forward('forward again', { path: dest, scroll: 'restore', mark: 'to', glide: !!hash });
   }, when);
 }
 
@@ -703,7 +711,7 @@ scenario('work-card', '/work', async (t) => {
   await t.back('back again', { path: '/work', scroll: 'restore', mark: 'from' });
 });
 scenario('work-filter-card', '/work', async (t) => {
-  await t.click('filter clinics', '[data-work-filter] button[data-chip="clinics"]', { path: '/work?filter=clinics', scroll: 'any', glide: true });
+  await t.click('filter clinics', '[data-work-filter] button[data-chip="clinics"]', { path: '/work?filter=clinics', scroll: 'any', glide: true, noRoute: true });
   await t.scrollTo('main li[data-sectors]:not([hidden]) [data-case-card]');
   await t.mark('from');
   const slug = await t.page.evaluate(() => {
@@ -811,7 +819,8 @@ trip('notes-to-look', '/notes', 'main a[href^="/look"]', '/look', {});
 trip('ai-to-folio', '/ai', 'main a[href^="/work/folio"]', '/work/folio', {});
 scenario('not-found-home', '/no-such-page', async (t) => {
   await t.click('home link', 'main a[href="/"]', { path: '/', scroll: 'top' });
-  await t.back('back', { path: '/no-such-page', scroll: 'top' });
+  // Next loads an unknown address again as a document rather than restoring it.
+  await t.back('back', { path: '/no-such-page', scroll: 'top', noRoute: true });
 });
 
 // Fast repeats
@@ -907,7 +916,7 @@ scenario('reload-then-back', '/work', async (t) => {
   const href = await t.tagVisible();
   await t.click('to a case', '[data-travel]', { path: href, scroll: 'top' });
   await t.step('reload', (page) => page.reload({ waitUntil: 'load' }), { path: href, scroll: 'top' });
-  await t.back('back after reload', { path: '/work', scroll: 'restore', mark: 'from', timeout: 12000 });
+  await t.back('back after reload', { path: '/work', scroll: 'restore', mark: 'from', timeout: 12000, noRoute: true });
 });
 scenario('ua-swipe-back', '/services', async (t) => {
   await deep(t);
@@ -920,8 +929,8 @@ scenario('ua-swipe-back', '/services', async (t) => {
 scenario('bfcache-return', '/work', async (t) => {
   await deep(t);
   await t.mark('from');
-  await t.step('leave the site', (page) => page.goto(base + '/robots.txt', { waitUntil: 'load' }), { path: '/robots.txt', scroll: 'any' });
-  await t.step('Back into the site', (page) => page.goBack({ waitUntil: 'commit' }), { path: '/work', scroll: 'restore', mark: 'from' });
+  await t.step('leave the site', (page) => page.goto(base + '/robots.txt', { waitUntil: 'load' }), { path: '/robots.txt', scroll: 'any', noRoute: true });
+  await t.step('Back into the site', (page) => page.goBack({ waitUntil: 'commit' }), { path: '/work', scroll: 'restore', mark: 'from', noRoute: true });
   const persisted = await t.page.evaluate(() => window.__nav.log.filter((e) => e.type === 'pageshow').map((e) => e.persisted));
   console.log('       pageshow persisted: ' + JSON.stringify(persisted));
   await t.click('then a card', 'main li[data-sectors] [data-case-card] a', { path: null, scroll: 'top' });
@@ -940,10 +949,10 @@ scenario('ui-gallery', '/work/endorphins', async (t) => {
   await t.step('close', (page) => page.keyboard.press('Escape'), { path: '/work/endorphins', scroll: 'any', focus: 'any', glide: true });
 });
 scenario('ui-filter', '/work', async (t) => {
-  await t.click('clinics', '[data-work-filter] button[data-chip="clinics"]', { path: '/work?filter=clinics', scroll: 'any', glide: true });
-  await t.click('what I found', '[data-work-filter] button[data-toggle="findings"]', { path: '/work?filter=clinics', scroll: 'any', glide: true });
-  await t.click('in the ad account', '[data-work-filter] button[data-chip="ads"]', { path: '/work?filter=ads', scroll: 'any', glide: true });
-  await t.click('all cases', '[data-work-filter] button[data-chip="all"]', { path: '/work', scroll: 'any', glide: true });
+  await t.click('clinics', '[data-work-filter] button[data-chip="clinics"]', { path: '/work?filter=clinics', scroll: 'any', glide: true, noRoute: true });
+  await t.click('what I found', '[data-work-filter] button[data-toggle="findings"]', { path: '/work?filter=clinics', scroll: 'any', glide: true, noRoute: true });
+  await t.click('in the ad account', '[data-work-filter] button[data-chip="ads"]', { path: '/work?filter=ads', scroll: 'any', glide: true, noRoute: true });
+  await t.click('all cases', '[data-work-filter] button[data-chip="all"]', { path: '/work', scroll: 'any', glide: true, noRoute: true });
 });
 scenario('ui-before-after', '/work/endorphins', async (t) => {
   await t.scrollTo('[class*="stage"] input[type="range"]');
@@ -965,18 +974,27 @@ const special = { 'ua-swipe-back': { uaVisual: true } };
 const failures = [];
 browser = await launch();
 const started = Date.now();
+// A hung page (seen once in WebKit on the home scene) must never hold the shared queue: each
+// scenario gets two minutes, and the whole run stops starting new ones after nine.
+const budget = Number(arg('budget', '540')) * 1000;
+const watchdog = (ms, label) => new Promise((_, reject) => setTimeout(() => reject(new Error(label)), ms).unref());
 try {
   for (const s of scenarios) {
     if (!s.when()) continue;
+    if (Date.now() - started > budget) {
+      results.push({ scenario: s.name, step: 'run', ok: false, problems: ['not run: time budget spent'] });
+      console.log(`SKIP ${s.name} (time budget)`);
+      continue;
+    }
     if (only && !only.test(s.name)) continue;
     if (group && !group.split(',').includes(s.group)) continue;
     if (skip && skip.test(s.name)) continue;
     const t = new Traveller(s.name);
     try {
-      await t.open(s.start, special[s.name]);
-      // Paths decided at run time.
-      const dynamic = new Proxy(t, {});
-      await s.run(dynamic);
+      await Promise.race([
+        (async () => { await t.open(s.start, special[s.name]); await s.run(t); })(),
+        watchdog(120000, 'scenario took over two minutes (page hung?)'),
+      ]);
     } catch (e) {
       const record = { scenario: s.name, step: 'run', ok: false, problems: ['crashed: ' + e.message.split('\n')[0]] };
       results.push(record);
@@ -987,11 +1005,11 @@ try {
       results.push(record);
       console.log(`FAIL ${s.name} / errors\n       - ${record.problems.join('\n       - ')}`);
     }
-    await t.close();
-    if (engine === 'webkit' && sheets !== 'none') await webkitSheets(t);
+    await Promise.race([t.close(), new Promise((r) => setTimeout(r, 10000))]);
+    if (engine === 'webkit' && sheets !== 'none') await webkitSheets(t).catch(() => {});
   }
 } finally {
-  await browser.close();
+  await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 15000))]);
 }
 
 // WebKit has no screencast here: cut each flagged step's window out of the context video.
@@ -1034,4 +1052,5 @@ for (const r of results) if (!r.ok) failures.push(r);
 const report = { base, engine, size: sizeName, throttle, ms: Date.now() - started, steps: results.length, failed: failures.length, results };
 fs.writeFileSync(path.join(out, 'travel.json'), JSON.stringify(report, null, 1));
 console.log(`\n${engine} ${sizeName}${throttle > 1 ? ' x' + throttle : ''}: ${results.length - failures.length}/${results.length} steps clean in ${Math.round(report.ms / 1000)} s. Report: ${path.join(out, 'travel.json')}`);
-process.exitCode = failures.length ? 1 : 0;
+// Exit even if a hung browser left handles open.
+process.exit(failures.length ? 1 : 0);

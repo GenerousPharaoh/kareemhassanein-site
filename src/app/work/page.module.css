@@ -31,6 +31,8 @@
 }
 
 .stage:not([data-filter="all"]) .cover nav { display: none; }
+/* Kept on screen while the cover eases shut after a filter is chosen (WorkFilter). */
+.stage[data-links-leaving] .cover nav { display: grid; pointer-events: none; }
 @media (max-width: 819px) {
   .intro { gap: 10px; padding-top: 20px; }
   .cover { padding-bottom: 15px; }
