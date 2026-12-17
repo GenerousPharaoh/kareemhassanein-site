@@ -15,6 +15,7 @@ const sizeName = arg('size', 'laptop');
 const size = sizeName === 'phone' ? { width: 390, height: 844 } : { width: 1280, height: 680 };
 const firefox = arg('firefox', 'C:/Program Files/Mozilla Firefox/firefox.exe');
 const port = Number(arg('port', '9444'));
+const only = arg('only') ? new RegExp(arg('only')) : null;
 
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'kh-ff-'));
 const proc = spawn(firefox, ['--headless', '--no-remote', '--profile', profile, '--remote-debugging-port', String(port), `--window-size=${size.width},${size.height}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
@@ -105,16 +106,17 @@ const check = (label, s, expect) => {
   if (s.inert) problems.push('main inert');
   if (s.header !== s.ground) problems.push(`header ${s.header} over ${s.ground}`);
   results.push({ label, ok: !problems.length, problems, s });
-  console.log(`${problems.length ? 'FAIL' : 'ok  '} ${label} (${s.path} y${s.y})${problems.length ? '\n       - ' + problems.join('\n       - ') : ''}`);
+  console.log(`${problems.length ? 'FAIL' : 'ok  '} ${label} (${s.path} y${s.y} ${s.restoration})${problems.length ? '\n       - ' + problems.join('\n       - ') : ''}`);
 };
 
 async function trip(name, start, selector, { deep = false } = {}) {
+  if (only && !only.test(name)) return;
   await go(start);
   if (deep) { await run(() => window.scrollTo({ top: Math.round((document.documentElement.scrollHeight - innerHeight) * 0.5), behavior: 'instant' })); await sleep(500); }
   const point = await click(selector);
   if (!point) { results.push({ label: name, ok: false, problems: ['not found ' + selector] }); console.log('FAIL ' + name + ' not found'); return; }
   const fromY = (await state()).y;
-  const href = await run((selector) => [...document.querySelectorAll(selector)].find((e) => e.getBoundingClientRect().width)?.getAttribute('href'), selector);
+  const href = await run((selector) => { const a = [...document.querySelectorAll(selector)].find((e) => e.getBoundingClientRect().width); if (!a) return null; const u = new URL(a.href); return u.pathname + u.search + u.hash; }, selector);
   await press(point);
   await settle(href);
   const there = await state();
@@ -138,6 +140,7 @@ try {
   await trip('contents-hash', '/work/endorphins', 'nav[aria-label="Case contents"] a[href="#case-shipped"]');
   await trip('logo-home', '/pricing', 'body > header [data-home-link]', { deep: true });
   // Back twice quickly
+  if (!only || only.test('back-twice')) {
   await go('/pricing');
   await press(await click('footer a[href="/services"]'));
   await settle('/services');
@@ -147,6 +150,7 @@ try {
   await settle('/pricing');
   const twice = await state();
   check('back-twice', twice, { path: '/pricing' });
+  }
 } finally {
   if (errors.length) { console.log('console errors:\n  ' + [...new Set(errors)].slice(0, 6).join('\n  ')); }
   const failed = results.filter((r) => !r.ok).length;

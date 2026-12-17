@@ -882,7 +882,7 @@ scenario('click-on-arrival', '/about', async (t) => {
       return { x: r.left + r.width / 2, y: Math.max(r.top + 10, Math.min(r.top + r.height / 2, innerHeight - 10)) };
     });
     if (phone) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y);
-  }, { path: '/notes/', scroll: 'top', timeout: 10000, focus: 'any' });
+  }, { path: '/notes/', scroll: 'top', timeout: 10000, focus: 'any', glide: true });
 });
 scenario('back-twice', '/pricing', async (t) => {
   await deep(t);
