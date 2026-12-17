@@ -4,7 +4,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import { objectCommitted, objectNavigation, stopObject } from '@/components/work/objects/bridge';
-import { getLenis } from './SmoothScroll';
+import { getLenis, travelTo } from './SmoothScroll';
+import { arriveAt, ensureEntry, remember, stampEntry } from './history';
 import { prefersReducedMotion, subscribeMotionPreference } from '@/lib/useReducedMotion';
 
 type Screen = 'browser' | 'phone';
@@ -14,9 +15,26 @@ type PendingRoute = {
   screens?: Screen[];
   index?: boolean;
   fallback?: boolean;
+  /** A new history entry (a link), rather than Back or Forward. */
+  push?: boolean;
+  /** Back from a case: its screens return to the preview they came from. */
+  returning?: boolean;
   finish: () => void;
 };
+type Begin = {
+  direction?: 'forward' | 'back';
+  targetPosition?: number;
+  source?: HTMLElement | null;
+  objectSlug?: string;
+  /** Commit without a transition: the browser has already shown the page. */
+  instant?: boolean;
+  /** Back or Forward through history; `navigate` hands the traversal to the router. */
+  traverse?: boolean;
+  /** Back out of a case whose header is on screen: its screens fly back to their preview. */
+  returning?: boolean;
+};
 const POSITION = '__khMotionPosition';
+const REPLAY = '__khReplay';
 
 function share(element: HTMLElement | null | undefined, name: string, group: string) {
   if (!element) return false;
@@ -58,6 +76,35 @@ function shareProjects(arriving: boolean) {
   if (current) share(current.querySelector<HTMLElement>(':scope > *'), 'work-' + current.dataset.project, 'case-object');
 }
 
+function onScreen(element: HTMLElement) {
+  const box = element.getBoundingClientRect();
+  return box.width > 0 && box.bottom > 0 && box.top < innerHeight;
+}
+
+/** The first painted background at or above an element. */
+function groundOf(element: Element | null | undefined) {
+  for (let el = element; el && el !== document.documentElement; el = el.parentElement) {
+    const colour = getComputedStyle(el).backgroundColor;
+    if (colour && colour !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(colour)) return colour;
+  }
+  return getComputedStyle(document.body).backgroundColor;
+}
+
+/** The ground at the middle of the screen, found by geometry (hit testing is unreliable mid-transition). */
+function centreGround() {
+  const x = innerWidth / 2, y = innerHeight / 2;
+  let at: Element | null = document.getElementById('main');
+  for (let depth = 0; at && depth < 12; depth++) {
+    const inside: Element | undefined = [...at.children].find((child) => {
+      const box = child.getBoundingClientRect();
+      return box.left <= x && box.right >= x && box.top <= y && box.bottom >= y;
+    });
+    if (!inside) break;
+    at = inside;
+  }
+  return groundOf(at);
+}
+
 function clearCase() {
   document.querySelectorAll<HTMLElement>('[data-shared-case]').forEach((element) => {
     element.style.removeProperty('view-transition-name');
@@ -66,6 +113,40 @@ function clearCase() {
   });
   delete document.documentElement.dataset.caseTransition;
   document.documentElement.style.removeProperty('--arrival-ground');
+}
+
+// Where focus should return when the visitor comes back to a history entry: the link that
+// took them away from it. Kept per history position for this document only.
+type Return = { href: string; text: string };
+const returns = new Map<number, Return>();
+let keyboard = false;
+
+function placeFocus(target: HTMLElement) {
+  if (target.tabIndex < 0 && !target.hasAttribute('tabindex')) {
+    target.tabIndex = -1;
+    target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true });
+  }
+  // A mouse visitor should not see a ring appear on arrival; a keyboard visitor should.
+  target.focus({ preventScroll: true, focusVisible: keyboard } as FocusOptions);
+}
+
+/**
+ * A route change replaces the element that had focus, which leaves keyboard and screen reader
+ * visitors at the top of nothing. Going forward, start them at the new page's content. Coming
+ * back, return them to the link they followed, as a browser does for a page it kept.
+ */
+function restoreFocus(position: number, back: boolean) {
+  const active = document.activeElement;
+  if (active && active !== document.body && active.isConnected && !active.closest('[inert]')) return;
+  const saved = back ? returns.get(position) : undefined;
+  if (saved) {
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('main a[href], body > footer a[href]')]
+      .filter((a) => a.getAttribute('href') === saved.href && a.getClientRects().length);
+    const link = links.find((a) => a.textContent?.trim().slice(0, 60) === saved.text) ?? links[0];
+    if (link) return placeFocus(link);
+  }
+  const main = document.getElementById('main');
+  if (main) placeFocus(main);
 }
 
 /** Give visible stills a brief chance to decode before the browser takes the incoming snapshot. */
@@ -93,9 +174,26 @@ export function PageTransition() {
   const pending = useRef<PendingRoute | null>(null);
   const position = useRef(0);
   const arrival = useRef<Animation | null>(null);
+  // The navigation in flight and the history position it arrives at, for focus on arrival.
+  const travel = useRef<{ traverse: boolean; position: number } | null>(null);
+  // Where Back or Forward should leave the returning page.
+  const restore = useRef<{ path: string; y?: number } | null>(null);
 
   useLayoutEffect(() => {
+    const arriving = travel.current;
+    if (currentPath.current !== pathname && arriving) {
+      travel.current = null;
+      // Focus after the incoming snapshot exists, so nothing on the outgoing page changes.
+      requestAnimationFrame(() => restoreFocus(arriving.position, arriving.traverse));
+    }
     currentPath.current = pathname;
+    // Back and Forward: put the returning page where the visitor left it before the browser
+    // takes the incoming picture. A link keeps Next's own top-of-page or anchor position.
+    const back = restore.current;
+    if (back?.path === pathname) {
+      restore.current = null;
+      if (back.y !== undefined) window.scrollTo({ top: back.y, behavior: 'instant' });
+    }
     // Discard wheel inertia from the old page without overriding Next's anchor/history position.
     const lenis = getLenis();
     lenis?.resize();
@@ -112,13 +210,22 @@ export function PageTransition() {
       }
       if (route.index) shareProjects(true);
       const hero = document.querySelector<HTMLElement>('[data-case-hero]');
-      if (route.screens?.length && hero && hero.dataset.casePreview === document.documentElement.dataset.caseTransition) {
+      const slug = document.documentElement.dataset.caseTransition;
+      if (route.returning && route.screens?.length && slug) {
+        // The same project's preview on the page returned to, where the visitor left it.
+        const preview = [...document.querySelectorAll<HTMLElement>(`main [data-case-preview="${slug}"]`)]
+          .find((el) => !el.closest('[data-case-hero]') && onScreen(el));
+        // Without the preview on screen, the page still fades through its own ground, not the paper.
+        const ground = preview ? groundOf(preview.closest('[data-case-card], [data-case-next]')?.parentElement ?? preview.parentElement) : centreGround();
+        if (ground) document.documentElement.style.setProperty('--arrival-ground', ground);
+        if (preview) shareScreens(preview, route.screens);
+      } else if (route.screens?.length && hero && hero.dataset.casePreview === slug) {
         document.documentElement.style.setProperty('--arrival-ground', getComputedStyle(hero).getPropertyValue('--case-ground'));
         shareScreens(hero, route.screens);
       }
       if (route.position !== undefined) {
         position.current = route.position;
-        window.history.replaceState({ ...window.history.state, [POSITION]: route.position }, '');
+        if (route.push) stampEntry({ [POSITION]: route.position });
       }
       route.finish();
     }
@@ -129,9 +236,38 @@ export function PageTransition() {
     let active: ViewTransition | null = null;
     let timeout = 0;
     let captureDeadline = 0;
+    // While a transition holds the screen, hit testing lands on the root element, so a click on
+    // what the visitor sees would be lost. Before the new page shows, remember where the outgoing
+    // links were; once it shows, pass the click to whatever is under the pointer on the new page.
+    let rescue: { until: number; arriving: boolean; links: { href: string; box: DOMRect }[] } | null = null;
+    const passOn = (x: number, y: number) => requestAnimationFrame(() => requestAnimationFrame(() => {
+      const target = document.elementFromPoint(x, y)?.closest<HTMLElement>('a[href], button, summary, label, [role="button"], input, select, textarea');
+      if (!target || target.closest('[inert]')) return;
+      if (target.matches('input, select, textarea')) target.focus();
+      else target.click();
+    }));
+    const linksOnScreen = () => [...document.querySelectorAll<HTMLAnchorElement>('a[href]')].flatMap((a) => {
+      const box = a.getBoundingClientRect();
+      if (!box.width || box.bottom <= 0 || box.top >= innerHeight || a.target && a.target !== '_self' || a.hasAttribute('download')) return [];
+      return [{ href: a.href, box }];
+    });
     const savedPosition = window.history.state?.[POSITION];
     position.current = typeof savedPosition === 'number' ? savedPosition : 0;
     window.history.replaceState({ ...window.history.state, [POSITION]: position.current }, '');
+    ensureEntry();
+    // The browser restores a reload or a return from another site itself. After that the site
+    // restores positions, so Back can animate from the page being left.
+    const lifecycle = new AbortController();
+    const manual = () => requestAnimationFrame(() => { window.history.scrollRestoration = 'manual'; });
+    if (document.readyState === 'complete') manual();
+    else window.addEventListener('load', manual, { once: true, signal: lifecycle.signal });
+    window.addEventListener('pagehide', () => {
+      remember();
+      window.history.scrollRestoration = 'auto';
+    }, { signal: lifecycle.signal });
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted) manual();
+    }, { signal: lifecycle.signal });
 
     // Let a new gesture take over from the snapshot as soon as the page
     // is ready. Otherwise a fast reader scrolls underneath a frozen frame.
@@ -141,8 +277,11 @@ export function PageTransition() {
       arrival.current?.cancel();
     };
 
-    const begin = (destination: string, navigate?: () => void, direction: 'forward' | 'back' = 'forward', targetPosition?: number, source?: HTMLElement | null, objectSlug?: string) => {
+    const begin = (destination: string, navigate: () => void, { direction = 'forward', targetPosition, source, objectSlug, instant = false, traverse = false, returning = false }: Begin = {}) => {
       window.dispatchEvent(new Event('route-start'));
+      if (!traverse) remember();
+      const arriving = traverse ? targetPosition : position.current + 1;
+      travel.current = arriving === undefined ? null : { traverse, position: arriving };
       arrival.current?.cancel();
       pending.current?.finish();
       active?.skipTransition();
@@ -154,31 +293,36 @@ export function PageTransition() {
       lenis?.scrollTo(window.scrollY, { immediate: true, force: true });
 
       if (objectNavigation(currentPath.current, destination, objectSlug, () => {
-        if (navigate) {
-          pending.current = { pathname: destination, position: position.current + 1, finish: () => { pending.current = null; } };
+        if (!traverse) {
+          pending.current = { pathname: destination, position: position.current + 1, push: true, finish: () => { pending.current = null; } };
         } else if (targetPosition !== undefined) position.current = targetPosition;
         root.dataset.routeArrival = direction;
-        navigate?.();
-      }, !prefersReducedMotion())) return;
+        navigate();
+      }, !prefersReducedMotion() && !instant)) return;
 
       // WebKit can lose the page when it snapshots the fixed menu and
       // releases its scroll lock. Keep the menu intact until commit and
       // animate the destination alone on engines without nested groups.
       const fromMenu = !!document.querySelector('body > header[data-open]');
       const singleSurface = fromMenu && !CSS.supports('view-transition-group', 'nearest');
-      if (singleSurface || !document.startViewTransition || typeof ViewTransition === 'undefined' || !('types' in ViewTransition.prototype) || prefersReducedMotion()) {
+      // A swipe through history has already shown the page: commit it without a second animation.
+      if (instant || singleSurface || !document.startViewTransition || typeof ViewTransition === 'undefined' || !('types' in ViewTransition.prototype) || prefersReducedMotion()) {
         root.dataset.routeArrival = direction;
-        if (navigate) {
+        if (!traverse) {
           // The same history accounting works when animation is disabled.
-          pending.current = { pathname: destination, position: position.current + 1, fallback: true, finish: () => { pending.current = null; } };
+          pending.current = { pathname: destination, position: position.current + 1, fallback: true, push: true, finish: () => { pending.current = null; } };
         } else if (targetPosition !== undefined) position.current = targetPosition;
-        navigate?.();
+        navigate();
         return;
       }
 
+      // While the outgoing page is held still, a click lands on the root rather than the link
+      // under the pointer. Remember where the links were so a change of mind still counts.
+      rescue = { until: Infinity, arriving: false, links: linksOnScreen() };
+
       let resolve: () => void;
       const canShare = CSS.supports('view-transition-class', 'case-morph');
-      const index = canShare && destination === '/work' && direction === 'forward' && !!navigate;
+      const index = canShare && destination === '/work' && direction === 'forward' && !traverse;
       const slug = source?.dataset.casePreview ?? source?.dataset.scene;
       const screens = canShare && source && slug ? shareScreens(source) : [];
       const types = ['page', direction];
@@ -200,7 +344,9 @@ export function PageTransition() {
         pathname: destination,
         screens,
         index,
-        position: navigate ? position.current + 1 : targetPosition,
+        position: traverse ? targetPosition : position.current + 1,
+        push: !traverse,
+        returning: returning && screens.length > 0,
         finish: () => {
           window.clearTimeout(captureDeadline);
           if (pending.current === route) pending.current = null;
@@ -215,7 +361,7 @@ export function PageTransition() {
         if (pending.current !== route) return;
         // Its value is the direction, for anything that should keep still on the way back
         root.dataset.routeArrival = direction;
-        navigate?.();
+        navigate();
         return committed.then(async () => {
           if (active !== transition || location.pathname !== destination) return;
           await prepareImages();
@@ -248,6 +394,7 @@ export function PageTransition() {
       const settle = () => {
         if (active !== transition) return;
         active = null;
+        if (rescue) rescue.until = performance.now() + 500;
         window.clearTimeout(timeout);
         window.clearTimeout(captureDeadline);
         delete root.dataset.routeChanging;
@@ -255,12 +402,33 @@ export function PageTransition() {
         clearCase();
         window.dispatchEvent(new Event('route-settled'));
       };
-      void transition.ready.then(() => window.clearTimeout(deadline), () => window.clearTimeout(deadline));
+      void transition.ready.then(() => {
+        window.clearTimeout(deadline);
+        if (rescue && active === transition) rescue.arriving = true;
+      }, () => window.clearTimeout(deadline));
       void transition.finished.then(settle, settle);
     };
 
     const onClick = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+      if (event.target === root && rescue && performance.now() < rescue.until) {
+        const { clientX: x, clientY: y } = event;
+        if (rescue.arriving) {
+          // The pointer went down on the arriving page, which also ended its transition.
+          event.preventDefault();
+          rescue = null;
+          passOn(x, y);
+          return;
+        }
+        const hit = rescue.links.find(({ box }) => x >= box.left && x <= box.right && y >= box.top && y <= box.bottom);
+        const url = hit && new URL(hit.href);
+        if (url && url.origin === location.origin && url.pathname !== currentPath.current && url.pathname !== pending.current?.pathname) {
+          event.preventDefault();
+          rescue = null;
+          begin(url.pathname, () => router.push(url.pathname + url.search + url.hash), { direction: url.pathname === '/' ? 'back' : 'forward' });
+        }
+        return;
+      }
       const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
       if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
       const url = new URL(link.href);
@@ -268,6 +436,7 @@ export function PageTransition() {
       event.preventDefault();
       // A quick second tap on the same destination must not add another history entry.
       if (pending.current?.pathname === url.pathname || (link.dataset.object && root.dataset.caseTransition === link.dataset.object)) return;
+      returns.set(position.current, { href: link.getAttribute('href') ?? '', text: link.textContent?.trim().slice(0, 60) ?? '' });
       const up = url.pathname === '/' || (url.pathname === '/work' && currentPath.current.startsWith('/work/'))
         || (url.pathname === '/notes' && currentPath.current.startsWith('/notes/'));
       const preview = link.closest('[data-case-card], [data-case-next]')?.querySelector<HTMLElement>('[data-case-preview]');
@@ -276,14 +445,47 @@ export function PageTransition() {
         : url.hash ? null
         : preview && url.pathname === `/work/${preview.dataset.casePreview}` ? preview
         : scene && url.pathname === `/work/${scene.dataset.scene}` ? scene : null;
-      begin(url.pathname, () => router.push(url.pathname + url.search + url.hash), up ? 'back' : 'forward', undefined, source, link.dataset.object);
+      begin(url.pathname, () => router.push(url.pathname + url.search + url.hash), { direction: up ? 'back' : 'forward', source, objectSlug: link.dataset.object });
     };
 
+    // Hand a traversal to the router inside the transition, after the outgoing picture exists.
+    const replay = (state: unknown) => {
+      const event = new PopStateEvent('popstate', { state });
+      Object.defineProperty(event, REPLAY, { value: true });
+      window.dispatchEvent(event);
+    };
     const onPopState = (event: PopStateEvent) => {
+      if ((event as PopStateEvent & { [REPLAY]?: boolean })[REPLAY]) return;
       const target = event.state?.[POSITION];
       const targetPosition = typeof target === 'number' ? target : undefined;
       const direction = targetPosition !== undefined && targetPosition > position.current ? 'forward' : 'back';
-      if (location.pathname !== currentPath.current) begin(location.pathname, undefined, direction, targetPosition);
+      // With manual restoration nothing has moved yet: this is where the visitor left the page.
+      const manual = window.history.scrollRestoration === 'manual';
+      if (manual) remember();
+      const y = arriveAt(event.state);
+      if (location.pathname === currentPath.current) {
+        // Another section of the same page.
+        if (manual) {
+          const section = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+          const fallback = section ? window.scrollY + section.getBoundingClientRect().top - (parseFloat(getComputedStyle(root).scrollPaddingTop) || 0) : 0;
+          travelTo(y ?? fallback);
+        }
+        return;
+      }
+      const shown = !!(event as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition;
+      restore.current = manual ? { path: location.pathname, y } : null;
+      if (shown || !manual) {
+        // The router commits right after this listener; the browser has shown or will place the page.
+        begin(location.pathname, () => {}, { direction, targetPosition, instant: true, traverse: true });
+        return;
+      }
+      // Keep the outgoing page in place until the transition has its picture.
+      event.stopImmediatePropagation();
+      const state = event.state;
+      // Leaving a case from its header: the screens go back to the card or preview they came from.
+      const hero = currentPath.current.startsWith('/work/') ? document.querySelector<HTMLElement>('[data-case-hero]') : null;
+      const returning = !!hero && onScreen(hero) && direction === 'back';
+      begin(location.pathname, () => replay(state), { direction, targetPosition, traverse: true, source: returning ? hero : null, returning });
     };
     const onPreference = () => {
       if (!prefersReducedMotion()) return;
@@ -314,11 +516,14 @@ export function PageTransition() {
     for (const event of ['wheel', 'touchmove', 'pointerdown', 'keydown']) {
       window.addEventListener(event, takeOver, { capture: true, passive: true, signal: hints.signal });
     }
+    window.addEventListener('keydown', (event) => { if (!event.metaKey && !event.ctrlKey && !event.altKey) keyboard = true; }, { capture: true, passive: true, signal: hints.signal });
+    window.addEventListener('pointerdown', () => { keyboard = false; }, { capture: true, passive: true, signal: hints.signal });
     document.addEventListener('click', onClick, true);
     window.addEventListener('popstate', onPopState, true);
     const unsubscribePreference = subscribeMotionPreference(onPreference);
     return () => {
       hints.abort();
+      lifecycle.abort();
       window.clearTimeout(intent);
       document.removeEventListener('click', onClick, true);
       window.removeEventListener('popstate', onPopState, true);
