@@ -124,9 +124,14 @@ export function SmoothScroll() {
         cancelJourney = undefined;
       };
       cancelJourney = cancel;
-      for (const event of ['pointerdown', 'wheel', 'keydown', 'popstate', 'orientationchange', 'route-start']) {
-        window.addEventListener(event, cancel, { passive: true, signal: events.signal });
-      }
+      // After this task: a glide started by Back or Forward would otherwise be cancelled by the
+      // same popstate, since its later listeners include ones added while it is dispatched.
+      const listen = window.setTimeout(() => {
+        for (const event of ['pointerdown', 'wheel', 'keydown', 'popstate', 'orientationchange', 'route-start']) {
+          window.addEventListener(event, cancel, { passive: true, signal: events.signal });
+        }
+      });
+      events.signal.addEventListener('abort', () => window.clearTimeout(listen));
       const step = (now: number) => {
         if ((section && !section.isConnected) || prefersReducedMotion()) return cancel();
         const t = Math.max(0, Math.min(1, (now - start) / duration));
