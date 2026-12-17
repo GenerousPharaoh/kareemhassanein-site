@@ -430,7 +430,7 @@ html[data-motion='off']::view-transition-old(*),
 html[data-motion='off']::view-transition-new(*) { animation: none !important; }
 
 /* Light opening stages have readable navigation before hydration, too. */
-html:not([data-route-arrival]) body:has(main > :first-child[data-theme='light'], main > article > header:first-child[data-theme='light']) > header:not([data-scrolled]):not([data-open]) {
+html:not([data-route-arrival]) body > header:not([data-scrolled]):not([data-open]):has(~ main > :first-child[data-theme='light'], ~ main > article > header:first-child[data-theme='light']) {
   --hdr-bg: var(--stock);
   --hdr-ink: var(--deep-ink);
   --hdr-muted: #344d58;

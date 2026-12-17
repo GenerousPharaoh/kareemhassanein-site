@@ -156,7 +156,7 @@ const phoneSizes = screenSizes('min(21vw, 275px)', 'min(11vw, 270px)');
 // Reels have a one-day browser cache. Update a recording and its poster
 // together without invalidating the other projects' clips.
 function reelAsset(reel: string, type: 'webp' | 'mp4', hd = false) {
-  return reel + (hd ? '-hd.' : '.') + type + '?v=4';
+  return reel + (hd ? '-hd.' : '.') + type + '?v=5';
 }
 
 function Recording({ reel, width, active, play }: {
