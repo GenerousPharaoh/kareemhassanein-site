@@ -22,10 +22,11 @@
   transition: none !important;
 }
 
-/* Give the anchored navigation its own surface while the page passes underneath. */
+/* Give the anchored navigation its own surface while the page passes underneath. At the top of a
+   page that surface takes the colour of the ground it covers (--route-surface, PageTransition). */
 :global(html[data-route-changing]) .header::before {
   opacity: 1;
-  background: var(--hdr-bg);
+  background: var(--route-surface, var(--hdr-bg));
 }
 
 /* Over light sheets the header turns to dark type */

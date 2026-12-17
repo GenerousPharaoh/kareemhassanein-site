@@ -90,9 +90,8 @@ function groundOf(element: Element | null | undefined) {
   return getComputedStyle(document.body).backgroundColor;
 }
 
-/** The ground at the middle of the screen, found by geometry (hit testing is unreliable mid-transition). */
-function centreGround() {
-  const x = innerWidth / 2, y = innerHeight / 2;
+/** The ground at a point, found by geometry (hit testing is unreliable mid-transition). */
+function groundAt(x: number, y: number) {
   let at: Element | null = document.getElementById('main');
   for (let depth = 0; at && depth < 12; depth++) {
     const inside: Element | undefined = [...at.children].find((child) => {
@@ -103,6 +102,17 @@ function centreGround() {
     at = inside;
   }
   return groundOf(at);
+}
+const centreGround = () => groundAt(innerWidth / 2, innerHeight / 2);
+
+// At the top of a page the header shows the page's own ground through it. During a change it
+// needs a surface of its own, and that surface should be the same colour as the ground it covers,
+// or the bar changes colour on the outgoing page (cream over a blue or green case header).
+function routeSurface() {
+  const root = document.documentElement;
+  const header = document.querySelector<HTMLElement>('body > header');
+  if (!header || window.scrollY > 12 || header.hasAttribute('data-open')) root.style.removeProperty('--route-surface');
+  else root.style.setProperty('--route-surface', groundAt(innerWidth / 2, header.getBoundingClientRect().height / 2));
 }
 
 function clearCase() {
@@ -239,7 +249,10 @@ export function PageTransition() {
     // While a transition holds the screen, hit testing lands on the root element, so a click on
     // what the visitor sees would be lost. Before the new page shows, remember where the outgoing
     // links were; once it shows, pass the click to whatever is under the pointer on the new page.
-    let rescue: { until: number; arriving: boolean; links: { href: string; box: DOMRect }[] } | null = null;
+    let rescue: { until: number; shownAt: number; links: { href: string; box: DOMRect }[] } | null = null;
+    // When the pointer last went down: a tap that started on the outgoing page belongs to it, even
+    // if a busy main thread delivers its click after the new page has appeared.
+    let downAt = 0;
     const passOn = (x: number, y: number) => requestAnimationFrame(() => requestAnimationFrame(() => {
       const target = document.elementFromPoint(x, y)?.closest<HTMLElement>('a[href], button, summary, label, [role="button"], input, select, textarea');
       if (!target || target.closest('[inert]')) return;
@@ -318,7 +331,7 @@ export function PageTransition() {
 
       // While the outgoing page is held still, a click lands on the root rather than the link
       // under the pointer. Remember where the links were so a change of mind still counts.
-      rescue = { until: Infinity, arriving: false, links: linksOnScreen() };
+      rescue = { until: Infinity, shownAt: Infinity, links: linksOnScreen() };
 
       let resolve: () => void;
       const canShare = CSS.supports('view-transition-class', 'case-morph');
@@ -354,6 +367,7 @@ export function PageTransition() {
         },
       };
       pending.current = route;
+      routeSurface();
       root.dataset.routeChanging = '';
 
       const update = () => {
@@ -365,6 +379,7 @@ export function PageTransition() {
         return committed.then(async () => {
           if (active !== transition || location.pathname !== destination) return;
           await prepareImages();
+          routeSurface();
           // Commit the incoming header theme before the browser freezes its snapshot.
           flushSync(() => window.dispatchEvent(new Event('route-capture')));
         });
@@ -382,6 +397,7 @@ export function PageTransition() {
           route.index = false;
           delete root.dataset.routeChanging;
           delete root.dataset.routeFromMenu;
+          root.style.removeProperty('--route-surface');
           clearCase();
         }
       }, 900);
@@ -399,12 +415,13 @@ export function PageTransition() {
         window.clearTimeout(captureDeadline);
         delete root.dataset.routeChanging;
         delete root.dataset.routeFromMenu;
+        root.style.removeProperty('--route-surface');
         clearCase();
         window.dispatchEvent(new Event('route-settled'));
       };
       void transition.ready.then(() => {
         window.clearTimeout(deadline);
-        if (rescue && active === transition) rescue.arriving = true;
+        if (rescue && active === transition) rescue.shownAt = performance.now();
       }, () => window.clearTimeout(deadline));
       void transition.finished.then(settle, settle);
     };
@@ -413,7 +430,7 @@ export function PageTransition() {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
       if (event.target === root && rescue && performance.now() < rescue.until) {
         const { clientX: x, clientY: y } = event;
-        if (rescue.arriving) {
+        if (downAt >= rescue.shownAt) {
           // The pointer went down on the arriving page, which also ended its transition.
           event.preventDefault();
           rescue = null;
@@ -497,7 +514,7 @@ export function PageTransition() {
     let intent = 0;
     const warmLink = (event: Event) => {
       const link = event.target instanceof Element
-        ? event.target.closest<HTMLAnchorElement>('header a[href], a[data-object], a[data-case-preview], [data-scene] a[href]')
+        ? event.target.closest<HTMLAnchorElement>('header a[href], footer a[href], a[data-object], a[data-case-preview], [data-scene] a[href]')
         : null;
       if (!link || link.origin !== location.origin || link.pathname === currentPath.current) return;
       const warm = () => router.prefetch(link.pathname + link.search);
@@ -517,7 +534,9 @@ export function PageTransition() {
       window.addEventListener(event, takeOver, { capture: true, passive: true, signal: hints.signal });
     }
     window.addEventListener('keydown', (event) => { if (!event.metaKey && !event.ctrlKey && !event.altKey) keyboard = true; }, { capture: true, passive: true, signal: hints.signal });
-    window.addEventListener('pointerdown', () => { keyboard = false; }, { capture: true, passive: true, signal: hints.signal });
+    // Touch input can be timestamped after a busy main thread frees up, so only a mouse or pen
+    // press is trusted to have started on the arriving page.
+    window.addEventListener('pointerdown', (event) => { keyboard = false; downAt = event.pointerType === 'touch' ? 0 : event.timeStamp; }, { capture: true, passive: true, signal: hints.signal });
     document.addEventListener('click', onClick, true);
     window.addEventListener('popstate', onPopState, true);
     const unsubscribePreference = subscribeMotionPreference(onPreference);
