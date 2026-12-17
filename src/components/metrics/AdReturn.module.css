@@ -55,50 +55,39 @@
 }
 
 .spend,
-.billed,
-.booked {
+.back {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
   min-width: 0;
-  height: 46px;
   padding-inline: 12px;
-  font-size: 0.8125rem;
-  font-weight: 540;
-  line-height: 1.16;
+  font: 600 0.8125rem / 1.16 var(--font-display);
 }
 
 .spend {
+  width: 42%;
   height: 26px;
   border-radius: 6px;
   background: var(--case-ink);
   color: var(--case-ground);
-  font-weight: 600;
 }
 
-.billed {
-  border-radius: 8px 2px 2px 8px;
-  background: var(--case-accent);
+/* Solid to twice the spend, then open-ended. */
+.back {
+  width: 100%;
+  height: 46px;
+  border-radius: 8px 0 0 8px;
+  background: linear-gradient(90deg, var(--case-accent) 84%, transparent);
   color: #fff;
 }
 
-.booked {
-  border-radius: 2px 8px 8px 2px;
-  background: color-mix(in srgb, var(--case-accent) 24%, var(--case-ground));
-  color: var(--case-ink);
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--case-accent) 62%, transparent);
-}
-
-.billed b,
-.booked b {
-  font: 600 1.16rem / 1 var(--font-display);
+.back b {
+  font: 600 1.22rem / 1 var(--font-display);
   letter-spacing: -0.03em;
 }
 
 .covered {
   position: absolute;
-  left: var(--one);
+  left: 42%;
   top: 100%;
   padding-top: 5px;
   translate: -50% 0;
@@ -116,66 +105,6 @@
   bottom: calc(100% - 4px);
   height: 57px;
   border-left: 1.5px dashed color-mix(in srgb, var(--case-ink) 74%, transparent);
-}
-
-.figure {
-  /* Taller than the title beside it, without pushing the row down. */
-  margin-block: -0.2em;
-  font: 570 1.4rem / 1 var(--font-display);
-  letter-spacing: -0.035em;
-  color: var(--case-accent-text);
-}
-
-/* Eight to a row, so the sixteen people fill two even rows. */
-.people {
-  display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 6px;
-}
-
-.people i {
-  display: block;
-  height: 20px;
-  border-radius: 999px;
-  background: var(--case-accent);
-}
-
-.people i[data-stated] {
-  background: color-mix(in srgb, var(--case-accent) 24%, var(--case-ground));
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--case-accent) 62%, transparent);
-}
-
-.key {
-  list-style: none;
-  display: grid;
-  gap: 3px;
-  font-size: 0.78125rem;
-  line-height: 1.32;
-  color: var(--case-muted);
-}
-
-.key li {
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
-}
-
-.key b {
-  font-weight: 600;
-  color: var(--case-ink);
-}
-
-.key i {
-  flex: none;
-  width: 13px;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--case-accent);
-}
-
-.key i[data-stated] {
-  background: color-mix(in srgb, var(--case-accent) 24%, var(--case-ground));
-  box-shadow: inset 0 0 0 1.25px color-mix(in srgb, var(--case-accent) 62%, transparent);
 }
 
 .visits {
@@ -256,49 +185,19 @@
 .return[data-large] .bars { gap: 9px; padding-bottom: 24px; }
 .return[data-large] .name { font-size: 0.9375rem; }
 .return[data-large] .spend { height: 38px; font-size: 0.9375rem; }
-.return[data-large] .billed,
-.return[data-large] .booked { height: 76px; padding-inline: 18px; font-size: 0.9375rem; }
-.return[data-large] .billed b,
-.return[data-large] .booked b { font-size: 1.75rem; }
+.return[data-large] .back { height: 76px; padding-inline: 18px; }
+.return[data-large] .back b { font-size: 1.9rem; }
 .return[data-large] .covered { font-size: 0.8125rem; }
 .return[data-large] .covered::before { height: 89px; }
 
 /* Sized by the panel, which is narrow on a phone and again beside the large figure. */
-@container ad-return (max-width: 660px) {
-  .return[data-large] .billed,
-  .return[data-large] .booked { padding-inline: 12px; font-size: 0.84375rem; }
-  .return[data-large] .billed b,
-  .return[data-large] .booked b { font-size: 1.35rem; }
-}
-
 @container ad-return (max-width: 500px) {
   .row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-  .billed,
-  .booked,
-  .return[data-large] .billed,
-  .return[data-large] .booked {
-    flex-direction: column-reverse;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 4px;
-    height: 62px;
-    padding-inline: 10px;
-    font-size: 0.75rem;
-  }
-  .return[data-large] .billed b,
-  .return[data-large] .booked b { font-size: 1.25rem; }
   .return[data-large] .name { font-size: 0.875rem; }
   .return[data-large] .spend { height: 30px; }
+  .return[data-large] .back { height: 60px; padding-inline: 12px; }
+  .return[data-large] .back b { font-size: 1.35rem; }
   /* The row's own label sits between the two bars here, so the line stays inside the lower one. */
-  .covered::before,
-  .return[data-large] .covered::before { height: 66px; }
-}
-
-@container ad-return (max-width: 280px) {
-  .billed,
-  .booked,
-  .return[data-large] .billed,
-  .return[data-large] .booked { height: 78px; padding-inline: 8px; }
-  .covered::before,
-  .return[data-large] .covered::before { height: 82px; }
+  .covered::before { height: 50px; }
+  .return[data-large] .covered::before { height: 64px; }
 }

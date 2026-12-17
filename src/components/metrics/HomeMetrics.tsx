@@ -7,7 +7,7 @@ import {
   type KinetikareMonthPoint,
 } from '@/content/metrics';
 import { paletteVars } from '@/lib/palette';
-import { AdReturnChart, FirstVisits, NewPatients } from './AdReturn';
+import { AdReturnChart, FirstVisits, PelvicShare } from './AdReturn';
 import { monotonePath } from './CaseCharts';
 import { MetricsDeck } from './MetricsDeck';
 import s from './HomeMetrics.module.css';
@@ -47,8 +47,8 @@ function PhysiomaxSheet() {
       <div className={s.chartArea}>
         <AdReturnChart />
         <div className={s.adPair}>
-          <NewPatients />
           <FirstVisits />
+          <PelvicShare />
         </div>
       </div>
 
@@ -371,7 +371,7 @@ export function HomeMetrics() {
       <div className={s.copy}>
         <h2 id="marketing-h">I can manage the marketing for a site you already have.</h2>
         <p>
-          At PhysioMax Wellness, Google Ads was optimising for taps on map directions. I rebuilt the campaigns around bookings and phone calls, then matched the results to the clinic’s own records. In six weeks the ads brought in 16 new patients and 2.6 times their cost in visits billed and booked.
+          At PhysioMax Wellness, Google Ads was optimising for taps on map directions. I rebuilt the campaigns around bookings and phone calls, then matched the results to the clinic’s own records. In the first six weeks the ads brought back more than twice what they cost, and first visits across the clinic rose by more than a third.
         </p>
         <p className={s.secondary}>
           I also build and maintain search structure, Google Business Profiles and condition or service guides that grow organic traffic over time.

@@ -35,32 +35,23 @@ export const PHYSIOMAX_METRICS = {
   tabClient: 'PhysioMax',
   tabKind: 'Google Ads',
   eyebrow: 'PhysioMax Wellness · First six weeks of new Google Ads',
-  cardStat: '2.6x return on ad spend',
+  cardStat: 'Over 2x return on ad spend',
   cardLinkLabel: 'Google Ads results',
   highlights: [
-    { value: '2.6x', label: 'Clinic revenue per ad dollar' },
-    { value: '16', label: 'New patients from ads' },
+    { value: '2x+', label: 'Return on ad spend' },
     { value: '+37.5%', label: 'First visits across the clinic' },
+    { value: '2x', label: 'Pelvic floor bookings' },
   ],
-  // Ratios to ad spend, for visits billed or booked as of December 2.
   adReturn: {
     title: 'What the ads brought back',
     basis: 'Compared with ad spend',
-    total: 2.6068,
-    totalLabel: '2.6x',
-    lead: 'Clinic revenue for every dollar spent on ads',
+    figure: '2x+',
+    lead: 'Return on ad spend in the first six weeks',
     spendLabel: 'Ad spend',
     spendValue: '1x',
-    revenueLabel: 'Clinic revenue',
-    billed: { label: 'Billed', ratio: 1.7254, display: '1.7x' },
-    booked: { label: 'Booked for December', ratio: 0.8814, display: '0.9x' },
+    returnLabel: 'Return',
+    returnValue: 'More than 2x',
     covered: 'Ad spend covered',
-  },
-  newPatients: {
-    title: 'New patients from ads',
-    total: 16,
-    matched: { count: 11, label: 'matched to an ad click or call' },
-    stated: { count: 5, label: 'chose Google Ad on the intake form' },
   },
   firstVisits: {
     title: 'First visits vs. the six weeks before',
@@ -149,7 +140,7 @@ export const PHYSIOMAX_METRICS = {
   },
   homeFootnote: 'Google Ads and Jane · Oct 20 to Nov 30, 2026',
   footnote:
-    'Results cover October 20 to November 30, 2026, from Google Ads matched to Jane on December 2. Revenue is before tax and includes visits already booked for December. Account changes are percentages of conversions and campaign spend from July to December 2026.',
+    'Results cover October 20 to November 30, 2026, from Google Ads matched to the clinic’s bookings. The return includes visits already booked for December. Account changes are percentages of conversions and campaign spend from July to December 2026.',
 } as const;
 
 export const KINETIKARE_METRICS = {

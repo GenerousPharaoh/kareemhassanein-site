@@ -6,7 +6,7 @@ import {
   type KinetikareMonthPoint,
   type MetricHighlight,
 } from '@/content/metrics';
-import { AdReturnChart, FirstVisits, NewPatients, PelvicShare } from './AdReturn';
+import { AdReturnChart, FirstVisits, PelvicShare } from './AdReturn';
 import s from './CaseCharts.module.css';
 
 /** Fritsch-Carlson monotone cubic spline so steep inflections never overshoot or dip below neighbours. */
@@ -99,15 +99,14 @@ export function PhysiomaxAdsChart() {
     <div className={s.stack}>
       <div className={`${s.panel} ${s.returnPanel}`}>
         <p className={s.returnLead}>
-          <strong>{adReturn.totalLabel}</strong>
+          <strong>{adReturn.figure}</strong>
           <span>{adReturn.lead}</span>
         </p>
         <AdReturnChart large />
       </div>
       <div className={s.valuePanels}>
-        <div className={s.panel}><NewPatients figure /></div>
         <div className={s.panel}><FirstVisits /></div>
-        <div className={s.panel}><PelvicShare /></div>
+        <div className={s.panel}><PelvicShare note /></div>
       </div>
 
       <h3 className={s.changesTitle}>{changesTitle}</h3>

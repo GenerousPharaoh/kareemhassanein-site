@@ -2,12 +2,10 @@ import type { CSSProperties } from 'react';
 import { PHYSIOMAX_METRICS } from '@/content/metrics';
 import s from './AdReturn.module.css';
 
-const { adReturn, newPatients, firstVisits, pelvicShare } = PHYSIOMAX_METRICS;
-const share = (ratio: number) => `${((ratio / adReturn.total) * 100).toFixed(2)}%`;
+const { adReturn, firstVisits, pelvicShare } = PHYSIOMAX_METRICS;
 
-/** Ad spend on top, what the clinic billed and booked below it, on one scale. */
+/** Ad spend above, what it returned below, on one scale. The return runs past 2x and fades out. */
 export function AdReturnChart({ large = false }: { large?: boolean }) {
-  const { billed, booked } = adReturn;
   return (
     <div className={s.frame}>
       <div className={s.return} data-large={large || undefined}>
@@ -15,56 +13,22 @@ export function AdReturnChart({ large = false }: { large?: boolean }) {
           <span className={s.title}>{adReturn.title}</span>
           <span className={s.basis}>{adReturn.basis}</span>
         </div>
-        <div
-          className={s.bars}
-          role="img"
-          aria-label={`${adReturn.revenueLabel} was ${adReturn.totalLabel} ad spend: ${billed.display} billed and ${booked.display} booked for December.`}
-          style={{ '--one': share(1) } as CSSProperties}
-        >
+        <div className={s.bars} role="img" aria-label={`The ads returned ${adReturn.returnValue.toLowerCase()} what was spent on them.`}>
           <div className={s.row}>
             <span className={s.name}>{adReturn.spendLabel}</span>
             <div className={s.lane}>
-              <div className={s.spend} style={{ width: share(1) }}>{adReturn.spendValue}</div>
+              <div className={s.spend}>{adReturn.spendValue}</div>
             </div>
           </div>
           <div className={s.row}>
-            <span className={s.name}>{adReturn.revenueLabel}</span>
+            <span className={s.name}>{adReturn.returnLabel}</span>
             <div className={s.lane}>
-              <div className={s.billed} style={{ width: share(billed.ratio) }}>
-                <span>{billed.label}</span>
-                <b>{billed.display}</b>
-              </div>
-              <div className={s.booked} style={{ width: share(booked.ratio) }}>
-                <span>{booked.label}</span>
-                <b>{booked.display}</b>
-              </div>
+              <div className={s.back}><b>{adReturn.returnValue}</b></div>
               <span className={s.covered}>{adReturn.covered}</span>
             </div>
           </div>
         </div>
       </div>
-    </div>
-  );
-}
-
-/** One mark per person: solid when an ad click or call was matched, open when they named the ad. */
-export function NewPatients({ figure = false }: { figure?: boolean }) {
-  const { total, matched, stated } = newPatients;
-  return (
-    <div className={s.block}>
-      <div className={s.head}>
-        <span className={s.title}>{newPatients.title}</span>
-        {figure && <strong className={s.figure}>{total}</strong>}
-      </div>
-      <div className={s.people} aria-hidden="true">
-        {Array.from({ length: total }, (_, i) => (
-          <i key={i} data-stated={i >= matched.count || undefined} />
-        ))}
-      </div>
-      <ul className={s.key}>
-        <li><i aria-hidden="true" /><span><b>{matched.count}</b> {matched.label}</span></li>
-        <li><i aria-hidden="true" data-stated="" /><span><b>{stated.count}</b> {stated.label}</span></li>
-      </ul>
     </div>
   );
 }
@@ -93,7 +57,7 @@ export function FirstVisits() {
   );
 }
 
-export function PelvicShare() {
+export function PelvicShare({ note = false }: { note?: boolean }) {
   return (
     <div className={s.block}>
       <div className={s.head}>
@@ -112,7 +76,7 @@ export function PelvicShare() {
           </li>
         ))}
       </ul>
-      <p className={s.note}>{pelvicShare.note}</p>
+      {note && <p className={s.note}>{pelvicShare.note}</p>}
     </div>
   );
 }
