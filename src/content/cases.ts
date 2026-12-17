@@ -288,7 +288,7 @@ export const CASES: CaseStudy[] = [
     },
     hero: loop('kinetikare/hero-drift--desktop', 'The home page opening: columns of condition plates drifting past the headline.'),
     loops: [
-      loop('kinetikare/atlas-scroll--desktop', 'The body-region guide on the home page, with an anatomical painting beside each region’s conditions.'),
+      loop('kinetikare/atlas--desktop', 'The body-region guide on the home page, with an anatomical painting beside each region’s conditions.'),
       loop('kinetikare/quiz--desktop', 'The pattern check on a condition page: a few questions, never a diagnosis.'),
       loop('kinetikare/reviews--desktop', 'Patient reviews on the home page, turned over one at a time.'),
       loop('kinetikare/hero-drift--phone', 'The home page opening on a phone.'),
