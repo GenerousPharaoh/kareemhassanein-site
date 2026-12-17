@@ -110,7 +110,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-CA" className={sans.variable} style={{ ['--font-mona-narrow' as string]: narrowFamily, ['--font-mona-wordmark' as string]: wordmarkFamily }} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: "(()=>{let off=matchMedia('(prefers-reduced-motion: reduce)').matches;try{off=off||localStorage.getItem('kh-motion')==='off'}catch{}document.documentElement.dataset.motion=off?'off':'on';if(!off&&location.pathname==='/'&&!location.hash&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward')document.documentElement.dataset.opening=''})()" }} />
+        <script dangerouslySetInnerHTML={{ __html: "(()=>{let off=matchMedia('(prefers-reduced-motion: reduce)').matches;try{off=off||localStorage.getItem('kh-motion')==='off'}catch{}document.documentElement.dataset.motion=off?'off':'on';if(!off&&location.pathname==='/'&&!location.hash&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward')document.documentElement.dataset.opening='';try{if(performance.getEntriesByType('navigation')[0]?.type==='back_forward'&&history.scrollRestoration==='manual'){const k=history.state&&history.state.__khEntry,y=k&&sessionStorage.getItem('kh-scroll:'+k);if(y)addEventListener('DOMContentLoaded',()=>scrollTo(0,+y),{once:true})}}catch{}})()" }} />
       </head>
       <body id="top">
         <MotionPreference />

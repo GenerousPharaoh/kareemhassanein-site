@@ -3,11 +3,19 @@
 import type Lenis from 'lenis';
 import { useEffect } from 'react';
 import { prefersReducedMotion, subscribeMotionPreference } from '@/lib/useReducedMotion';
+import { pushSection, remember } from './history';
 
 let instance: Lenis | null = null;
+let journey: ((top: number) => void) | null = null;
 
 /** The running Lenis instance, when weighted scrolling is on (desktop pointers, motion allowed). */
 export const getLenis = () => instance;
+
+/** Travel to a position on the same page the way a section link does (Back and Forward between sections). */
+export function travelTo(top: number) {
+  if (journey) journey(top);
+  else window.scrollTo({ top, behavior: 'instant' });
+}
 
 /** Smooth desktop wheel input only while it has momentum. Touch, keyboard and
  * browser restoration stay native. No idle animation loop on reading pages. */
@@ -85,13 +93,24 @@ export function SmoothScroll() {
     let cancelJourney: (() => void) | undefined;
     const glide = (section: HTMLElement) => {
       const root = document.documentElement;
-      const from = window.scrollY;
       const padding = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
       const margin = parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
-      const top = from + section.getBoundingClientRect().top - padding - margin;
+      const top = window.scrollY + section.getBoundingClientRect().top - padding - margin;
       const destination = Math.max(0, Math.min(top, root.scrollHeight - root.clientHeight));
+      if (prefersReducedMotion() || section.id === 'main' || Math.abs(destination - window.scrollY) < 32) {
+        window.scrollTo({ top: destination, behavior: 'instant' });
+        return;
+      }
+      glideTo(destination, section);
+    };
+    function glideTo(top: number, section?: HTMLElement) {
+      cancelJourney?.();
+      lenis?.scrollTo(window.scrollY, { immediate: true, force: true });
+      const root = document.documentElement;
+      const destination = Math.max(0, Math.min(top, root.scrollHeight - root.clientHeight));
+      const from = window.scrollY;
       const distance = destination - from;
-      if (prefersReducedMotion() || section.id === 'main' || Math.abs(distance) < 32) {
+      if (prefersReducedMotion() || Math.abs(distance) < 32) {
         window.scrollTo({ top: destination, behavior: 'instant' });
         return;
       }
@@ -105,18 +124,23 @@ export function SmoothScroll() {
         cancelJourney = undefined;
       };
       cancelJourney = cancel;
-      for (const event of ['pointerdown', 'wheel', 'keydown', 'popstate', 'orientationchange', 'route-start']) {
-        window.addEventListener(event, cancel, { passive: true, signal: events.signal });
-      }
+      // After this task: a glide started by Back or Forward would otherwise be cancelled by the
+      // same popstate, since its later listeners include ones added while it is dispatched.
+      const listen = window.setTimeout(() => {
+        for (const event of ['pointerdown', 'wheel', 'keydown', 'popstate', 'orientationchange', 'route-start']) {
+          window.addEventListener(event, cancel, { passive: true, signal: events.signal });
+        }
+      });
+      events.signal.addEventListener('abort', () => window.clearTimeout(listen));
       const step = (now: number) => {
-        if (!section.isConnected || prefersReducedMotion()) return cancel();
+        if ((section && !section.isConnected) || prefersReducedMotion()) return cancel();
         const t = Math.max(0, Math.min(1, (now - start) / duration));
         window.scrollTo({ top: from + distance * t * t * (3 - 2 * t), behavior: 'instant' });
         if (t < 1) frame = requestAnimationFrame(step);
         else cancel();
       };
       frame = requestAnimationFrame(step);
-    };
+    }
 
     // Give keyboard users the next Tab stop at the destination, even for
     // headings that are normally outside the tab order.
@@ -149,8 +173,12 @@ export function SmoothScroll() {
         const details = section.querySelector<HTMLDetailsElement>('details[data-disclosure]');
         if (details && !details.open) details.open = true;
       }
-      // Preserve Next's route state when going Back through section links.
-      if (location.hash !== url.hash) window.history.pushState(window.history.state, '', url.hash);
+      // Preserve Next's route state when going Back through section links. The new entry gets
+      // its own key, so Back can return to the position this one was left at.
+      if (location.hash !== url.hash) {
+        remember();
+        pushSection(url.hash);
+      }
       focusSection(section);
       glide(section);
     };
@@ -175,12 +203,14 @@ export function SmoothScroll() {
     });
     if (main) observer.observe(main);
 
+    journey = glideTo;
     sync();
     query.addEventListener('change', sync);
     const unsubscribePreference = subscribeMotionPreference(sync);
     document.addEventListener('click', syncAnchor, true);
     return () => {
       disposed = true;
+      if (journey === glideTo) journey = null;
       query.removeEventListener('change', sync);
       unsubscribePreference();
       cancelJourney?.();

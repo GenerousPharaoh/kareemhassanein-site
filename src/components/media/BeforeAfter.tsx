@@ -3,6 +3,7 @@
 import { useId, useLayoutEffect, useRef } from 'react';
 import type { PointerEvent } from 'react';
 import type { Still } from '@/lib/media';
+import { prefersReducedMotion } from '@/lib/useReducedMotion';
 import { Picture } from './Picture';
 import styles from './BeforeAfter.module.css';
 
@@ -32,6 +33,7 @@ export function BeforeAfter({ before, after, label, sizes = '(min-width: 1240px)
   const id = useId();
   const limits = useRef({ before: 0, after: 100 });
   const valueShown = useRef(50);
+  const travel = useRef(0);
 
   // Measure labels on resize, keeping layout reads off the pointer-move path.
   useLayoutEffect(() => {
@@ -48,7 +50,11 @@ export function BeforeAfter({ before, after, label, sizes = '(min-width: 1240px)
     });
     observer.observe(st);
     tags.forEach((tag) => observer.observe(tag));
-    return () => observer.disconnect();
+    const glide = travel;
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(glide.current);
+    };
   }, []);
 
   // The position lives in a CSS variable set directly, so the line keeps up with a finger
@@ -66,8 +72,27 @@ export function BeforeAfter({ before, after, label, sizes = '(min-width: 1240px)
   };
 
   const fromX = (clientX: number) => {
+    cancelAnimationFrame(travel.current);
     const r = stage.current?.getBoundingClientRect();
     if (r) show(((clientX - r.left) / r.width) * 100);
+  };
+
+  // A click or tap somewhere else on the picture carries the line there rather than cutting to it.
+  // A drag that follows takes over at once.
+  const glideTo = (clientX: number) => {
+    const r = stage.current?.getBoundingClientRect();
+    if (!r) return;
+    const to = Math.max(0, Math.min(100, ((clientX - r.left) / r.width) * 100));
+    const from = valueShown.current;
+    cancelAnimationFrame(travel.current);
+    if (prefersReducedMotion() || Math.abs(to - from) < 2) return show(to);
+    const start = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / 260);
+      show(from + (to - from) * (1 - (1 - t) ** 3));
+      if (t < 1) travel.current = requestAnimationFrame(step);
+    };
+    travel.current = requestAnimationFrame(step);
   };
 
   const end = (el: HTMLDivElement) => {
@@ -82,7 +107,7 @@ export function BeforeAfter({ before, after, label, sizes = '(min-width: 1240px)
     e.currentTarget.setPointerCapture(e.pointerId);
     if (mouse) {
       e.currentTarget.dataset.dragging = '';
-      fromX(e.clientX);
+      glideTo(e.clientX);
     }
   };
 
@@ -104,7 +129,7 @@ export function BeforeAfter({ before, after, label, sizes = '(min-width: 1240px)
     const d = drag.current;
     if (!d || d.id !== e.pointerId) return;
     // A tap that never became a drag moves the line to where it landed
-    if (!d.on) fromX(e.clientX);
+    if (!d.on) glideTo(e.clientX);
     end(e.currentTarget);
   };
 

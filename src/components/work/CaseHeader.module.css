@@ -80,23 +80,28 @@
   color: var(--case-muted);
 }
 
+/* Each service carries the dot before it. The list starts one separator further left and that
+   strip is clipped, so the dot that would begin a wrapped line never shows and no line ends on one. */
 .tags {
+  --sep: 16px;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 16px;
+  row-gap: 6px;
   list-style: none;
+  margin-left: calc(-2 * var(--sep) - 3px);
+  clip-path: inset(-0.5em 0 -0.5em calc(2 * var(--sep) + 3px));
 }
 
 .tags li {
   display: inline-flex;
   align-items: baseline;
-  gap: 16px;
 }
 
-.tags li:not(:last-child)::after {
+.tags li::before {
   content: '';
   width: 3px;
   height: 3px;
+  margin-inline: var(--sep);
   align-self: center;
   border-radius: 50%;
   background: var(--case-accent-text);
@@ -150,8 +155,7 @@
     gap: 6px;
   }
 
-  .tags { gap: 4px 10px; }
-  .tags li { gap: 10px; }
+  .tags { --sep: 10px; row-gap: 4px; }
   .status { margin-top: 6px; }
 }
 

@@ -59,6 +59,11 @@
 .read { color: var(--ink-2); justify-self: start; }
 .read svg { flex: none; }
 
+/* On a phone the services stack, so Pricing never sits beside whichever link happens to be short enough. */
+@media (max-width: 599px) {
+  .links { flex-direction: column; align-items: flex-start; }
+}
+
 @media (min-width: 960px) {
   .related { grid-template-columns: 3fr 9fr; column-gap: var(--gap); }
   .read { grid-column: 2; }

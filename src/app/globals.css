@@ -206,6 +206,11 @@ ol {
   border-radius: 2px;
 }
 
+/* A route change starts keyboard focus at the new page's content; the page itself is not a control. */
+#main:focus {
+  outline: none;
+}
+
 ::selection {
   background: var(--ink);
   color: var(--paper);
@@ -599,6 +604,10 @@ html:not([data-route-arrival]) body:has(main > :first-child[data-theme='light'],
   mix-blend-mode: plus-lighter;
   height: 100%;
   object-fit: fill;
+}
+/* A screen whose counterpart is not on the page returned to leaves with the page around it. */
+::view-transition-old(*.case-morph):only-child {
+  animation: surface-leave 245ms ease-in both;
 }
 ::view-transition-new(*.case-object):only-child {
   animation: enter-object 225ms cubic-bezier(.16,.75,.2,1) 415ms both;
