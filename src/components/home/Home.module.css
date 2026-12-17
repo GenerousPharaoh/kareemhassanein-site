@@ -25,12 +25,14 @@
   container-type: inline-size;
   touch-action: pan-y pinch-zoom;
 }
-.intro[data-reverse] { --incoming: -1; }
-.intro[data-scene="techniques-combat"], .message[data-story="techniques-combat"] { --accent: #ffb9a6; }
-.intro[data-scene="folio"], .message[data-story="folio"] { --accent: #c4ddf3; }
-.intro[data-scene="endorphins"], .message[data-story="endorphins"] { --accent: #cfe8c3; }
-.intro[data-scene="travel-journal"], .message[data-story="travel-journal"] { --accent: #ffd3ad; }
-.intro[data-scene="tax-relief-counsel"], .message[data-story="tax-relief-counsel"] { --accent: #f2d4b8; }
+/* Set what changes with each project on the elements that read it. A custom
+   property changed on the section itself restyles every element inside. */
+.intro[data-reverse] :is(.headline > span, .summary, .page, .capture, .world) { --incoming: -1; }
+.intro[data-scene="techniques-combat"] :is(.choices, .actions), .message[data-story="techniques-combat"] { --accent: #ffb9a6; }
+.intro[data-scene="folio"] :is(.choices, .actions), .message[data-story="folio"] { --accent: #c4ddf3; }
+.intro[data-scene="endorphins"] :is(.choices, .actions), .message[data-story="endorphins"] { --accent: #cfe8c3; }
+.intro[data-scene="travel-journal"] :is(.choices, .actions), .message[data-story="travel-journal"] { --accent: #ffd3ad; }
+.intro[data-scene="tax-relief-counsel"] :is(.choices, .actions), .message[data-story="tax-relief-counsel"] { --accent: #f2d4b8; }
 .body {
   position: relative;
   display: flex;
