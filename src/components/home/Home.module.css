@@ -162,7 +162,7 @@
   aspect-ratio: 1.6;
   overflow: hidden;
   isolation: isolate;
-  background: #0c2032;
+  background: var(--bezel);
 }
 .phone .display { aspect-ratio: 390 / 844; }
 /* A rounded clip on a perspective-transformed video can force a low-resolution
@@ -171,7 +171,8 @@
   content: '';
   position: absolute;
   z-index: 2;
-  inset: 1.1px;
+  /* Just inside the page's own edge, so only this smooth ring meets the bezel. */
+  inset: 2.8px;
   border-radius: 3.15% / 5.04%;
   box-shadow: 0 0 .7px 3cqw var(--bezel);
   pointer-events: none;
@@ -216,6 +217,11 @@
   visibility: hidden;
   overflow: hidden;
   background: #0c2032;
+  /* Stop short of the display's own edge: a light page showed through its
+     antialiasing as a dotted line outside the rounded corners. */
+  inset: 2px;
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
 }
 .page[data-outgoing], .page[data-current] { visibility: visible; }
 .page[data-current] { z-index: 1; }

@@ -69,3 +69,11 @@ node review.mjs <case>           # contact sheet, to check every frame by eye
 Then `npm run assets -- <case>` in this repository, and a look at the pages that use it.
 
 The media route revalidates cached files after a deployment, so a re-shot capture can keep its name.
+
+## Current recordings (17 December 2026)
+
+Site recordings are taken frame by frame with a stopped page clock, not as screencasts. The standard
+is `C:/Work/Portfolio/captures-2026-12-16/BRIEF.md`. Tax Relief Counsel and KinetiKare come from
+`C:/Work/Portfolio/captures-2026-12-17` (`_tools/take.mjs`, `_tools/still.mjs`, `_jobs/`); set `TRC_BASE`
+to take the Tax Relief Counsel homepage again when it changes. After replacing a homepage reel, raise
+the `?v=` number in `Introduction.tsx`.

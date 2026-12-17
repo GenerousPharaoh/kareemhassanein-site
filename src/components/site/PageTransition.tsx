@@ -249,10 +249,11 @@ export function PageTransition() {
     // While a transition holds the screen, hit testing lands on the root element, so a click on
     // what the visitor sees would be lost. Before the new page shows, remember where the outgoing
     // links were; once it shows, pass the click to whatever is under the pointer on the new page.
-    let rescue: { until: number; shownAt: number; links: { href: string; box: DOMRect }[] } | null = null;
+    let rescue: { from: number; until: number; shownAt: number; links: { href: string; box: DOMRect }[] } | null = null;
     // When the pointer last went down: a tap that started on the outgoing page belongs to it, even
     // if a busy main thread delivers its click after the new page has appeared.
     let downAt = 0;
+    let touch = false;
     const passOn = (x: number, y: number) => requestAnimationFrame(() => requestAnimationFrame(() => {
       const target = document.elementFromPoint(x, y)?.closest<HTMLElement>('a[href], button, summary, label, [role="button"], input, select, textarea');
       if (!target || target.closest('[inert]')) return;
@@ -331,7 +332,7 @@ export function PageTransition() {
 
       // While the outgoing page is held still, a click lands on the root rather than the link
       // under the pointer. Remember where the links were so a change of mind still counts.
-      rescue = { until: Infinity, shownAt: Infinity, links: linksOnScreen() };
+      rescue = { from: performance.now(), until: Infinity, shownAt: Infinity, links: linksOnScreen() };
 
       let resolve: () => void;
       const canShare = CSS.supports('view-transition-class', 'case-morph');
@@ -428,9 +429,15 @@ export function PageTransition() {
 
     const onClick = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-      if (event.target === root && rescue && performance.now() < rescue.until) {
+      // A quick second tap ends the transition, so its click can reach the arriving page itself.
+      const early = touch && !!rescue && performance.now() < Math.min(rescue.until, rescue.from + 340);
+      if (rescue && performance.now() < rescue.until && (event.target === root || early)) {
         const { clientX: x, clientY: y } = event;
-        if (downAt >= rescue.shownAt) {
+        if (early) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+        }
+        if (touch ? !early && performance.now() >= rescue.shownAt : downAt >= rescue.shownAt) {
           // The pointer went down on the arriving page, which also ended its transition.
           event.preventDefault();
           rescue = null;
@@ -536,15 +543,16 @@ export function PageTransition() {
     window.addEventListener('keydown', (event) => { if (!event.metaKey && !event.ctrlKey && !event.altKey) keyboard = true; }, { capture: true, passive: true, signal: hints.signal });
     // Touch input can be timestamped after a busy main thread frees up, so only a mouse or pen
     // press is trusted to have started on the arriving page.
-    window.addEventListener('pointerdown', (event) => { keyboard = false; downAt = event.pointerType === 'touch' ? 0 : event.timeStamp; }, { capture: true, passive: true, signal: hints.signal });
-    document.addEventListener('click', onClick, true);
+    window.addEventListener('pointerdown', (event) => { keyboard = false; touch = event.pointerType === 'touch'; downAt = touch ? 0 : event.timeStamp; }, { capture: true, passive: true, signal: hints.signal });
+    // On the window, so an early tap is claimed before any handler on the arriving page.
+    window.addEventListener('click', onClick, true);
     window.addEventListener('popstate', onPopState, true);
     const unsubscribePreference = subscribeMotionPreference(onPreference);
     return () => {
       hints.abort();
       lifecycle.abort();
       window.clearTimeout(intent);
-      document.removeEventListener('click', onClick, true);
+      window.removeEventListener('click', onClick, true);
       window.removeEventListener('popstate', onPopState, true);
       stopObject();
       unsubscribePreference();
