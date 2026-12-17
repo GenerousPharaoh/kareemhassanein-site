@@ -50,6 +50,10 @@ export function WorkFilter({ children }: { children: ReactNode }) {
   const anchorRef = useRef<{ id: FilterId; top: number } | null>(null);
   const prevRectsRef = useRef<Map<HTMLElement, DOMRect> | null>(null);
   const flipAnimsRef = useRef<Animation[]>([]);
+  // The cover's height before a choice, while it is on screen: the project links above the
+  // filters leave or return, and the cover eases to its new height instead of cutting.
+  const coverRef = useRef<number | null>(null);
+  const coverAnimsRef = useRef<Animation[]>([]);
 
   const active = groups.find((group) => group.choices.some(({ id }) => id === filter))?.id;
   const expanded = open === undefined ? active : open;
@@ -60,6 +64,7 @@ export function WorkFilter({ children }: { children: ReactNode }) {
     return () => {
       flipAnimsRef.current.forEach((anim) => anim.cancel());
       flipAnimsRef.current = [];
+      coverAnimsRef.current.forEach((anim) => anim.cancel());
     };
   }, []);
 
@@ -74,6 +79,35 @@ export function WorkFilter({ children }: { children: ReactNode }) {
       stage.removeAttribute('data-group');
       if (stage.hasAttribute('data-prepaint')) {
         prepaintFrame = requestAnimationFrame(() => stage.removeAttribute('data-prepaint'));
+      }
+    }
+
+    // Hold the cover at its old height and ease it to the new one, so the ground under the
+    // project links never turns dark in one frame and the title is never scrolled away.
+    const before = coverRef.current;
+    coverRef.current = null;
+    const cover = stage?.querySelector<HTMLElement>(':scope > [data-theme="light"]');
+    const links = cover?.querySelector<HTMLElement>('nav');
+    if (stage && cover && before !== null) {
+      const after = cover.offsetHeight;
+      if (Math.abs(after - before) > 1) {
+        const leaving = after < before;
+        const easing = 'cubic-bezier(0.22, 1, 0.36, 1)';
+        if (leaving) stage.setAttribute('data-links-leaving', '');
+        const height = cover.animate([{ height: `${before}px` }, { height: `${after}px` }], { duration: 300, easing, fill: 'forwards' });
+        const fade = links?.animate(leaving
+          ? [{ opacity: 1 }, { opacity: 0, translate: '0 -8px' }]
+          : [{ opacity: 0, translate: '0 14px' }, { opacity: 1, translate: '0 0' }],
+        { duration: leaving ? 170 : 300, delay: leaving ? 0 : 40, easing: leaving ? 'ease-in' : easing, fill: 'both' });
+        coverAnimsRef.current = [height, ...(fade ? [fade] : [])];
+        // Remove the hold in the same moment the animation ends, so no frame shows the old height.
+        void height.finished.then(() => {
+          if (coverAnimsRef.current[0] !== height) return;
+          coverAnimsRef.current = [];
+          stage.removeAttribute('data-links-leaving');
+          height.cancel();
+          fade?.cancel();
+        }, () => {});
       }
     }
 
@@ -150,6 +184,13 @@ export function WorkFilter({ children }: { children: ReactNode }) {
   const choose = (id: FilterId, button: HTMLButtonElement) => {
     if (id === filter) return;
     anchorRef.current = { id, top: button.getBoundingClientRect().top };
+    // A quick second choice settles the previous one at once (cancel, never finish: finishing a
+    // cancelled animation with fill would apply its end state again).
+    coverAnimsRef.current.forEach((anim) => anim.cancel());
+    coverAnimsRef.current = [];
+    document.getElementById('work-stage')?.removeAttribute('data-links-leaving');
+    const cover = document.querySelector<HTMLElement>('#work-stage > [data-theme="light"]');
+    coverRef.current = cover && !prefersReducedMotion() && cover.getBoundingClientRect().bottom > 0 ? cover.offsetHeight : null;
     flipAnimsRef.current.forEach((anim) => anim.cancel());
     flipAnimsRef.current = [];
     if (!prefersReducedMotion() && resultsRef.current) {
