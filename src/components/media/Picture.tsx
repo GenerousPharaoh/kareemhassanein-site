@@ -13,7 +13,7 @@ type Props = {
 // phone, responsive pictures and enlarged gallery so their themes agree.
 export function stillUrl(src: string, width: number, format: 'avif' | 'webp' = 'webp') {
   const version = src.startsWith('/work-media/folio/') ? '?v=light'
-    : src.startsWith('/work-media/tax-relief-counsel/') ? '?v=1217' : '';
+    : src.startsWith('/work-media/tax-relief-counsel/') ? '?v=1218' : '';
   return `${src}-${width}.${format}${version}`;
 }
 

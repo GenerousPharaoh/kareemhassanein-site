@@ -18,7 +18,7 @@ function detail(slug: string, image: DOMRect) {
       return mark(.5, .5, 1, 1, .97385 * detailScale);
     case 'tax-relief-counsel':
       // The homepage's foreign accounts link features the same globe.
-      return mark(149 / 1440, 832 / 900, 112 / 1440, 112 / 900, .706);
+      return mark(143 / 1440, 823 / 900, 100 / 1440, 100 / 900, .706);
     case 'folio':
       // The first blue listing in the open folder and the Today view.
       return mark(605 / 1440, 324 / 900, 640 / 1440, 274 / 900, .28);
