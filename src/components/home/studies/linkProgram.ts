@@ -6,7 +6,9 @@ export async function linkProgram(gl: WebGL2RenderingContext, program: WebGLProg
   if (parallel) {
     while (!gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) {
       if (gl.isContextLost()) throw new Error('Lost graphics context');
-      await new Promise<number>(resolve => requestAnimationFrame(resolve));
+      // Workers without a frame clock poll on a timer.
+      await new Promise<unknown>(resolve => typeof requestAnimationFrame === 'function'
+        ? requestAnimationFrame(resolve) : setTimeout(resolve, 16));
       signal.throwIfAborted();
     }
   }

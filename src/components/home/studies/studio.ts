@@ -39,7 +39,11 @@ export async function openStudio(target: HTMLCanvasElement | null, signal: Abort
     gl.attachShader(program, shader);
     gl.deleteShader(shader);
   }
-  const linked = linkProgram(gl, program, signal);
+  // A program the browser has cached links within a frame or two. A first
+  // compile takes much longer, and so does the driver's work on its first draw.
+  const began = performance.now();
+  let warm = false;
+  const linked = linkProgram(gl, program, signal).then(() => { warm = performance.now() - began < 100; });
   const uniform = (name: string) => gl.getUniformLocation(program, name);
   const anisotropy = gl.getExtension('EXT_texture_filter_anisotropic');
   const slots = ['studio', 'atlas', 'leather', 'facade', 'entrance', 'signboard', 'stationery'];
@@ -91,10 +95,13 @@ export async function openStudio(target: HTMLCanvasElement | null, signal: Abort
       gl.bindBuffer(target, buffer);
       gl.bufferData(target, bytes, gl.STATIC_DRAW);
     }
+    // Every attribute is normalized, including the part and finish codes,
+    // which the shader scales back. Direct3D then reads all five without a
+    // conversion that would recompile the vertex shader on the first draw.
     const fields = [[3,gl.SHORT,0],[3,gl.BYTE,6],[1,gl.UNSIGNED_BYTE,9],[2,gl.UNSIGNED_SHORT,10],[2,gl.UNSIGNED_BYTE,14]];
     fields.forEach(([n, type, offset], i) => {
       gl.enableVertexAttribArray(i);
-      gl.vertexAttribPointer(i, n, type, i !== 4, 16, offset);
+      gl.vertexAttribPointer(i, n, type, true, 16, offset);
     });
     gl.bindVertexArray(null);
     if (gl.getError() !== gl.NO_ERROR) throw new Error('Project buffers');
@@ -178,5 +185,5 @@ export async function openStudio(target: HTMLCanvasElement | null, signal: Abort
     gl.bindVertexArray(model.vao);
     gl.drawElements(gl.TRIANGLES, model.indices, gl.UNSIGNED_SHORT, 0);
   };
-  return { prepare, draw, canvas, release };
+  return { prepare, draw, canvas, release, warm };
 }

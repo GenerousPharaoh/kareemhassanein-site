@@ -273,7 +273,9 @@
   width: 100%;
   height: 100%;
 }
-.model:has(canvas) img { visibility: hidden; }
+/* A worker-drawn canvas waits, unseen, for its first frame. */
+.model canvas[data-pending] { opacity: 0; }
+.model:has(canvas:not([data-pending])) img { visibility: hidden; }
 .glove {
   position: absolute;
   left: var(--model-x);

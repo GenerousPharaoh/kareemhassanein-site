@@ -273,7 +273,7 @@ export function Introduction() {
   const reduced = useReducedMotion();
   const project = scenes[current];
   const play = !reduced && visible && !reading;
-  useStudies(root, project.slug, scenes[(current + 1) % scenes.length].slug, play);
+  useStudies(root, project.slug, scenes[(current + 1) % scenes.length].slug, play, !reduced);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const change = (step: number, target?: number) => {
     // A choice during the opening becomes the first project. The devices,
