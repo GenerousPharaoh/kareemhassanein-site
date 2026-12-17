@@ -100,7 +100,7 @@ export const CASES: CaseStudy[] = [
       still('tax-relief-counsel/audits-figure--desktop', 'A figure from the audits page showing the letters of an audit and the response window each one opens.'),
       still('tax-relief-counsel/foreign-figure--desktop', 'A figure from the foreign accounts page: a line of questions that leads to the reporting procedure that applies.'),
       still('tax-relief-counsel/consult--desktop', 'The consultation request form, which screens each request before anyone books.'),
-      still('tax-relief-counsel/reviews--desktop', 'The firm’s introduction alongside a carousel of Google reviews.'),
+      still('tax-relief-counsel/guides--desktop', 'Tax Problems Explained: the guides grouped by issue, with a search for a notice, form or problem.'),
       still('tax-relief-counsel/attorney--desktop', 'The attorney’s profile page.'),
       still('tax-relief-counsel/decoder--phone', 'The notice decoder on a phone.'),
       still('tax-relief-counsel/consult--phone', 'The consultation request on a phone.'),
@@ -290,10 +290,10 @@ export const CASES: CaseStudy[] = [
     loops: [
       loop('kinetikare/atlas--desktop', 'The body-region guide on the home page, with an anatomical painting beside each region’s conditions.'),
       loop('kinetikare/quiz--desktop', 'The pattern check on a condition page: a few questions, never a diagnosis.'),
-      loop('kinetikare/reviews--desktop', 'Patient reviews on the home page, turned over one at a time.'),
+      loop('kinetikare/guide--desktop', 'From the body-region guide into a scan report guide: its illustrated views of the knee, and what a report’s word for the amount of fluid means.'),
       loop('kinetikare/hero-drift--phone', 'The home page opening on a phone.'),
       loop('kinetikare/home-scroll--phone', 'The home page on a phone.'),
-      loop('kinetikare/condition-scroll--phone', 'A condition page on a phone.'),
+      loop('kinetikare/guide--phone', 'The scan report guide on a phone: the word “Moderate” opens its meaning, and the section strip follows the page.'),
     ],
     stills: [
       still('kinetikare/atlas--desktop', 'The home page body-region guide, showing knee conditions beside an anatomical painting of the knee.'),

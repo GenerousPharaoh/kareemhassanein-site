@@ -24,8 +24,6 @@ export const ASSETS = {
       ['stills/home-decoder--phone.png', 'decoder--phone'],
       ['stills/home-practice--desktop.png', 'practice--desktop'],
       ['stills/guides--desktop.png', 'guides--desktop'],
-      // The introduction beside the Google reviews, from the preview of 13 December (not shot again: reviews stay out of frame)
-      ['stills/home-reviews--desktop.png', 'reviews--desktop', { from: 'C:/Work/Portfolio/captures-2026-12-13' }],
       ['stills/home-hero--desktop.png', 'chip-headline', { crop: { left: 132, top: 300, width: 1250, height: 900 } }],
       ['stills/home-map--desktop.png', 'map--desktop'],
       ['stills/audits-figure--desktop.png', 'audits-figure--desktop'],
@@ -141,10 +139,8 @@ export const ASSETS = {
       ['loops/atlas--desktop.mp4', 'atlas--desktop', { from: FRESH, cleanLoop: true }],
       ['loops/quiz--desktop.mp4', 'quiz--desktop', { from: SMOOTH, cleanLoop: true }],
       ['loops/guide--desktop.mp4', 'guide--desktop', { from: FRESH, cleanLoop: true }],
-      ['loops/reviews--desktop.mp4', 'reviews--desktop', { from: SMOOTH, cleanLoop: true }],
       ['loops/home-scroll--phone.mp4', 'home-scroll--phone', { from: SMOOTH, cleanLoop: true }],
       ['loops/guide--phone.mp4', 'guide--phone', { from: FRESH, cleanLoop: true }],
-      ['loops/condition-scroll--phone.mp4', 'condition-scroll--phone', { from: SMOOTH, cleanLoop: true }],
     ],
   },
   'techniques-combat': {
