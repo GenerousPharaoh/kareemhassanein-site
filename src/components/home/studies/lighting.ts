@@ -20,7 +20,8 @@ mat2 rotate(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
 float ease(float x){return 1.-pow(max(0.,1.-x),3.);}
 void main(){
   float u=progress;
-  int part=int(id.y+.5);
+  vec2 code=id*255.;
+  int part=int(code.y+.5);
   float start=1.-ease(min(u*2.5,1.));
   vec3 p=pos,n=normal;
   float pitch=0.,yaw=0.,roll=0.,scale=1.;
@@ -131,7 +132,7 @@ void main(){
     }
   }
   tex=uv;
-  finish=int(id.x+.5);
+  finish=int(code.x+.5);
   local=pos;
   N=n; V=vec3(-p.xy,3.8-p.z);occlusion=light;
 }`;
