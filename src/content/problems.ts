@@ -58,8 +58,8 @@ export const PROBLEMS: Problem[] = [
     say: 'The site is slow on phones.',
     offer: 'fixes',
     include: 'A phone speed fix',
-    note: 'In mobile lab tests, the largest element on the Techniques Combat homepage appeared after 0.64 seconds, down from 15.3 seconds. At KinetiKare it went from 2.2 seconds to 0.7.',
-    cases: ['techniques-combat', 'kinetikare'],
+    note: 'In mobile lab tests, the largest element on the KinetiKare homepage appeared after 0.7 seconds, down from 2.2 seconds.',
+    cases: ['kinetikare', 'techniques-combat'],
   },
   {
     id: 'pages',

@@ -2,7 +2,6 @@ import {
   ENDORPHINS_METRICS,
   KINETIKARE_METRICS,
   PHYSIOMAX_METRICS,
-  TECHNIQUES_METRICS,
   type KinetikareMonthPoint,
   type MetricHighlight,
 } from '@/content/metrics';
@@ -549,69 +548,6 @@ export function EndorphinsSearchChart() {
   );
 }
 
-export function TechniquesSpeedChart() {
-  const { speed, footnote } = TECHNIQUES_METRICS;
-  const targetLeft = (speed.targetSeconds / speed.maxSeconds) * 100;
-  const beforeWidth = (speed.beforeSeconds / speed.maxSeconds) * 100;
-  const afterWidth = Math.max((speed.afterSeconds / speed.maxSeconds) * 100, 4);
-
-  return (
-    <div className={s.stack}>
-      <figure className={s.panel}>
-        <figcaption className={s.panelHead}>
-          <span className={s.panelTitle}>{speed.title}</span>
-          <span className={s.peakBadge}>{speed.dropLabel}</span>
-        </figcaption>
-
-        <div className={s.speedRows}>
-          <div className={s.speedItem}>
-            <div className={s.hbarMeta}>
-              <span>{speed.beforeLabel}</span>
-              <span className={s.numBefore}>{speed.beforeSeconds} s</span>
-            </div>
-            <div className={s.speedTrack} aria-hidden="true">
-              <div className={s.fastZone} style={{ width: `${targetLeft}%` }} />
-              <div className={s.targetLine} style={{ left: `${targetLeft}%` }} />
-              <div className={s.midTickLine} style={{ left: '50%' }} />
-              <div className={s.speedBarSlow} style={{ width: `${beforeWidth}%` }} />
-            </div>
-          </div>
-
-          <div className={s.speedItem}>
-            <div className={s.hbarMeta}>
-              <span>{speed.afterLabel}</span>
-              <strong className={s.numAfter}>{speed.afterSeconds} s</strong>
-            </div>
-            <div className={s.speedTrack} aria-hidden="true">
-              <div className={s.fastZone} style={{ width: `${targetLeft}%` }} />
-              <div className={s.targetLine} style={{ left: `${targetLeft}%` }} />
-              <div className={s.midTickLine} style={{ left: '50%' }} />
-              <div className={s.hbarFillAccent} style={{ width: `${afterWidth}%` }} />
-            </div>
-          </div>
-
-          <div className={s.ruler} aria-hidden="true">
-            {speed.rulerTicks.map((t) => (
-              <span
-                key={t.label}
-                data-accent={'accent' in t && t.accent ? '' : undefined}
-                style={{
-                  left: `${(t.sec / speed.maxSeconds) * 100}%`,
-                  transform: t.sec === 0 ? 'none' : t.sec === speed.maxSeconds ? 'translateX(-100%)' : 'translateX(-50%)',
-                }}
-              >
-                {t.label}
-              </span>
-            ))}
-          </div>
-        </div>
-      </figure>
-
-      <p className={s.footnote}>{footnote}</p>
-    </div>
-  );
-}
-
 export function CaseMetrics({ slug }: { slug: string }) {
   switch (slug) {
     case 'physiomax':
@@ -620,8 +556,6 @@ export function CaseMetrics({ slug }: { slug: string }) {
       return <KinetikareGrowthChart />;
     case 'endorphins':
       return <EndorphinsSearchChart />;
-    case 'techniques-combat':
-      return <TechniquesSpeedChart />;
     default:
       return null;
   }

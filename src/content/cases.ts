@@ -412,7 +412,7 @@ export const CASES: CaseStudy[] = [
     shippedLabel: 'My contribution',
     found: [
       'The tag manager was loading twice.',
-      'The homepage slideshow delayed the largest visible element by about 15 seconds.',
+      'The homepage slideshow delayed the largest visible element.',
     ],
     shipped: [
       'Homepage updates for video and shoppable reels',
@@ -421,7 +421,6 @@ export const CASES: CaseStudy[] = [
       'Ad tracking review and recommendations for measuring purchases',
       'Updates to the privacy policy and terms pages',
     ],
-    measured: [{ fact: 'Homepage speed on mobile', how: 'In mobile lab tests, the largest visible element appeared after 0.64 seconds, down from 15.3 seconds (Largest Contentful Paint).' }],
     plate: {
       desktop: still('techniques-combat/home-hero--desktop', 'Techniques Combat home page: a dark video hero reading “Gold Standard” over a boxer in a ring.'),
       phone: still('techniques-combat/home-hero--phone', 'Techniques Combat home page on a phone.'),

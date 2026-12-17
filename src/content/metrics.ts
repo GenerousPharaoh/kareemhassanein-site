@@ -286,33 +286,8 @@ export const ENDORPHINS_METRICS = {
     'Google Search Console data across 14 complete months (October 2025 to November 2026), compared with the October 2025 to March 2026 monthly average (1.0x).',
 } as const;
 
-export const TECHNIQUES_METRICS = {
-  slug: 'techniques-combat',
-  cardStat: '96% faster mobile load',
-  cardLinkLabel: 'Mobile speed',
-  speed: {
-    title: 'Homepage Largest Contentful Paint on mobile',
-    maxSeconds: 16,
-    targetSeconds: 2.5,
-    targetLabel: '2.5 s good threshold',
-    beforeSeconds: 15.3,
-    beforeLabel: 'Previous theme slideshow',
-    afterSeconds: 0.64,
-    afterLabel: 'Updated homepage',
-    dropLabel: '96% faster (24x)',
-    rulerTicks: [
-      { sec: 0, label: '0 s' },
-      { sec: 2.5, label: '2.5 s target', accent: true },
-      { sec: 8, label: '8 s' },
-      { sec: 16, label: '16 s' },
-    ],
-  },
-  footnote:
-    'Mobile lab tests before and after replacing the blocking homepage slideshow and removing duplicate tag manager loads.',
-} as const;
-
 export function hasCaseMetrics(slug: string): boolean {
-  return slug === 'physiomax' || slug === 'kinetikare' || slug === 'endorphins' || slug === 'techniques-combat';
+  return slug === 'physiomax' || slug === 'kinetikare' || slug === 'endorphins';
 }
 
 export function caseCardMetric(slug: string): { stat: string; label: string } | null {
@@ -323,8 +298,6 @@ export function caseCardMetric(slug: string): { stat: string; label: string } | 
       return { stat: KINETIKARE_METRICS.cardStat, label: KINETIKARE_METRICS.cardLinkLabel };
     case 'endorphins':
       return { stat: ENDORPHINS_METRICS.cardStat, label: ENDORPHINS_METRICS.cardLinkLabel };
-    case 'techniques-combat':
-      return { stat: TECHNIQUES_METRICS.cardStat, label: TECHNIQUES_METRICS.cardLinkLabel };
     default:
       return null;
   }

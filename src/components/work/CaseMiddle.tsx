@@ -198,21 +198,17 @@ export function ResultsStage({
   hasCharts: boolean;
   showCredit?: boolean;
 }) {
-  const compactSplit = !hasCharts || c.slug === 'techniques-combat';
-
-  if (compactSplit) {
+  if (!hasCharts) {
     return (
       <section className={`container ${styles.resultsSplit}`} aria-labelledby="case-measured">
         <div className={styles.resultsSplitLeft}>
           <h2 id="case-measured" className={styles.sectionTitle}>
             Results
           </h2>
-          {hasCharts && c.measured?.length ? <MeasuredList items={c.measured} /> : null}
           {showCredit && c.credit ? <Credit>{c.credit}</Credit> : null}
         </div>
         <div className={styles.resultsSplitRight}>
-          {!hasCharts && c.measured?.length ? <MeasuredList items={c.measured} /> : null}
-          {hasCharts ? <CaseMetrics slug={c.slug} /> : null}
+          {c.measured?.length ? <MeasuredList items={c.measured} /> : null}
         </div>
       </section>
     );
