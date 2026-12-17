@@ -17,7 +17,7 @@ export type ToWorker =
   | { type: 'stop'; id: number }
   | { type: 'drop'; id: number }
   | { type: 'close' };
-export type FromWorker = { type: 'live'; id: number } | { type: 'fail' };
+export type FromWorker = { type: 'alive' } | { type: 'live'; id: number } | { type: 'fail' };
 
 type Host = {
   canvas: OffscreenCanvas; bitmap: ImageBitmapRenderingContext; width: number; dpr: number;
@@ -176,3 +176,6 @@ scope.onmessage = ({ data }) => {
       break;
   }
 };
+
+// The page falls back to its own thread if this script is slow to arrive.
+scope.postMessage({ type: 'alive' });

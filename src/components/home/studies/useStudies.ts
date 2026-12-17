@@ -24,6 +24,8 @@ const EXIT = 300;
 const NEXT = 1180;
 // At most this much of the first scene's clock runs during the opening.
 const LEAD = 700;
+// How long the worker script may take to start.
+const START = 3000;
 
 function timingOf(source: Source): Timing {
   const { duration } = source;
@@ -65,6 +67,7 @@ function workerEngine(onFail: () => void): Engine {
   let current: { canvas: HTMLCanvasElement; id: number } | undefined;
   const close = () => {
     if (abort.signal.aborted) return;
+    window.clearTimeout(late);
     send({ type: 'close' });
     abort.abort();
     current?.canvas.remove();
@@ -76,7 +79,11 @@ function workerEngine(onFail: () => void): Engine {
     worker.terminate();
     onFail();
   };
+  // A worker script loads at the lowest priority. On a slow connection the
+  // device recordings can hold it back for good; draw on this thread instead.
+  const late = window.setTimeout(failed, START);
   worker.onmessage = ({ data }: MessageEvent<FromWorker>) => {
+    if (data.type === 'alive') return window.clearTimeout(late);
     if (data.type === 'fail') return failed();
     if (current?.id === data.id && current.canvas.hasAttribute('data-pending')) {
       const { canvas } = current;
@@ -274,7 +281,10 @@ function sourceFor(section: HTMLElement, host: HTMLElement, playing: boolean, fl
     if (!clock) return null;
     const begun = flight.current;
     flight.current = null;
-    if (begun !== null && section.hasAttribute('data-initial')) {
+    // Only a model that turned during the flight carries its time into the
+    // clock. A still that waited continues from its own pose at the usual pace.
+    const turned = !!host.querySelector('canvas:not([data-pending])');
+    if (begun !== null && turned && section.hasAttribute('data-initial')) {
       // The phone's longer flight would cut into the first summary's reading
       // time. Its model then eases into the shorter clock instead.
       const lead = Math.min(LEAD, performance.now() - begun);
