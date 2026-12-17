@@ -12,6 +12,7 @@ type Scene = Study | 'techniques-combat';
 type Source = { flight: number; duration: number } | { clock: Animation; duration: number };
 type Engine = {
   prime(name: Study): void;
+  attach(host: HTMLElement): void;
   play(section: HTMLElement, host: HTMLElement, name: Study, next: Scene, source: Source): () => void;
   depart(host: HTMLElement | null): void;
   close(): void;
@@ -115,18 +116,24 @@ function workerEngine(onFail: () => void): Engine {
       else drop();
       current = undefined;
     },
+    // Place the layer's canvas in the same commit as the project it belongs
+    // to. Inserted later, during a page transition, it held back the other
+    // pictures of the incoming page until the transition ended.
+    attach(host) {
+      if (current && current.canvas.parentElement === host) return;
+      const canvas = document.createElement('canvas');
+      canvas.dataset.pending = '';
+      const offscreen = canvas.transferControlToOffscreen();
+      current = { canvas, id: ++ids };
+      send({ type: 'host', id: current.id, canvas: offscreen, width: 0, dpr: window.devicePixelRatio || 1 }, [offscreen]);
+      host.replaceChildren(canvas);
+    },
     play(section, host, name, next, source) {
       open(name);
-      if (!current || current.canvas.parentElement !== host) {
-        const canvas = document.createElement('canvas');
-        canvas.dataset.pending = '';
-        const offscreen = canvas.transferControlToOffscreen();
-        current = { canvas, id: ++ids };
-        send({ type: 'host', id: current.id, canvas: offscreen, width: host.clientWidth, dpr: window.devicePixelRatio || 1 }, [offscreen]);
-        host.replaceChildren(canvas);
-      }
-      const { id } = current;
+      this.attach(host);
+      const { id } = current!;
       let cancelled = false;
+      send({ type: 'size', id, width: host.clientWidth });
       const resize = new ResizeObserver(([entry]) => send({ type: 'size', id, width: entry.contentRect.width }));
       resize.observe(host);
       const job: Job = {
@@ -185,6 +192,8 @@ function mainEngine(): Engine {
     prime(name) {
       void ready(name).then(view => view.prepare(name)).catch(() => {});
     },
+    // This canvas only enters the page with its first frame.
+    attach() {},
     depart(host) {
       if (!current || current.parentElement === host) return;
       const outgoing = current;
@@ -361,6 +370,7 @@ export function useStudies(root: RefObject<HTMLElement | null>, name: Scene, nex
     const host = section.querySelector<HTMLElement>('[data-active] [data-stage]');
     engine.current?.depart(host);
     if (!host || name === 'techniques-combat' || !motion || prefersReducedMotion()) return;
+    if (playing || document.documentElement.hasAttribute('data-opening')) ensure().attach(host);
     let stop: (() => void) | undefined;
     let cancelled = false;
     const begin = (source: Source | null) => {
