@@ -15,7 +15,7 @@
   --focus: var(--ivory);
   --incoming: 1;
   --tempo: 5.8s;
-  --dissolve: 460ms;
+  --dissolve: 400ms;
   position: relative;
   margin-top: calc(-1 * var(--top));
   overflow: clip;
@@ -147,7 +147,7 @@
   transform: perspective(165cqw) rotateY(-10deg) rotateX(4deg) rotateZ(-4.5deg);
 }
 .phone {
-  --lag: 65ms;
+  --lag: 55ms;
   width: 21%;
   left: 14%;
   top: 70%;
@@ -337,7 +337,7 @@
   font: 475 clamp(38px, min(7.22vw, 13.8svh), 132px)/.957 var(--font-display);
   letter-spacing: -.062em;
 }
-.headline > span { display: block; white-space: nowrap; --beat: 0ms; transform-origin: 0 60%; }
+.headline > span { display: block; white-space: nowrap; --beat: 0ms; --step: 0ms; transform-origin: 0 60%; }
 .word {
   font: italic 1.085em/.96 Georgia, 'Times New Roman', serif;
   color: var(--accent);
@@ -348,8 +348,9 @@
 .word + .word { margin-top: .085em; }
 /* Keep the phrase together without shrinking the rest of the title. */
 .message[data-story="techniques-combat"] .word { font-size: .87em; }
-.headline > .word { --beat: 32ms; }
-.headline > .word + .word { --beat: 64ms; }
+/* --beat staggers the opening, --step each later change. */
+.headline > .word { --beat: 32ms; --step: 24ms; }
+.headline > .word + .word { --beat: 64ms; --step: 48ms; }
 .summary {
   max-width: min(39vw, 41ch);
   min-height: 3lh;
@@ -864,33 +865,36 @@
     transition: opacity 180ms ease-out;
   }
 
-  /* Subsequent projects share a shorter beat with the page wipe. */
+  /* One choreography for every change. The outgoing project moves on the
+     first frame, the incoming one overlaps it, and everything has settled
+     by 490ms. RELEASE in Introduction.tsx and EXIT in useStudies.ts follow
+     these times: keep the three in step. */
   :global(html[data-motion="on"]) .intro[data-changing] .message[data-outgoing] { opacity: 1; }
   :global(html[data-motion="on"]) .intro[data-changing] .message[data-outgoing] .headline > span {
-    animation: liftLine 166ms cubic-bezier(.47, .02, .64, .29) var(--beat) both;
+    animation: liftLine 150ms cubic-bezier(.4, .14, .72, .44) var(--step) both;
   }
   :global(html[data-motion="on"]) .intro[data-changing] .message[data-current] .headline > span {
-    animation: setLine 314ms cubic-bezier(.18, .7, .19, 1) calc(190ms + var(--beat)) backwards;
+    animation: setLine 300ms cubic-bezier(.18, .7, .19, 1) calc(140ms + var(--step)) backwards;
   }
   :global(html[data-motion="on"]) .intro[data-changing] .message[data-outgoing] .summary {
-    animation: liftDetail 160ms ease-in 50ms both;
+    animation: liftDetail 140ms cubic-bezier(.4, .1, .75, .5) 24ms both;
   }
   :global(html[data-motion="on"]) .intro[data-changing] .message[data-current] .summary {
-    animation: setDetail 307ms cubic-bezier(.18, .72, .21, 1) 242ms backwards;
+    animation: setDetail 290ms cubic-bezier(.18, .72, .21, 1) 175ms backwards;
   }
   /* The incoming page travels at a fraction of the pace of its reveal.
      Keeping the old page opaque underneath avoids double-exposed type. */
   :global(html[data-motion="on"]) .intro[data-changing] .page[data-current] {
-    animation: uncover 480ms cubic-bezier(.68, .02, .19, 1) var(--lag) backwards;
+    animation: uncover 420ms cubic-bezier(.58, .04, .2, 1) var(--lag) backwards;
   }
   :global(html[data-motion="on"]) .intro[data-changing] .page[data-current] .capture {
-    animation: follow 480ms cubic-bezier(.68, .02, .19, 1) var(--lag) backwards;
+    animation: follow 420ms cubic-bezier(.58, .04, .2, 1) var(--lag) backwards;
   }
   :global(html[data-motion="on"]) .world[data-leaving] {
-    animation: recede 245ms cubic-bezier(.46, .01, .68, .48) both;
+    animation: recede 220ms cubic-bezier(.38, .08, .7, .5) both;
   }
   :global(html[data-motion="on"]) .intro[data-changing] .world[data-active] {
-    animation: arrive 405ms cubic-bezier(.22, .72, .24, 1) 170ms backwards;
+    animation: arrive 360ms cubic-bezier(.22, .72, .24, 1) 120ms backwards;
   }
   /* Shift focus onto the changing illustration, notice or photograph
      without moving the devices. Freeze that pose on pause and exit. */
@@ -907,7 +911,7 @@
   }
   :global(html[data-motion]) .light::after { animation: sun 14s ease-in-out alternate infinite; }
   :global(html[data-motion="on"]) .intro:not([data-initial]) .credit a span {
-    animation: enter 470ms cubic-bezier(.22, .89, .28, 1) both;
+    animation: enter 420ms cubic-bezier(.22, .89, .28, 1) both;
   }
   :global(html[data-motion]) .intro:not([data-playing]) .track span,
   :global(html[data-motion]) .intro:not([data-playing]) .light::after {
@@ -972,6 +976,8 @@
 }
 @keyframes liftLine {
   from { clip-path: inset(-30% -12% -32% -12%); }
+  /* Clear most of the old line before the new one sets in the same place. */
+  60% { opacity: .12; }
   to {
     opacity: 0;
     transform: translateY(calc(-.36em * var(--incoming))) rotate(calc(-1.4deg * var(--incoming)));

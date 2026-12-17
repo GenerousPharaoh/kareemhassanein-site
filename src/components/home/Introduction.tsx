@@ -253,6 +253,10 @@ function Device({ phone, current, prepared, leaving, play }: ScreenProps & { pho
   );
 }
 
+// Every part of a change has settled by then: the last headline line at
+// 140 + 48 + 300ms, the incoming object at 120 + 360ms.
+const RELEASE = 500;
+
 function advance(current: number, step: number, animate: boolean) {
   return {
     current: (current + step + scenes.length) % scenes.length,
@@ -335,15 +339,15 @@ export function Introduction() {
     if (play) root.current?.setAttribute('data-keep-frame', '');
   }, [play]);
 
-  // The phone follows the tablet by 65ms. Keep both previous frames
-  // opaque until the longer of the two reveals is finished.
+  // Keep both previous frames opaque until the last part of the change,
+  // the incoming object, has settled (Home.module.css). Queued taps follow.
   useEffect(() => {
     if (leaving === null) return;
     const release = window.setTimeout(() => {
       select(shot => shot.pending
         ? advance(shot.current, shot.pending, play)
         : { ...shot, leaving: null });
-    }, 590);
+    }, RELEASE);
     return () => window.clearTimeout(release);
   }, [leaving, play]);
 
