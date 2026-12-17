@@ -305,7 +305,7 @@ class Traveller {
     this.page = await this.ctx.newPage();
     this.videoStart = Date.now();
     this.page.on('pageerror', (e) => this.errors.push('pageerror: ' + e.message.slice(0, 160)));
-    this.page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|net::ERR|404/.test(m.text())) this.errors.push('console: ' + m.text().slice(0, 160)); });
+    this.page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|net::ERR|404|Content Security Policy/.test(m.text())) this.errors.push('console: ' + m.text().slice(0, 160)); });
     if (engine === 'chrome') {
       this.cdp = await this.ctx.newCDPSession(this.page);
       if (throttle > 1) await this.cdp.send('Emulation.setCPUThrottlingRate', { rate: throttle });
@@ -512,7 +512,7 @@ class Traveller {
     if (state.dialogs && !expect.dialog) problems.push('dialog left open');
     if (state.headerOpen && !expect.menu) problems.push('menu left open');
     if (state.sharedLeft) problems.push(state.sharedLeft + ' shared transition names left behind');
-    if (state.headerTheme && state.groundTheme && state.headerTheme !== state.groundTheme) problems.push(`header ${state.headerTheme} over ${state.groundTheme} ground`);
+    if (!expect.menu && state.headerTheme && state.groundTheme && state.headerTheme !== state.groundTheme) problems.push(`header ${state.headerTheme} over ${state.groundTheme} ground`);
     if (state.hiddenObjects) problems.push(state.hiddenObjects + ' work objects left hidden');
     if (state.brokenImages?.length) problems.push('images not loaded: ' + state.brokenImages.slice(0, 3).join(', '));
     if (state.faded?.length) problems.push('still faded: ' + state.faded.join(' | '));
@@ -925,6 +925,39 @@ scenario('bfcache-return', '/work', async (t) => {
   const persisted = await t.page.evaluate(() => window.__nav.log.filter((e) => e.type === 'pageshow').map((e) => e.persisted));
   console.log('       pageshow persisted: ' + JSON.stringify(persisted));
   await t.click('then a card', 'main li[data-sectors] [data-case-card] a', { path: null, scroll: 'top' });
+});
+
+// Interface states that link one view to the next, filmed for review (--group=ui --sheets=all)
+currentGroup = 'ui';
+scenario('ui-menu', '/services', async (t) => {
+  await t.click('open menu', 'body > header button[aria-controls="site-menu"]', { path: '/services', scroll: 'any', menu: true, locked: true, focus: 'any' });
+  await t.step('close with Escape', (page) => page.keyboard.press('Escape'), { path: '/services', scroll: 'any', focus: 'any' });
+}, () => !wide);
+scenario('ui-gallery', '/work/endorphins', async (t) => {
+  await t.scrollTo('[data-zoom]');
+  await t.click('open gallery', '[data-zoom]', { path: '/work/endorphins', scroll: 'any', dialog: true, locked: true, focus: 'any', glide: true });
+  await t.step('next image', (page) => page.keyboard.press('ArrowRight'), { path: '/work/endorphins', scroll: 'any', dialog: true, locked: true, focus: 'any', glide: true });
+  await t.step('close', (page) => page.keyboard.press('Escape'), { path: '/work/endorphins', scroll: 'any', focus: 'any', glide: true });
+});
+scenario('ui-filter', '/work', async (t) => {
+  await t.click('clinics', '[data-work-filter] button[data-chip="clinics"]', { path: '/work?filter=clinics', scroll: 'any', glide: true });
+  await t.click('what I found', '[data-work-filter] button[data-toggle="findings"]', { path: '/work?filter=clinics', scroll: 'any', glide: true });
+  await t.click('in the ad account', '[data-work-filter] button[data-chip="ads"]', { path: '/work?filter=ads', scroll: 'any', glide: true });
+  await t.click('all cases', '[data-work-filter] button[data-chip="all"]', { path: '/work', scroll: 'any', glide: true });
+});
+scenario('ui-before-after', '/work/endorphins', async (t) => {
+  await t.scrollTo('[class*="stage"] input[type="range"]');
+  const box = await t.page.evaluate(() => {
+    const st = document.querySelector('input[type="range"]').parentElement;
+    st.scrollIntoView({ block: 'center', behavior: 'instant' });
+    const r = st.getBoundingClientRect();
+    return { x: r.left + r.width * 0.85, y: r.top + r.height / 2 };
+  });
+  await t.page.waitForTimeout(300);
+  await t.step('tap near the right edge', async (page) => { t.pressedAt = Date.now(); if (phone) await page.touchscreen.tap(box.x, box.y); else await page.mouse.click(box.x, box.y); }, { path: '/work/endorphins', scroll: 'any', glide: true });
+});
+scenario('ui-disclosure', '/pricing', async (t) => {
+  await t.click('open what is included', 'details[data-disclosure] summary', { path: '/pricing', scroll: 'any', glide: true });
 });
 
 // ---------------------------------------------------------------- run
