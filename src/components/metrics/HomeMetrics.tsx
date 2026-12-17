@@ -7,6 +7,7 @@ import {
   type KinetikareMonthPoint,
 } from '@/content/metrics';
 import { paletteVars } from '@/lib/palette';
+import { AdReturnChart, FirstVisits, NewPatients } from './AdReturn';
 import { monotonePath } from './CaseCharts';
 import { MetricsDeck } from './MetricsDeck';
 import s from './HomeMetrics.module.css';
@@ -26,24 +27,9 @@ function Arrow() {
   );
 }
 
-function SmallArrow() {
-  return (
-    <svg className={s.smallArrow} viewBox="0 0 14 14" aria-hidden="true">
-      <path
-        d="M2.5 7h8.5M7.5 3.5 11 7l-3.5 3.5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 function PhysiomaxSheet() {
   const palette = caseBySlug('physiomax')!.palette;
-  const { eyebrow, highlights, leaks } = PHYSIOMAX_METRICS;
+  const { eyebrow, highlights, homeFootnote } = PHYSIOMAX_METRICS;
   return (
     <div id="metrics-physiomax" className={`${s.sheet} ${s.physiomax}`} style={paletteVars(palette)}>
       <div className={s.sheetHead}>
@@ -59,80 +45,15 @@ function PhysiomaxSheet() {
       </div>
 
       <div className={s.chartArea}>
-        <div className={s.goalCompare}>
-          <div className={s.goalTitleRow}>
-            <span className={s.chartTitle}>What Google Ads optimised for</span>
-            <span className={s.goalShiftLabel}>0% to 100% bookings &amp; calls</span>
-          </div>
-          <div className={s.goalPairGrid}>
-            <div className={s.goalMini}>
-              <span className={s.goalTag}>Before (Jul to Sep)</span>
-              <div className={s.segBar} role="img" aria-label="Before: 97.5% map-direction taps, 2.5% calls">
-                <div className={s.segWaste} style={{ width: '97.5%' }}>
-                  <span>97.5% map-direction taps</span>
-                </div>
-                <div className={s.segDark} style={{ width: '2.5%' }} />
-              </div>
-            </div>
-            <div className={s.goalMini}>
-              <span className={s.goalTagAccent}>After (Oct to Dec)</span>
-              <div className={s.segBar} role="img" aria-label="After: 72% Jane bookings, 28% phone calls">
-                <div className={s.segAccent} style={{ width: '72%' }}>
-                  <span>72% Jane bookings</span>
-                </div>
-                <div className={s.segDark} style={{ width: '28%' }}>
-                  <span>28% calls</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className={s.leaksBlock}>
-          <div className={s.chartHead}>
-            <span className={s.chartTitle}>{leaks.title}</span>
-            <span className={s.legend} aria-hidden="true">
-              <span className={s.keyBefore}>Eliminated waste</span>
-              <span className={s.keyAfter}>Remaining</span>
-            </span>
-          </div>
-          <ul className={s.leaks}>
-            {leaks.items.map((item) => {
-              const beforeW = Math.min(100, (item.before / leaks.scaleMax) * 100);
-              const afterW = item.after > 0 ? Math.max((item.after / leaks.scaleMax) * 100, 3.2) : 0;
-              return (
-                <li key={item.label} className={s.leakRow}>
-                  <div className={s.leakMeta}>
-                    <span>{item.label}</span>
-                    <span className={s.nums}>
-                      <span>{item.before.toFixed(1)}%</span>
-                      <SmallArrow />
-                      <strong>{item.after === 0 ? '0%' : `${item.after.toFixed(1)}%`}</strong>
-                    </span>
-                  </div>
-                  <div className={s.track} aria-hidden="true">
-                    <div className={s.tickLine} style={{ left: '33.33%' }} />
-                    <div className={s.tickLine} style={{ left: '66.67%' }} />
-                    <div className={s.barBefore} style={{ width: `${beforeW}%` }} />
-                    <div
-                      className={item.after === 0 ? s.barZero : s.barAfter}
-                      style={item.after > 0 ? { width: `${afterW}%` } : undefined}
-                    />
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-          <div className={s.leakScale} aria-hidden="true">
-            {leaks.ticks.map((t, idx) => (
-              <span key={t}>{idx === 0 || idx === leaks.ticks.length - 1 ? `${t} of spend` : t}</span>
-            ))}
-          </div>
+        <AdReturnChart />
+        <div className={s.adPair}>
+          <NewPatients />
+          <FirstVisits />
         </div>
       </div>
 
       <div className={s.sheetFoot}>
-        <span>Google Ads · Jul to Dec 2026 (% of conversions &amp; spend)</span>
+        <span>{homeFootnote}</span>
         <Link href="/work/physiomax#case-measured" prefetch={false}>
           PhysioMax case study
           <Arrow />
@@ -450,7 +371,7 @@ export function HomeMetrics() {
       <div className={s.copy}>
         <h2 id="marketing-h">I can manage the marketing for a site you already have.</h2>
         <p>
-          At PhysioMax Wellness, Google Ads was optimising for taps on map directions. I connected Jane booking tracking, cut unstaffed overnight and competitor spend, and built an automated booking report for the owner.
+          At PhysioMax Wellness, Google Ads was optimising for taps on map directions. I rebuilt the campaigns around bookings and phone calls, then matched the results to the clinic’s own records. In six weeks the ads brought in 16 new patients and 2.6 times their cost in visits billed and booked.
         </p>
         <p className={s.secondary}>
           I also build and maintain search structure, Google Business Profiles and condition or service guides that grow organic traffic over time.

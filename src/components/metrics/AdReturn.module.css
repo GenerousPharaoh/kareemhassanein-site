@@ -1,0 +1,304 @@
+/* What the PhysioMax ads brought back. Used on the homepage sheet and in the case study. */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 14px;
+}
+
+.title {
+  font: 560 0.89rem / 1.28 var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+.basis {
+  font-size: 0.75rem;
+  color: var(--case-muted);
+}
+
+.frame { container: ad-return / inline-size; min-width: 0; }
+
+.return,
+.block {
+  display: grid;
+  align-content: start;
+  gap: 11px;
+  min-width: 0;
+}
+
+/* Spend and revenue share one scale; the rule marks where the spend is covered. */
+.bars {
+  position: relative;
+  display: grid;
+  gap: 7px;
+  padding-bottom: 20px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 6.4rem minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.name {
+  font-size: 0.8125rem;
+  line-height: 1.2;
+}
+
+.lane {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+}
+
+.spend,
+.billed,
+.booked {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  height: 46px;
+  padding-inline: 12px;
+  font-size: 0.8125rem;
+  font-weight: 540;
+  line-height: 1.16;
+}
+
+.spend {
+  height: 26px;
+  border-radius: 6px;
+  background: var(--case-ink);
+  color: var(--case-ground);
+  font-weight: 600;
+}
+
+.billed {
+  border-radius: 8px 2px 2px 8px;
+  background: var(--case-accent);
+  color: #fff;
+}
+
+.booked {
+  border-radius: 2px 8px 8px 2px;
+  background: color-mix(in srgb, var(--case-accent) 24%, var(--case-ground));
+  color: var(--case-ink);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--case-accent) 62%, transparent);
+}
+
+.billed b,
+.booked b {
+  font: 600 1.16rem / 1 var(--font-display);
+  letter-spacing: -0.03em;
+}
+
+.covered {
+  position: absolute;
+  left: var(--one);
+  top: 100%;
+  padding-top: 5px;
+  translate: -50% 0;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  color: var(--case-muted);
+  white-space: nowrap;
+}
+
+/* The line rises from its label, over the revenue bar, to the end of the spend bar. */
+.covered::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 4px);
+  height: 57px;
+  border-left: 1.5px dashed color-mix(in srgb, var(--case-ink) 74%, transparent);
+}
+
+.figure {
+  /* Taller than the title beside it, without pushing the row down. */
+  margin-block: -0.2em;
+  font: 570 1.4rem / 1 var(--font-display);
+  letter-spacing: -0.035em;
+  color: var(--case-accent-text);
+}
+
+/* Eight to a row, so the sixteen people fill two even rows. */
+.people {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.people i {
+  display: block;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--case-accent);
+}
+
+.people i[data-stated] {
+  background: color-mix(in srgb, var(--case-accent) 24%, var(--case-ground));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--case-accent) 62%, transparent);
+}
+
+.key {
+  list-style: none;
+  display: grid;
+  gap: 3px;
+  font-size: 0.78125rem;
+  line-height: 1.32;
+  color: var(--case-muted);
+}
+
+.key li {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.key b {
+  font-weight: 600;
+  color: var(--case-ink);
+}
+
+.key i {
+  flex: none;
+  width: 13px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--case-accent);
+}
+
+.key i[data-stated] {
+  background: color-mix(in srgb, var(--case-accent) 24%, var(--case-ground));
+  box-shadow: inset 0 0 0 1.25px color-mix(in srgb, var(--case-accent) 62%, transparent);
+}
+
+.visits {
+  list-style: none;
+  display: grid;
+  gap: 11px;
+}
+
+.visits li {
+  display: grid;
+  gap: 5px;
+}
+
+.meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.8125rem;
+  line-height: 1.26;
+}
+
+.meta strong {
+  flex: none;
+  font: 600 1.06rem / 1 var(--font-display);
+  letter-spacing: -0.03em;
+  color: var(--case-accent-text);
+}
+
+.meta strong[data-quiet] {
+  color: var(--case-muted);
+}
+
+.pair {
+  display: grid;
+  gap: 3px;
+}
+
+.pair div {
+  height: 7px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--case-ink) 24%, var(--case-ground));
+}
+
+.pair div + div {
+  height: 11px;
+  border-radius: 5px;
+  background: var(--case-accent);
+}
+
+.part {
+  height: 14px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--case-ink) 7%, var(--case-ground));
+  overflow: clip;
+}
+
+.part div {
+  height: 100%;
+  border-radius: 6px;
+  background: var(--case-accent);
+}
+
+.part div[data-quiet] {
+  background: color-mix(in srgb, var(--case-ink) 34%, var(--case-ground));
+}
+
+.note {
+  font-size: 0.84375rem;
+  line-height: 1.45;
+  color: var(--case-muted);
+}
+
+/* The case study gives the same drawing more room. */
+.return[data-large] { gap: 18px; }
+.return[data-large] .title { font-size: clamp(1rem, 1.18vw, 1.125rem); letter-spacing: -0.02em; }
+.return[data-large] .basis { font-size: 0.8125rem; }
+.return[data-large] .bars { gap: 9px; padding-bottom: 24px; }
+.return[data-large] .name { font-size: 0.9375rem; }
+.return[data-large] .spend { height: 38px; font-size: 0.9375rem; }
+.return[data-large] .billed,
+.return[data-large] .booked { height: 76px; padding-inline: 18px; font-size: 0.9375rem; }
+.return[data-large] .billed b,
+.return[data-large] .booked b { font-size: 1.75rem; }
+.return[data-large] .covered { font-size: 0.8125rem; }
+.return[data-large] .covered::before { height: 89px; }
+
+/* Sized by the panel, which is narrow on a phone and again beside the large figure. */
+@container ad-return (max-width: 660px) {
+  .return[data-large] .billed,
+  .return[data-large] .booked { padding-inline: 12px; font-size: 0.84375rem; }
+  .return[data-large] .billed b,
+  .return[data-large] .booked b { font-size: 1.35rem; }
+}
+
+@container ad-return (max-width: 500px) {
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .billed,
+  .booked,
+  .return[data-large] .billed,
+  .return[data-large] .booked {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 4px;
+    height: 62px;
+    padding-inline: 10px;
+    font-size: 0.75rem;
+  }
+  .return[data-large] .billed b,
+  .return[data-large] .booked b { font-size: 1.25rem; }
+  .return[data-large] .name { font-size: 0.875rem; }
+  .return[data-large] .spend { height: 30px; }
+  /* The row's own label sits between the two bars here, so the line stays inside the lower one. */
+  .covered::before,
+  .return[data-large] .covered::before { height: 66px; }
+}
+
+@container ad-return (max-width: 280px) {
+  .billed,
+  .booked,
+  .return[data-large] .billed,
+  .return[data-large] .booked { height: 78px; padding-inline: 8px; }
+  .covered::before,
+  .return[data-large] .covered::before { height: 82px; }
+}

@@ -285,115 +285,19 @@
   min-width: 0;
 }
 
-/* PhysioMax compact Before/After Conversion Mix + Leaks */
-.goalCompare {
+/* PhysioMax: the people and the clinic's first visits, side by side under the return */
+.adPair {
   display: grid;
-  gap: 7px;
-  padding: 10px 12px;
-  border-radius: 11px;
-  background: color-mix(in srgb, var(--case-ink) 3.8%, var(--case-ground));
-  box-shadow: inset 0 0 0 1px var(--case-rule);
-}
-
-.goalTitleRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 10px;
-}
-
-.goalShiftLabel {
-  font-size: 0.75rem;
-  font-weight: 570;
-  color: var(--case-accent-text);
-}
-
-.goalPairGrid {
-  display: grid;
-  gap: 7px;
+  gap: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--case-rule);
 }
 
 @media (min-width: 620px) {
-  .goalPairGrid {
+  .adPair {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 26px;
   }
-}
-
-.goalMini {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-}
-
-.goalTag,
-.goalTagAccent {
-  font-size: 0.735rem;
-  line-height: 1.2;
-}
-
-.goalTag {
-  color: var(--case-muted);
-}
-
-.goalTagAccent {
-  color: var(--case-ink);
-  font-weight: 560;
-}
-
-.segBar {
-  display: flex;
-  height: 24px;
-  border-radius: 6px;
-  overflow: clip;
-  gap: 2px;
-  background: color-mix(in srgb, var(--case-ink) 8%, var(--case-ground));
-}
-
-.segWaste,
-.segAccent,
-.segDark {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  padding-inline: 8px;
-  font-size: 0.735rem;
-  font-weight: 560;
-  white-space: nowrap;
-  overflow: hidden;
-}
-
-.segWaste > span,
-.segAccent > span,
-.segDark > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.segWaste {
-  background:
-    repeating-linear-gradient(
-      -45deg,
-      color-mix(in srgb, var(--case-ink) 17%, var(--case-ground)) 0 5px,
-      color-mix(in srgb, var(--case-ink) 10%, var(--case-ground)) 5px 10px
-    );
-  color: var(--case-ink);
-}
-
-.segAccent {
-  background: var(--case-accent);
-  color: #fff;
-}
-
-.segDark {
-  background: var(--case-ink);
-  color: var(--case-ground);
-}
-
-.leaksBlock {
-  display: grid;
-  gap: 7px;
 }
 
 .chartHead {
@@ -437,139 +341,6 @@
   font-size: 0.765rem;
   font-weight: 570;
   white-space: nowrap;
-}
-
-.legend {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 0.75rem;
-  color: var(--case-muted);
-}
-
-.keyBefore,
-.keyAfter {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.keyBefore::before,
-.keyAfter::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-}
-
-.keyBefore::before {
-  background:
-    repeating-linear-gradient(
-      -45deg,
-      color-mix(in srgb, var(--case-ink) 30%, var(--case-ground)) 0 2px,
-      color-mix(in srgb, var(--case-ink) 14%, var(--case-ground)) 2px 4px
-    );
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--case-ink) 26%, transparent);
-}
-
-.keyAfter::before {
-  background: var(--case-accent);
-}
-
-.leaks {
-  list-style: none;
-  display: grid;
-  gap: 7px;
-}
-
-.leakRow {
-  display: grid;
-  gap: 3.5px;
-}
-
-.leakMeta {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 0.8125rem;
-  line-height: 1.26;
-}
-
-.nums {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-variant-numeric: tabular-nums;
-  color: var(--case-muted);
-  white-space: nowrap;
-}
-
-.nums strong {
-  color: var(--case-accent-text);
-  font-weight: 600;
-}
-
-.smallArrow {
-  width: 12px;
-  height: 12px;
-}
-
-.track {
-  position: relative;
-  height: 8px;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--case-ink) 7%, var(--case-ground));
-  overflow: hidden;
-}
-
-.tickLine {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  z-index: 2;
-  border-left: 1px dashed color-mix(in srgb, var(--case-ink) 14%, transparent);
-}
-
-.barBefore {
-  position: absolute;
-  inset: 0 auto 0 0;
-  border-radius: 4px 2px 2px 4px;
-  border-right: 1.5px solid color-mix(in srgb, var(--case-ink) 38%, transparent);
-  background:
-    repeating-linear-gradient(
-      -45deg,
-      color-mix(in srgb, var(--case-ink) 23%, var(--case-ground)) 0 4px,
-      color-mix(in srgb, var(--case-ink) 14%, var(--case-ground)) 4px 8px
-    );
-}
-
-.barAfter {
-  position: absolute;
-  z-index: 1;
-  inset: 0 auto 0 0;
-  border-radius: 4px;
-  background: var(--case-accent);
-}
-
-.barZero {
-  position: absolute;
-  z-index: 1;
-  inset: 0 auto 0 0;
-  width: 4px;
-  border-radius: 2px;
-  background: var(--case-accent);
-}
-
-.leakScale {
-  display: flex;
-  justify-content: space-between;
-  padding-top: 3px;
-  border-top: 1px solid var(--case-rule);
-  font-size: 0.71875rem;
-  color: var(--case-muted);
-  font-variant-numeric: tabular-nums;
 }
 
 /* KinetiKare compact curve */

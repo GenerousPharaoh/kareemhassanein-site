@@ -34,14 +34,53 @@ export const PHYSIOMAX_METRICS = {
   slug: 'physiomax',
   tabClient: 'PhysioMax',
   tabKind: 'Google Ads',
-  eyebrow: 'PhysioMax Wellness · Google Ads and Jane tracking',
-  cardStat: '100% booking and call goals',
+  eyebrow: 'PhysioMax Wellness · First six weeks of new Google Ads',
+  cardStat: '2.6x return on ad spend',
   cardLinkLabel: 'Google Ads results',
   highlights: [
+    { value: '2.6x', label: 'Clinic revenue per ad dollar' },
+    { value: '16', label: 'New patients from ads' },
+    { value: '+37.5%', label: 'First visits across the clinic' },
+  ],
+  // Ratios to ad spend, for visits billed or booked as of December 2.
+  adReturn: {
+    title: 'What the ads brought back',
+    basis: 'Compared with ad spend',
+    total: 2.6068,
+    totalLabel: '2.6x',
+    lead: 'Clinic revenue for every dollar spent on ads',
+    spendLabel: 'Ad spend',
+    spendValue: '1x',
+    revenueLabel: 'Clinic revenue',
+    billed: { label: 'Billed', ratio: 1.7254, display: '1.7x' },
+    booked: { label: 'Booked for December', ratio: 0.8814, display: '0.9x' },
+    covered: 'Ad spend covered',
+  },
+  newPatients: {
+    title: 'New patients from ads',
+    total: 16,
+    matched: { count: 11, label: 'matched to an ad click or call' },
+    stated: { count: 5, label: 'chose Google Ad on the intake form' },
+  },
+  firstVisits: {
+    title: 'First visits vs. the six weeks before',
+    rows: [
+      { label: 'Whole clinic', ratio: 1.375, display: '+37.5%' },
+      { label: 'Pelvic floor and discovery calls', ratio: 2, display: '2x' },
+    ],
+  },
+  pelvicShare: {
+    title: 'Lowest cost per new patient: pelvic floor',
+    spend: { label: 'Share of ad spend', pct: 12 },
+    patients: { label: 'Share of new patients from ads', pct: 31 },
+    note: 'I then gave them more of the same daily budget.',
+  },
+  changesTitle: 'What I changed in the account',
+  changes: [
     {
-      value: '100%',
-      label: 'Ad goals tied to bookings and calls',
-      detail: 'Replaced map-direction taps (97.5% of earlier conversions) with confirmed Jane online bookings and 60-second phone calls.',
+      value: '-37%',
+      label: 'Cost per click',
+      detail: 'October 20 to November 30, compared with July to September.',
     },
     {
       value: '-92%',
@@ -67,8 +106,8 @@ export const PHYSIOMAX_METRICS = {
     after: {
       period: 'After (Oct to Dec 2026)',
       segments: [
-        { label: 'Confirmed Jane bookings', pct: 72, tone: 'primary' as const },
-        { label: 'Calls (60 s+)', pct: 28, tone: 'secondary' as const },
+        { label: 'Confirmed Jane bookings', pct: 69, tone: 'primary' as const },
+        { label: 'Calls (60 s+)', pct: 31, tone: 'secondary' as const },
       ],
       summary: '100% bookings and calls · 0% map taps',
     },
@@ -108,8 +147,9 @@ export const PHYSIOMAX_METRICS = {
       },
     ] satisfies LeakComparison[],
   },
+  homeFootnote: 'Google Ads and Jane · Oct 20 to Nov 30, 2026',
   footnote:
-    'Google Ads data from July to December 2026, shown as percentages of reported conversions and campaign spend.',
+    'Results cover October 20 to November 30, 2026, from Google Ads matched to Jane on December 2. Revenue is before tax and includes visits already booked for December. Account changes are percentages of conversions and campaign spend from July to December 2026.',
 } as const;
 
 export const KINETIKARE_METRICS = {

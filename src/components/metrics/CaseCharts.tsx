@@ -6,6 +6,7 @@ import {
   type KinetikareMonthPoint,
   type MetricHighlight,
 } from '@/content/metrics';
+import { AdReturnChart, FirstVisits, NewPatients, PelvicShare } from './AdReturn';
 import s from './CaseCharts.module.css';
 
 /** Fritsch-Carlson monotone cubic spline so steep inflections never overshoot or dip below neighbours. */
@@ -92,10 +93,25 @@ export function MetricHighlights({ items }: { items: ReadonlyArray<MetricHighlig
 }
 
 export function PhysiomaxAdsChart() {
-  const { goalMix, leaks, highlights, footnote } = PHYSIOMAX_METRICS;
+  const { adReturn, goalMix, leaks, changes, changesTitle, footnote } = PHYSIOMAX_METRICS;
+  const after = goalMix.after.segments;
   return (
     <div className={s.stack}>
-      <MetricHighlights items={highlights} />
+      <div className={`${s.panel} ${s.returnPanel}`}>
+        <p className={s.returnLead}>
+          <strong>{adReturn.totalLabel}</strong>
+          <span>{adReturn.lead}</span>
+        </p>
+        <AdReturnChart large />
+      </div>
+      <div className={s.valuePanels}>
+        <div className={s.panel}><NewPatients figure /></div>
+        <div className={s.panel}><FirstVisits /></div>
+        <div className={s.panel}><PelvicShare /></div>
+      </div>
+
+      <h3 className={s.changesTitle}>{changesTitle}</h3>
+      <MetricHighlights items={changes} />
 
       <div className={s.physioPanels}>
         <figure className={s.panel}>
@@ -134,13 +150,13 @@ export function PhysiomaxAdsChart() {
               <div
                 className={s.segmented}
                 role="img"
-                aria-label="After tracking setup: 72% confirmed Jane bookings, 28% phone calls 60 seconds or longer"
+                aria-label={`After tracking setup: ${after[0].pct}% confirmed Jane bookings, ${after[1].pct}% phone calls 60 seconds or longer`}
               >
-                <div className={`${s.seg} ${s.segPrimary}`} style={{ width: '72%' }}>
-                  <span>Confirmed Jane bookings · 72%</span>
+                <div className={`${s.seg} ${s.segPrimary}`} style={{ width: `${after[0].pct}%` }}>
+                  <span>Jane bookings · {after[0].pct}%</span>
                 </div>
-                <div className={`${s.seg} ${s.segSecondary}`} style={{ width: '28%' }}>
-                  <span>Calls · 28%</span>
+                <div className={`${s.seg} ${s.segSecondary}`} style={{ width: `${after[1].pct}%` }}>
+                  <span>Calls · {after[1].pct}%</span>
                 </div>
               </div>
             </div>

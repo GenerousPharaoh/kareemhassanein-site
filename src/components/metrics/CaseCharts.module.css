@@ -109,6 +109,48 @@
   white-space: nowrap;
 }
 
+/* PhysioMax: the return leads, the people and visits support it */
+.returnPanel { gap: clamp(18px, 3vw, 44px); }
+
+.returnLead {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+}
+
+.returnLead strong {
+  font: 560 clamp(4.2rem, 9vw, 7.6rem) / 0.86 var(--font-display);
+  letter-spacing: -0.05em;
+  margin-left: -0.04em;
+  color: var(--case-accent-text);
+}
+
+.returnLead span {
+  max-width: 19ch;
+  font: 530 clamp(1.0625rem, 1.5vw, 1.3rem) / 1.25 var(--font-display);
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+@media (min-width: 860px) {
+  .returnPanel { grid-template-columns: minmax(0, 0.56fr) minmax(0, 1.44fr); align-items: center; }
+}
+
+.valuePanels {
+  display: grid;
+  gap: clamp(14px, 1.6vw, 20px);
+}
+
+@media (min-width: 860px) {
+  .valuePanels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.changesTitle {
+  margin-top: clamp(14px, 2vw, 26px);
+  font: 530 clamp(1.25rem, 1.8vw, 1.6rem) / 1.2 var(--font-display);
+  letter-spacing: -0.03em;
+}
+
 /* PhysioMax Goal Composition */
 .physioPanels {
   display: grid;
