@@ -28,7 +28,8 @@ for (const [slug, device] of [
   ['endorphins', 'desktop'], ['travel-journal', 'desktop'], ['travel-journal', 'phone'],
 ]) {
   if (only && only !== slug) continue;
-  const take = `${SMOOTH}/${ASSETS[slug].dir}/loops/hero--${device}.mp4`;
+  // A case shot again later names its own folder (heroRoot in scripts/work-assets.mjs).
+  const take = `${ASSETS[slug].heroRoot ?? SMOOTH}/${ASSETS[slug].dir}/loops/hero--${device}.mp4`;
   if (!existsSync(take)) { console.log('MISSING', take); continue; }
   for (const [suffix, w, h, budget] of SIZES[device]) {
     const path = `${out}/${slug}${device === 'phone' ? '-phone' : ''}${suffix}`;

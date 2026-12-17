@@ -6,20 +6,24 @@ export const CAPTURES = 'C:/Work/Portfolio/captures-2026-11-30';
 export const EARLIER = 'C:/Work/Portfolio/captures-2026-10';
 // Frame-by-frame smooth loops that return cleanly to frame 0 (no seamless crossfade needed).
 export const SMOOTH = 'C:/Work/Portfolio/captures-2026-12-16';
+// Tax Relief Counsel and KinetiKare, shot again on 17 December 2026 (stills and recordings, frame by frame).
+export const FRESH = 'C:/Work/Portfolio/captures-2026-12-17';
 
 // still: [source path relative to the case folder, output name, options]
 // options.crop: sharp extract box in source pixels; options.ba: also export a before/after copy
 export const ASSETS = {
   'tax-relief-counsel': {
     dir: 'trc',
-    captureRoot: 'C:/Work/Portfolio/captures-2026-12-13',
+    // The live site (taxreliefcounsel.com), 17 December 2026. Jobs: _jobs/trc-stills.mjs and _jobs/trc.mjs there.
+    captureRoot: FRESH,
+    heroRoot: FRESH,
     stills: [
       ['stills/home-hero--desktop.png', 'home-hero--desktop', { ba: true }],
       ['stills/home-hero--phone.png', 'home-hero--phone', { ba: true }],
       ['stills/home-decoder--desktop.png', 'decoder--desktop'],
       ['stills/home-decoder--phone.png', 'decoder--phone'],
       ['stills/home-practice--desktop.png', 'practice--desktop'],
-      ['stills/home-reviews--desktop.png', 'reviews--desktop'],
+      ['stills/guides--desktop.png', 'guides--desktop'],
       ['stills/home-hero--desktop.png', 'chip-headline', { crop: { left: 132, top: 300, width: 1250, height: 900 } }],
       ['stills/home-map--desktop.png', 'map--desktop'],
       ['stills/audits-figure--desktop.png', 'audits-figure--desktop'],
@@ -31,15 +35,16 @@ export const ASSETS = {
       ['stills/consult--desktop.png', 'consult--desktop'],
       ['stills/consult--phone.png', 'consult--phone'],
       ['stills/attorney--desktop.png', 'attorney--desktop'],
+      // The old WordPress site, as it was before the launch (captured 2026-11-30)
       ['before/old-home-hero--desktop.png', 'old-home-hero--desktop', { ba: true, only: 'ba', from: CAPTURES }],
       ['before/old-home-hero--phone.png', 'old-home-hero--phone', { ba: true, only: 'ba', from: CAPTURES }],
       ['before/old-audits-top--desktop.png', 'old-audits-top--desktop', { ba: true, only: 'ba', from: CAPTURES }],
     ],
     loops: [
-      ['loops/home-hold--phone.mp4', 'home-scroll--phone'],
-      ['loops/home-hold--desktop.mp4', 'home-scroll--desktop'],
-      ['loops/decoder--desktop.mp4', 'decoder--desktop', { from: SMOOTH, cleanLoop: true }],
-      ['loops/map--desktop.mp4', 'map--desktop', { from: SMOOTH, cleanLoop: true }],
+      ['loops/home-scroll--phone.mp4', 'home-scroll--phone', { cleanLoop: true }],
+      ['loops/home-scroll--desktop.mp4', 'home-scroll--desktop', { cleanLoop: true }],
+      ['loops/decoder--desktop.mp4', 'decoder--desktop', { cleanLoop: true }],
+      ['loops/map--desktop.mp4', 'map--desktop', { cleanLoop: true }],
     ],
   },
   endorphins: {
@@ -124,14 +129,18 @@ export const ASSETS = {
       ['stills/menu--phone.png', 'menu--phone'],
       ['stills/condition-map--phone.png', 'page-map--phone'],
     ],
+    // Recordings shot on 17 December 2026 (_jobs/kinetikare.mjs in FRESH): the drifting wall and the region guide with
+    // a camera, a page change from the home page into a guide and back, and the guide on a phone. The pattern check and
+    // the phone home page are the frame-by-frame takes of 16 December.
+    heroRoot: FRESH,
     loops: [
-      ['loops/hero-drift--desktop.mp4', 'hero-drift--desktop', { from: SMOOTH, cleanLoop: true }],
-      ['loops/hero-drift--phone.mp4', 'hero-drift--phone', { from: SMOOTH, cleanLoop: true }],
-      ['loops/atlas-scroll--desktop.mp4', 'atlas-scroll--desktop', { from: SMOOTH, cleanLoop: true }],
+      ['loops/hero-drift--desktop.mp4', 'hero-drift--desktop', { from: FRESH, cleanLoop: true }],
+      ['loops/hero-drift--phone.mp4', 'hero-drift--phone', { from: FRESH, cleanLoop: true }],
+      ['loops/atlas--desktop.mp4', 'atlas--desktop', { from: FRESH, cleanLoop: true }],
       ['loops/quiz--desktop.mp4', 'quiz--desktop', { from: SMOOTH, cleanLoop: true }],
-      ['loops/reviews--desktop.mp4', 'reviews--desktop', { from: SMOOTH, cleanLoop: true }],
+      ['loops/guide--desktop.mp4', 'guide--desktop', { from: FRESH, cleanLoop: true }],
       ['loops/home-scroll--phone.mp4', 'home-scroll--phone', { from: SMOOTH, cleanLoop: true }],
-      ['loops/condition-scroll--phone.mp4', 'condition-scroll--phone', { from: SMOOTH, cleanLoop: true }],
+      ['loops/guide--phone.mp4', 'guide--phone', { from: FRESH, cleanLoop: true }],
     ],
   },
   'techniques-combat': {
