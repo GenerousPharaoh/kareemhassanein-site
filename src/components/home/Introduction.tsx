@@ -282,7 +282,9 @@ export function Introduction() {
   const attach = useCallback((hero: (HTMLElement & { takeChoice?: () => number }) | null) => {
     root.current = hero;
     const first = hero?.takeChoice?.();
-    if (first) select(advance(0, first, false));
+    // A tap before hydration chooses the opening object, just like a tap
+    // during the entrance. Keep the shared animation running.
+    if (first) select(shot => ({ ...shot, current: first }));
   }, []);
   const [visible, setVisible] = useState(false);
   const [reading, setReading] = useState(false);
@@ -424,11 +426,11 @@ export function Introduction() {
         <i className={s.counsel} />
       </div>
       <div className={s.light} aria-hidden="true" />
+      <div className={s.cover} aria-hidden="true"><KhEmblem className={s.imprint} crop /></div>
 
       <div className={s.body}>
         <Link prefetch={false} href={`/work/${project.slug}`} aria-label={project.name}
           className={s.open} tabIndex={-1} draggable={false}>
-          <KhEmblem className={s.imprint} />
           <div className={s.stage} aria-hidden="true">
             <Device {...screens} />
             <Device {...screens} phone />
