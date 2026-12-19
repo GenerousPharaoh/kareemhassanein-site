@@ -231,6 +231,7 @@
 }
 .page[data-outgoing], .page[data-current] { visibility: visible; }
 .page[data-current] { z-index: 1; }
+.capture { background-size: 100% 100%; background-repeat: no-repeat; }
 .capture video:not([data-ready]) { opacity: 0; }
 
 /* WebKit can decode at the video's layout size. Give it the physical pixel

@@ -1,6 +1,6 @@
 'use client';
 
-import { useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
 
 const KEY = '__khChoices';
 const CHANGE = 'kh-choice-change';
@@ -30,6 +30,17 @@ export function usePageChoice(group: string) {
   return [choice, choose] as const;
 }
 
+// Keep the browser's own responsive selection. A focused or hovered option
+// can start its full image before a click, even while CSS has it hidden.
+function prepareOption(target: EventTarget) {
+  if (!(target instanceof Element)) return;
+  const input = target.closest('label')?.querySelector('input[aria-controls]');
+  const ids = input?.getAttribute('aria-controls')?.split(' ');
+  ids?.forEach(id => document.getElementById(id)?.querySelectorAll('img').forEach(image => {
+    if (image.loading === 'lazy') image.loading = 'eager';
+  }));
+}
+
 /** The radios and the CSS that reveals their examples also work without JavaScript. */
 export function ChoiceGroup({ name, className, children }: {
   name: string;
@@ -49,14 +60,45 @@ export function ChoiceGroup({ name, className, children }: {
     }
   }, [name, choice]);
 
+  useEffect(() => {
+    const group = field.current!;
+    const images = group.querySelectorAll('picture img, img[src*="/identity/journal/"]');
+    if (!images.length) return;
+    // The opening doesn't need the lower sections' images. Once a choice
+    // comes into view, fetch all their small first frames in one request.
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      void import('@/content/screen-previews.json').then(({ default: previews }) => {
+        if (!group.isConnected) return;
+        const paths: Record<string, string> = previews;
+        for (const image of images) {
+          if (!(image instanceof HTMLImageElement)) continue;
+          const key = new URL(image.src).pathname.replace(/(?:-\d+)?\.webp$/, '');
+          if (paths[key]) image.style.background = `url(${paths[key]}) center / 100% 100% no-repeat`;
+        }
+      }).catch(() => { /* Native lazy images still work without the previews. */ });
+    }, { threshold: .01 });
+    observer.observe(group);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <fieldset ref={field} className={className} onChange={(event) => {
-      const input = event.target;
-      if (input instanceof HTMLInputElement && input.name === name) {
-        event.currentTarget.dataset.switched = '';
-        choose(input.value);
-      }
-    }}>
+    <fieldset ref={field} className={className}
+      onFocus={event => prepareOption(event.target)}
+      onPointerOver={event => {
+        const target = event.target;
+        requestAnimationFrame(() => {
+          if (!document.documentElement.hasAttribute('data-scrolling')) prepareOption(target);
+        });
+      }}
+      onChange={(event) => {
+        const input = event.target;
+        if (input instanceof HTMLInputElement && input.name === name) {
+          event.currentTarget.dataset.switched = '';
+          choose(input.value);
+        }
+      }}>
       {children}
     </fieldset>
   );

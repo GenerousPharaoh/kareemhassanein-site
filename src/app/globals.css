@@ -433,6 +433,28 @@ html:not([data-route-arrival]) body > header:not([data-scrolled]):not([data-open
   --mark-ink: var(--deep-ink);
 }
 
+/* A slow route releases the old page. A fine line stays until the new
+   page commits, including when the network stalls mid-request. */
+html[data-route-waiting]::after {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1000;
+  height: 2px;
+  pointer-events: none;
+  background: #c4875c;
+  transform-origin: left;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion='on'][data-route-waiting]::after {
+    animation: route-progress 6s cubic-bezier(.09, .69, .17, 1) both;
+  }
+}
+@keyframes route-progress {
+  from { transform: scaleX(.03); }
+  to { transform: scaleX(.94); }
+}
+
 /* The new view opens in the direction of travel, with a sloping leading edge. The navigation stays anchored. */
 :root:active-view-transition-type(page) {
   --page-out: 150ms;

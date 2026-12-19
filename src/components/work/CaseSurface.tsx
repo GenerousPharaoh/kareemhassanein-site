@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react';
+import covers from '@/content/case-previews.json';
 import type { CaseStudy } from '@/content/cases';
 import { BrowserFrame, PhoneFrame } from '@/components/media/Frames';
 import { LoopVideo } from '@/components/media/LoopVideo';
@@ -18,7 +20,12 @@ const PREVIEW_PHONE = '(min-width: 1696px) 184px, (min-width: 960px) max(99px, c
 export function CaseSurface({ c, preview = false }: Props) {
   const live = isWindow(c.hero);
   const phone = coverPhone(c);
-  return <div className={styles.surface} data-tone={toneOf(c.palette)}>
+  const cover = covers[c.slug as keyof typeof covers];
+  const frame = !preview && cover ? {
+    '--cover-desktop': `url(${cover.desktop})`,
+    '--cover-phone': `url(${cover.phone})`,
+  } as CSSProperties : undefined;
+  return <div className={styles.surface} data-tone={toneOf(c.palette)} style={frame}>
     {live ? <div className={styles.live}>
       <BrowserFrame domain={c.domain}>
         {preview ? (

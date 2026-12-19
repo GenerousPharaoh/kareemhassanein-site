@@ -47,3 +47,5 @@ for (const [slug, device] of [
     await sharp(poster).webp({ quality: 92, smartSubsample: true }).toFile(path + '.webp');
   }
 }
+
+await import('../../home-previews.mjs');

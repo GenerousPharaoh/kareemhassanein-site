@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import type { Viewport } from '@/components/work/objects/viewport';
 import { stillUrl } from '@/components/media/Picture';
+import previews from '@/content/hero-previews.json';
 import { KhEmblem } from '@/components/site/Mark';
 import { MotionControl } from '@/components/site/MotionControl';
 import { useReducedMotion } from '@/lib/useReducedMotion';
@@ -223,11 +224,13 @@ function Device({ phone, current, prepared, leaving, play }: ScreenProps & { pho
           const outgoing = leaving === i;
           // During the opening only the visible device pair competes with the
           // signature. Prepare one neighbour once the reel is actually playing.
-          const next = play && i === (current + 1) % scenes.length;
+          const next = play && leaving === null && i === (current + 1) % scenes.length;
           if (!active && !outgoing && !next && prepared !== i) return null;
           const still = phone && phoneStills[slug];
           const reel = '/objects/hero/reels/' + slug + (phone ? '-phone' : '');
           const width = phone ? 390 : 896;
+          // A direct jump can beat both the poster and the first video frame.
+          const preview = phone ? previews[slug].phone : previews[slug].tablet;
           const shot = `/work-media/${slug}/${still}--phone`;
           const image = still ? stillUrl(shot, width) : reelAsset(reel, 'webp');
           const large = still ? stillUrl(shot, 780) : reelAsset(reel, 'webp', true);
@@ -235,7 +238,7 @@ function Device({ phone, current, prepared, leaving, play }: ScreenProps & { pho
           return (
             <div key={slug} className={s.page} data-shot={slug}
               data-current={active || undefined} data-outgoing={outgoing || undefined}>
-              <div className={s.capture}>
+              <div className={s.capture} style={{ backgroundImage: `url(${preview})` }}>
                 <picture>
                   <source type="image/webp" sizes={phone ? phoneSizes : tabletSizes}
                     srcSet={`${image} ${width}w, ${large} ${largeWidth}w`} />
@@ -355,7 +358,7 @@ export function Introduction() {
   const screens = { current, prepared, leaving, play };
   const next = (current + 1) % scenes.length;
   const previous = (current + scenes.length - 1) % scenes.length;
-  const full = (i: number) => i === current || i === leaving || i === prepared || (play && i === next);
+  const full = (i: number) => i === current || i === leaving || i === prepared || (play && leaving === null && i === next);
   const prepare = (i: number) => {
     if (!document.documentElement.hasAttribute('data-scrolling')) setPrepared(i);
   };

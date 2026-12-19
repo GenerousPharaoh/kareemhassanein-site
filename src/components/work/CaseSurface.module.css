@@ -1,4 +1,7 @@
 .surface { width: 100%; }
+.surface [data-browser-frame] img { background-image: var(--cover-desktop, none); }
+.surface [data-phone-frame] img { background-image: var(--cover-phone, none); }
+.surface img { background-size: 100% 100%; background-repeat: no-repeat; }
 .live { position: relative; padding-right: 10%; padding-bottom: 6%; }
 .livePhone { position: absolute; right: 0; bottom: 0; width: clamp(104px, 21%, 268px); }
 .surface[data-tone='dark'] .live > :first-child { box-shadow: 0 0 0 1px #ffffff20, 0 36px 70px -30px #0008; }

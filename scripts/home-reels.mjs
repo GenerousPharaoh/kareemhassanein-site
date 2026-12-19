@@ -84,3 +84,5 @@ for (const [capture, asset] of [
     await img.avif({ quality: 62, effort: 3 }).toFile(path + '.avif');
   }
 }
+
+await import('./home-previews.mjs');

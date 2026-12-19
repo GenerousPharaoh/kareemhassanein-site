@@ -363,7 +363,10 @@ export function PageTransition() {
         returning: returning && screens.length > 0,
         finish: () => {
           window.clearTimeout(captureDeadline);
-          if (pending.current === route) pending.current = null;
+          if (pending.current === route) {
+            pending.current = null;
+            delete root.dataset.routeWaiting;
+          }
           resolve();
         },
       };
@@ -378,7 +381,7 @@ export function PageTransition() {
         root.dataset.routeArrival = direction;
         navigate();
         return committed.then(async () => {
-          if (active !== transition || location.pathname !== destination) return;
+          if (route.fallback || active !== transition || location.pathname !== destination) return;
           await prepareImages();
           routeSurface();
           // Commit the incoming header theme before the browser freezes its snapshot.
@@ -388,20 +391,20 @@ export function PageTransition() {
 
       const transition = document.startViewTransition({ update, types });
       active = transition;
-      // Allow a normal uncached route and its visible images to arrive without cutting off
-      // the handoff. A genuinely slow request still releases the snapshot promptly.
+      // Only hold a screenshot for a short navigation. Otherwise let the
+      // outgoing page keep responding and use the existing arrival animation.
       const deadline = window.setTimeout(() => {
+        if (pending.current !== route || active !== transition) return;
+        root.dataset.routeWaiting = '';
         route.fallback = true;
         transition.skipTransition();
-        if (active === transition) {
-          route.screens = undefined;
-          route.index = false;
-          delete root.dataset.routeChanging;
-          delete root.dataset.routeFromMenu;
-          root.style.removeProperty('--route-surface');
-          clearCase();
-        }
-      }, 900);
+        route.screens = undefined;
+        route.index = false;
+        delete root.dataset.routeChanging;
+        delete root.dataset.routeFromMenu;
+        root.style.removeProperty('--route-surface');
+        clearCase();
+      }, 360);
       captureDeadline = deadline;
       // A failed navigation must not leave a frozen snapshot or an unresolved update callback.
       timeout = window.setTimeout(() => {
@@ -521,19 +524,29 @@ export function PageTransition() {
     let intent = 0;
     const warmLink = (event: Event) => {
       const link = event.target instanceof Element
-        ? event.target.closest<HTMLAnchorElement>('header a[href], footer a[href], a[data-object], a[data-case-preview], [data-scene] a[href]')
+        ? event.target.closest<HTMLAnchorElement>('header a[href], footer a[href], a[data-object], a[data-case-preview], [data-scene] a[href], [data-case-card] a[href^="/work/"], [data-example] a[href^="/work/"]')
         : null;
       if (!link || link.origin !== location.origin || link.pathname === currentPath.current) return;
       const warm = () => router.prefetch(link.pathname + link.search);
       window.clearTimeout(intent);
       if (event.type === 'pointerover') {
-        if (root.hasAttribute('data-scrolling')) return;
+        // The first pointerover after scrolling fires before pointermove
+        // clears the scrolling flag. Test it at the end of the dwell.
         intent = window.setTimeout(() => {
           if (link.matches(':hover') && !root.hasAttribute('data-scrolling')) warm();
         }, 90);
       } else if (event.type === 'pointerdown' || link.matches(':focus-visible')) warm();
     };
+    // A visitor exploring a case has signalled interest even on a touch
+    // screen. Warm just that route while they read the selected chapter.
+    const warmStory = (event: Event) => {
+      if (!(event.target instanceof HTMLInputElement) || event.target.type !== 'radio') return;
+      const story = event.target.closest('[data-exhibit]');
+      const link = story?.querySelector<HTMLAnchorElement>('a[href^="/work/"]');
+      if (link) router.prefetch(link.pathname);
+    };
     const hints = new AbortController();
+    document.addEventListener('change', warmStory, { signal: hints.signal });
     for (const event of ['pointerover', 'pointerdown', 'focusin']) {
       document.addEventListener(event, warmLink, { passive: true, signal: hints.signal });
     }

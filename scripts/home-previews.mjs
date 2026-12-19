@@ -1,0 +1,73 @@
+// Run after refreshing homepage stills or device reels. These small copies
+// keep the right shot visible while a larger responsive source is in flight.
+import { readdirSync, writeFileSync } from 'node:fs';
+import sharp from 'sharp';
+
+const reel = slug => 'public/objects/hero/reels/' + slug + '.webp';
+const capture = name => 'public/work-media/' + name;
+const photo = name => 'public/identity/journal/' + name;
+function smallest(path) {
+  const slash = path.lastIndexOf('/') + 1;
+  const dir = path.slice(0, slash);
+  const stem = path.slice(slash) + '-';
+  const names = readdirSync(dir).filter(name => name.startsWith(stem) && /^\d+\.webp$/.test(name.slice(stem.length)));
+  const width = name => parseInt(name.slice(stem.length), 10);
+  if (!names.length) throw Error('No image for ' + path);
+  return dir + names.sort((a, b) => width(a) - width(b))[0];
+}
+async function preview(path, width) {
+  const data = await sharp(path).resize(width).webp({ quality: 48 }).toBuffer();
+  return 'data:image/webp;base64,' + data.toString('base64');
+}
+function save(name, images) {
+  const data = JSON.stringify(images, null, 2) + '\n';
+  writeFileSync('src/content/' + name + '.json', data);
+  console.log(name, data.length, 'bytes including base64');
+}
+
+const hero = {};
+for (const [slug, still] of [
+  ['kinetikare'], ['techniques-combat', 'home-hero'], ['tax-relief-counsel', 'audits-top'],
+  ['folio'], ['endorphins', 'lp-physio'], ['travel-journal'],
+]) {
+  const phone = still ? smallest(capture(slug + '/' + still + '--phone')) : reel(slug + '-phone');
+  hero[slug] = { tablet: await preview(reel(slug), 120), phone: await preview(phone, 44) };
+}
+save('hero-previews', hero);
+
+// The second set is split out of the opening bundle. Key each preview by
+// the same unversioned image path as the corresponding responsive picture.
+const screens = {};
+for (const key of [
+  ...['home-hero', 'guides', 'decoder', 'consult'].map(id => capture('tax-relief-counsel/' + id + '--desktop')),
+  ...['postcard', 'peru', 'portugal', 'club'].map(id => photo(id + '--desktop')),
+  capture('travel-journal/home-hero--desktop'), photo('terrace'),
+  capture('folio/comparison--desktop'), capture('folio/role--phone'),
+  capture('kinetikare/atlas--desktop'), capture('kinetikare/condition--phone'),
+  capture('physiomax/treat--desktop'), capture('physiomax/home-hero--phone'),
+]) {
+  const portrait = key === photo('terrace');
+  screens[key.slice('public'.length)] = await preview(portrait ? key + '.webp' : smallest(key),
+    portrait || key.endsWith('--phone') ? 72 : 200);
+}
+save('screen-previews', screens);
+
+// Case headers arrive in the route payload before the full stills and films.
+// Use the corresponding first frames (CaseSurface and coverPhone), never
+// a different gallery shot. Only the requested case's pair reaches the page.
+const covers = {};
+for (const [slug, desktop, phone] of [
+  ['tax-relief-counsel', 'public/identity/reels/firm.webp'],
+  ['endorphins', 'hero-index', 'book'],
+  ['physiomax', smallest(capture('physiomax/home-hero--desktop'))],
+  ['kinetikare', 'hero-drift'],
+  ['folio', 'today'],
+  ['travel-journal', 'opening', 'public/objects/travel-stamps-390.webp'],
+  ['techniques-combat', 'hero-film', 'product'],
+  ['wedding', 'opening', 'hero'],
+]) {
+  const large = desktop.endsWith('.webp') ? desktop : capture(slug + '/' + desktop + '--desktop-poster.webp');
+  const small = phone?.endsWith('.webp') ? phone : smallest(capture(slug + '/' + (phone ?? 'home-hero') + '--phone'));
+  covers[slug] = { desktop: await preview(large, 192), phone: await preview(small, 72) };
+}
+save('case-previews', covers);
