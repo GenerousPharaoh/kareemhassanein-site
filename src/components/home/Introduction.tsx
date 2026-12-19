@@ -15,7 +15,7 @@ const scenes = [
   {
     slug: 'kinetikare', name: 'KinetiKare Physiotherapy', scope: 'A patient education platform',
     title: ['I build', 'websites', 'and apps.'],
-    summary: 'I help business owners decide what’s worth building. I design it, write the code and manage SEO, AI search and Google Ads.',
+    summary: 'I help business owners decide what’s worth building and how it should work. I also manage SEO, AI search and Google Ads.',
   },
   {
     slug: 'techniques-combat', name: 'Techniques Combat', scope: 'Shopify store improvements',
