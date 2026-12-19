@@ -164,6 +164,13 @@
   background: var(--bezel);
 }
 .phone .display { aspect-ratio: 390 / 844; }
+/* Keep both faces in the journal cover clear of the phone. */
+.intro[data-scene="travel-journal"] .phone { transform-origin: 18% 100%; scale: .84; }
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion="on"]) .phone {
+    transition: scale var(--dissolve) var(--ease-out), transform-origin var(--dissolve) var(--ease-out);
+  }
+}
 /* A rounded clip on a perspective-transformed video can force a low-resolution
    intermediate layer. Keep the video rectangular and paint the corners above it. */
 .display::after {
@@ -259,10 +266,10 @@
   --model-x: 74%;
   --model-y: 58%;
 }
-.world[data-project="tax-relief-counsel"] { --model-x: 76%; --model-w: 73%; --model-y: 66%; }
+.world[data-project="tax-relief-counsel"] { --model-x: 81%; --model-w: 60%; --model-y: 71%; }
 .world[data-project="folio"] { --model-x: 68%; --model-w: 79%; --model-y: 63%; }
 .world[data-project="endorphins"] { --model-x: 66.5%; --model-w: 78%; --model-y: 71%; }
-.world[data-project="travel-journal"] { --model-x: 72%; --model-w: 73%; --model-y: 62%; }
+.world[data-project="travel-journal"] { --model-x: 78%; --model-w: 63%; --model-y: 68%; }
 
 .model {
   position: absolute;
@@ -353,8 +360,17 @@
   white-space: nowrap;
 }
 .word + .word { margin-top: .085em; }
-/* Keep the phrase together without shrinking the rest of the title. */
-.message[data-story="techniques-combat"] .word { font-size: .87em; }
+.message[data-story="folio"] .headline,
+.message[data-story="endorphins"] .headline {
+  font: italic clamp(42px, min(8.05vw, 15.4svh), 146px)/1.08 Georgia, 'Times New Roman', serif;
+  color: var(--accent);
+  letter-spacing: -.055em;
+}
+.message[data-story="folio"] .headline { font-size: clamp(58px, min(11.1vw, 19svh), 186px); }
+@media (max-width: 499px) {
+  .message[data-story="folio"] .headline { font-size: min(19vw, 11svh); }
+  .message[data-story="endorphins"] .headline { font-size: min(14vw, 8svh); }
+}
 /* Stagger the outgoing and incoming project titles. */
 .headline > .word { --step: 16ms; --cascade: 24ms; }
 .headline > .word + .word { --step: 32ms; --cascade: 48ms; }
@@ -629,7 +645,7 @@
     }
     .story .message::before, .story .message::after { content: none; }
     .headline { font-size: min(7.4vw, 120px); }
-    .message[data-story="techniques-combat"] .word { font-size: .77em; }
+    .message[data-story="endorphins"] .headline { font-size: 7.55vw; }
     .summary {
       font-size: clamp(.95rem, 2.15vw, 1.55rem);
       min-height: 4lh;

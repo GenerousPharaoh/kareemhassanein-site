@@ -36,6 +36,7 @@
 }
 
 .project {
+  position: relative;
   min-width: 0;
   --ratio: 1.5;
   --ground: #462319;
@@ -89,53 +90,22 @@
   border-radius: 12% / 5.55%;
 }
 
-/* Close the grid with the firm's desktop site and the mobile audit guide.
-   Keep both at their native aspect ratio as the available width changes. */
-.project[data-project='counsel'] {
-  --ground: #172c41;
-  grid-column: 1 / -1;
+.replay {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #ffffff82;
+  background: #0a2035e8;
+  color: #fffaf2;
+  cursor: pointer;
 }
-.project[data-project='counsel'] .art {
-  aspect-ratio: 2.35;
-  background:
-    linear-gradient(115deg, #0b1e30a6 11%, transparent 18% 31%, #12263a66 35%, transparent 44% 74%, #061b2c6b 84%),
-    radial-gradient(ellipse 80% 140% at 67% 12%, #7e989b, #27475a 54%, #0e2135);
-}
-.project[data-project='counsel'] .scene {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: row-reverse;
-  align-items: center;
-  justify-content: center;
-  gap: 4%;
-}
-.project[data-project='counsel'] .screen, .guide {
-  position: relative;
-  width: 55%;
-  aspect-ratio: 1.6;
-  border-radius: 1.6% / 2.56%;
-  overflow: hidden;
-  box-shadow: 0 0 0 .47cqw #091217, 0 0 0 .58cqw #9b9da1, 0 0 0 .68cqw #283340,
-    -1.2cqw 1.8cqw 2.6cqw #06112475, -.2cqw .45cqw 1cqw #080e2180;
-}
-.guide {
-  width: 15.4%;
-  aspect-ratio: 390/844;
-  border-radius: 11.2% / 5.18%;
-}
-.guide img { width: 100%; height: auto; display: block; }
-@media (max-width: 600px) {
-  .project[data-project='counsel'] .art { aspect-ratio: 1; }
-  .project[data-project='counsel'] .screen {
-    width: 39.5%;
-    aspect-ratio: 390/844;
-    border-radius: 11.2% / 5.18%;
-    box-shadow: 0 0 0 1.1cqw #0a1520, 0 0 0 1.35cqw #a9afb7, 0 0 0 1.68cqw #152734,
-      -3cqw 4cqw 7cqw #05101d89;
-  }
-  .guide { display: none; }
-}
+.replay[hidden], :global(html[data-motion='off']) .replay { display: none; }
 
 .screen::after {
   content: '';
@@ -159,7 +129,6 @@
   font: 570 clamp(1.36rem, 1.88vw, 2rem)/1.06 var(--font-display);
   letter-spacing: -.044em;
 }
-.project[data-project='counsel'] h3 { font-size: clamp(1.62rem, 2.3vw, 2.5rem); }
 .label p {
   font-size: clamp(.94rem, 1.15vw, 1.14rem);
   color: var(--muted);
@@ -217,8 +186,8 @@
 
 @media (max-width: 1070px) {
   .actions { gap: 8px; }
-  .project:not([data-project='counsel']) .read { width: 44px; padding: 0; }
-  .project:not([data-project='counsel']) .read span { display: none; }
+  .project .read { width: 44px; padding: 0; }
+  .project .read span { display: none; }
 }
 
 @media (max-width: 719px) {
@@ -231,55 +200,23 @@
     padding-top: 10px;
   }
   .label { display: contents; }
-  .label h3, .project[data-project='counsel'] h3 { font-size: clamp(1.29rem, 5.35vw, 1.56rem); text-wrap: balance; }
+  .label h3 { font-size: clamp(1.29rem, 5.35vw, 1.56rem); text-wrap: balance; }
   .label p { grid-area: 2 / 1 / auto / -1; max-width: 38ch; font-size: .94rem; line-height: 1.38; margin: 0; text-wrap: pretty; }
   .read { width: 44px; padding: 0; }
   .read span { display: none; }
   .actions { gap: 6px; }
 }
 
-.inspect[data-compact='true'] { display: none; }
-
-@media (max-width: 600px) {
-  .inspect[data-compact='true'] { display: flex; }
-  .inspect[data-compact='false'] { display: none; }
-}
-
 .label p { max-width: 60ch; text-wrap: pretty; }
 @media (min-width: 720px) {
   .caption { align-items: start; }
-  .project:not([data-project='counsel']) .caption {
+  .project .caption {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: 6px 12px;
   }
-  .project:not([data-project='counsel']) .label { display: contents; }
-  .project:not([data-project='counsel']) .actions { grid-area: 1 / 2; }
-  .project:not([data-project='counsel']) .label p { grid-area: 2 / 1 / auto / -1; margin: 0; }
-  .project[data-project='counsel'] .label p { max-width: 76ch; }
-}
-
-/* Open the full-width case as it enters. Both devices remain visible. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    :global(html[data-motion='on']) .project[data-project='counsel'] .art {
-      animation: fullWidth linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 100%;
-    }
-    :global(html[data-motion='on']) .project[data-project='counsel'] .scene {
-      animation: pullBack linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 100%;
-    }
-  }
-}
-@keyframes fullWidth {
-  from { clip-path: inset(0 8% round 12px); }
-  to { clip-path: inset(0 round 6px); }
-}
-@keyframes pullBack {
-  from { transform: scale(1.14); }
-  to { transform: scale(1); }
+  .project .label { display: contents; }
+  .project .actions { grid-area: 1 / 2; }
+  .project .label p { grid-area: 2 / 1 / auto / -1; margin: 0; }
 }

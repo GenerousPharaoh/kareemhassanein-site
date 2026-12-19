@@ -30,7 +30,7 @@ const examples: Record<string, Partial<Record<ServiceId, Example>>> = {
     'enquiries-and-booking': ['Online booking links'],
   },
   folio: { 'interactive-tools': ['Pay comparisons', 'comparison', 'role'] },
-  'travel-journal': { websites: ['Editorial page design', 'stamps', 'travels-top'] },
+  'travel-journal': { websites: ['Editorial page design', 'peru', 'peru'] },
   'techniques-combat': {
     websites: ['Product page updates', 'product', 'product'],
     'search-and-ads': ['Ad tracking review'],

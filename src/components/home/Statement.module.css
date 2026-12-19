@@ -94,6 +94,30 @@
   rotate: 6deg;
   outline: .5cqw solid #17202a;
 }
+.example[data-example='websites'] .art {
+  background:
+    linear-gradient(116deg, #47302126, transparent 22% 67%, #7c49231a 74%, transparent 82%),
+    linear-gradient(29deg, #c07d54, #edbc87 45%, #f6deb9);
+}
+.example[data-example='websites'] .sheet {
+  width: 65%;
+  left: 4.6%;
+  rotate: -5deg;
+  border: .4cqw solid #fff9ed;
+  border-radius: 0;
+}
+.art .portrait {
+  display: var(--picture, none);
+  position: absolute;
+  right: 5.5%;
+  width: 30%;
+  top: 50%;
+  translate: 0 -50%;
+  rotate: 7deg;
+  border: 1.2cqw solid #fffaf1;
+  border-bottom-width: 3cqw;
+  box-shadow: 0 .4cqw .65cqw #26160630, -.9cqw 2cqw 3cqw #2c180e55;
+}
 .example p {
   margin-top: clamp(15px, 1.55vw, 26px);
   font-size: clamp(1.025rem, 1.45vw, 1.34rem);

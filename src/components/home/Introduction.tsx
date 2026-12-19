@@ -18,29 +18,29 @@ const scenes = [
     summary: 'I help business owners decide what’s worth building and how it should work. I also manage SEO, AI search and Google Ads.',
   },
   {
-    slug: 'techniques-combat', name: 'Techniques Combat', scope: 'Shopify store improvements',
-    title: ['Gloves look', 'better in motion.'],
-    summary: 'I helped the owner update his Shopify homepage and product pages. Like the gloves? You can shop them right from the film.',
+    slug: 'techniques-combat', name: 'Techniques Combat', scope: 'Shopify store',
+    title: ['Techniques', 'Combat'],
+    summary: 'I helped the owner bring training footage into his Shopify store. Shoppers can watch a fighter at work and buy the gear straight from the film.',
   },
   {
-    slug: 'tax-relief-counsel', name: 'Tax Relief Counsel', scope: 'Tax guides and client intake',
-    title: ['A D.C. firm', 'with clients', 'abroad.'],
-    summary: 'I redesigned and rebuilt the whole site, from the globe that unfolds into a map to the tool that explains an IRS letter.',
+    slug: 'tax-relief-counsel', name: 'Tax Relief Counsel', scope: 'Tax law firm · Washington, D.C.',
+    title: ['Tax Relief', 'Counsel'],
+    summary: 'I rebuilt the website and client intake for a Washington law firm that handles IRS audits and unreported foreign accounts.',
   },
   {
-    slug: 'folio', name: 'Folio', scope: 'A private web app',
-    title: ['A job search', 'that learns.'],
-    summary: 'I built Folio to find jobs that fit your experience. You can teach it which roles to leave out of tomorrow’s shortlist.',
+    slug: 'folio', name: 'Folio', scope: 'Private job search app',
+    title: ['Folio'],
+    summary: 'I built a private job search app that delivers a shortlist each morning. It compares pay, explains each match and learns which roles to leave out.',
   },
   {
-    slug: 'endorphins', name: 'Endorphins', scope: 'Local SEO and ad landing pages',
-    title: ['Endorphins,', 'redesigned.'],
-    summary: 'I rebuilt the entire site, from an interactive tour of the clinic to a booking tool that matches patients with practitioners and shows live openings.',
+    slug: 'endorphins', name: 'Endorphins', scope: 'Physiotherapy clinic',
+    title: ['Endorphins'],
+    summary: 'I rebuilt the clinic’s site and connected its ads to the live schedule. When massage appointments ran low, I shifted part of the budget to physiotherapy.',
   },
   {
-    slug: 'travel-journal', name: 'A travel journal', scope: 'Web design and animation',
-    title: ['A passport', 'for their', 'photos.'],
-    summary: 'I turned a couple’s travels into an online journal. A plane carries you into the first chapter. Every country gets a stamp.',
+    slug: 'travel-journal', name: 'David & Daria', scope: 'Travel journal · Private preview',
+    title: ['David', '& Daria'],
+    summary: 'I built a travel brand around the couple’s own photographs, from the dunes of southern Peru to the cliffs of Portugal.',
   },
 ] as const;
 
@@ -133,7 +133,7 @@ type Project = typeof scenes[number]['slug'];
 // The other three have dedicated recordings of the mobile interaction.
 const phoneStills: Partial<Record<Project, string>> = {
   'techniques-combat': 'home-hero',
-  'tax-relief-counsel': 'foreign-top',
+  'tax-relief-counsel': 'audits-top',
   endorphins: 'lp-physio',
 };
 
@@ -156,7 +156,8 @@ const phoneSizes = screenSizes('min(21vw, 275px)', 'min(11vw, 270px)');
 // Reels have a one-day browser cache. Update a recording and its poster
 // together without invalidating the other projects' clips.
 function reelAsset(reel: string, type: 'webp' | 'mp4', hd = false) {
-  return reel + (hd ? '-hd.' : '.') + type + '?v=6';
+  const revision = /\/(tax-relief-counsel|travel-journal)$/.test(reel) ? 7 : 6;
+  return reel + (hd ? '-hd.' : '.') + type + '?v=' + revision;
 }
 
 function Recording({ reel, width, active, play }: {
@@ -471,11 +472,11 @@ export function Introduction() {
         </div>
         <div className={s.deck}>
           <div className={s.credit} aria-live={play ? 'off' : 'polite'} aria-atomic="true">
-            <Link prefetch={false} href={`/work/${project.slug}`}
+            <Link prefetch={false} href={`/work/${project.slug}`} aria-label={`Read the case study for ${project.name}`}
               onFocus={event => setReading(event.currentTarget.matches(':focus-visible'))}
               onBlur={() => setReading(false)}>
               <span key={project.slug} className={s.project}>
-                {project.name}
+                {current === 0 ? project.name : 'Read the case study'}
                 <small>{project.scope}</small>
               </span>
               <Arrow turn={-45} />

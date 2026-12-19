@@ -1,0 +1,155 @@
+.spread {
+  --text: #faf2df;
+  --accent: #ecc89b;
+  --quiet: #c8d6e1;
+  --edge: #fff4;
+  --focus: #fdf3cb;
+  --shade: #0d253c;
+  grid-column: 1 / -1;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  border-radius: 9px;
+  color: var(--text);
+  background: radial-gradient(ellipse at 80% 20%, #43647a 0, transparent 55%), linear-gradient(120deg, #071d32, #193651);
+}
+.spread::before {
+  content: '';
+  position: absolute;
+  inset: -70% -18% -22% 38%;
+  z-index: -1;
+  border-radius: 50%;
+  background: repeating-radial-gradient(closest-side at 50% 50%, transparent 0 5px, #e7c08c38 5px 6px);
+  mask-image: linear-gradient(92deg, transparent, black 61%);
+}
+.spread[data-exhibit='travel-journal'] {
+  --text: #1c3340;
+  --accent: #914029;
+  --quiet: #445861;
+  --edge: #42382755;
+  --shade: #fff7ec;
+  --focus: #742812;
+  background: linear-gradient(127deg, #a6cbd2, #ebeadb 55%, #f6debf);
+}
+.spread[data-exhibit='travel-journal']::before {
+  inset: -12% 49% 4% -18%;
+  background: radial-gradient(circle closest-side, #ffc061 19%, #ffd097a6 75%, #ffa86742 100%, transparent);
+  mask-image: none;
+}
+.field { min-width: 0; border: 0; padding: 0; margin: 0; }
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr);
+  grid-template-rows: 1fr auto 1fr;
+  column-gap: clamp(28px, 5vw, 88px);
+  padding: clamp(28px, 3.3vw, 62px) clamp(32px, 4.1vw, 78px);
+  align-items: center;
+}
+.heading { align-self: end; }
+.heading p { font-size: clamp(.88rem, 1.15vw, 1.14rem); color: var(--quiet); margin-bottom: 1.08em; }
+.heading h3 { font: 490 clamp(2.9rem, 5.25vw, 6.4rem)/.96 var(--font-display); letter-spacing: -.062em; }
+.heading h3 em { display: block; font: italic 1.12em/1.01 Georgia, 'Times New Roman', serif; color: var(--accent); letter-spacing: -.05em; }
+.copy { display: grid; grid-row: 2; margin-top: clamp(14px, 1.55vw, 28px); }
+.copy p {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  font: 430 clamp(1rem, 1.35vw, 1.32rem)/1.47 var(--font-body);
+  letter-spacing: -.014em;
+  text-wrap: pretty;
+}
+.read {
+  grid-column: 1;
+  align-self: start;
+  justify-self: start;
+  margin-top: clamp(14px, 1.9vw, 36px);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  border: 1px solid var(--edge);
+  font-size: clamp(.94rem, 1.12vw, 1.15rem);
+  min-height: 44px;
+  padding: 0 19px;
+  border-radius: 44px;
+  text-decoration: none;
+}
+.display { grid-column: 2; grid-row: 1 / 4; padding-bottom: 68px; min-width: 0; }
+.display > div { position: relative; aspect-ratio: 1.6; }
+.shot {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: #f6f1e8;
+  border-radius: 4px;
+  box-shadow: 0 15px 42px #00132638, 0 2px 4px #17222e30;
+}
+.shot picture, .shot img { display: block; width: 100%; height: 100%; border-radius: inherit; }
+.inspect {
+  position: absolute;
+  right: -10px;
+  bottom: -10px;
+  background: var(--shade);
+  color: var(--text);
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.tabs {
+  position: relative;
+  z-index: 1;
+  grid-area: 1 / 2 / 4 / 3;
+  align-self: center;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: calc(62.5% + 28px);
+}
+.tabs label { min-width: 0; cursor: pointer; }
+.tabs span {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  color: var(--quiet);
+  border-bottom: 1px solid var(--edge);
+  font-size: clamp(.88rem, 1.2vw, 1.15rem);
+  font-weight: 510;
+}
+.tabs :checked + span { color: var(--text); box-shadow: inset 0 -2px var(--accent); }
+.tabs :focus-visible + span { outline: 2px solid var(--focus); outline-offset: 1px; }
+.layout:has(.tabs label:nth-child(1) :checked) :is(.copy p, .shot):nth-child(1),
+.layout:has(.tabs label:nth-child(2) :checked) :is(.copy p, .shot):nth-child(2),
+.layout:has(.tabs label:nth-child(3) :checked) :is(.copy p, .shot):nth-child(3),
+.layout:has(.tabs label:nth-child(4) :checked) :is(.copy p, .shot):nth-child(4) {
+  visibility: visible;
+  display: block;
+}
+@media (hover: hover) {
+  :where(html:not([data-scrolling])) .read:hover,
+  :where(html:not([data-scrolling])) .shot:hover .inspect { color: var(--shade); background: var(--text); }
+  :where(html:not([data-scrolling])) .tabs label:hover span { color: var(--text); border-bottom-color: currentColor; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-motion='on']) .field[data-switched] .shot { animation: arrive 370ms var(--ease-out); }
+}
+@keyframes arrive { from { transform: translateY(12px); } }
+@media (min-width: 800px) {
+  .spread[data-exhibit='travel-journal'] .layout { grid-template-columns: minmax(0, 1.28fr) minmax(0, .72fr); }
+  .spread[data-exhibit='travel-journal'] :is(.display,.tabs) { grid-column: 1; }
+  .spread[data-exhibit='travel-journal'] :is(.heading,.copy,.read) { grid-column: 2; }
+}
+@media (max-width: 799px) {
+  .layout { display: flex; flex-direction: column; align-items: stretch; padding: clamp(18px, 4.5vw, 32px); }
+  .heading { align-self: start; padding-block: 4px 22px; }
+  .heading p { margin-bottom: 10px; }
+  .heading h3 { font-size: clamp(1.84rem, 7.7vw, 3.3rem); }
+  .heading h3 em { display: inline; }
+  .display { order: 1; padding-bottom: 0; }
+  .tabs { order: 2; margin-top: 16px; width: 100%; }
+  .tabs span { font-size: clamp(.79rem, 3.5vw, 1rem); letter-spacing: -.02em; }
+  .copy { order: 3; margin-top: 18px; }
+  .read { order: 4; }
+  .spread::before { inset: -8% -28% 15% 0; opacity: .62; }
+}

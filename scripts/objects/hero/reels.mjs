@@ -1,4 +1,5 @@
 // The recordings on the homepage devices. Run from the repo root (FFMPEG may point at a binary).
+// The Tax Relief Counsel and travel journal tablet edits come from scripts/home-reels.mjs.
 // Pass a name to build one project, e.g. node scripts/objects/hero/reels.mjs endorphins
 //
 // Every take is shot frame by frame at the length it plays: 4.75 seconds at 60 frames a second (the store's
@@ -24,8 +25,8 @@ const SIZES = {
 const only = process.argv[2];
 for (const [slug, device] of [
   ['kinetikare', 'desktop'], ['kinetikare', 'phone'], ['techniques-combat', 'desktop'],
-  ['tax-relief-counsel', 'desktop'], ['folio', 'desktop'], ['folio', 'phone'],
-  ['endorphins', 'desktop'], ['travel-journal', 'desktop'], ['travel-journal', 'phone'],
+  ['folio', 'desktop'], ['folio', 'phone'],
+  ['endorphins', 'desktop'], ['travel-journal', 'phone'],
 ]) {
   if (only && only !== slug) continue;
   // A case shot again later names its own folder (heroRoot in scripts/work-assets.mjs).

@@ -9,12 +9,12 @@ import type { ZoomItem } from './GalleryViewer';
 const features: Record<string, [scope: string, desktop: string, phone: string]> = {
   'techniques-combat': ['Product page updates', 'product', 'product'],
   folio: ['Pay comparisons', 'comparison', 'role'],
-  'tax-relief-counsel': ['Interactive tax tools', 'decoder', 'decoder'],
+  'tax-relief-counsel': ['Practice-area pages', 'audits-top', 'audits-top'],
   endorphins: ['Three ad landing pages', 'lp-physio', 'lp-physio'],
   kinetikare: ['Condition guides', 'atlas', 'atlas'],
   // The body chart plays beside the scope above, so the gallery leads with the pages around it.
   physiomax: ['Service, practitioner', 'care', 'service'],
-  'travel-journal': ['Travel pages', 'stamps', 'travels-top'],
+  'travel-journal': ['Travel pages', 'peru', 'peru'],
   wedding: ['Wedding details', 'lima', 'rsvp'],
 };
 
@@ -35,6 +35,6 @@ export function zoomItem(media: Still, caption?: string): ZoomItem {
   const { src, widths, alt, w, h } = media;
   return {
     key: src, src: stillUrl(src, widths[widths.length - 1]),
-    thumbnail: stillUrl(src, widths[0], 'avif'), alt, caption, width: w, height: h,
+    thumbnail: stillUrl(src, widths[0]), alt, caption, width: w, height: h,
   };
 }

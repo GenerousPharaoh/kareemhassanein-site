@@ -16,9 +16,6 @@ import styles from './CaseMiddle.module.css';
 export function showcaseLoopFor(c: CaseStudy): Loop | undefined {
   if (!heroInHeader(c)) return c.hero;
   if (c.slug === 'travel-journal') return undefined;
-  if (c.slug === 'tax-relief-counsel') {
-    return c.loops.find((l) => l.src.endsWith('/map--desktop.mp4')) ?? c.loops.find((l) => l.device === 'desktop');
-  }
   if (c.slug === 'kinetikare') {
     return c.loops.find((l) => l.src.endsWith('/quiz--desktop.mp4')) ?? c.loops.find((l) => l.device === 'desktop');
   }

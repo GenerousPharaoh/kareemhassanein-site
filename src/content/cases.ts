@@ -1,3 +1,4 @@
+import { film, journal } from './exhibits';
 import { STORE_INTRO, STORE_SCOPE } from './site';
 import { baStill, loop, still, type Loop, type Still } from '@/lib/media';
 
@@ -59,15 +60,15 @@ export const CASES: CaseStudy[] = [
     services: ['Website', 'Interactive tools', 'Intake', 'Tracking', 'Ads'],
     domain: 'taxreliefcounsel.com',
     palette: { ground: '#112b42', ink: '#f4efe6', muted: '#c1cdd3', rule: 'rgba(244,239,230,0.18)', accent: '#e1c6a7' },
-    intro: 'I built a site where visitors can look up an IRS notice by number, compare foreign account reporting options and request a consultation.',
-    context: 'I reviewed the site, the consultation form and the actions the firm’s ad account counted as leads.',
+    intro: 'I rebuilt the firm’s website, from its library on IRS audits and offshore reporting to the way it screens new cases and measures which ads lead to enquiries.',
+    context: 'I followed the path from a Google ad to the firm’s intake system and checked what the ad account counted as a lead.',
     decision: {
       title: 'Starting with the letter in hand',
-      detail: 'A client might know the number on an IRS letter long before they know which service to ask for. I built a notice lookup and a consultation form that screens requests and sends them in the format the firm already uses.',
+      detail: 'A client might know the number on an IRS letter long before they know which service to ask for. I built a way to look up the letter, then worked with the firm’s criteria to decide which requests could go straight to scheduling and which needed the attorney’s review.',
     },
     resultsLabel: 'Launch checks',
     found: [
-      'Most of the conversions the ad account reported were clicks on the consultation button, not leads.',
+      'Most of the conversions in the ad reports were clicks on the consultation button.',
       'Audit campaigns were reaching people looking for the IRS phone number.',
       'A missing template had stripped the headings and bylines from archived posts.',
     ],
@@ -85,6 +86,7 @@ export const CASES: CaseStudy[] = [
       { fact: 'A request counts when it reaches the firm', how: 'I changed the tracking to wait for delivery. Each request has its own ID to prevent double counting.' },
     ],
     mediaNotes: {
+      'tax-relief-counsel/audits-top--desktop': 'Readers can start with the type of letter they received and follow the steps in an audit.',
       'tax-relief-counsel/decoder--desktop.mp4': 'The notice decoder identifies response deadlines and links readers to IRS guidance.',
       'tax-relief-counsel/consult--desktop': 'Requests are screened before scheduling and delivered in the firm’s existing CRM format.',
     },
@@ -92,13 +94,11 @@ export const CASES: CaseStudy[] = [
       desktop: still('tax-relief-counsel/home-hero--desktop', 'Tax Relief Counsel home page with Ramy Shabana and links to foreign accounts and IRS audits.'),
       phone: still('tax-relief-counsel/home-hero--phone', 'Tax Relief Counsel home page on a phone.'),
     },
-    // Where the loop repeats (the work page, the case page) it starts on the settled opening and runs
-    // down to the practice areas.
-    hero: loop('tax-relief-counsel/home-scroll--desktop', 'The home page, from its opening down to the practice areas.'),
+    hero: film('firm', 'Tax Relief Counsel, from the firm’s homepage through its searchable guides and IRS notice reader to consultation intake.'),
     loops: [
-      loop('tax-relief-counsel/decoder--desktop', 'The notice decoder: choosing a notice shows its deadline and what it means.'),
-      loop('tax-relief-counsel/map--desktop', 'The firm’s globe unfolds into a map of routes from Washington, D.C.'),
-      loop('tax-relief-counsel/home-scroll--phone', 'The home page on a phone, from the opening down to the practice areas.'),
+      { ...loop('tax-relief-counsel/decoder--desktop', 'The notice decoder: choosing a notice shows its deadline and what it means.'), once: true },
+      { ...loop('tax-relief-counsel/map--desktop', 'The firm’s globe unfolds into a map of routes from Washington, D.C.'), once: true },
+      film('firm-phone', 'The firm’s foreign accounts guide, notice reader and consultation form on a phone.', 'phone'),
     ],
     stills: [
       still('tax-relief-counsel/practice--desktop', 'The directory groups the firm’s services by the problem the visitor faces.'),
@@ -385,9 +385,9 @@ export const CASES: CaseStudy[] = [
   },
   {
     slug: 'travel-journal',
-    name: 'A travel journal',
-    searchTitle: 'Travel journal and country stamp index',
-    short: 'Travel journal',
+    name: 'David & Daria',
+    searchTitle: 'David & Daria’s travel journal',
+    short: 'David & Daria',
     group: 'beyond',
     kind: 'brand',
     kindLabel: 'Personal travel brand',
@@ -396,15 +396,17 @@ export const CASES: CaseStudy[] = [
     domain: 'daria-travel.vercel.app',
     status: 'Not public yet',
     palette: { ground: '#182d3d', ink: '#f6f1e7', muted: '#b4c0c8', rule: 'rgba(246,241,231,0.16)', accent: '#e3a07d' },
-    intro: 'I designed a travel journal around a couple’s photographs, with a passport stamp for each country.',
+    intro: 'What began as Daria’s travel journal grew into a brand she shares with David. I redesigned it around their trips together and the travel club they belong to.',
     decision: {
-      title: 'A country index made from photographs',
-      detail: 'I picked a scene from each trip for the stamp sheet. Each stamp links to the couple’s entry for that destination. A plane carries the reader from the cover into the first chapter.',
+      title: 'From their travels to yours',
+      detail: 'Their photographs tell you what a trip to Portugal might look like. Whether the club makes sense for your trip depends on where and when you go. I showed the public and member rates for the same hotel stay side by side, with a way to ask the couple about your own dates.',
     },
     shipped: [
       'Editorial page design using the clients’ travel photography',
       'Travel pages and a country stamp index',
       'Animated transitions between journal chapters',
+      'Travel club membership details and hotel rate comparisons',
+      'A way to request a comparison for a specific trip',
     ],
     plate: {
       desktop: still('travel-journal/home-hero--desktop', 'Travel journal home page: a woman seated on a sand dune above an oasis town, beside the headline “A change of scenery.”'),
@@ -412,13 +414,20 @@ export const CASES: CaseStudy[] = [
     },
     hero: loop('travel-journal/opening--desktop', 'The journal’s cover opening onto the home page on a full load.'),
     loops: [
-      loop('travel-journal/chapter--desktop', 'A chapter turn: a plane crosses from the cover into the first chapter as you scroll.'),
-      loop('travel-journal/travels-scroll--phone', 'Our Travels on a phone: the postcard, then the sheet of stamps.'),
+      film('chapter', 'The journal moves from the cover into the couple’s introduction.'),
+      {
+        src: '/objects/hero/reels/travel-journal-phone.mp4', poster: '/objects/hero/reels/travel-journal-phone.webp',
+        w: 390, h: 844, v: 471881, device: 'phone', once: true, label: 'The postcard opens onto the country index on a phone.',
+      },
     ],
     stills: [
       still('travel-journal/travels-top--desktop', 'Our Travels opens on a postcard headed “Wish you were here.”'),
       still('travel-journal/stamps--desktop', 'Every country on one sheet of stamps.'),
       still('travel-journal/hello--desktop', 'An introduction beside a photograph of the couple.'),
+      journal('peru'),
+      journal('peru', 'phone'),
+      journal('portugal'),
+      journal('club'),
       still('travel-journal/footer--desktop', 'The footer, set in large type.'),
       still('travel-journal/travels-top--phone', 'The postcard on a phone.'),
     ],

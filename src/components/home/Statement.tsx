@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ChoiceGroup } from '@/components/ui/ChoiceGroup';
+import Image from 'next/image';
 import { Picture } from '@/components/media/Picture';
 import { pickStill, requireCase } from '@/components/sales/pick';
 import { SERVICE_AREAS, type ServiceId } from '@/content/workFilters';
@@ -8,9 +9,9 @@ import s from './Statement.module.css';
 const starts = [
   {
     id: 'websites', label: 'A website or online store', slug: 'travel-journal',
-    desktop: 'stamps', phone: 'travels-top',
-    example: 'A travel journal',
-    text: 'David and Daria had years of travel photos. I turned their favourites into passport stamps. Each one opens a chapter in their journal.',
+    desktop: 'home-hero', phone: 'travels-top',
+    example: 'David & Daria',
+    text: 'David and Daria wanted to introduce people to the travel club they’d joined. I started with their photo albums and designed a journal where readers could get to know them.',
   },
   {
     id: 'interactive-tools', label: 'An idea for an app', slug: 'folio',
@@ -65,7 +66,10 @@ export function Statement() {
                   <article className={s.example} key={id} data-example={id} id={`example-${id}`} aria-label={example}>
                     <Link href={`/work/${slug}`} className={s.art} prefetch={false} aria-label={example}>
                       <Picture className={s.sheet} media={pickStill(c, desktop + '--desktop')} sizes="(max-width: 799px) 75vw, min(42vw, 705px)" />
-                      <Picture className={s.phone} media={pickStill(c, phone + '--phone')} sizes="(max-width: 799px) 16vw, min(9vw, 154px)" />
+                      {slug === 'travel-journal' ? (
+                        <Image unoptimized className={s.portrait} src="/identity/journal/terrace.webp" width={720} height={960}
+                          alt="David and Daria together on a terrace overlooking the water." />
+                      ) : <Picture className={s.phone} media={pickStill(c, phone + '--phone')} sizes="(max-width: 799px) 16vw, min(9vw, 154px)" />}
                     </Link>
                     <p>{text}</p>
                     <div className={s.links}>
