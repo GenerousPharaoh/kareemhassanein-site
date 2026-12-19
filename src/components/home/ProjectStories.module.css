@@ -132,7 +132,7 @@
   :where(html:not([data-scrolling])) .tabs label:hover span { color: var(--text); border-bottom-color: currentColor; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  :global(html[data-motion='on']) .field[data-switched] .shot { animation: arrive 275ms var(--ease-out); }
+  :global(html[data-motion='on']) .field[data-switched] .shot { animation: arrive 370ms var(--ease-out); }
 }
 @keyframes arrive { from { transform: translateY(12px); } }
 @media (min-width: 800px) {

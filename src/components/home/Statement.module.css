@@ -161,8 +161,8 @@
   :where(html:not([data-scrolling])) .links a:hover { text-decoration-color: currentColor; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  :global(html[data-motion='on']) .sheet { animation: settle 370ms var(--ease-out); }
-  :global(html[data-motion='on']) .phone { animation: lift 460ms var(--ease-out); }
+  :global(html[data-motion='on']) .sheet { animation: settle 500ms var(--ease-out); }
+  :global(html[data-motion='on']) .phone { animation: lift 620ms var(--ease-out); }
 }
 @keyframes settle { from { transform: translate(-4%, 8%) rotate(-4deg); } }
 @keyframes lift { from { transform: translate(18%, 15%) rotate(6deg); } }

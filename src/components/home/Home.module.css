@@ -13,7 +13,7 @@
   --accent: #ebd3b1;
   --focus: var(--ivory);
   --incoming: 1;
-  --tempo: 5.8s;
+  --tempo: 5s;
   --dissolve: 300ms;
   position: relative;
   margin-top: calc(-1 * var(--top));
@@ -24,6 +24,9 @@
   container-type: inline-size;
   touch-action: pan-y pinch-zoom;
 }
+/* The opening model starts its turn before the first 4.75s film plays.
+   The following projects start their film and model together. */
+.intro[data-initial] { --tempo: 5.8s; }
 /* Set what changes with each project on the elements that read it. A custom
    property changed on the section itself restyles every element inside. */
 .intro[data-reverse] :is(.page, .capture, .world) { --incoming: -1; }
@@ -740,18 +743,18 @@
     width: min(65cqw, 74cqh);
     translate: -50% -50%;
     fill: #f5e3c9;
-    animation: engrave 640ms cubic-bezier(.3, 0, .2, 1) both;
+    animation: engrave 770ms cubic-bezier(.3, 0, .2, 1) both;
   }
   :global(html[data-opening]) .intro .tablet {
-    animation: openTablet 595ms var(--settle) 140ms backwards;
+    animation: openTablet 710ms var(--settle) 175ms backwards;
   }
   :global(html[data-opening]) .intro .phone {
-    animation: openPhone 525ms var(--settle) 210ms backwards;
+    animation: openPhone 630ms var(--settle) 256ms backwards;
   }
   :global(html[data-opening]) .intro[data-initial] .world {
     --from-x: calc(50% - var(--model-x) + 50vw - 50cqw - var(--inset) - var(--offset) - var(--space) - (1 - var(--slot)) * var(--strip-w));
     --from-y: calc(100svh - var(--top) - var(--model-y) - var(--bottom) - var(--row) / 2);
-    animation: foreground 560ms cubic-bezier(.28, .02, .14, 1) 280ms backwards;
+    animation: foreground 670ms cubic-bezier(.28, .02, .14, 1) 335ms backwards;
   }
   /* On a phone, keep the object's path above the headline. */
   @media (max-width: 559px), (min-height: 680px) and (max-aspect-ratio: 1/1) {
@@ -762,7 +765,7 @@
     }
   }
   :global(html[data-opening]) .choice {
-    animation: showDetail 420ms var(--settle) var(--delay, 0ms) backwards;
+    animation: showDetail 500ms var(--settle) var(--delay, 0ms) backwards;
   }
   .choice:nth-child(2) { --delay: 36ms; }
   .choice:nth-child(3) { --delay: 72ms; }
