@@ -166,6 +166,23 @@
   }
 }
 
+@media (min-width: 850px) {
+  .item:first-child:nth-last-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .item:first-child:nth-last-child(odd) .link {
+    grid-template-columns: minmax(0, 1fr) minmax(0, .86fr);
+    grid-template-rows: 1fr auto;
+  }
+
+  .item:first-child:nth-last-child(odd) .cover {
+    grid-area: 1 / 2 / 3 / 3;
+    width: 100%;
+    aspect-ratio: auto;
+  }
+}
+
 @media (hover: hover) {
   :where(html:not([data-scrolling])) .link:hover {
     border-color: color-mix(in srgb, var(--ink) 34%, transparent);

@@ -3,7 +3,7 @@
 export const SITE = {
   name: 'Kareem Hassanein',
   descriptor: 'Web design & digital marketing',
-  description: 'I build websites and apps in Burlington, Ontario. I help people find your business through SEO, AI search and Google Ads.',
+  description: 'I design and build websites, stores and apps in Burlington, Ontario. I also manage SEO, AI search and Google Ads for businesses in Canada and the US.',
   url: 'https://www.khassanein.bio',
   email: 'kareem.hassanein@gmail.com',
   linkedin: 'https://www.linkedin.com/in/kareemhassanein',

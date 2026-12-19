@@ -81,11 +81,6 @@
   color-scheme: dark;
 }
 
-html[data-opening] {
-  --handoff: 1080ms;
-  --signature-lift: clamp(33px, 3.5vw + 21px, 72px);
-}
-
 @media (min-width: 900px) {
   :root {
     --gutter-l: max(32px, env(safe-area-inset-left, 0px));

@@ -245,9 +245,19 @@
   .inspect[data-compact='false'] { display: none; }
 }
 
-@media (min-width: 1071px) and (min-aspect-ratio: 39 / 20) {
-  .project[data-project='counsel'] .label { display: flex; align-items: center; gap: 2vw; }
-  .project[data-project='counsel'] .label p { margin: 0; }
+.label p { max-width: 60ch; text-wrap: pretty; }
+@media (min-width: 720px) {
+  .caption { align-items: start; }
+  .project:not([data-project='counsel']) .caption {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px 12px;
+  }
+  .project:not([data-project='counsel']) .label { display: contents; }
+  .project:not([data-project='counsel']) .actions { grid-area: 1 / 2; }
+  .project:not([data-project='counsel']) .label p { grid-area: 2 / 1 / auto / -1; margin: 0; }
+  .project[data-project='counsel'] .label p { max-width: 76ch; }
 }
 
 /* Open the full-width case as it enters. Both devices remain visible. */

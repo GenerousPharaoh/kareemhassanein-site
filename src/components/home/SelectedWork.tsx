@@ -11,9 +11,18 @@ import s from './SelectedWork.module.css';
 
 const phone = '(max-width: 600px)';
 const projects = [
-  { slug: 'techniques-combat', photo: 'techniques' },
-  { slug: 'folio', photo: 'folio' },
-  { slug: 'tax-relief-counsel', photo: 'counsel' },
+  {
+    slug: 'techniques-combat', photo: 'techniques',
+    story: 'I helped the owner update his Shopify store. Shoppers can pick out a pair of gloves in the film and go straight to the product page.',
+  },
+  {
+    slug: 'folio', photo: 'folio',
+    story: 'A job can fit your resumé and still be one you’d never take. I built a private app that learns from the jobs you pursue and the ones you pass over.',
+  },
+  {
+    slug: 'tax-relief-counsel', photo: 'counsel',
+    story: 'I rebuilt the Washington firm’s site around what a prospective client might have in hand, down to the number on a letter from the IRS.',
+  },
 ];
 
 function Arrow() {
@@ -46,7 +55,7 @@ function reel(name: keyof typeof reels, label: string, device: Loop['device']): 
   return { ...reels[name], src: path + '.mp4', poster: path + '.webp', label, device };
 }
 
-function Project({ slug, photo }: typeof projects[number]) {
+function Project({ slug, photo, story }: typeof projects[number]) {
   const c = requireCase(slug);
   const detail = projectScreens(c);
   const app = photo === 'folio';
@@ -102,7 +111,7 @@ function Project({ slug, photo }: typeof projects[number]) {
       <div className={s.caption}>
         <div className={s.label}>
           <h3>{c.name}</h3>
-          <p>{c.kindLabel}</p>
+          <p>{story}</p>
         </div>
         <div className={s.actions}>
           <GalleryViewer items={screens}>

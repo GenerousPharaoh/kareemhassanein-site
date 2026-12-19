@@ -114,105 +114,21 @@
   transform: none;
 }
 
-/* The header lockup itself opens the homepage. Centre it in the padded
-   container so its destination always matches the real navigation. */
+/* The signature settles into the masthead while the project opens. */
 @media (prefers-reduced-motion: no-preference) {
-  :global(html[data-opening]) .header[data-home] .inner {
-    container-type: inline-size;
-    overflow-x: clip;
-    --zoom: 4.35;
-    --closeup: 1.52;
-    --unfold: cubic-bezier(.2, .73, .16, 1);
-    --spread: 545ms cubic-bezier(.61, 0, .16, 1) 115ms backwards;
-    --dock: 630ms cubic-bezier(.65, 0, .16, 1) var(--handoff) backwards;
-  }
-  :global(html[data-opening]) .header[data-home] .mark {
-    animation: dockBrand var(--dock);
-  }
-  :global(html[data-opening]) .mark [data-wordmark] {
-    animation: spreadBrand var(--spread);
-  }
-  :global(html[data-opening]) .mark [data-wordmark] > span {
-    position: relative;
-    animation: centreName var(--dock);
-  }
-  :global(html[data-opening]) .mark [data-wordmark] > span > :first-child {
-    animation: introduceName 435ms cubic-bezier(.49, .03, .12, 1) 218ms backwards;
-  }
-  :global(html[data-opening]) .mark .markLine {
-    position: absolute;
-    top: 105%;
-    pointer-events: none;
-    left: 0;
-    display: block;
-    white-space: nowrap;
-    font: italic calc(var(--mark-size) * .515)/1.12 Georgia, 'Times New Roman', serif;
-    letter-spacing: -.018em;
-    color: var(--mark-ink);
-    animation: introduceName 406ms cubic-bezier(.49, .03, .12, 1) 314ms backwards,
-      tuckLine 300ms ease-in-out calc(var(--handoff) - 95ms) forwards;
-  }
-  :global(html[data-opening]) .mark svg {
-    overflow: visible;
-    animation: settleMonogram var(--spread);
-  }
+  :global(html[data-opening]) .mark svg { overflow: visible; }
   :global(html[data-opening]) .mark path {
-    animation: cutK 413ms var(--unfold) backwards;
+    animation: cutK 460ms var(--ease-out) backwards;
   }
   :global(html[data-opening]) .mark path + path {
-    animation: cutH 392ms var(--unfold) 57ms backwards;
+    animation: cutH 460ms var(--ease-out) 60ms backwards;
   }
-  :global(html[data-opening]) .inner > :is(.nav, .cta, .menuButton) {
-    animation: openNav 460ms var(--unfold) calc(var(--handoff) + 323ms) backwards;
-  }
-  @media (max-width: 1100px) {
-    :global(html[data-opening]) .header[data-home] .inner { --zoom: 3.55; }
-  }
-  @media (max-width: 800px) {
-    :global(html[data-opening]) .header[data-home] .inner { --zoom: 2.84; }
-  }
-  @media (max-width: 600px) {
-    :global(html[data-opening]) .header[data-home] .inner { --zoom: 2.34; --closeup: 2; }
-  }
-  @media (max-width: 430px) {
-    :global(html[data-opening]) .header[data-home] .inner { --zoom: 2.08; }
-  }
-  @media (max-width: 355px) {
-    :global(html[data-opening]) .header[data-home] .inner { --zoom: 1.86; }
-  }
-}
-@keyframes spreadBrand {
-  /* Move by half the lockup less half the 656 by 510 monogram. */
-  from { transform: translate(calc(50% - var(--emblem-height) * 328 / 510), calc(var(--signature-lift) / var(--zoom))); }
-}
-@keyframes settleMonogram {
-  from { transform: scale(var(--closeup)); }
-}
-@keyframes dockBrand {
-  from {
-    transform: translate(calc(50cqw - 50%), calc(50svh - var(--signature-lift) - var(--header-h) / 2 - env(safe-area-inset-top, 0px))) scale(var(--zoom));
-    pointer-events: none;
-  }
-  to { transform: translate(0, 0) scale(1); pointer-events: auto; }
-}
-@keyframes centreName {
-  from { transform: translateY(calc(-.34 * var(--mark-size))); }
-}
-@keyframes introduceName {
-  from { transform: translate(calc(var(--emblem-height) * .49), .25em); opacity: .35; clip-path: inset(-16% 101% -22% 0); }
-  to { transform: none; opacity: 1; clip-path: inset(-16% -5% -22% 0); }
-}
-@keyframes tuckLine {
-  to { opacity: 0; transform: translateY(-45%); }
 }
 @keyframes cutK {
   from { opacity: .28; transform: translate(-13%, 20%); }
 }
 @keyframes cutH {
   from { opacity: 0; transform: translate(14%, -18%); }
-}
-@keyframes openNav {
-  from { opacity: 0; translate: 0 -12px; visibility: hidden; }
 }
 
 .inner {
@@ -232,7 +148,7 @@
   margin-right: auto;
   text-decoration: none;
 }
-.markLine, .nav, .header .motion { display: none; }
+.nav, .header .motion { display: none; }
 .header[data-open] :is(.nav, .cta, .motion) { visibility: hidden; }
 
 .cta {
@@ -335,16 +251,15 @@
     padding-inline: calc(var(--gutter-l) + min(2.5vw, 42px));
   }
 }
-@media (min-width: 1420px) {
-  .header:not([data-home]) .markLine {
-    display: block;
-    margin-top: 3px;
-    font-size: .75rem;
-    line-height: 1.25;
-    letter-spacing: .01em;
-    color: var(--hdr-muted);
-  }
+.markLine {
+  display: block;
+  margin-top: 3px;
+  font: italic .86rem/1.1 Georgia, 'Times New Roman', serif;
+  color: var(--mark-ink);
+  letter-spacing: -.012em;
+  white-space: nowrap;
 }
+.markLine span:last-child { display: none; }
 @media (max-width: 959px) {
   .mark {
     --emblem-height: 28px;
@@ -356,6 +271,9 @@
 }
 @media (max-width: 499px) {
   .inner { gap: 10px; }
+  .markLine { font-size: .695rem; }
+  .menuButton { min-width: 44px; }
+  .menuLabel { display: none; }
   .mark {
     --emblem-height: 25px;
     --emblem-gap: 8px;
@@ -382,8 +300,16 @@
     --mark-stretch: 86%;
     --mark-tracking: -0.032em;
   }
-  .menuButton { min-width: 44px; }
-  .menuLabel { display: none; }
+}
+
+@media (max-width: 399px) {
+  .markLine span:first-child { display: none; }
+  .markLine span:last-child { display: inline; }
+}
+@media (max-width: 359px) {
+  .header .inner { gap: 5px; padding-inline: 14px; }
+  .markLine { font-size: .66rem; }
+  .cta { padding-inline: 9px; }
 }
 
 /* Native navigation when JavaScript is unavailable. */

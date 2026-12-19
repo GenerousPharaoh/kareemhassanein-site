@@ -9,7 +9,7 @@ import { BEYOND_CASES, CASES, caseBySlug, PRACTICE_CASES } from '@/content/cases
 import { placesOf } from '@/content/found';
 import styles from './page.module.css';
 
-const description = 'Website design, Shopify updates, search marketing, ad tracking and interactive tools for businesses and personal projects.';
+const description = 'Websites, stores, apps and marketing projects. See what I found, what I built and how people use it.';
 
 export const metadata = pageMeta({
   title: 'Web design and marketing case studies',
@@ -84,7 +84,7 @@ export default function WorkPage() {
         title="Not sure where to start?"
         body={
           <>
-            Paste your address for a <Link href="/look">first look</Link>, or book a short call and tell me what is not working.
+            Tell me about your idea, or get a <Link href="/look">first look</Link> at a site you already have.
           </>
         }
       />

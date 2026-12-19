@@ -29,5 +29,7 @@ export type Note = {
   published: string;
   /** Slugs of the cases the note comes from, in order. */
   cases: string[];
+  related?: { href: string; label: string }[];
+  invitation?: string;
   body: Block[];
 };

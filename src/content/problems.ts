@@ -18,8 +18,22 @@ export const PROBLEMS: Problem[] = [
   {
     id: 'unsure',
     say: 'Something is off and I cannot tell where.',
-    note: 'Send me your website address when you book. We’ll look at it together.',
-    cases: [],
+    note: 'Tell me what you expected to happen and what happened instead. A law firm’s ads counted clicks as leads. At a clinic, the gap was in the booking software.',
+    cases: ['tax-relief-counsel', 'physiomax'],
+  },
+  {
+    id: 'app',
+    say: 'I have an idea for an app.',
+    note: 'Walk me through one task you’d like to make easier. I’ll help you decide what the first version needs and quote it once the scope is clear.',
+    cases: ['folio', 'tax-relief-counsel'],
+  },
+  {
+    id: 'store',
+    say: 'Our online store needs a redesign.',
+    offer: 'sprint',
+    include: 'A store redesign',
+    note: 'For Techniques Combat, I worked on a copy of the Shopify theme. The owner could try the new product pages while the store stayed open.',
+    cases: ['techniques-combat'],
   },
   {
     id: 'book',
@@ -81,7 +95,7 @@ export const PROBLEMS: Problem[] = [
     id: 'new',
     say: 'We need a new website.',
     offer: 'website',
-    note: 'For Tax Relief Counsel, I checked the firm’s existing page addresses against the new site before launch.',
+    note: 'When I rebuilt the Tax Relief Counsel site, I checked 120 old web addresses so readers following saved links could still find the right articles.',
     cases: ['tax-relief-counsel', 'endorphins'],
   },
   {
@@ -89,7 +103,7 @@ export const PROBLEMS: Problem[] = [
     say: 'We want someone to look after all of it.',
     offer: 'monthly',
     include: 'Grow:',
-    note: 'PhysioMax’s owner receives an automated booking report every two weeks.',
+    note: 'At PhysioMax, I compared ad spending with bookings, then shifted more of the same budget to the service bringing in new patients at the lowest cost.',
     cases: ['physiomax'],
   },
 ];

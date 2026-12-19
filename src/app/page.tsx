@@ -28,8 +28,8 @@ export default function Home() {
       <FirstLook />
       <CallInvitation
         id="close-h"
-        title="Tell me what you want to build or improve."
-        text="There is nothing to prepare."
+        title="What would you like to build or change?"
+        text="A rough idea is enough for a first conversation."
         track="home-close-book"
       />
     </>

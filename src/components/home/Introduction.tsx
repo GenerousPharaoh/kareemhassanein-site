@@ -15,12 +15,12 @@ const scenes = [
   {
     slug: 'kinetikare', name: 'KinetiKare Physiotherapy', scope: 'A patient education platform',
     title: ['I build', 'websites', 'and apps.'],
-    summary: 'I design them, write the code and help people find your business through SEO, AI search and Google Ads.',
+    summary: 'I help business owners decide what’s worth building. I design it, write the code and manage SEO, AI search and Google Ads.',
   },
   {
-    slug: 'techniques-combat', name: 'Techniques Combat', scope: 'A faster homepage on mobile',
+    slug: 'techniques-combat', name: 'Techniques Combat', scope: 'Shopify store improvements',
     title: ['Gloves look', 'better in motion.'],
-    summary: 'I helped the owner redesign his Shopify homepage and product pages. Like the gloves? You can shop them right from the video.',
+    summary: 'I helped the owner update his Shopify homepage and product pages. Like the gloves? You can shop them right from the film.',
   },
   {
     slug: 'tax-relief-counsel', name: 'Tax Relief Counsel', scope: 'Tax guides and client intake',
@@ -30,7 +30,7 @@ const scenes = [
   {
     slug: 'folio', name: 'Folio', scope: 'A private web app',
     title: ['A job search', 'that learns.'],
-    summary: 'I built Folio to match new jobs to your resumé each morning. Even the ones you skip help shape tomorrow’s shortlist.',
+    summary: 'I built Folio to find jobs that fit your experience. You can teach it which roles to leave out of tomorrow’s shortlist.',
   },
   {
     slug: 'endorphins', name: 'Endorphins', scope: 'Local SEO and ad landing pages',
@@ -411,11 +411,11 @@ export function Introduction() {
         <i className={s.counsel} />
       </div>
       <div className={s.light} aria-hidden="true" />
-      <div className={s.cover} aria-hidden="true"><KhEmblem className={s.imprint} crop /></div>
 
       <div className={s.body}>
         <Link prefetch={false} href={`/work/${project.slug}`} aria-label={project.name}
           className={s.open} tabIndex={-1} draggable={false}>
+          <KhEmblem className={s.imprint} />
           <div className={s.stage} aria-hidden="true">
             <Device {...screens} />
             <Device {...screens} phone />
@@ -446,8 +446,7 @@ export function Introduction() {
               and keeps both actions in place as the stories change. */}
           <div className={s.story}>
             {scenes.map(({ slug, title, summary }, i) => {
-              // Start the possible opening lines together so a tap never restarts them.
-              if (direction !== 0 && i !== 0 && i !== current && i !== leaving) return null;
+              if (i !== 0 && i !== current && i !== leaving) return null;
               const Title = i === 0 ? 'h1' : 'p';
               return (
                 <div key={slug} className={s.message} data-story={slug}

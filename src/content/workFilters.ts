@@ -2,7 +2,7 @@
 export const SERVICE_AREAS = [
   { id: 'websites', label: 'Websites and online stores' },
   { id: 'search-and-ads', label: 'Search and advertising' },
-  { id: 'interactive-tools', label: 'Interactive tools' },
+  { id: 'interactive-tools', label: 'Apps and interactive tools' },
   { id: 'enquiries-and-booking', label: 'Enquiries, booking and tracking' },
 ] as const;
 

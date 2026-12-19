@@ -8,7 +8,6 @@
   --row: clamp(60px, 4.6vw, 72px);
   --strip-h: clamp(44px, 3.65vw, 64px);
   --strip-w: clamp(296px, 27vw, 490px);
-  --enlarge: 1.82;
   --bottom: clamp(24px, 5.4svh, 76px);
   --offset: 148px;
   --accent: #ebd3b1;
@@ -345,7 +344,7 @@
   font: 475 clamp(38px, min(7.22vw, 13.8svh), 132px)/.957 var(--font-display);
   letter-spacing: -.062em;
 }
-.headline > span { display: block; white-space: nowrap; --beat: 0ms; --step: 0ms; --cascade: 0ms; transform-origin: 0 60%; }
+.headline > span { display: block; white-space: nowrap; --step: 0ms; --cascade: 0ms; transform-origin: 0 60%; }
 .word {
   font: italic 1.085em/.96 Georgia, 'Times New Roman', serif;
   color: var(--accent);
@@ -356,17 +355,16 @@
 .word + .word { margin-top: .085em; }
 /* Keep the phrase together without shrinking the rest of the title. */
 .message[data-story="techniques-combat"] .word { font-size: .87em; }
-/* --beat staggers the opening. In a later change --step staggers the lines
-   that leave and --cascade the lines that arrive. */
-.headline > .word { --beat: 32ms; --step: 16ms; --cascade: 24ms; }
-.headline > .word + .word { --beat: 64ms; --step: 32ms; --cascade: 48ms; }
+/* Stagger the outgoing and incoming project titles. */
+.headline > .word { --step: 16ms; --cascade: 24ms; }
+.headline > .word + .word { --step: 32ms; --cascade: 48ms; }
 .summary {
   max-width: min(39vw, 41ch);
   min-height: 3lh;
   font-size: clamp(1rem, 1.5vw, 1.38rem);
   margin-top: clamp(18px, 3.75svh, 40px);
   line-height: 1.44;
-  text-wrap: balance;
+  text-wrap: pretty;
   letter-spacing: -.016em;
   color: var(--ivory-2);
 }
@@ -407,12 +405,8 @@
 .deck > * { pointer-events: auto; }
 .credit { min-width: 0; }
 
-/* One set of buttons, from the opening sequence to the project controls.
-   Anchor the opening to the visible window, including on short devices
-   where the content below the header can be taller than the screen. */
+/* One row of controls for the six projects. */
 .choices {
-  --start-x: calc(50% + var(--offset) + var(--space) - 50cqw);
-  --start-y: calc(50svh + var(--signature-lift) * 1.25 + var(--row) / 2 - 100cqh);
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   height: var(--strip-h);
@@ -421,7 +415,6 @@
   --back: #203746;
   --glow: #82a1a9;
   --size: 151%;
-  --mini: .85;
   --turn: -14deg;
   --y: 55%;
   position: relative;
@@ -436,19 +429,19 @@
   -webkit-tap-highlight-color: transparent;
 }
 .choice[data-choice="techniques-combat"] {
-  --back: #62231f; --glow: #db7454; --size: 214%; --mini: .73; --turn: 23deg; --y: 55%;
+  --back: #62231f; --glow: #db7454; --size: 214%; --turn: 23deg; --y: 55%;
 }
 .choice[data-choice="tax-relief-counsel"] {
-  --back: #232d42; --glow: #cfb593; --size: 157%; --mini: .72; --turn: -14deg; --y: 59%;
+  --back: #232d42; --glow: #cfb593; --size: 157%; --turn: -14deg; --y: 59%;
 }
 .choice[data-choice="folio"] {
-  --back: #273b5a; --glow: #a0c6df; --size: 134%; --mini: .81; --turn: 9deg;
+  --back: #273b5a; --glow: #a0c6df; --size: 134%; --turn: 9deg;
 }
 .choice[data-choice="endorphins"] {
-  --back: #1a4443; --glow: #a7bd96; --size: 117%; --mini: .92; --turn: 0deg; --y: 54%;
+  --back: #1a4443; --glow: #a7bd96; --size: 117%; --turn: 0deg; --y: 54%;
 }
 .choice[data-choice="travel-journal"] {
-  --back: #633a37; --glow: #e9b87b; --size: 136%; --mini: .83; --turn: -8deg; --y: 46%;
+  --back: #633a37; --glow: #e9b87b; --size: 136%; --turn: -8deg; --y: 46%;
 }
 .detail {
   position: absolute;
@@ -557,13 +550,12 @@
   .intro {
     --strip-w: 268px;
     --space: 10px;
-    --enlarge: 1.56;
   }
   .deck { grid-template-columns: minmax(0, 207px) var(--strip-w) auto; }
   .credit a { font-size: .86rem; gap: 4px; padding-block: 4px; }
 }
 @media (max-width: 730px) {
-  .intro { --offset: 132px; --enlarge: 1.33; }
+  .intro { --offset: 132px; }
   .controls { gap: 0; }
   .controls > button { border: 0; width: 44px; min-height: 44px; }
   .credit a { font-size: .8rem; }
@@ -653,7 +645,6 @@
   @media (max-width: 739px) {
     .deck {
       --bottom: calc(19px + env(safe-area-inset-bottom, 0px));
-      --enlarge: 1;
       grid-template: 'caption controls' auto 'choices choices' var(--strip-h) / minmax(0, 1fr) auto;
       gap: 9px;
     }
@@ -661,8 +652,6 @@
     .controls { grid-area: controls; }
     .choices {
       grid-area: choices;
-      --start-x: 0px;
-      --start-y: calc(50svh + var(--signature-lift) * 1.25 + 50% - 100cqh);
       width: var(--strip-w);
       justify-self: center;
     }
@@ -685,7 +674,6 @@
     .intro {
       --strip-w: clamp(264px, calc(100vw - 2 * var(--inset) - 2 * var(--space) - 364px), min(46vw, 610px));
       --strip-h: clamp(46px, 6vw, 72px);
-      --enlarge: 1.32;
       --bottom: clamp(24px, 4svh, 64px);
     }
     .body { padding-bottom: clamp(118px, 14svh, 220px); }
@@ -753,123 +741,52 @@
   .actions { margin-top: 10px; }
 }
 
-/* Opening light picks out the diagonal cut of the KH emblem. The hero
-   surface is already underneath it, ready for the handoff. */
-.cover { display: none; }
+/* Keep the words and navigation readable from the first frame. The KH
+   opens inside the artwork, with the six project controls already in reach. */
+.imprint { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   :global(html[data-motion]) .track span { animation: elapsed var(--tempo) linear both; }
   :global(html[data-opening]) .intro {
-    --devices: calc(var(--handoff) + 258ms);
     --settle: cubic-bezier(.2, .66, .18, 1);
   }
-  @media (max-width: 559px), (min-height: 680px) and (max-aspect-ratio: 1/1) {
-    :global(html[data-opening]) .intro { --devices: calc(var(--handoff) + 357ms); --lines: 369ms; }
-  }
-  /* Paint the device scene during the hold on the signature, while the
-     cover is still opaque. Leave time to rasterize before it moves. */
-  :global(html[data-opening]) .intro :is(.art, .light, .stage) {
-    animation: behindCover calc(var(--handoff) - 305ms) step-end backwards;
-  }
-  :global(html[data-opening]) .cover {
+  :global(html[data-opening]) .imprint {
     display: block;
     position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background:
-      radial-gradient(ellipse 80% 128% at 71% 10%, #355668, transparent 70%),
-      linear-gradient(128deg, #0a1d29, #102c3b 60%, #061621);
-    animation: clearCover 571ms ease-in-out var(--handoff) both;
-  }
-  .imprint {
-    position: absolute;
+    top: 48%;
     left: 50%;
-    top: 50%;
-    /* Keep the SVG layer close to the viewport, even on a tall phone. */
-    width: 121%;
-    height: 121%;
-    max-width: none;
+    width: min(65cqw, 74cqh);
     translate: -50% -50%;
-    fill: #021421;
-    stroke: #c2d7e6;
-    stroke-width: .17;
-    opacity: .2;
-    animation: engrave calc(var(--handoff) + 690ms) ease-out both;
-  }
-  :global(html[data-opening]) .intro .open {
-    z-index: 3;
-    animation: showProject var(--devices) step-end backwards;
+    fill: #f5e3c9;
+    animation: engrave 770ms cubic-bezier(.3, 0, .2, 1) both;
   }
   :global(html[data-opening]) .intro .tablet {
-    animation: openTablet 665ms var(--settle) var(--devices) backwards;
+    animation: openTablet 710ms var(--settle) 175ms backwards;
   }
   :global(html[data-opening]) .intro .phone {
-    animation: openPhone 566ms var(--settle) calc(var(--devices) + 90ms) backwards;
+    animation: openPhone 630ms var(--settle) 256ms backwards;
   }
   :global(html[data-opening]) .intro[data-initial] .world {
-    /* Travel from the selected preview to the object's own transform origin.
-       The nearest size container is .open, which holds the two devices. */
     --from-x: calc(50% - var(--model-x) + 50vw - 50cqw - var(--inset) - var(--offset) - var(--space) - (1 - var(--slot)) * var(--strip-w));
-    --from-y: calc(50% - var(--model-y) + 100svh - var(--top) - 50cqh - var(--bottom) - var(--row) / 2);
-    animation: foreground 660ms cubic-bezier(.28, .02, .14, 1) calc(var(--devices) + 133ms) backwards;
+    --from-y: calc(100svh - var(--top) - var(--model-y) - var(--bottom) - var(--row) / 2);
+    animation: foreground 670ms cubic-bezier(.28, .02, .14, 1) 335ms backwards;
   }
+  /* On a phone, keep the object's path above the headline. */
   @media (max-width: 559px), (min-height: 680px) and (max-aspect-ratio: 1/1) {
-    /* On phones the two paths separate at the signature, before the row
-       travels down. The artwork never has to cross the text or actions. */
     :global(html[data-opening]) .intro[data-initial] .world {
-      --from-x: calc(50% - var(--model-x) + (var(--slot) - .5) * var(--strip-w));
-      --from-y: calc(50% - var(--model-y) + 50svh + var(--signature-lift) * 1.25 - var(--top) - 48cqh);
-      --start-scale: .23;
-      animation: foreground 1040ms cubic-bezier(.25, .18, .1, 1) calc(var(--handoff) + 61ms) backwards;
-    }
-    :global(html[data-opening]) .choice[aria-current] .detail { --lifted: 0; }
-    :global(html[data-opening]) .choice .detail img {
-      animation: cropDetail 510ms ease-in-out calc(var(--handoff) + 85ms) backwards,
-        liftDetailImage 500ms ease-in-out calc(var(--handoff) + 61ms);
-    }
-    @media (max-height: 660px) {
-      :global(html[data-opening]) .intro[data-initial] .world { --start-scale: .38; }
+      --from-x: calc(50% - var(--model-x));
+      --from-y: 11cqh;
+      --start-scale: .46;
     }
   }
-  :global(html[data-opening]) .message:not([data-current]) { visibility: hidden; }
-  :global(html[data-opening]) .intro[data-initial] .headline > span {
-    animation: openLine 486ms var(--settle) calc(var(--handoff) + var(--lines, 310ms) + 2 * var(--beat)) backwards;
-  }
-  :global(html[data-opening]) .intro[data-initial] .summary {
-    animation: openDetail 450ms var(--settle) calc(var(--handoff) + 446ms) backwards;
-  }
-  :global(html[data-opening]) .intro .actions {
-    animation: openDetail 412ms var(--settle) calc(var(--handoff) + 510ms) backwards;
-  }
-  :global(html[data-opening]) .intro :is(.credit, .controls) {
-    animation: openDetail 375ms var(--settle) calc(var(--handoff) + 602ms) backwards;
-  }
-  :global(html[data-opening]) .choices {
-    animation: positionChoices 692ms cubic-bezier(.65, 0, .16, 1) calc(var(--handoff) - 35ms) backwards;
-  }
-  /* The unframed objects settle into the same buttons that control the reel. */
   :global(html[data-opening]) .choice {
-    animation: showDetail 422ms var(--settle) calc(375ms + var(--delay, 0ms)) backwards,
-      selectDetail 320ms ease-out calc(var(--handoff) + 390ms) backwards;
+    animation: showDetail 500ms var(--settle) var(--delay, 0ms) backwards;
   }
-  .choice:nth-child(2) { --delay: 42ms; }
-  .choice:nth-child(3) { --delay: 84ms; }
-  .choice:nth-child(4) { --delay: 126ms; }
-  .choice:nth-child(5) { --delay: 168ms; }
-  .choice:nth-child(6) { --delay: 210ms; }
-  :global(html[data-opening]) .detail {
-    overflow: visible;
-    clip-path: inset(0 round 5px);
-    animation: frameDetail 520ms ease-in-out calc(var(--handoff) + 35ms) backwards;
-  }
-  :global(html[data-opening]) .detail img {
-    animation: cropDetail 510ms ease-in-out calc(var(--handoff) + 85ms) backwards;
-  }
-  :global(html[data-opening]) .detail::before,
-  :global(html[data-opening]) .choice .detail::after {
-    animation: shadeDetail 390ms ease-out calc(var(--handoff) + 210ms) backwards;
-  }
+  .choice:nth-child(2) { --delay: 36ms; }
+  .choice:nth-child(3) { --delay: 72ms; }
+  .choice:nth-child(4) { --delay: 108ms; }
+  .choice:nth-child(5) { --delay: 144ms; }
+  .choice:nth-child(6) { --delay: 180ms; }
   :global(html[data-opening]) .track { opacity: 0; }
-  :global(html[data-opening]) .choice::after { display: none; }
   :global(html[data-motion="on"]) .capture video[data-ready] {
     transition: opacity 180ms ease-out;
   }
@@ -927,39 +844,13 @@
     animation-play-state: paused;
   }
 }
-@keyframes positionChoices {
-  from { transform: translate(var(--start-x), var(--start-y)) scale(var(--enlarge)); }
-  to { transform: translate(0, 0) scale(1); }
-}
 @keyframes showDetail {
-  from { opacity: 0; transform: translateY(49%) rotate(8deg) scale(.72); visibility: hidden; }
-}
-@keyframes frameDetail {
-  from { clip-path: inset(-70% round 5px); }
-}
-@keyframes cropDetail {
-  from {
-    transform: scale(var(--mini));
-    filter: drop-shadow(-2px 6px 4px #04121faa);
-  }
-}
-@keyframes shadeDetail { from { opacity: 0; } }
-@keyframes selectDetail { from { outline-color: transparent; } }
-@keyframes clearCover {
-  to { opacity: 0; visibility: hidden; }
+  from { transform: translateY(25%) rotate(6deg) scale(.86); }
 }
 @keyframes engrave {
-  from { transform: scale(1.24) translate(3%, -5%); opacity: .38; }
-  70% { transform: scale(1); }
-  to { transform: scale(.94) translate(-3%, -3%); }
-}
-@keyframes behindCover {
-  from { visibility: hidden; }
-  to { visibility: visible; }
-}
-@keyframes showProject {
-  from { pointer-events: none; }
-  to { pointer-events: auto; }
+  from { transform: scale(.83); opacity: .74; }
+  28% { opacity: .55; }
+  to { transform: scale(1.18); opacity: 0; }
 }
 @keyframes openTablet {
   from { opacity: 0; translate: -46% -36%; rotate: 3deg; scale: .945; }
@@ -972,16 +863,6 @@
 @keyframes foreground {
   from { opacity: 0; transform: translate3d(var(--from-x), var(--from-y), 0) rotate(-11deg) scale(var(--start-scale, .18)); }
   9% { opacity: 1; }
-}
-@keyframes liftDetailImage {
-  21%, 56% { opacity: var(--lifted, 1); }
-}
-@keyframes openLine {
-  from { opacity: 0; transform: translate3d(0, .64em, 0) rotate(1.1deg); clip-path: inset(0 -10% 90%); }
-  to { clip-path: inset(-18% -10% -30%); }
-}
-@keyframes openDetail {
-  from { opacity: 0; transform: translate3d(0, 19px, 0); visibility: hidden; }
 }
 @keyframes liftLine {
   from { clip-path: inset(-30% -12% -32% -12%); }

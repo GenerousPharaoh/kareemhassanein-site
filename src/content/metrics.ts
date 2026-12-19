@@ -138,7 +138,7 @@ export const PHYSIOMAX_METRICS = {
       },
     ] satisfies LeakComparison[],
   },
-  homeFootnote: 'Google Ads and Jane · Oct 20 to Nov 30, 2026',
+  homeFootnote: 'Google Ads and Jane · Oct 20 to Nov 30, 2026. Return includes visits booked for December.',
   footnote:
     'Results cover October 20 to November 30, 2026, from Google Ads matched to the clinic’s bookings. The return includes visits already booked for December. Account changes are percentages of conversions and campaign spend from July to December 2026.',
 } as const;

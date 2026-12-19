@@ -8,7 +8,7 @@ export function FirstLook() {
         <div className={s.look}>
           <div>
             <h2 id="look-h">A first look at your site</h2>
-            <p>Check a page’s search details, mobile settings, booking links and tracking tags.</p>
+            <p>I built this tool to check one public page for search details, mobile settings, booking links and tracking tags.</p>
           </div>
           <LookForm track="home-look" />
         </div>

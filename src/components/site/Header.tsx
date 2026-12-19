@@ -263,7 +263,10 @@ export function Header({ lightTops = [] }: { lightTops?: string[] }) {
       <div className={`container ${styles.inner}`}>
         <Link prefetch={false} ref={brand} data-home-link href="/" className={styles.mark} aria-label={`${SITE.name}, home`} tabIndex={menuVisible ? -1 : undefined} onClick={onSheetClick}>
           <Mark>
-            <span className={styles.markLine} aria-hidden="true">{SITE.descriptor}</span>
+            <span className={styles.markLine} aria-hidden="true">
+              <span>{SITE.descriptor}</span>
+              <span>Web design &amp; marketing</span>
+            </span>
           </Mark>
         </Link>
         <nav className={styles.nav} aria-label="Main">

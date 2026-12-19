@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { prefersReducedMotion } from '@/lib/useReducedMotion';
 import { SITE } from '@/content/site';
-import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { usePageChoice } from '@/components/ui/ChoiceGroup';
+import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 import styles from './ProblemFirst.module.css';
 
 export type ProblemChip = { slug: string; short: string; ground: string; accent: string };
@@ -29,7 +30,7 @@ function Answer({ item }: { item: ProblemItem }) {
           </p>
         </>
       ) : (
-        <p className={styles.offerName}>Discuss your project</p>
+        <p className={styles.offerName}>{item.id === 'app' ? 'Planning a first version' : 'Finding the cause'}</p>
       )}
       {item.include ? <p className={styles.include}>{item.include}</p> : null}
       <p className={styles.note}>{item.note}</p>
@@ -70,7 +71,8 @@ function Answer({ item }: { item: ProblemItem }) {
  * answer opens under the line that was tapped. A marker slides to the chosen line.
  */
 export function ProblemFirst({ items }: { items: ProblemItem[] }) {
-  const [current, setCurrent] = useState(0);
+  const [choice, choose] = usePageChoice('pricing');
+  const current = Math.max(0, items.findIndex((item) => item.id === choice));
   const list = useRef<HTMLOListElement>(null);
   const selectedTop = useRef<number | null>(null);
   const item = items[current];
@@ -78,7 +80,7 @@ export function ProblemFirst({ items }: { items: ProblemItem[] }) {
   function select(index: number, button: HTMLButtonElement) {
     if (index === current) return;
     selectedTop.current = button.getBoundingClientRect().top;
-    setCurrent(index);
+    choose(items[index].id);
   }
 
   useLayoutEffect(() => {
@@ -124,11 +126,11 @@ export function ProblemFirst({ items }: { items: ProblemItem[] }) {
         <span className={styles.marker} aria-hidden="true" />
         {items.map((it, i) => (
           <li key={it.id} className={styles.row} data-current={i === current || undefined}>
-            <button type="button" className={styles.say} aria-pressed={i === current} aria-controls="problem-answer" onClick={(event) => select(i, event.currentTarget)}>
+            <button type="button" className={styles.say} aria-pressed={i === current} aria-controls={i === current ? `answer-${it.id} problem-answer` : undefined} onClick={(event) => select(i, event.currentTarget)}>
               {it.say}
             </button>
             {i === current ? (
-              <div className={styles.inline}>
+              <div className={styles.inline} id={`answer-${it.id}`}>
                 <Answer item={it} />
               </div>
             ) : null}

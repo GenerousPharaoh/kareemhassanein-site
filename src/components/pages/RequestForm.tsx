@@ -325,7 +325,7 @@ export function RequestForm({ email }: Props) {
                 What would you like to discuss?
               </label>
               <p id={id('message-hint')} className={styles.hint}>
-                A site address or a few details about your project is plenty.
+                A site address, a rough idea or an example of what’s going wrong is enough.
               </p>
               <div className={styles.control}>
                 <textarea

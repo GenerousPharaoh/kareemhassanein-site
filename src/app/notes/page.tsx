@@ -9,9 +9,9 @@ import { NOTES } from '@/content/notes';
 import styles from './page.module.css';
 
 export const metadata = pageMeta({
-  title: 'Notes on Google Ads and booking tracking',
+  title: 'Notes on web design, ads and tracking',
   description:
-    'Practical notes on what Google Ads really counts, and how to track new patients from a website and ads.',
+    'How to decide between a website fix and a rebuild, check what Google Ads counts as a lead and trace bookings back to your marketing.',
   path: '/notes',
 });
 
@@ -22,7 +22,7 @@ export default function NotesPage() {
       <div className={`container ${styles.page}`}>
         <header className={styles.head}>
           <h1 className={styles.heading}>Notes from the work</h1>
-          <p className="t-lede">Practical answers about ads, tracking and booking, drawn from real projects.</p>
+          <p className="t-lede">How I decide what to change on a website and check what happens after someone clicks an ad.</p>
         </header>
 
         <ul className={styles.list}>
@@ -56,7 +56,7 @@ export default function NotesPage() {
       </div>
 
       <CloseBand
-        title="Questions about your tracking?"
+        title="What would you like to check?"
         line={
           <>
             Bring your website address or get a <Link href="/look">first look</Link> now.

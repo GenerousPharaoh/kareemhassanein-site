@@ -26,7 +26,7 @@ export default function PricingPage() {
           <div className={styles.intro}>
             <p className="t-label">Pricing</p>
             <h1 id="pricing-title" className={styles.title}>Project prices and monthly plans.</h1>
-            <p className={styles.lede}>These are starting prices. I confirm the scope and a fixed price with you before work begins.</p>
+            <p className={styles.lede}>These are starting prices. I’ll help you decide what’s worth doing first and agree on a fixed price with you before work begins.</p>
             <div className={styles.actions}>
               <ButtonLink href={SITE.bookingHref} variant="text" arrow track="pricing-hero-call">Book a call</ButtonLink>
               <a href="#problem-first" className={styles.problemLink}>Find the right service</a>

@@ -28,6 +28,8 @@ export type CaseStudy = {
   palette: Palette;
   intro: string;
   context?: string;
+  decision: { title: string; detail: string };
+  resultsLabel?: string;
   found?: string[];
   shipped: string[];
   shippedLabel?: string;
@@ -58,7 +60,12 @@ export const CASES: CaseStudy[] = [
     domain: 'taxreliefcounsel.com',
     palette: { ground: '#112b42', ink: '#f4efe6', muted: '#c1cdd3', rule: 'rgba(244,239,230,0.18)', accent: '#e1c6a7' },
     intro: 'I built a site where visitors can look up an IRS notice by number, compare foreign account reporting options and request a consultation.',
-    context: 'Existing page addresses are mapped to the replacement site. Consultation requests use the firm’s existing CRM format, so its intake automations can continue working.',
+    context: 'I reviewed the site, the consultation form and the actions the firm’s ad account counted as leads.',
+    decision: {
+      title: 'Starting with the letter in hand',
+      detail: 'A client might know the number on an IRS letter long before they know which service to ask for. I built a notice lookup and a consultation form that screens requests and sends them in the format the firm already uses.',
+    },
+    resultsLabel: 'Launch checks',
     found: [
       'Most of the conversions the ad account reported were clicks on the consultation button, not leads.',
       'Audit campaigns were reaching people looking for the IRS phone number.',
@@ -74,7 +81,8 @@ export const CASES: CaseStudy[] = [
       'Redirects for existing page addresses',
     ],
     measured: [
-      { fact: '120 existing URLs verified on the replacement site', how: 'Redirects checked address by address before launch' },
+      { fact: '120 existing web addresses checked', how: 'I checked each redirect before launch so someone following an old link from a search result, bookmark or email could still reach the right page.' },
+      { fact: 'A request counts when it reaches the firm', how: 'I changed the tracking to wait for delivery. Each request has its own ID to prevent double counting.' },
     ],
     mediaNotes: {
       'tax-relief-counsel/decoder--desktop.mp4': 'The notice decoder identifies response deadlines and links readers to IRS guidance.',
@@ -137,7 +145,11 @@ export const CASES: CaseStudy[] = [
     services: ['Website', 'Booking', 'Business Profile', 'Tracking', 'Ads plan'],
     domain: 'endorphinshealth.com',
     palette: { ground: '#e2eadb', ink: '#18230f', muted: '#4f5e45', rule: 'rgba(24,35,15,0.14)', accent: '#4d7c22' },
-    intro: 'A clinic website with practitioner booking and advertising pages for individual services.',
+    intro: 'I rebuilt the clinic’s website so patients can meet the team, compare services and find a time with the right practitioner.',
+    decision: {
+      title: 'When the calendar fills up',
+      detail: 'I connected the advertising pages to the clinic’s live schedule. When massage appointments became scarce, I moved part of the ad budget to physiotherapy, where there was room for new patients.',
+    },
     context: 'The clinic owns its advertising and analytics accounts. Access is shared with the people managing them.',
     found: [
       'Search visits came almost entirely from people who already knew the clinic’s name.',
@@ -212,7 +224,11 @@ export const CASES: CaseStudy[] = [
     services: ['Redesign', 'Booking', 'Tracking', 'Ads', 'Privacy pages'],
     domain: 'physiomaxwellness.ca',
     palette: { ground: '#eef1f4', ink: '#132f45', muted: '#4b6275', rule: 'rgba(19,47,69,0.14)', accent: '#c4561f' },
-    intro: 'Condition guides, practitioner booking and advertising tracking for a physiotherapy clinic.',
+    intro: 'I redesigned the clinic’s existing site and rebuilt its Google Ads campaigns around bookings and phone calls.',
+    decision: {
+      title: 'Where the bookings went',
+      detail: 'Patients were booking in Jane, but those appointments were missing from Analytics. I compared the settings with a working setup, fixed the connection in Jane and matched ad results with the clinic’s records.',
+    },
     context: 'The work was carried out on the clinic’s existing site and Jane booking system.',
     found: [
       'Book Appointment linked to nothing.',
@@ -273,7 +289,11 @@ export const CASES: CaseStudy[] = [
     services: ['Content', 'Search', 'Speed', 'Ads', 'Measurement'],
     domain: 'kinetikarephysio.com',
     palette: { ground: '#f1ede4', ink: '#1a2233', muted: '#5d6370', rule: 'rgba(26,34,51,0.14)', accent: '#94733f' },
-    intro: 'Patient education and marketing for a solo physiotherapy practice.',
+    intro: 'I built an illustrated library where people can look up a phrase from a scan report, explore a painful area or compare conditions.',
+    decision: {
+      title: 'The questions behind a search',
+      detail: 'Searches for fluid on the knee showed me what my guide was missing. People wanted to know what it felt like and how long it lasted. I added those answers and used similar searches to plan guides to other scan findings.',
+    },
     shippedLabel: 'On the site',
     shipped: [
       'Condition guides and body-region navigation',
@@ -327,7 +347,11 @@ export const CASES: CaseStudy[] = [
     domain: '',
     status: 'All examples use fictional data',
     palette: { ground: '#d8e9fa', ink: '#102e48', muted: '#3d5871', rule: 'rgba(16,46,72,0.18)', accent: '#005cb9' },
-    intro: 'Folio uses the Claude API to match jobs to a resumé and learns from the roles the applicant pursues or passes on.',
+    intro: 'I built a private app that finds job openings, compares them with a resumé and learns which roles the applicant wants to pursue.',
+    decision: {
+      title: 'What counts as a good match?',
+      detail: 'In the demo, the job that fits the applicant’s experience most closely ranks third by pay. I put both comparisons on the same screen, with the resumé entry behind each match a click away.',
+    },
     shipped: [
       'Daily job board checks and deadline tracking',
       'Claude API integration for matching job requirements to confirmed experience',
@@ -372,7 +396,11 @@ export const CASES: CaseStudy[] = [
     domain: 'daria-travel.vercel.app',
     status: 'Not public yet',
     palette: { ground: '#182d3d', ink: '#f6f1e7', muted: '#b4c0c8', rule: 'rgba(246,241,231,0.16)', accent: '#e3a07d' },
-    intro: 'A personal travel journal using the clients’ photography, with a country stamp index.',
+    intro: 'I designed a travel journal around a couple’s photographs, with a passport stamp for each country.',
+    decision: {
+      title: 'A country index made from photographs',
+      detail: 'I picked a scene from each trip for the stamp sheet. Each stamp links to the couple’s entry for that destination. A plane carries the reader from the cover into the first chapter.',
+    },
     shipped: [
       'Editorial page design using the clients’ travel photography',
       'Travel pages and a country stamp index',
@@ -409,6 +437,10 @@ export const CASES: CaseStudy[] = [
     domain: 'techniquescombat.com',
     palette: { ground: '#161615', ink: '#eeeeee', muted: '#a3a3a3', rule: 'rgba(238,238,238,0.14)', accent: '#d4b04a' },
     intro: STORE_INTRO,
+    decision: {
+      title: 'Keeping the size a shopper chose',
+      detail: 'A shopper could choose one glove size and get another in the cart. The bundle app reset the selection as it loaded. I made it carry the chosen size through and checked the result in test carts.',
+    },
     shippedLabel: 'My contribution',
     found: [
       'The tag manager was loading twice.',
@@ -469,7 +501,11 @@ export const CASES: CaseStudy[] = [
     services: ['Website', 'RSVP', 'Google Sheets'],
     domain: 'david-daria.com',
     palette: { ground: '#f2f1ec', ink: '#1e2630', muted: '#5e6b78', rule: 'rgba(30,38,48,0.14)', accent: '#90672b' },
-    intro: 'Guest information and online RSVPs for a destination wedding in Peru.',
+    intro: 'I built a wedding invitation for guests travelling to Peru, with the weekend plans, travel details and online RSVPs.',
+    decision: {
+      title: 'Who’s coming to Machu Picchu?',
+      detail: 'Guests could join the couple for an optional trip to Machu Picchu. I included the trip in the RSVP so the couple could see who was coming to each event in the same spreadsheet.',
+    },
     shipped: [
       'Wedding details and travel information for guests',
       'RSVP form connected to the couple’s Google Sheet',

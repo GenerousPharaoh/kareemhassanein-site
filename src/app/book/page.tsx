@@ -10,7 +10,7 @@ import styles from './page.module.css';
 export const metadata = pageMeta({
   title: 'Book a call',
   description:
-    'Tell me what you want to build or improve. I reply within one business day to set up a 20-minute call.',
+    'Bring an idea, a project or a problem you’re still figuring out. I reply within one business day to set up a 20-minute call.',
   path: '/book',
 });
 

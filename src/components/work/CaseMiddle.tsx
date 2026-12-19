@@ -152,6 +152,10 @@ export function ScopeShowcase({
           <h2 id="case-shipped" className={styles.scopeTitle}>
             {c.shippedLabel ?? 'Project scope'}
           </h2>
+          <div className={styles.decision}>
+            <h3>{c.decision.title}</h3>
+            <p>{c.decision.detail}</p>
+          </div>
           {showInlineContext ? (
             <div id="case-short" className={styles.scopeContext}>
               {c.context ? <p>{c.context}</p> : null}
@@ -203,7 +207,7 @@ export function ResultsStage({
       <section className={`container ${styles.resultsSplit}`} aria-labelledby="case-measured">
         <div className={styles.resultsSplitLeft}>
           <h2 id="case-measured" className={styles.sectionTitle}>
-            Results
+            {c.resultsLabel ?? 'Results'}
           </h2>
           {showCredit && c.credit ? <Credit>{c.credit}</Credit> : null}
         </div>

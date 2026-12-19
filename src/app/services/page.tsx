@@ -11,7 +11,7 @@ import { pageMeta } from '@/lib/meta';
 import { toneOf } from '@/lib/palette';
 import styles from './page.module.css';
 
-const introduction = 'I build websites, online stores, portfolios and web apps. You can hire me for one project or for ongoing marketing, including SEO, AI search and Google Ads.';
+const introduction = 'I design and build websites, stores and apps. You can bring me a project you’ve planned, an idea you want to explore or a problem with your current site or marketing.';
 
 export const metadata = pageMeta({
   title: 'Web design and SEO in Burlington, Ontario',
@@ -23,7 +23,8 @@ export const metadata = pageMeta({
 type Service = {
   body: ReactNode;
   search?: string;
-  detail?: string;
+  detail?: ReactNode;
+  next: { href: string; label: string };
   link: { href: string; label: string };
   from: CaseStudy;
   media: ReactNode;
@@ -63,30 +64,34 @@ export default function ServicesPage() {
 
   const content: Record<ServiceId, Service> = {
     'websites': {
-      body: 'I plan the pages, organise the content, design the layouts and build the site. That covers new websites, rebuilds and changes to an existing online store.',
-      detail: 'You see design options before anything is built, and you approve the wording and the design before launch.',
+      body: 'I start with what you want people to see, understand or buy. I plan the pages, organise your material and design and build the site, from a personal portfolio to an online store.',
+      detail: <>I help you decide <Link href="/notes/fix-or-rebuild-a-website">what to keep and what to rebuild</Link>. You try the new version on your own screen while the current site stays open.</>,
+      next: { href: '/pricing#website', label: 'Website pricing' },
       link: { href: '/work/techniques-combat', label: 'See my Shopify updates' },
       from: practice,
       media: <PracticePreview practice={practice} />,
     },
     'interactive-tools': {
-      body: <>I build tools for websites and private apps. The new <Link href="/work/tax-relief-counsel#case-screens">Tax Relief Counsel website</Link> lets visitors look up an IRS notice by number. In Folio, a job seeker can compare pay and track applications.</>,
-      detail: 'The Folio demo uses fictional data.',
+      body: <>Show me a task that takes up too much of your day. I’ll work through it with you and build a tool for your team or your customers. For <Link href="/work/tax-relief-counsel#case-screens">Tax Relief Counsel</Link>, I built a way to look up an IRS letter by number.</>,
+      detail: 'Folio began with a daily job search. The app checks new roles against the applicant’s experience and flags what needs a closer look. The demo uses fictional data.',
+      next: { href: '/book', label: 'Discuss an app' },
       link: { href: '/work/folio#case-learning', label: 'How Folio learns' },
       from: folio,
       media: <LoopVideo loop={pickLoop(folio, 'evidence--desktop')} />,
     },
     'search-and-ads': {
       search: 'I write pages that answer your customers’ questions, manage your Google Business Profile and check how your business appears in search results and AI answers.',
-      body: 'I manage campaigns, build landing pages and check which ads lead to enquiries, bookings or sales.',
+      body: 'I manage campaigns and landing pages, check what turns into business and adjust spending around the work you want and can take on.',
+      next: { href: '/pricing#monthly', label: 'Monthly plans' },
       detail: 'You pay the ad spend directly to Google, separately from my fee.',
       link: { href: '/notes/google-ads-leads-button-clicks', label: 'Read how I check ad tracking' },
       from: clinic,
       media: <LoopVideo loop={pickLoop(clinic, 'lp-scene--desktop')} />,
     },
     'enquiries-and-booking': {
-      body: 'I connect your forms and booking system to the tools your team uses to follow up. I test where each enquiry arrives and what information comes through.',
-      detail: 'I check whether your reports count completed requests and confirmed bookings or just clicks.',
+      body: 'If your reports show more enquiries than your team receives, I trace a request from the form to the inbox or booking system and check where the numbers diverge.',
+      next: { href: '/pricing#fixes', label: 'One-off fixes' },
+      detail: 'I also build forms and booking tools. At PhysioMax, a patient can choose where it hurts, see who treats it and book with that person.',
       link: { href: '/notes/new-patients-from-website-and-ads', label: 'How I track bookings' },
       from: physio,
       media: <LoopVideo loop={pickLoop(physio, 'treat-chart--desktop')} />,
@@ -139,6 +144,7 @@ export default function ServicesPage() {
                     <path d="M5 12h13m-5-6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </Link>
+                <Link href={service.next.href} className={styles.link}>{service.next.label}</Link>
               </div>
             </div>
             <div className={styles.exhibit}>
@@ -166,7 +172,7 @@ export default function ServicesPage() {
         ))}
       </div>
 
-      <CloseCall id="services-close" track="services-close" title="Tell me what you have in mind." text="I’ll set aside 20 minutes to discuss your website, online store or marketing." />
+      <CloseCall id="services-close" track="services-close" title="Tell me what you have in mind." text="In 20 minutes, we can look at what you have and decide where to start." />
     </>
   );
 }

@@ -53,6 +53,15 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
   const previous = CASES[(index + CASES.length - 1) % CASES.length];
   const contextNote = c.note && !c.pairs.length ? c.note : undefined;
   const services = relatedServices(c);
+  const invitation = {
+    store: 'Tell me what you would like customers to find or do in your store.',
+    app: 'Walk me through a task you’d like to make easier. I’ll help you work out what to build first.',
+    event: 'Tell me about the occasion and what your guests need to know.',
+    brand: 'Show me the work or photographs you’d like to build a site around.',
+    law: 'Let’s look at how new clients find you and what happens when they get in touch.',
+    clinic: 'Tell me which services you want to grow and how people book them today.',
+    'own-practice': 'What do your customers ask about before they decide to work with you?',
+  }[c.kind];
   const reading = NOTES.filter((note) => note.cases.includes(c.slug));
   const screensLabel = c.kind === 'app' ? 'Web app' : 'Website';
   const isFolio = c.slug === 'folio';
@@ -76,14 +85,14 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
           { id: 'case-found', label: 'Initial review' },
           { id: 'case-before-after', label: 'Before and after' },
           { id: 'case-shipped', label: c.shippedLabel ?? 'Project scope' },
-          ...(hasMeasured ? [{ id: 'case-measured', label: 'Results' }] : []),
+          ...(hasMeasured ? [{ id: 'case-measured', label: c.resultsLabel ?? 'Results' }] : []),
           { id: 'case-screens', label: screensLabel },
         ]
       : [
           ...(hasContext ? [{ id: 'case-short', label: 'Context' }] : []),
           ...(c.found?.length ? [{ id: 'case-found', label: 'Initial review' }] : []),
           { id: 'case-shipped', label: c.shippedLabel ?? 'Project scope' },
-          ...(hasMeasured ? [{ id: 'case-measured', label: 'Results' }] : []),
+          ...(hasMeasured ? [{ id: 'case-measured', label: c.resultsLabel ?? 'Results' }] : []),
           { id: 'case-screens', label: screensLabel },
           ...(c.pairs.length ? [{ id: 'case-before-after', label: 'Before and after' }] : []),
         ];
@@ -140,11 +149,7 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
       <CloseCall
         track="case"
         title="Discuss your project."
-        body={
-          <>
-            A <span style={{ whiteSpace: 'nowrap' }}>20-minute</span> call about your website, booking or online marketing.
-          </>
-        }
+        body={invitation}
       />
     </article>
   );

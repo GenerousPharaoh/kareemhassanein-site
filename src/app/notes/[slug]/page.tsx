@@ -37,6 +37,11 @@ export default async function NotePage({ params }: Props) {
   if (!note) notFound();
 
   const cases = note.cases.map(caseBySlug).filter((c) => c !== undefined);
+  const resources = note.related ?? [
+    { href: '/services#search-and-ads', label: 'Search and advertising' },
+    { href: '/services#enquiries-and-booking', label: 'Enquiries, booking and tracking' },
+    { href: '/pricing#fixes', label: 'Prices for one-off fixes' },
+  ];
   const contents = note.body.filter((b): b is Heading => b.type === 'h2');
   const contentsLinks = (
     <ol className={styles.contentsList}>
@@ -114,14 +119,13 @@ export default async function NotePage({ params }: Props) {
             ))}
           </div>
           <nav className={styles.resources} aria-label="Related services">
-            <Link href="/services#search-and-ads">Search and advertising</Link>
-            <Link href="/services#enquiries-and-booking">Enquiries, booking and tracking</Link>
+            {resources.map(({ href, label }) => <Link key={href} href={href}>{label}</Link>)}
           </nav>
         </div>
       </footer>
       <CallInvitation
         id="note-call"
-        text="We can check what your reports count as a lead or a booking."
+        text={note.invitation ?? 'We can check what your reports count as a lead or a booking.'}
         track={`note-book-${note.slug}`}
       />
 

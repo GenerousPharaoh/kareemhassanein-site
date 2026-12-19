@@ -36,6 +36,33 @@
   text-wrap: pretty;
 }
 
+.stories { display: grid; }
+.stories > div {
+  visibility: hidden;
+  grid-area: 1 / 1;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+.section:has([value='physiomax']:checked) [data-story='physiomax'],
+.section:has([value='kinetikare']:checked) [data-story='kinetikare'],
+.section:has([value='endorphins']:checked) [data-story='endorphins'] {
+  visibility: visible;
+}
+.deck .stories { display: none; }
+@media (max-width: 979px) {
+  .copy .stories { display: none; }
+  .deck .stories {
+    display: grid;
+    padding: 17px clamp(14px, 3vw, 24px);
+    font-size: 1rem;
+    line-height: 1.44;
+    letter-spacing: -.012em;
+    border-inline: 1px solid var(--rule);
+  }
+  .deck .stories > div { gap: 8px; text-wrap: pretty; }
+  .deck .tabs { margin-bottom: 0; }
+}
 .secondary {
   color: var(--muted);
 }

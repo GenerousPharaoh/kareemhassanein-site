@@ -9,7 +9,7 @@ import {
 import { paletteVars } from '@/lib/palette';
 import { AdReturnChart, FirstVisits, PelvicShare } from './AdReturn';
 import { monotonePath } from './CaseCharts';
-import { MetricsDeck } from './MetricsDeck';
+import { ChoiceGroup } from '@/components/ui/ChoiceGroup';
 import s from './HomeMetrics.module.css';
 
 function Arrow() {
@@ -359,6 +359,25 @@ function EndorphinsSheet() {
   );
 }
 
+function Decisions() {
+  return (
+    <div className={s.stories}>
+      <div data-story="physiomax">
+        <p>Google Ads was counting taps for directions to PhysioMax. I switched the campaigns to bookings and calls, then matched the results with the clinic’s records.</p>
+        <p className={s.secondary}>Pelvic floor therapy accounted for 12% of ad spend and 31% of new patients from ads. I gave it a larger share of the same budget.</p>
+      </div>
+      <div data-story="kinetikare">
+        <p>What does fluid on the knee feel like? How long does it last? Search data showed that people arriving at my guide had questions the page left unanswered.</p>
+        <p className={s.secondary}>I expanded the guide and built a library around the terms people found on their scans. I track readership across the library and Canadian searches separately.</p>
+      </div>
+      <div data-story="endorphins">
+        <p>Most people finding Endorphins in search already knew its name. I rebuilt the service pages and updated the clinic’s Google Business Profile.</p>
+        <p className={s.secondary}>Someone looking for a particular service can now see who offers it and when they’re available. The chart compares search clicks before and after the rebuild.</p>
+      </div>
+    </div>
+  );
+}
+
 const tabs = [
   { id: 'physiomax', client: PHYSIOMAX_METRICS.tabClient, kind: PHYSIOMAX_METRICS.tabKind },
   { id: 'kinetikare', client: KINETIKARE_METRICS.tabClient, kind: KINETIKARE_METRICS.tabKind },
@@ -370,12 +389,7 @@ export function HomeMetrics() {
     <section className={s.section} aria-labelledby="marketing-h">
       <div className={s.copy}>
         <h2 id="marketing-h">I can manage the marketing for a site you already have.</h2>
-        <p>
-          At PhysioMax Wellness, Google Ads was optimising for taps on map directions. I rebuilt the campaigns around bookings and phone calls, then matched the results to the clinic’s own records. In the first six weeks the ads brought back more than twice what they cost, and first visits across the clinic rose by more than a third.
-        </p>
-        <p className={s.secondary}>
-          I also build and maintain search structure, Google Business Profiles and condition or service guides that grow organic traffic over time.
-        </p>
+        <Decisions />
         <div className={s.routes}>
           <Link href="/services#search-and-ads" prefetch={false}>
             Search and Google Ads
@@ -388,7 +402,7 @@ export function HomeMetrics() {
         </div>
       </div>
 
-      <MetricsDeck className={s.deck}>
+      <ChoiceGroup name="home-metrics-project" className={s.deck}>
         <legend className="sr-only">Search and Google Ads metrics by project</legend>
         <div className={s.tabs}>
           {tabs.map((tab, i) => (
@@ -409,12 +423,13 @@ export function HomeMetrics() {
           ))}
         </div>
 
+        <Decisions />
         <div className={s.panels}>
           <PhysiomaxSheet />
           <KinetikareSheet />
           <EndorphinsSheet />
         </div>
-      </MetricsDeck>
+      </ChoiceGroup>
     </section>
   );
 }
