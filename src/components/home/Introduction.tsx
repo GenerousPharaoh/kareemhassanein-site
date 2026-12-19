@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react';
 import type { Viewport } from '@/components/work/objects/viewport';
 import { stillUrl } from '@/components/media/Picture';
 import previews from '@/content/hero-previews.json';
@@ -20,6 +20,34 @@ const scenes = [
   { slug: 'endorphins', name: 'Endorphins', scope: 'Physiotherapy clinic' },
   { slug: 'travel-journal', name: 'David & Daria', scope: 'Travel journal · Private preview' },
 ] as const;
+
+// Capture early taps before React can intercept them while the homepage
+// bundle loads. The outline confirms the choice without changing the
+// server markup. The section ref hands control to React before the next tap.
+const earlyPicker = `(() => {
+  const hero = document.currentScript.closest('[data-scene]');
+  const choices = Array.from(hero.querySelectorAll('[data-choice]'));
+  let index = 0, mark;
+  function remember(event) {
+    if (!(event.target instanceof Element) || !hero.contains(event.target)) return;
+    const button = event.target.closest('[data-choice], [data-step]');
+    if (!button) return;
+    event.stopPropagation();
+    const count = choices.length;
+    index = button.hasAttribute('data-choice') ? choices.indexOf(button)
+      : (index + Number(button.dataset.step) + count) % count;
+    mark?.cancel();
+    mark = choices[index].animate({ outline: '2px solid currentColor', outlineOffset: '-2px' },
+      { duration: 0, fill: 'forwards' });
+  }
+  window.addEventListener('click', remember, true);
+  hero.takeChoice = () => {
+    window.removeEventListener('click', remember, true);
+    delete hero.takeChoice;
+    mark?.cancel();
+    return index;
+  };
+})();`;
 
 function Arrow({ turn = 0 }: { turn?: number }) {
   return (
@@ -251,6 +279,11 @@ export function Introduction() {
   const [{ current, leaving, direction }, select] = useState({
     current: 0, leaving: null as number | null, direction: 0, pending: 0,
   });
+  const attach = useCallback((hero: (HTMLElement & { takeChoice?: () => number }) | null) => {
+    root.current = hero;
+    const first = hero?.takeChoice?.();
+    if (first) select(advance(0, first, false));
+  }, []);
   const [visible, setVisible] = useState(false);
   const [reading, setReading] = useState(false);
   const [prepared, setPrepared] = useState<number | null>(null);
@@ -371,7 +404,7 @@ export function Introduction() {
   }, []);
 
   return (
-    <section ref={root} className={s.intro} data-theme="dark" data-scene={project.slug}
+    <section ref={attach} className={s.intro} data-theme="dark" data-scene={project.slug}
       data-initial={direction === 0 || undefined} data-reverse={direction < 0 || undefined}
       data-playing={play || undefined} data-changing={leaving !== null || undefined}
       onTouchStart={e => {
@@ -486,12 +519,13 @@ export function Introduction() {
             })}
           </div>
           <div className={s.controls}>
-            <button type="button" aria-label="Previous project" onPointerEnter={() => prepare(previous)} onFocus={() => setPrepared(previous)} onClick={() => change(-1)}><Arrow turn={180} /></button>
+            <button type="button" data-step="-1" aria-label="Previous project" onPointerEnter={() => prepare(previous)} onFocus={() => setPrepared(previous)} onClick={() => change(-1)}><Arrow turn={180} /></button>
             <MotionControl compact className={s.motion} />
-            <button type="button" aria-label="Next project" onPointerEnter={() => prepare(next)} onFocus={() => setPrepared(next)} onClick={() => change(1)}><Arrow /></button>
+            <button type="button" data-step="1" aria-label="Next project" onPointerEnter={() => prepare(next)} onFocus={() => setPrepared(next)} onClick={() => change(1)}><Arrow /></button>
           </div>
         </div>
       </div>
+      <script dangerouslySetInnerHTML={{ __html: earlyPicker }} />
     </section>
   );
 }
