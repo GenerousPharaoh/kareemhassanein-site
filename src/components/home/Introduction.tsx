@@ -13,36 +13,12 @@ import { useStudies } from './studies/useStudies';
 import s from './Home.module.css';
 
 const scenes = [
-  {
-    slug: 'kinetikare', name: 'KinetiKare Physiotherapy', scope: 'A patient education platform',
-    title: ['I build', 'websites', 'and apps.'],
-    summary: 'I help business owners decide what’s worth building and how it should work. I also manage SEO, AI search and Google Ads.',
-  },
-  {
-    slug: 'techniques-combat', name: 'Techniques Combat', scope: 'Shopify store',
-    title: ['Techniques', 'Combat'],
-    summary: 'I helped the owner bring training footage into his Shopify store. Shoppers can watch a fighter at work and buy the gear straight from the film.',
-  },
-  {
-    slug: 'tax-relief-counsel', name: 'Tax Relief Counsel', scope: 'Tax law firm · Washington, D.C.',
-    title: ['Tax Relief', 'Counsel'],
-    summary: 'I rebuilt the website and client intake for a Washington law firm that handles IRS audits and unreported foreign accounts.',
-  },
-  {
-    slug: 'folio', name: 'Folio', scope: 'Private job search app',
-    title: ['Folio'],
-    summary: 'I built a private job search app that delivers a shortlist each morning. It compares pay, explains each match and learns which roles to leave out.',
-  },
-  {
-    slug: 'endorphins', name: 'Endorphins', scope: 'Physiotherapy clinic',
-    title: ['Endorphins'],
-    summary: 'I rebuilt the clinic’s site and connected its ads to the live schedule. When massage appointments ran low, I shifted part of the budget to physiotherapy.',
-  },
-  {
-    slug: 'travel-journal', name: 'David & Daria', scope: 'Travel journal · Private preview',
-    title: ['David', '& Daria'],
-    summary: 'I built a travel brand around the couple’s own photographs, from the dunes of southern Peru to the cliffs of Portugal.',
-  },
+  { slug: 'kinetikare', name: 'KinetiKare Physiotherapy', scope: 'A patient education platform' },
+  { slug: 'techniques-combat', name: 'Techniques Combat', scope: 'Shopify store' },
+  { slug: 'tax-relief-counsel', name: 'Tax Relief Counsel', scope: 'Tax law firm · Washington, D.C.' },
+  { slug: 'folio', name: 'Folio', scope: 'Private job search app' },
+  { slug: 'endorphins', name: 'Endorphins', scope: 'Physiotherapy clinic' },
+  { slug: 'travel-journal', name: 'David & Daria', scope: 'Travel journal · Private preview' },
 ] as const;
 
 function Arrow({ turn = 0 }: { turn?: number }) {
@@ -257,9 +233,9 @@ function Device({ phone, current, prepared, leaving, play }: ScreenProps & { pho
   );
 }
 
-// Every part of a change has settled by then: the last headline line at
-// 150 + 48 + 300ms, the incoming object at 120 + 360ms, with a frame to spare.
-const RELEASE = 520;
+// The phone finishes at 35 + 310ms and the foreground at 80 + 270ms.
+// Allow two more frames at 60Hz before starting a queued change.
+const RELEASE = 385;
 
 function advance(current: number, step: number, animate: boolean) {
   return {
@@ -284,8 +260,8 @@ export function Introduction() {
   useStudies(root, project.slug, scenes[(current + 1) % scenes.length].slug, play, !reduced);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const change = (step: number, target?: number) => {
-    // A choice during the opening becomes the first project. The devices,
-    // title and selected object keep the original entrance timing.
+    // A choice during the opening becomes the first project. The devices
+    // and selected object keep the original entrance timing.
     if (target !== undefined && document.documentElement.hasAttribute('data-opening')) {
       select(shot => ({ ...shot, current: target }));
       return;
@@ -446,27 +422,15 @@ export function Introduction() {
           </div>
         </Link>
         <div className={s.copy}>
-          {/* The introduction reserves the space for the shorter project headlines
-              and keeps both actions in place as the stories change. */}
           <div className={s.story}>
-            {scenes.map(({ slug, title, summary }, i) => {
-              if (i !== 0 && i !== current && i !== leaving) return null;
-              const Title = i === 0 ? 'h1' : 'p';
-              return (
-                <div key={slug} className={s.message} data-story={slug}
-                  data-current={current === i || undefined} data-outgoing={leaving === i || undefined}
-                  aria-hidden={i !== 0 && current !== i ? true : undefined}>
-                  <Title className={s.headline}>
-                    {title.map((line, index) => (
-                      <span key={line} className={index ? s.word : undefined}>
-                        {index > 0 && ' '}{line}
-                      </span>
-                    ))}
-                  </Title>
-                  <p className={s.summary} aria-hidden={current !== i || undefined}>{summary}</p>
-                </div>
-              );
-            })}
+            <h1 className={s.headline}>
+              <span>I build</span>
+              <span className={s.word}> websites</span>
+              <span className={s.word}> and apps.</span>
+            </h1>
+            <p className={s.summary}>
+              I help business owners decide what’s worth building and how it should work. I also manage SEO, AI search and Google Ads.
+            </p>
           </div>
           <div className={s.actions}>
             <a data-section-link href="#selected-work" data-track="hero-work">Selected work<Arrow turn={90} /></a>
@@ -478,9 +442,9 @@ export function Introduction() {
             <Link prefetch={false} href={`/work/${project.slug}`} aria-label={`Read the case study for ${project.name}`}
               onFocus={event => setReading(event.currentTarget.matches(':focus-visible'))}
               onBlur={() => setReading(false)}>
-              <span key={project.slug} className={s.project}>
-                {current === 0 ? project.name : 'Read the case study'}
-                <small>{project.scope}</small>
+              <span className={s.project}>
+                Read the case study
+                <small key={project.slug}>{project.scope}</small>
               </span>
               <Arrow turn={-45} />
             </Link>

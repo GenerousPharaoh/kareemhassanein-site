@@ -20,7 +20,7 @@ type Engine = {
 };
 
 // The outgoing project fades within this time. Its last frame stays until then.
-const EXIT = 300;
+const EXIT = 230;
 // Load the following project's model once the current one is turning.
 const NEXT = 1180;
 // At most this much of the first scene's clock runs during the opening.
@@ -294,8 +294,7 @@ function sourceFor(section: HTMLElement, host: HTMLElement, playing: boolean, fl
     // clock. A still that waited continues from its own pose at the usual pace.
     const turned = !!host.querySelector('canvas:not([data-pending])');
     if (begun !== null && turned && section.hasAttribute('data-initial')) {
-      // The phone's longer flight would cut into the first summary's reading
-      // time. Its model then eases into the shorter clock instead.
+      // Limit how much of the first project's viewing time the opening uses.
       const lead = Math.min(LEAD, performance.now() - begun);
       if (lead > 0 && Number(clock.currentTime ?? 0) < lead) clock.currentTime = lead;
     }

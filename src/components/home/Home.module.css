@@ -14,7 +14,7 @@
   --focus: var(--ivory);
   --incoming: 1;
   --tempo: 5.8s;
-  --dissolve: 400ms;
+  --dissolve: 300ms;
   position: relative;
   margin-top: calc(-1 * var(--top));
   overflow: clip;
@@ -26,12 +26,12 @@
 }
 /* Set what changes with each project on the elements that read it. A custom
    property changed on the section itself restyles every element inside. */
-.intro[data-reverse] :is(.headline > span, .summary, .page, .capture, .world) { --incoming: -1; }
-.intro[data-scene="techniques-combat"] :is(.choices, .actions), .message[data-story="techniques-combat"] { --accent: #ffb9a6; }
-.intro[data-scene="folio"] :is(.choices, .actions), .message[data-story="folio"] { --accent: #c4ddf3; }
-.intro[data-scene="endorphins"] :is(.choices, .actions), .message[data-story="endorphins"] { --accent: #cfe8c3; }
-.intro[data-scene="travel-journal"] :is(.choices, .actions), .message[data-story="travel-journal"] { --accent: #ffd3ad; }
-.intro[data-scene="tax-relief-counsel"] :is(.choices, .actions), .message[data-story="tax-relief-counsel"] { --accent: #f2d4b8; }
+.intro[data-reverse] :is(.page, .capture, .world) { --incoming: -1; }
+.intro[data-scene="techniques-combat"] :is(.choices, .copy) { --accent: #ffb9a6; }
+.intro[data-scene="folio"] :is(.choices, .copy) { --accent: #c4ddf3; }
+.intro[data-scene="endorphins"] :is(.choices, .copy) { --accent: #cfe8c3; }
+.intro[data-scene="travel-journal"] :is(.choices, .copy) { --accent: #ffd3ad; }
+.intro[data-scene="tax-relief-counsel"] :is(.choices, .copy) { --accent: #f2d4b8; }
 .body {
   position: relative;
   display: flex;
@@ -148,7 +148,7 @@
   transform: perspective(165cqw) rotateY(-10deg) rotateX(4deg) rotateZ(-4.5deg);
 }
 .phone {
-  --lag: 55ms;
+  --lag: 35ms;
   width: 21%;
   left: 14%;
   top: 70%;
@@ -331,28 +331,11 @@
 .intro:not([data-scene="techniques-combat"]) .light { opacity: .65; }
 .copy { position: relative; z-index: 1; pointer-events: none; }
 .actions a { pointer-events: auto; }
-.story { position: relative; }
-.message:not(:first-child) {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-/* Short titles leave more space above the text than below it. The action
-   links stay put and longer descriptions can use the full height. */
-.message:not(:first-child)::before, .message:not(:first-child)::after {
-  content: '';
-  flex: 1 0 0;
-}
-.message:not(:first-child)::before { flex-grow: 3; }
-.message:not([data-current]) { opacity: 0; user-select: none; }
-.message[data-story="kinetikare"] { --accent: #ebd3b1; }
 .headline {
   font: 475 clamp(38px, min(7.22vw, 13.8svh), 132px)/.957 var(--font-display);
   letter-spacing: -.062em;
 }
-.headline > span { display: block; white-space: nowrap; --step: 0ms; --cascade: 0ms; transform-origin: 0 60%; }
+.headline > span { display: block; white-space: nowrap; }
 .word {
   font: italic 1.085em/.96 Georgia, 'Times New Roman', serif;
   color: var(--accent);
@@ -361,20 +344,6 @@
   white-space: nowrap;
 }
 .word + .word { margin-top: .085em; }
-.message[data-story="folio"] .headline,
-.message[data-story="endorphins"] .headline {
-  font: italic clamp(42px, min(8.05vw, 15.4svh), 146px)/1.08 Georgia, 'Times New Roman', serif;
-  color: var(--accent);
-  letter-spacing: -.055em;
-}
-.message[data-story="folio"] .headline { font-size: clamp(58px, min(11.1vw, 19svh), 186px); }
-@media (max-width: 499px) {
-  .message[data-story="folio"] .headline { font-size: min(19vw, 11svh); }
-  .message[data-story="endorphins"] .headline { font-size: min(14vw, 8svh); }
-}
-/* Stagger the outgoing and incoming project titles. */
-.headline > .word { --step: 16ms; --cascade: 24ms; }
-.headline > .word + .word { --step: 32ms; --cascade: 48ms; }
 .summary {
   max-width: min(39vw, 41ch);
   min-height: 3lh;
@@ -639,14 +608,12 @@
   @media (min-width: 500px) {
     .open { min-height: min(50vw, 880px); }
     .copy { width: 100%; --split: 49%; }
-    .story .message {
+    .story {
       display: grid;
       grid-template-columns: var(--split) 1fr;
       align-items: center;
     }
-    .story .message::before, .story .message::after { content: none; }
     .headline { font-size: min(7.4vw, 120px); }
-    .message[data-story="endorphins"] .headline { font-size: 7.55vw; }
     .summary {
       font-size: clamp(.95rem, 2.15vw, 1.55rem);
       min-height: 4lh;
@@ -704,7 +671,7 @@
   }
 }
 @media (max-width: 386px) {
-  /* Keep the project name in place when a longer caption wraps onto two lines. */
+  /* Keep the case link in place when a longer caption wraps onto two lines. */
   .credit a { min-height: 57px; align-items: flex-start; }
   .credit svg { align-self: center; }
 }
@@ -724,7 +691,6 @@
   .headline { font-size: 10.45vw; }
   .headline > .word { display: inline-block; }
   .word + .word { margin: 0 0 0 .18em; }
-  .message[data-story="tax-relief-counsel"] .word { font-size: 1em; }
   .summary {
     font-size: clamp(.93rem, 3.6vw, 1.05rem);
     margin-top: 11px;
@@ -774,18 +740,18 @@
     width: min(65cqw, 74cqh);
     translate: -50% -50%;
     fill: #f5e3c9;
-    animation: engrave 770ms cubic-bezier(.3, 0, .2, 1) both;
+    animation: engrave 640ms cubic-bezier(.3, 0, .2, 1) both;
   }
   :global(html[data-opening]) .intro .tablet {
-    animation: openTablet 710ms var(--settle) 175ms backwards;
+    animation: openTablet 595ms var(--settle) 140ms backwards;
   }
   :global(html[data-opening]) .intro .phone {
-    animation: openPhone 630ms var(--settle) 256ms backwards;
+    animation: openPhone 525ms var(--settle) 210ms backwards;
   }
   :global(html[data-opening]) .intro[data-initial] .world {
     --from-x: calc(50% - var(--model-x) + 50vw - 50cqw - var(--inset) - var(--offset) - var(--space) - (1 - var(--slot)) * var(--strip-w));
     --from-y: calc(100svh - var(--top) - var(--model-y) - var(--bottom) - var(--row) / 2);
-    animation: foreground 670ms cubic-bezier(.28, .02, .14, 1) 335ms backwards;
+    animation: foreground 560ms cubic-bezier(.28, .02, .14, 1) 280ms backwards;
   }
   /* On a phone, keep the object's path above the headline. */
   @media (max-width: 559px), (min-height: 680px) and (max-aspect-ratio: 1/1) {
@@ -796,7 +762,7 @@
     }
   }
   :global(html[data-opening]) .choice {
-    animation: showDetail 500ms var(--settle) var(--delay, 0ms) backwards;
+    animation: showDetail 420ms var(--settle) var(--delay, 0ms) backwards;
   }
   .choice:nth-child(2) { --delay: 36ms; }
   .choice:nth-child(3) { --delay: 72ms; }
@@ -808,36 +774,23 @@
     transition: opacity 180ms ease-out;
   }
 
-  /* One choreography for every change. The outgoing project moves on the
-     first frame, the incoming one overlaps it, and everything has settled
-     by 500ms. RELEASE in Introduction.tsx and EXIT in useStudies.ts follow
-     these times: keep the three in step. */
-  :global(html[data-motion="on"]) .intro[data-changing] .message[data-outgoing] { opacity: 1; }
-  :global(html[data-motion="on"]) .intro[data-changing] .message[data-outgoing] .headline > span {
-    animation: liftLine 130ms cubic-bezier(.4, .14, .72, .44) var(--step) both;
-  }
-  :global(html[data-motion="on"]) .intro[data-changing] .message[data-current] .headline > span {
-    animation: setLine 300ms cubic-bezier(.18, .7, .19, 1) calc(150ms + var(--cascade)) backwards;
-  }
-  :global(html[data-motion="on"]) .intro[data-changing] .message[data-outgoing] .summary {
-    animation: liftDetail 140ms cubic-bezier(.4, .1, .75, .5) 24ms both;
-  }
-  :global(html[data-motion="on"]) .intro[data-changing] .message[data-current] .summary {
-    animation: setDetail 290ms cubic-bezier(.18, .72, .21, 1) 175ms backwards;
-  }
+  :global(html[data-motion="on"]) .word { transition: color var(--dissolve) ease; }
+
+  /* Keep the reveal and foreground in sync with RELEASE in Introduction.tsx
+     and keep EXIT in useStudies.ts longer than recede. */
   /* The incoming page travels at a fraction of the pace of its reveal.
      Keeping the old page opaque underneath avoids double-exposed type. */
   :global(html[data-motion="on"]) .intro[data-changing] .page[data-current] {
-    animation: uncover 420ms cubic-bezier(.58, .04, .2, 1) var(--lag) backwards;
+    animation: uncover 310ms cubic-bezier(.58, .04, .2, 1) var(--lag) backwards;
   }
   :global(html[data-motion="on"]) .intro[data-changing] .page[data-current] .capture {
-    animation: follow 420ms cubic-bezier(.58, .04, .2, 1) var(--lag) backwards;
+    animation: follow 310ms cubic-bezier(.58, .04, .2, 1) var(--lag) backwards;
   }
   :global(html[data-motion="on"]) .world[data-leaving] {
-    animation: recede 220ms cubic-bezier(.38, .08, .7, .5) both;
+    animation: recede 165ms cubic-bezier(.38, .08, .7, .5) both;
   }
   :global(html[data-motion="on"]) .intro[data-changing] .world[data-active] {
-    animation: arrive 360ms cubic-bezier(.22, .72, .24, 1) 120ms backwards;
+    animation: arrive 270ms cubic-bezier(.22, .72, .24, 1) 80ms backwards;
   }
   /* Shift focus onto the changing illustration, notice or photograph
      without moving the devices. Freeze that pose on pause and exit. */
@@ -853,8 +806,8 @@
     animation-play-state: paused !important;
   }
   :global(html[data-motion]) .light::after { animation: sun 14s ease-in-out alternate infinite; }
-  :global(html[data-motion="on"]) .intro:not([data-initial]) .credit a span {
-    animation: enter 420ms cubic-bezier(.22, .89, .28, 1) both;
+  :global(html[data-motion="on"]) .intro[data-changing] .project small {
+    animation: enter 250ms cubic-bezier(.22, .89, .28, 1) both;
   }
   :global(html[data-motion]) .intro:not([data-playing]) .track span,
   :global(html[data-motion]) .intro:not([data-playing]) .light::after {
@@ -880,31 +833,6 @@
 @keyframes foreground {
   from { opacity: 0; transform: translate3d(var(--from-x), var(--from-y), 0) rotate(-11deg) scale(var(--start-scale, .18)); }
   9% { opacity: 1; }
-}
-@keyframes liftLine {
-  from { clip-path: inset(-30% -12% -32% -12%); }
-  /* Clear most of the old line before the new one sets in the same place. */
-  60% { opacity: .12; }
-  to {
-    opacity: 0;
-    transform: translateY(calc(-.36em * var(--incoming))) rotate(calc(-1.4deg * var(--incoming)));
-    clip-path: inset(36% -12% 6% -12%);
-  }
-}
-@keyframes setLine {
-  from {
-    opacity: 0;
-    transform: translateY(calc(.4em * var(--incoming))) rotate(calc(1.6deg * var(--incoming)));
-    clip-path: inset(0 -12% 50% -12%);
-  }
-  60% { opacity: 1; }
-  to { clip-path: inset(-24% -12% -32% -12%); }
-}
-@keyframes liftDetail {
-  to { opacity: 0; transform: translateY(calc(-.42em * var(--incoming))); }
-}
-@keyframes setDetail {
-  from { opacity: 0; transform: translateY(calc(.8em * var(--incoming))); }
 }
 @keyframes elapsed { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes uncover {
