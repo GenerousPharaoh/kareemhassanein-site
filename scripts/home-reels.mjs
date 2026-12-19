@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import sharp from 'sharp';
+import compact from '../src/content/hero-sizes.json' with { type: 'json' };
 import { SMOOTH, FRESH } from './work-assets.mjs';
 
 const ffmpeg = process.env.FFMPEG || createRequire('C:/Work/Portfolio/captures-2026-10/_tools/package.json')('ffmpeg-static');
@@ -56,10 +57,17 @@ function film(path, w, h, shots, quality = 20) {
 const journalOnly = process.argv.includes('--journal');
 const decoder = FRESH + '/trc/loops/decoder--desktop.mp4';
 const opening = firm('home-hero--desktop');
-for (const [suffix, w, h] of [['', 896, 560], ['-hd', 1440, 900]]) {
-  const tablet = (name, shots) => film('public/objects/hero/reels/' + name + suffix, w, h, shots, 21);
+const compactOnly = process.argv.includes('--compact');
+const sizes = compact.tablet.map(w => ['-' + w, w, w * 5 / 8, 15]);
+if (!compactOnly) sizes.push(['', 896, 560, 21], ['-hd', 1440, 900, 21]);
+for (const [suffix, w, h, quality] of sizes) {
+  const tablet = (name, shots) => film('public/objects/hero/reels/' + name + suffix, w, h, shots, quality);
   if (!journalOnly) tablet('tax-relief-counsel', [[opening, 1.8], [decoder, 3.35, '0x11273c']]);
   tablet('travel-journal', [[take('couple'), 2], [take('postcard'), 1.8], [take('Peru'), 1.75]]);
+}
+if (compactOnly) {
+  await import('./home-previews.mjs');
+  process.exit(0);
 }
 if (!journalOnly) {
   film(out + '/firm', 1440, 900, [[opening, 2.25], [firm('guides--desktop'), 2.5],

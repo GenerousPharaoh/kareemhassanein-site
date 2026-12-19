@@ -6,6 +6,7 @@ import { type CSSProperties, useCallback, useEffect, useRef, useState } from 're
 import type { Viewport } from '@/components/work/objects/viewport';
 import { stillUrl } from '@/components/media/Picture';
 import previews from '@/content/hero-previews.json';
+import compact from '@/content/hero-sizes.json';
 import { KhEmblem } from '@/components/site/Mark';
 import { MotionControl } from '@/components/site/MotionControl';
 import { useReducedMotion } from '@/lib/useReducedMotion';
@@ -160,13 +161,22 @@ const phoneSizes = screenSizes('min(21vw, 275px)', 'min(11vw, 270px)');
 
 // Reels have a one-day browser cache. Update a recording and its poster
 // together without invalidating the other projects' clips.
-function reelAsset(reel: string, type: 'webp' | 'mp4', hd = false) {
+function reelAsset(reel: string, type: 'webp' | 'mp4', suffix = '') {
   const revision = /\/(tax-relief-counsel|travel-journal)$/.test(reel) ? 7 : 6;
-  return reel + (hd ? '-hd.' : '.') + type + '?v=' + revision;
+  return reel + suffix + '.' + type + '?v=' + revision;
 }
 
-function Recording({ reel, width, active, play }: {
-  reel: string; width: number; active: boolean; play: boolean;
+// Measure the screen before its rotation. The bounding box of a tilted
+// phone includes part of its height and can push it into the next tier.
+function recordingUrl(reel: string, phone: boolean, width: number) {
+  const sizes = phone ? compact.phone : compact.tablet;
+  const small = sizes.find(w => w >= width);
+  const standard = phone ? 390 : 896;
+  return reelAsset(reel, 'mp4', small ? '-' + small : width > standard ? '-hd' : '');
+}
+
+function Recording({ reel, phone, active, play }: {
+  reel: string; phone: boolean; active: boolean; play: boolean;
 }) {
   const media = useRef<HTMLVideoElement>(null);
   const previous = useRef(false);
@@ -180,12 +190,14 @@ function Recording({ reel, width, active, play }: {
     }
     if (!play) return;
     const load = () => {
-      if (video.hasAttribute('src')) return;
-      // Decide when preparing a take. Resizing must never restart a playing clip.
-      const pixels = video.getBoundingClientRect().width * window.devicePixelRatio;
-      const hd = pixels * 1.05 > width;
+      // Recheck a prepared clip at handoff in case the phone has rotated.
+      // A resize or a pause during playback must never restart the take.
+      if (video.hasAttribute('src') && !start) return;
+      const pixels = video.parentElement!.clientWidth * window.devicePixelRatio;
+      const url = recordingUrl(reel, phone, pixels);
+      if (video.getAttribute('src') === url) return;
       video.preload = 'auto';
-      video.src = reelAsset(reel, 'mp4', hd);
+      video.src = url;
     };
     if (!active) {
       // Load the next take during the hold, clear of the opening render.
@@ -210,7 +222,7 @@ function Recording({ reel, width, active, play }: {
       if (frame !== undefined) video.cancelVideoFrameCallback(frame);
       video.pause();
     };
-  }, [active, play, reel, width]);
+  }, [active, play, reel, phone]);
 
   return (
     <video ref={media} muted playsInline disablePictureInPicture preload="none"
@@ -237,20 +249,23 @@ function Device({ phone, current, prepared, leaving, play }: ScreenProps & { pho
           const preview = phone ? previews[slug].phone : previews[slug].tablet;
           const shot = `/work-media/${slug}/${still}--phone`;
           const image = still ? stillUrl(shot, width) : reelAsset(reel, 'webp');
-          const large = still ? stillUrl(shot, 780) : reelAsset(reel, 'webp', true);
+          const large = still ? stillUrl(shot, 780) : reelAsset(reel, 'webp', '-hd');
           const largeWidth = still ? 780 : phone ? 624 : 1440;
+          const sizes = phone ? compact.phone : compact.tablet;
+          const posters = sizes.map(w => `${reelAsset(reel, 'webp', '-' + w)} ${w}w`);
+          posters.push(`${image} ${width}w`, `${large} ${largeWidth}w`);
           return (
             <div key={slug} className={s.page} data-shot={slug}
               data-current={active || undefined} data-outgoing={outgoing || undefined}>
               <div className={s.capture} style={{ backgroundImage: `url(${preview})` }}>
                 <picture>
                   <source type="image/webp" sizes={phone ? phoneSizes : tabletSizes}
-                    srcSet={`${image} ${width}w, ${large} ${largeWidth}w`} />
+                    srcSet={posters.join(', ')} />
                   <Image alt="" unoptimized src={image} width={width} height={phone ? 844 : 560}
                     loading="eager" fetchPriority={active ? 'high' : 'low'} draggable={false} />
                 </picture>
                 {!still && (active || next || outgoing) && (
-                  <Recording reel={reel} width={width} active={active} play={play && !outgoing} />
+                  <Recording reel={reel} phone={!!phone} active={active} play={play && !outgoing} />
                 )}
               </div>
             </div>

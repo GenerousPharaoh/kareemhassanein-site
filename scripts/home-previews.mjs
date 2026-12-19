@@ -2,6 +2,7 @@
 // keep the right shot visible while a larger responsive source is in flight.
 import { readdirSync, writeFileSync } from 'node:fs';
 import sharp from 'sharp';
+import compact from '../src/content/hero-sizes.json' with { type: 'json' };
 
 const reel = slug => 'public/objects/hero/reels/' + slug + '.webp';
 const capture = name => 'public/work-media/' + name;
@@ -15,8 +16,8 @@ function smallest(path) {
   if (!names.length) throw Error('No image for ' + path);
   return dir + names.sort((a, b) => width(a) - width(b))[0];
 }
-async function preview(path, width) {
-  const data = await sharp(path).resize(width).webp({ quality: 48 }).toBuffer();
+async function preview(path, width, quality = 48) {
+  const data = await sharp(path).resize(width).webp({ quality }).toBuffer();
   return 'data:image/webp;base64,' + data.toString('base64');
 }
 function save(name, images) {
@@ -31,7 +32,15 @@ for (const [slug, still] of [
   ['folio'], ['endorphins', 'lp-physio'], ['travel-journal'],
 ]) {
   const phone = still ? smallest(capture(slug + '/' + still + '--phone')) : reel(slug + '-phone');
-  hero[slug] = { tablet: await preview(reel(slug), 120), phone: await preview(phone, 44) };
+  if (still) {
+    const original = capture(slug + '/' + still + '--phone-1170.webp');
+    for (const w of compact.phone) {
+      await sharp(original).resize(w).sharpen({ sigma: .6, m1: .8, m2: 1.2 })
+        .webp({ quality: 94, smartSubsample: true })
+        .toFile(reel(slug + '-phone-' + w));
+    }
+  }
+  hero[slug] = { tablet: await preview(reel(slug), 224, 72), phone: await preview(phone, 72, 72) };
 }
 save('hero-previews', hero);
 

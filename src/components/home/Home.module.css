@@ -107,114 +107,67 @@
   --lag: 0ms;
   position: absolute;
   translate: -50% -50%;
-  --bezel: #0a0f15;
-}
-/* Draw the metal and glass as two solid surfaces. Their common curve is
-   sampled at double size before projection. A continuous brushed sidewall
-   replaces the stack of single-pixel highlights along the lower edge. */
-.chassis {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 200%;
-  height: 200%;
-  transform: scale(.5);
-  transform-origin: top left;
-  border-radius: inherit;
-  z-index: -1;
-  --lip: clamp(2.7px, .54cqw, 5px);
-  --depth: clamp(4px, 1.18cqw, 10px);
-  box-shadow: -8px 38px 56px -20px #01081361, -16px 72px 132px -44px #0009;
-}
-.chassis::before, .chassis::after {
-  content: '';
-  position: absolute;
-  border-radius: inherit;
-  inset: 0;
-}
-.chassis::before {
-  transform: translateY(var(--depth));
-  background: linear-gradient(100deg, #3b454f, #82909e 8%, #465361 26%, #8999aa 66%, #667482 91%, #273442);
-  box-shadow: inset 0 -2px 2px #090e176e;
-}
-.chassis::after {
-  border: var(--lip) solid transparent;
-  background:
-    linear-gradient(var(--bezel) 0 0) padding-box,
-    linear-gradient(112deg, #b6c2cc, #828f9c 16%, #4f5e6e 46%, #758493 88%, #53606e) border-box;
+  background: #0c1016;
+  box-shadow: -4px 19px 28px -10px #01081361, -8px 36px 66px -22px #0009;
 }
 .tablet {
-  width: 77%;
+  width: 80%;
+  aspect-ratio: 1686 / 1086;
   left: 42.5%;
-  top: 37.5%;
-  padding: 1.98%;
+  top: 36.8%;
   border-radius: 5.2% / 8%;
   transform: perspective(165cqw) rotateY(-10deg) rotateX(4deg) rotateZ(-4.5deg);
 }
 .phone {
   --lag: 35ms;
-  width: 21%;
-  left: 14%;
-  top: 70%;
-  padding: 1.07%;
+  width: 21.7%;
+  aspect-ratio: 430 / 892;
+  left: 11.5%;
+  top: 72.75%;
   border-radius: 15% / 7.35%;
   transform: perspective(150cqw) rotateY(9deg) rotateX(3deg) rotateZ(5.25deg);
 }
+/* Project the recording just under the rim. A rounded clip applied directly
+   to the video can make browsers rasterize it at a lower resolution. */
 .display {
-  position: relative;
-  aspect-ratio: 1.6;
+  position: absolute;
+  inset: 3.68% 2.37%;
   overflow: hidden;
   isolation: isolate;
-  background: var(--bezel);
 }
-.phone .display { aspect-ratio: 390 / 844; }
+.phone .display { inset: 2.35% 3.95%; }
+/* The SVG includes the side rail and buttons beyond the glass. Rasterize
+   the bevels at twice the displayed size before applying perspective. */
+.chassis {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  transform: scale(.5) translateZ(0);
+  transform-origin: top left;
+  top: -1.105%;
+  left: -.712%;
+  width: 202.847%;
+  height: 206.63%;
+  background: url('/objects/hero/tablet.svg') 0 0 / 100% 100% no-repeat;
+}
+.phone .chassis {
+  top: -1.009%;
+  left: -2.093%;
+  width: 208.372%;
+  height: 206.054%;
+  background-image: url('/objects/hero/phone.svg');
+}
+/* Smooth the subpixel highlights along the tilted metal edge. The
+   screen itself stays on a separate, unfiltered layer. */
+@media (resolution < 1.5dppx) {
+  .chassis { filter: blur(.55px); }
+}
 /* Keep both faces in the journal cover clear of the phone. */
 .intro[data-scene="travel-journal"] .phone { transform-origin: 18% 100%; scale: .84; }
 @media (prefers-reduced-motion: no-preference) {
   :global(html[data-motion="on"]) .phone {
     transition: scale var(--dissolve) var(--ease-out), transform-origin var(--dissolve) var(--ease-out);
   }
-}
-/* A rounded clip on a perspective-transformed video can force a low-resolution
-   intermediate layer. Keep the video rectangular and paint the corners above it. */
-.display::after {
-  content: '';
-  position: absolute;
-  z-index: 2;
-  /* Just inside the page's own edge, so only this smooth ring meets the bezel. */
-  inset: 2.8px;
-  border-radius: 3.15% / 5.04%;
-  box-shadow: 0 0 .7px 3cqw var(--bezel);
-  pointer-events: none;
-}
-.phone .display::after { border-radius: 11.3% / 5.22%; }
-.tablet::after, .phone::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background:
-    linear-gradient(121deg, #ffffff19, transparent 27%, #ffffff08 36%, transparent 38%),
-    linear-gradient(133deg, transparent 29%, #06122209 67%, #1017272e);
-}
-.tablet::before, .phone::before {
-  content: '';
-  position: absolute;
-  top: 2.05%;
-  left: 50%;
-  translate: -50% -50%;
-  width: 1.05%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 55% 40%, #42608b, #0a101b 54%, #292d30 65%);
-}
-.phone::before {
-  top: 1.28%;
-  width: 18%;
-  height: .7%;
-  border-radius: 1rem;
-  background: #06090e;
-  box-shadow: 0 .4px .3px #ffffff4a;
 }
 .page, .capture, .capture img, .capture video {
   position: absolute;
@@ -227,15 +180,17 @@
   visibility: hidden;
   overflow: hidden;
   background: #0c2032;
-  /* Stop short of the display's own edge: a light page showed through its
-     antialiasing as a dotted line outside the rounded corners. */
-  inset: 2px;
-  width: calc(100% - 4px);
-  height: calc(100% - 4px);
 }
 .page[data-outgoing], .page[data-current] { visibility: visible; }
 .page[data-current] { z-index: 1; }
 .capture { background-size: 100% 100%; background-repeat: no-repeat; }
+.capture img {
+  width: 200%;
+  height: 200%;
+  max-width: none;
+  transform-origin: top left;
+  transform: scale(.5);
+}
 .capture video:not([data-ready]) { opacity: 0; }
 
 /* WebKit can decode at the video's layout size. Give it the physical pixel
@@ -595,7 +550,7 @@
     margin-inline: -2vw;
   }
   .stage { top: 48%; width: min(100cqw, 119cqh, 1260px); }
-  .phone { width: 22%; }
+  .phone { left: 14%; }
   .counsel { background: radial-gradient(ellipse 99% 48% at 56% 28%, #b49c85, #46566a 55%, #102331); }
   .art { background: radial-gradient(ellipse 80% 38% at 50% var(--model-y), #537989, #204153 56%, #0c2331); }
   .art::after { background: radial-gradient(ellipse 80% 40% at 50% var(--model-y), #8bb7d9, #345d80 56%, #0e263d); }

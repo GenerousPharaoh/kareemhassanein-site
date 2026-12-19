@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 1710 1122" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="edge" x1="0" y1="0" x2=".94" y2="1">
+      <stop stop-color="#87939f"/><stop offset=".12" stop-color="#eef4f9"/>
+      <stop offset=".32" stop-color="#8996a3"/><stop offset=".51" stop-color="#536271"/>
+      <stop offset=".8" stop-color="#9cabb8"/><stop offset=".93" stop-color="#d3dce5"/>
+      <stop offset="1" stop-color="#515d6a"/>
+    </linearGradient>
+    <linearGradient id="side">
+      <stop stop-color="#243140"/><stop offset=".018" stop-color="#657483"/>
+      <stop offset=".04" stop-color="#c1ced7"/><stop offset=".06" stop-color="#818f9c"/>
+      <stop offset=".27" stop-color="#485563"/><stop offset=".85" stop-color="#818d99"/>
+      <stop offset=".96" stop-color="#525e6a"/><stop offset=".986" stop-color="#97a5b1"/>
+      <stop offset="1" stop-color="#394453"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".85" y2=".5">
+      <stop stop-color="#232a32"/><stop offset=".28" stop-color="#11161d"/>
+      <stop offset=".32" stop-color="#161c23"/><stop offset=".54" stop-color="#070b10"/>
+      <stop offset="1" stop-color="#10151a"/>
+    </linearGradient>
+    <radialGradient id="lens" cx=".38" cy=".35">
+      <stop stop-color="#6a93bd"/><stop offset=".45" stop-color="#172737"/><stop offset="1" stop-color="#05080d"/>
+    </radialGradient>
+  </defs>
+  <rect x="109" y="-7" width="110" height="15" rx="6" fill="url(#side)"/>
+  <rect x="231" y="-7" width="110" height="15" rx="6" fill="url(#side)"/>
+  <rect x="-8" y="106" width="14" height="105" rx="6" fill="url(#edge)"/>
+  <path fill="url(#side)" fill-rule="evenodd" d="M91 14H1603Q1690 14 1690 101V1014Q1690 1101 1603 1101H91Q4 1101 4 1014V101Q4 14 91 14ZM90 30H1596Q1658 30 1658 90V996Q1658 1056 1596 1056H90Q28 1056 28 996V90Q28 30 90 30Z"/>
+  <path fill="url(#rim)" fill-rule="evenodd" d="M88 0H1598Q1686 0 1686 88V998Q1686 1086 1598 1086H88Q0 1086 0 998V88Q0 0 88 0ZM90 43H1596Q1643 43 1643 90V996Q1643 1043 1596 1043H90Q43 1043 43 996V90Q43 43 90 43Z"/>
+  <path stroke="url(#edge)" stroke-width="8" fill="none" d="M88 2H1598Q1684 2 1684 88V998Q1684 1084 1598 1084H88Q2 1084 2 998V88Q2 2 88 2Z"/>
+  <path stroke="#06101b" stroke-width="3" fill="none" d="M88 8H1598Q1678 8 1678 88V998Q1678 1078 1598 1078H88Q8 1078 8 998V88Q8 8 88 8Z"/>
+  <circle cx="843" cy="24" r="10" stroke="#282e36" stroke-width="1.5" fill="url(#lens)"/>
+  <circle cx="876" cy="24" r="4" fill="#06090d"/>
+</svg>

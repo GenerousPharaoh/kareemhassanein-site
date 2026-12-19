@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-9 -9 448 919" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="band" x2=".58" y2="1">
+      <stop stop-color="#4c5965"/><stop offset=".07" stop-color="#d4dfe5"/>
+      <stop offset=".25" stop-color="#8b99a5"/><stop offset=".47" stop-color="#5c6875"/>
+      <stop offset=".69" stop-color="#8594a2"/><stop offset=".87" stop-color="#c3cfd8"/>
+      <stop offset="1" stop-color="#5a6673"/>
+    </linearGradient>
+    <linearGradient id="keys" x2="0" y2="1">
+      <stop stop-color="#e1e9f1"/><stop offset=".09" stop-color="#697582"/>
+      <stop offset=".7" stop-color="#9cabb6"/><stop offset="1" stop-color="#56616c"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#52616f"/><stop offset=".044" stop-color="#a6b1bc"/>
+      <stop offset=".081" stop-color="#4f5b69"/><stop offset=".42" stop-color="#93a2b1"/>
+      <stop offset=".82" stop-color="#626f7c"/><stop offset=".93" stop-color="#bcc9d5"/>
+      <stop offset="1" stop-color="#3b4550"/>
+    </linearGradient>
+    <linearGradient id="glass" x2="1" y2=".87">
+      <stop stop-color="#242a30"/><stop offset=".31" stop-color="#12161c"/>
+      <stop offset=".34" stop-color="#1f252d"/><stop offset=".65" stop-color="#090c10"/>
+      <stop offset="1" stop-color="#151a1e"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#edge)" fill-rule="evenodd" d="M67 10H357Q426 10 426 79V832Q426 901 357 901H67Q-2 901 -2 832V79Q-2 10 67 10ZM68 17H362Q417 17 417 72V820Q417 877 362 877H68Q12 877 12 820V72Q12 17 68 17Z"/>
+  <g fill="url(#keys)" stroke="#2a3542">
+    <rect x="-7" y="158" width="11" height="37" rx="4"/>
+    <rect x="-7" y="231" width="11" height="69" rx="4"/>
+    <rect x="-7" y="317" width="11" height="69" rx="4"/>
+    <rect x="424" y="259" width="11" height="108" rx="4"/>
+  </g>
+  <path fill="url(#glass)" fill-rule="evenodd" d="M68 0H362Q430 0 430 68V824Q430 892 362 892H68Q0 892 0 824V68Q0 0 68 0ZM68 24H362Q410 24 410 72V820Q410 868 362 868H68Q20 868 20 820V72Q20 24 68 24Z"/>
+  <path fill="none" stroke="url(#band)" stroke-width="6" d="M68 2H362Q428 2 428 68V824Q428 890 362 890H68Q2 890 2 824V68Q2 2 68 2Z"/>
+  <path stroke="#4f5a65" stroke-width="4" d="M-2 118H5M-2 769H5M425 118H431M425 769H431"/>
+  <rect x="171" y="9" width="88" height="7" rx="3.5" fill="#030507" stroke="#454951" stroke-width=".9"/>
+  <circle cx="277" cy="13" r="5" fill="#05090e" stroke="#202b39"/>
+  <circle cx="276" cy="12" r="2" fill="#395071"/>
+</svg>
