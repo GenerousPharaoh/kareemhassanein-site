@@ -81,7 +81,7 @@ export const ASSETS = {
     loops: [
       ['loops/hero-index--desktop.mp4', 'hero-index--desktop', { from: SMOOTH, cleanLoop: true }],
       // One continuous pass from the storefront through the room and down the landing page.
-      ['loops/lp-scene--desktop.mp4', 'lp-scene--desktop', { from: 'C:/Work/Portfolio/captures-2026-12-19', once: true, leadIn: false }],
+      ['loops/lp-scene--desktop.mp4', 'lp-scene--desktop', { from: 'C:/Work/Portfolio/captures-2026-12-19-arrival', once: true, leadIn: false }],
       ['loops/clinic-scene--desktop.mp4', 'clinic-scene--desktop', { from: SMOOTH, cleanLoop: true }],
       ['loops/team-filter--desktop.mp4', 'team-filter--desktop', { from: SMOOTH, cleanLoop: true }],
       ['loops/home-scroll--phone.mp4', 'home-scroll--phone', { from: SMOOTH, cleanLoop: true }],
