@@ -168,17 +168,17 @@ for (const [slug, cfg] of Object.entries(ASSETS)) {
     }
     const output = path.join(dir, `${name}.mp4`);
     const phone = name.includes('--phone');
-    // An opening sequence plays once: it is led in from its own finished frame.
+    // A walkthrough starts on the actual first frame. Only covered openings need a lead-in.
     // Loops marked `cleanLoop` already return to their opening frame, so skip seamless().
     const joined = !opts.once && !opts.cleanLoop && seamless(input, output, 1.7 * 1024 * 1024);
-    const led = Boolean(opts.once) && ledIn(input, output, 1.7 * 1024 * 1024);
+    const led = opts.once && opts.leadIn !== false && ledIn(input, output, 1.7 * 1024 * 1024);
     if (!joined && !led) await writeWithRetry(() => fs.copyFileSync(input, output));
-    const poster = joined || led || opts.cleanLoop ? firstFrame(output) : fs.readFileSync(input.replace('.mp4', '--poster.jpg'));
+    const poster = joined || opts.once || opts.cleanLoop ? firstFrame(output) : fs.readFileSync(input.replace('.mp4', '--poster.jpg'));
     const pm = await sharp(poster).metadata();
     const pw = Math.min(pm.width, phone ? 780 : 1600);
     await writeWithRetry(() => sharp(poster).resize({ width: pw }).webp({ quality: 80 }).toFile(path.join(dir, `${name}-poster.webp`)));
     data.loops[`${slug}/${name}`] = { w: pw, h: Math.round((pm.height * pw) / pm.width), bytes: fs.statSync(output).size, ...(opts.once ? { once: true } : {}) };
-    console.log(slug, name, joined ? 'loop (joined)' : led ? 'opening (led in)' : opts.cleanLoop ? 'loop (clean return)' : 'loop');
+    console.log(slug, name, joined ? 'loop (joined)' : led ? 'opening (led in)' : opts.once ? 'play once' : opts.cleanLoop ? 'loop (clean return)' : 'loop');
   }
 }
 
