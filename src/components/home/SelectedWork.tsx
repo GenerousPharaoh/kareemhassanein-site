@@ -38,7 +38,7 @@ function posterItem(loop: Loop, caption: string): ZoomItem {
 function Inspect({ item }: { item: ZoomItem }) {
   return (
     <a className={s.inspect} href={item.src} data-screen-zoom data-zoom={item.key}
-      target="_blank" rel="noopener" aria-haspopup="dialog" aria-label={item.alt} title={item.alt}>
+      target="_blank" rel="noopener" aria-haspopup="dialog" aria-label={`Enlarge image: ${item.alt}`} title={item.alt}>
       <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
         <circle cx="10.5" cy="10.5" r="7" /><path d="m16 16 5 5M7.5 10.5h6m-3-3v6" />
       </svg>
@@ -74,7 +74,7 @@ function Project({ slug, photo, story }: typeof projects[number]) {
 
   return (
     <article className={s.project} data-project={photo} data-case-card>
-      <Link href={href} prefetch={false} className={s.art} aria-label={c.name} data-case-preview={slug}>
+      <Link href={href} prefetch={false} className={s.art} aria-label={c.name} data-case-preview={slug} tabIndex={-1}>
         <div className={s.scene}>
           <ProjectPicture preview={`/identity/${photo}-preview.webp`}>
             {/* The local, pre-sized WebP sources also serve the no-script picture. */}
@@ -91,19 +91,17 @@ function Project({ slug, photo, story }: typeof projects[number]) {
         </div>
       </Link>
       <Replay name={c.name} className={s.replay} />
+      <GalleryViewer items={screens}>
+        <Inspect item={covers[0]} />
+      </GalleryViewer>
       <div className={s.caption}>
         <div className={s.label}>
           <h3>{c.name}</h3>
           <p>{story}</p>
         </div>
-        <div className={s.actions}>
-          <GalleryViewer items={screens}>
-            <Inspect item={covers[0]} />
-          </GalleryViewer>
-          <Link href={href} prefetch={false} className={s.read} aria-label={`Read the case: ${c.name}`}>
-            <span>Read the case</span><Arrow />
-          </Link>
-        </div>
+        <Link href={href} prefetch={false} className={s.read} aria-label={`Read the case: ${c.name}`}>
+          Read the case<Arrow />
+        </Link>
       </div>
     </article>
   );

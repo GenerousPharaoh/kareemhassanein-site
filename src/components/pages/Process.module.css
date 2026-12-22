@@ -246,13 +246,18 @@
   }
 }
 
-@media (max-height: 550px) and (max-width: 659px), (max-height: 340px) {
+/* In a single column, keep the text clear of the drawing and header
+   when the window is short, including just above the landscape switch. */
+@media (max-width: 899px) and (min-height: 551px) and (max-height: 680px),
+       (max-width: 659px) and (max-height: 550px), (max-height: 340px) {
   .layout {
     --reading-offset: 12px;
+    --art-height: min(50vw, 24svh, 164px);
+    --index-height: 44px;
   }
   .drawing {
-    position: relative;
-    top: auto;
+    position: static;
+    padding-bottom: 0;
   }
 }
 

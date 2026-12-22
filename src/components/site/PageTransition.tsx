@@ -145,9 +145,15 @@ function placeFocus(target: HTMLElement) {
  * visitors at the top of nothing. Going forward, start them at the new page's content. Coming
  * back, return them to the link they followed, as a browser does for a page it kept.
  */
-function restoreFocus(position: number, back: boolean) {
+function restoreFocus(position: number, back: boolean, from: string) {
   const active = document.activeElement;
   if (active && active !== document.body && active.isConnected && !active.closest('[inert]')) return;
+  // First look leaves Home through a form, so there is no outgoing link
+  // to restore. Only focus the button if the saved position shows it.
+  if (back && from === '/look') {
+    const submit = document.querySelector<HTMLButtonElement>('form[data-track="home-look"] button');
+    if (submit && onScreen(submit)) return placeFocus(submit);
+  }
   const saved = back ? returns.get(position) : undefined;
   if (saved) {
     const links = [...document.querySelectorAll<HTMLAnchorElement>('main a[href], body > footer a[href]')]
@@ -191,10 +197,17 @@ export function PageTransition() {
 
   useLayoutEffect(() => {
     const arriving = travel.current;
+    // The First look form pushes directly through the router. Count its
+    // new entry too, so Forward uses the right direction and focus target.
+    if (pathname === '/look' && currentPath.current !== pathname && !arriving && !restore.current && !pending.current) {
+      position.current += 1;
+      stampEntry({ [POSITION]: position.current });
+    }
     if (currentPath.current !== pathname && arriving) {
       travel.current = null;
       // Focus after the incoming snapshot exists, so nothing on the outgoing page changes.
-      requestAnimationFrame(() => restoreFocus(arriving.position, arriving.traverse));
+      const from = currentPath.current;
+      requestAnimationFrame(() => restoreFocus(arriving.position, arriving.traverse, from));
     }
     currentPath.current = pathname;
     // Back and Forward: put the returning page where the visitor left it before the browser

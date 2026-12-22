@@ -22,19 +22,16 @@ const projects = ['kinetikare', 'techniques-combat', 'tax-relief-counsel', 'foli
   return { slug, name: project.short };
 });
 
-const PREPAINT_STAGE = `(()=>{try{const q=new URLSearchParams(location.search).get('filter')||history.state?.__khWorkFilter;if(!q||q==='all')return;const sv=['websites','search-and-ads','interactive-tools','enquiries-and-booking'],fd=['ads','booking','tracking','site','search'],sc=['clinics','stores','firms','beyond'];const g=sv.includes(q)?'services':fd.includes(q)?'findings':sc.includes(q)?'':null;if(g===null)return;const l=g==='findings'?'findings':g==='services'?'service':q==='firms'||q==='stores'?'detail':'grid';const s=document.getElementById('work-stage');if(s){s.setAttribute('data-filter',q);s.setAttribute('data-layout',l);s.setAttribute('data-prepaint','');if(g)s.setAttribute('data-group',g)}}catch{}})()`;
-
 export default function WorkPage() {
   return (
     <>
       <CollectionData path="/work" name="Case studies" items={CASES} />
-      {/* The chips need JavaScript; without it the full list shows and the chips stay out of the way. */}
+      {/* Without JavaScript the complete list stays available. */}
       <noscript>
         <style>{'[data-work-filter]{display:none}'}</style>
       </noscript>
 
       <div id="work-stage" className={styles.stage} data-work-stage="" data-filter="all" data-layout="grid" suppressHydrationWarning>
-        <script dangerouslySetInnerHTML={{ __html: PREPAINT_STAGE }} />
         <div className={styles.cover} data-theme="light">
         <div className="container">
           <header className={styles.intro}>

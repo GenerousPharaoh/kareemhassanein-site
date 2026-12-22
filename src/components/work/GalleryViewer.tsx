@@ -9,6 +9,13 @@ import s from './GalleryViewer.module.css';
 
 export type ZoomItem = { key: string; src: string; thumbnail: string; alt: string; caption?: string; width: number; height: number };
 
+const directions = [
+  { key: 'ArrowLeft', label: 'Pan left', angle: 180, x: -1, y: 0 },
+  { key: 'ArrowUp', label: 'Pan up', angle: -90, x: 0, y: -1 },
+  { key: 'ArrowDown', label: 'Pan down', angle: 90, x: 0, y: 1 },
+  { key: 'ArrowRight', label: 'Pan right', angle: 0, x: 1, y: 0 },
+];
+
 /** Full captures and their index load only after opening the viewer. Native dialog owns focus. */
 export function GalleryViewer({ items, children }: { items: ZoomItem[]; children: ReactNode }) {
   const [index, setIndex] = useState<number | null>(null);
@@ -21,6 +28,7 @@ export function GalleryViewer({ items, children }: { items: ZoomItem[]; children
   const [preview, setPreview] = useState<string>();
   const dialog = useRef<HTMLDialogElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
+  const panControls = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLAnchorElement | null>(null);
   const motion = useRef<GalleryMotion | undefined>(undefined);
@@ -51,6 +59,13 @@ export function GalleryViewer({ items, children }: { items: ZoomItem[]; children
     motion.current?.cancel();
     const source = opener.current?.dataset.zoom === item?.key ? opener.current : null;
     motion.current = moveCapture(dialog.current!, viewport.current!, source, dismiss);
+  };
+
+  const pan = ({ x, y }: typeof directions[number]) => {
+    const area = viewport.current!;
+    motion.current?.cancel();
+    area.scrollBy({ left: x * area.clientWidth * .65, top: y * area.clientHeight * .65,
+      behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
   };
 
   const zoom = (event?: MouseEvent<HTMLButtonElement>) => {
@@ -99,6 +114,9 @@ export function GalleryViewer({ items, children }: { items: ZoomItem[]; children
       setLoaded(items[next].src);
       if (next !== shown.current) {
         motion.current?.cancel();
+        if (panControls.current?.contains(document.activeElement)) {
+          viewport.current?.querySelector('button')?.focus({ preventScroll: true });
+        }
         setExpanded(false);
         setPreview(undefined);
       }
@@ -122,10 +140,10 @@ export function GalleryViewer({ items, children }: { items: ZoomItem[]; children
     const thumb = rail?.querySelectorAll<HTMLButtonElement>('button')[failed];
     // The failed destination may differ from the image still on screen. Its persistent
     // thumbnail keeps focus while the temporary error action is removed for loading.
-    if (rail && thumb) {
+    if (rail && thumb && thumb.offsetWidth) {
       rail.scrollTo({ left: thumb.offsetLeft - rail.clientWidth / 2 + thumb.offsetWidth / 2, behavior: 'instant' });
       thumb.focus({ preventScroll: true });
-    }
+    } else viewport.current?.querySelector('button')?.focus({ preventScroll: true });
     void choose(failed, true);
   };
 
@@ -136,8 +154,8 @@ export function GalleryViewer({ items, children }: { items: ZoomItem[]; children
     const root = document.documentElement;
     const before = { overflow: root.style.overflow, gutter: root.style.scrollbarGutter };
     // Reserve space only when the page actually has a non-overlay scrollbar.
-    if (window.innerWidth > root.clientWidth) root.style.scrollbarGutter = 'stable';
-    root.style.overflow = 'hidden';
+    if (window.innerWidth > root.clientWidth) root.style.setProperty('scrollbar-gutter', 'stable');
+    root.style.setProperty('overflow', 'hidden');
     const lenis = getLenis();
     const resumeScroll = !!lenis && !lenis.isStopped;
     lenis?.stop();
@@ -154,8 +172,8 @@ export function GalleryViewer({ items, children }: { items: ZoomItem[]; children
       run.current += 1;
       shown.current = null;
       el.close();
-      root.style.overflow = before.overflow;
-      root.style.scrollbarGutter = before.gutter;
+      root.style.setProperty('overflow', before.overflow);
+      root.style.setProperty('scrollbar-gutter', before.gutter);
       const currentLenis = getLenis();
       if (resumeScroll || currentLenis !== lenis) currentLenis?.start();
       if (opener.current?.isConnected) opener.current.focus({ preventScroll: true });
@@ -194,6 +212,12 @@ export function GalleryViewer({ items, children }: { items: ZoomItem[]; children
       onCancel={(event) => { event.preventDefault(); close(); }}
       onClose={() => { if (!dialog.current?.open) dismiss(); }}
       onClick={(event) => { if (event.target === event.currentTarget) close(); }} onKeyDown={(event) => {
+      const direction = directions.find(({ key }) => key === event.key);
+      if (expanded && direction && (viewport.current?.contains(event.target as Node) || panControls.current?.contains(event.target as Node))) {
+        event.preventDefault();
+        pan(direction);
+        return;
+      }
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); move(event.key === 'ArrowLeft' ? -1 : 1); }
       if (event.key === 'Home' || event.key === 'End') { event.preventDefault(); void choose(event.key === 'Home' ? 0 : items.length - 1); }
     }}>
@@ -216,6 +240,7 @@ export function GalleryViewer({ items, children }: { items: ZoomItem[]; children
           <button type="button" className={s.imageButton}
             style={{ '--capture-width': `${item.width}px`, '--capture-ratio': item.width / item.height } as CSSProperties}
             aria-label={expanded ? 'Fit image to screen' : 'View image at full size'} aria-pressed={expanded} onClick={zoom}
+            aria-describedby={expanded ? `${uid}-pan` : undefined}
             onPointerDown={(event) => {
               if (!expanded || event.pointerType !== 'mouse' || event.button !== 0 || closing.current) return;
               motion.current?.cancel();
@@ -247,7 +272,19 @@ export function GalleryViewer({ items, children }: { items: ZoomItem[]; children
         </div>
         <div className={s.bottom}>
           {error && <div className={s.error} role="alert"><p>{error}</p>{failed !== null && <button type="button" className={s.retry} onClick={retryImage}>Retry image</button>}</div>}
-          <div ref={strip} className={s.strip} role="group" aria-label="Choose a screen">
+          {expanded && <div ref={panControls} className={s.pan} role="group" aria-label="Pan image">
+            <span id={`${uid}-pan`}>Pan<span className="sr-only"> by dragging the image or using the arrow keys on it.</span></span>
+            {directions.map(direction => (
+              <button key={direction.key} type="button" aria-label={direction.label}
+                onClick={() => pan(direction)}>
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                  <path transform={`rotate(${direction.angle} 12 12)`}
+                    d="M4 12h16m-6-6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+            ))}
+          </div>}
+          <div ref={strip} className={s.strip} role="group" aria-label="Choose a screen" hidden={expanded}>
             {items.map((screen, i) => <button key={screen.key} className={s.thumb} type="button" aria-label={`Screen ${i + 1}: ${screen.alt}`} aria-current={index === i ? 'true' : undefined} data-pending={pending === i || undefined} onClick={() => void choose(i)}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={screen.thumbnail} alt="" width={screen.width} height={screen.height} loading="lazy" />

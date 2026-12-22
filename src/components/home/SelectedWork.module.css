@@ -118,26 +118,30 @@
 }
 
 .caption {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   padding-top: clamp(14px, 1.4vw, 22px);
-  gap: 14px;
+  gap: 6px 12px;
 }
 
+.label { display: contents; }
 .label h3 {
   font: 570 clamp(1.36rem, 1.88vw, 2rem)/1.06 var(--font-display);
   letter-spacing: -.044em;
 }
 .label p {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  max-width: 60ch;
+  text-wrap: pretty;
   font-size: clamp(.94rem, 1.15vw, 1.14rem);
   color: var(--muted);
   line-height: 1.4;
   letter-spacing: -.012em;
-  margin-top: 6px;
+  margin: 0;
 }
 
-.actions,
 .read,
 .inspect,
 .all {
@@ -155,11 +159,18 @@
   font-size: .94rem;
 }
 .inspect {
+  position: absolute;
+  right: 12px;
+  margin-top: -56px;
   width: 44px;
   border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--ink) 24%, transparent);
+  border: 1px solid #ffffff82;
+  background: #0a2035e8;
+  color: var(--ivory);
+  --focus: var(--focus-on-dark);
 }
 .read {
+  grid-area: 1 / 2;
   gap: 14px;
   padding: 0 17px 0 20px;
   border-radius: 30px;
@@ -179,44 +190,37 @@
 
 @media (hover: hover) {
   :where(html:not([data-scrolling])) .project:has(.art:hover) .read,
-  :where(html:not([data-scrolling])) .read:hover,
-  :where(html:not([data-scrolling])) .inspect:hover { background: var(--ink); color: var(--paper); }
+  :where(html:not([data-scrolling])) .read:hover { background: var(--ink); color: var(--paper); }
+  :where(html:not([data-scrolling])) .inspect:hover { background: var(--ivory); color: var(--deep-ink); }
   :where(html:not([data-scrolling])) .all:hover { background: var(--deep-ink); color: var(--stock); }
 }
 
 @media (max-width: 1070px) {
-  .actions { gap: 8px; }
-  .project .read { width: 44px; padding: 0; }
-  .project .read span { display: none; }
+  .read {
+    padding: 0;
+    border: none;
+    gap: 5px;
+    font-size: .875rem;
+    text-decoration: underline;
+    text-underline-offset: .25em;
+  }
+  .read svg { width: 16px; }
+  @media (hover: hover) {
+    :where(html:not([data-scrolling])) .project:has(.art:hover) .read,
+    :where(html:not([data-scrolling])) .read:hover {
+      color: #74422f;
+      background: transparent;
+    }
+  }
 }
 
 @media (max-width: 719px) {
   .grid { grid-template-columns: minmax(0, 1fr); gap: 34px; }
   .project[data-project='folio'] .art { aspect-ratio: 1.05; }
   .caption {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
     gap: 2px 9px;
     padding-top: 10px;
   }
-  .label { display: contents; }
   .label h3 { font-size: clamp(1.29rem, 5.35vw, 1.56rem); text-wrap: balance; }
-  .label p { grid-area: 2 / 1 / auto / -1; max-width: 38ch; font-size: .94rem; line-height: 1.38; margin: 0; text-wrap: pretty; }
-  .read { width: 44px; padding: 0; }
-  .read span { display: none; }
-  .actions { gap: 6px; }
-}
-
-.label p { max-width: 60ch; text-wrap: pretty; }
-@media (min-width: 720px) {
-  .caption { align-items: start; }
-  .project .caption {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 6px 12px;
-  }
-  .project .label { display: contents; }
-  .project .actions { grid-area: 1 / 2; }
-  .project .label p { grid-area: 2 / 1 / auto / -1; margin: 0; }
+  .label p { max-width: 38ch; font-size: .94rem; line-height: 1.38; }
 }

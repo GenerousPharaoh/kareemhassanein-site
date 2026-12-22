@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode, type RefObject } from 'react';
 
 const KEY = '__khChoices';
 const CHANGE = 'kh-choice-change';
@@ -41,6 +41,37 @@ function prepareOption(target: EventTarget) {
   }));
 }
 
+function useScreenPreviews(field: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const group = field.current!;
+    const images = group.querySelectorAll('picture img, img[src*="/identity/journal/"]');
+    if (!images.length) return;
+    // The opening doesn't need the lower sections' images. Once a group
+    // comes into view, fetch all their small first frames in one request.
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      void import('@/content/screen-previews.json').then(({ default: previews }) => {
+        if (!group.isConnected) return;
+        const paths: Record<string, string> = previews;
+        for (const image of images) {
+          if (!(image instanceof HTMLImageElement)) continue;
+          const key = new URL(image.src).pathname.replace(/(?:-\d+)?\.webp$/, '');
+          if (paths[key]) image.style.background = `url(${paths[key]}) center / 100% 100% no-repeat`;
+        }
+      }).catch(() => { /* Native lazy images still work without the previews. */ });
+    }, { rootMargin: '200px 0px' });
+    observer.observe(group);
+    return () => observer.disconnect();
+  }, [field]);
+}
+
+export function PreviewList({ className, children }: { className: string; children: ReactNode }) {
+  const list = useRef<HTMLUListElement>(null);
+  useScreenPreviews(list);
+  return <ul ref={list} className={className}>{children}</ul>;
+}
+
 /** The radios and the CSS that reveals their examples also work without JavaScript. */
 export function ChoiceGroup({ name, className, children }: {
   name: string;
@@ -60,28 +91,7 @@ export function ChoiceGroup({ name, className, children }: {
     }
   }, [name, choice]);
 
-  useEffect(() => {
-    const group = field.current!;
-    const images = group.querySelectorAll('picture img, img[src*="/identity/journal/"]');
-    if (!images.length) return;
-    // The opening doesn't need the lower sections' images. Once a choice
-    // comes into view, fetch all their small first frames in one request.
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-      void import('@/content/screen-previews.json').then(({ default: previews }) => {
-        if (!group.isConnected) return;
-        const paths: Record<string, string> = previews;
-        for (const image of images) {
-          if (!(image instanceof HTMLImageElement)) continue;
-          const key = new URL(image.src).pathname.replace(/(?:-\d+)?\.webp$/, '');
-          if (paths[key]) image.style.background = `url(${paths[key]}) center / 100% 100% no-repeat`;
-        }
-      }).catch(() => { /* Native lazy images still work without the previews. */ });
-    }, { threshold: .01 });
-    observer.observe(group);
-    return () => observer.disconnect();
-  }, []);
+  useScreenPreviews(field);
 
   return (
     <fieldset ref={field} className={className}

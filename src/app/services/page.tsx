@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+import previews from '@/content/service-previews.json';
 import Link from 'next/link';
 import { BrowserFrame } from '@/components/media/Frames';
 import { LoopVideo } from '@/components/media/LoopVideo';
@@ -159,7 +160,10 @@ export default function ServicesPage() {
                     </span>
                   </Link>
                 </figcaption>
-                <div data-case-preview={service.from.slug}>
+                <div data-case-preview={service.from.slug} style={{
+                  '--poster': `url(${previews[service.from.slug as keyof typeof previews]})`,
+                  '--portrait': service.id === 'websites' ? `url(${previews.phone})` : undefined,
+                } as CSSProperties}>
                   {service.id === 'websites' ? service.media : (
                     <BrowserFrame domain={service.from.domain} className={styles.browser}>
                       {service.media}

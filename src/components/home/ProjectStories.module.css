@@ -84,6 +84,9 @@
   box-shadow: 0 15px 42px #00132638, 0 2px 4px #17222e30;
 }
 .shot picture, .shot img { display: block; width: 100%; height: 100%; border-radius: inherit; }
+/* Firefox paints the alt as foreground text over the small first frame
+   until the responsive source decodes. Keep the native accessible name. */
+.shot img { color: transparent; font-size: 0; }
 .inspect {
   position: absolute;
   right: -10px;

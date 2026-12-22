@@ -391,10 +391,6 @@ export function HomeMetrics() {
         <h2 id="marketing-h">I can manage the marketing for a site you already have.</h2>
         <Decisions />
         <div className={s.routes}>
-          <Link href="/services#search-and-ads" prefetch={false}>
-            Search and Google Ads
-            <Arrow />
-          </Link>
           <Link href="/pricing#monthly" prefetch={false}>
             Monthly plans
             <Arrow />

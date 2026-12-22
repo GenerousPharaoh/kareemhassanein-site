@@ -2,7 +2,9 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useId, useRef, useState, useTransition, type FormEvent } from 'react';
+import { useId, useLayoutEffect, useRef, useState, useTransition, type FormEvent } from 'react';
+import { ensureEntry, remember } from '@/components/site/history';
+import { usePageChoice } from '@/components/ui/ChoiceGroup';
 import styles from './LookForm.module.css';
 
 type Props = {
@@ -24,7 +26,9 @@ type Props = {
 export function LookForm({ initial = '', track, large = false, autoFocus = false, onPage = false }: Props) {
   const router = useRouter();
   const id = useId();
-  const [value, setValue] = useState(initial);
+  const [submitted, saveAddress] = usePageChoice('home-look');
+  const [draft, setDraft] = useState<string>();
+  const value = draft ?? (onPage ? initial : submitted ?? initial);
   const [pending, startTransition] = useTransition();
   const field = useRef<HTMLInputElement>(null);
 
@@ -32,17 +36,26 @@ export function LookForm({ initial = '', track, large = false, autoFocus = false
   const [seen, setSeen] = useState(initial);
   if (seen !== initial) {
     setSeen(initial);
-    setValue(initial);
+    setDraft(undefined);
   }
+
+  // A form push bypasses the site's link transition. Give each report its
+  // own scroll entry before it can scroll to the result or overwrite Home.
+  useLayoutEffect(() => {
+    if (onPage && initial) ensureEntry();
+  }, [initial, onPage]);
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (pending) return;
     // Anything after a ? or # is left out of the page's own address, so it never reaches history or logs
     const address = value.trim().split(/[?#]/)[0];
     if (!address) {
       field.current?.focus();
       return;
     }
+    remember();
+    if (!onPage) saveAddress(address);
     startTransition(() => {
       router.push(`/look?url=${encodeURIComponent(address)}`);
     });
@@ -72,7 +85,7 @@ export function LookForm({ initial = '', track, large = false, autoFocus = false
           maxLength={300}
           className={styles.input}
           value={value}
-          onChange={(e) => setValue(e.target.value)}
+          onChange={(e) => setDraft(e.target.value)}
           autoFocus={autoFocus}
           aria-describedby={`${id}-note`}
         />

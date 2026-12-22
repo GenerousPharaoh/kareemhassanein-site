@@ -18,10 +18,10 @@ export default function Home() {
   return (
     <>
       <Introduction />
-      <Statement />
       <div className="paper" data-theme="light">
         <div className="container">
           <SelectedWork />
+          <Statement />
           <HomeMetrics />
         </div>
       </div>

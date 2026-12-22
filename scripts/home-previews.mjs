@@ -61,6 +61,18 @@ for (const key of [
 }
 save('screen-previews', screens);
 
+// Services shows a still before each recording starts, including a
+// different first frame for the portrait clinic tour.
+const services = {};
+for (const [slug, name] of [
+  ['kinetikare', 'hero-drift'], ['endorphins', 'lp-scene'],
+  ['folio', 'evidence'], ['physiomax', 'treat-chart'],
+]) {
+  services[slug] = await preview(capture(slug + '/' + name + '--desktop-poster.webp'), 144);
+}
+services.phone = await preview(capture('kinetikare/hero-drift--phone-poster.webp'), 64);
+save('service-previews', services);
+
 // Case headers arrive in the route payload before the full stills and films.
 // Use the corresponding first frames (CaseSurface and coverPhone), never
 // a different gallery shot. Only the requested case's pair reaches the page.

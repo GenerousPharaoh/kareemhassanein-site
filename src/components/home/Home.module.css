@@ -10,7 +10,7 @@
   --strip-w: clamp(296px, 27vw, 490px);
   --enlarge: 1.82;
   --bottom: clamp(24px, 5.4svh, 76px);
-  --offset: 148px;
+  --offset: 44px;
   --accent: #ebd3b1;
   --focus: var(--ivory);
   --incoming: 1;
@@ -315,7 +315,7 @@
   letter-spacing: -.016em;
   color: var(--ivory-2);
 }
-.actions { display: flex; gap: clamp(23px, 3vw, 55px); margin-top: clamp(20px, 3.9svh, 52px); }
+.actions { display: flex; margin-top: clamp(20px, 3.9svh, 52px); }
 .actions a, .credit a, .controls button {
   display: inline-flex;
   align-items: center;
@@ -327,13 +327,13 @@
   font-weight: 530;
   letter-spacing: -.018em;
 }
-.actions a:first-child {
+.actions a {
   padding: .1em 1.22em .1em 1.4em;
   border-radius: 36px;
   background: var(--ivory);
   color: var(--deep-ink);
 }
-.actions a:last-child, .credit a { text-decoration: underline transparent; text-underline-offset: .29em; }
+.credit a { text-decoration: underline transparent; text-underline-offset: .29em; }
 .deck {
   position: absolute;
   inset: 0;
@@ -431,9 +431,9 @@
   background: linear-gradient(160deg, #02101c05, #02101c69);
   transition: opacity 180ms ease;
 }
-.choice[aria-current] .detail::after,
+.choice[aria-checked="true"] .detail::after,
 .choice:focus-visible .detail::after { opacity: 0; }
-.choice[aria-current] { outline: 1.5px solid var(--accent); outline-offset: -1px; }
+.choice[aria-checked="true"] { outline: 1.5px solid var(--accent); outline-offset: -1px; }
 .choice:focus-visible { outline: 2px solid var(--ivory); outline-offset: 1px; }
 .choice::after {
   content: attr(aria-label);
@@ -457,9 +457,9 @@
 }
 @media (hover: hover) {
   :global(html:not([data-scrolling])) .choice:hover .detail::after { opacity: 0; }
-  :global(html:not([data-scrolling])) .choice:not([aria-current]):hover::after { opacity: 1; }
+  :global(html:not([data-scrolling])) .choice[aria-checked="false"]:hover::after { opacity: 1; }
 }
-.choice:not([aria-current]):focus-visible::after { opacity: 1; }
+.choice[aria-checked="false"]:focus-visible::after { opacity: 1; }
 .project { display: grid; gap: 4px; }
 .project small {
   font-size: .9em;
@@ -471,30 +471,19 @@
 .credit a {
   width: 100%;
   padding-block: 5px 10px;
-  justify-content: space-between;
+  justify-content: start;
   font-size: clamp(.94rem, 1.16vw, 1.13rem);
   line-height: 1.2;
 }
-.credit svg { width: 18px; height: 18px; }
+.credit svg { flex: none; width: 18px; height: 18px; }
 .track { transition: opacity 180ms; position: absolute; inset: auto 2px -5px; height: 2px; overflow: hidden; background: rgb(253 248 238 / .32); }
 .track span { display: block; background: var(--ivory); height: 100%; transform-origin: left; }
-.controls { display: flex; align-items: center; gap: 6px; }
-.controls > button {
-  border: 1px solid rgb(247 246 239 / .46);
-  border-radius: 50%;
-  cursor: pointer;
-  background: transparent;
-  color: inherit;
-  width: 46px;
-  padding: 0;
-}
+.controls { display: flex; }
 .controls .motion { --hdr-rule: rgb(247 246 239 / .46); --hdr-ink: var(--ivory); }
 .controls .motion:has([aria-disabled="true"]) { display: none; }
 @media (hover: hover) {
-  :where(html:not([data-scrolling])) .actions a:first-child:hover { background: var(--accent); }
-  :where(html:not([data-scrolling])) .actions a:last-child:hover,
+  :where(html:not([data-scrolling])) .actions a:hover { background: var(--accent); }
   :where(html:not([data-scrolling])) .credit a:hover { text-decoration-color: currentColor; }
-  :where(html:not([data-scrolling])) .controls > button:hover { background: var(--ivory); border-color: var(--ivory); color: var(--deep-ink); }
 }
 :global(html:not([data-motion])) :is(.controls, .choices) { display: none; }
 :global(html:not([data-motion])) .deck { grid-template: 'caption' auto / auto; }
@@ -508,11 +497,9 @@
   .credit a { font-size: .86rem; gap: 4px; padding-block: 4px; }
 }
 @media (max-width: 730px) {
-  .intro { --offset: 132px; --enlarge: 1.33; }
-  .controls { gap: 0; }
-  .controls > button { border: 0; width: 44px; min-height: 44px; }
+  .intro { --enlarge: 1.33; }
   .credit a { font-size: .8rem; }
-  .credit svg { display: none; }
+  .credit svg { width: 15px; }
 }
 /* Leave room for the project caption beneath the actions in short landscape windows. */
 @media (max-width: 1260px) and (max-height: 690px) {
@@ -568,7 +555,7 @@
     line-height: 1.38;
   }
   .word { font-size: 1.035em; }
-  .actions { margin-top: clamp(16px, 3.1svh, 26px); gap: 24px; }
+  .actions { margin-top: clamp(16px, 3.1svh, 26px); }
   .actions a { font-size: .93rem; gap: 8px; }
 
   /* Portrait tablets have room for two columns below the artwork. */
@@ -612,12 +599,10 @@
     /* In two rows a floating name would cover the caption and controls. */
     .choice::after { content: none; }
     @media (hover: hover) {
-      :global(html:not([data-scrolling])) .choice:not([aria-current]):hover .detail {
+      :global(html:not([data-scrolling])) .choice[aria-checked="false"]:hover .detail {
         box-shadow: 0 0 0 1px var(--ivory);
       }
     }
-    .controls { gap: 0; }
-    .controls > button { border: 0; width: 44px; min-height: 44px; }
     .credit { min-width: 0; flex: 1; }
     .project { gap: 3px; }
     .project small { font-size: max(.875em, .72rem); }
@@ -643,17 +628,15 @@
 }
 @media (max-width: 386px) {
   /* Keep the case link in place when a longer caption wraps onto two lines. */
-  .credit a { min-height: 57px; align-items: flex-start; }
+  .credit a { min-height: 46px; }
   .credit svg { align-self: center; }
 }
 @media (max-width: 365px) {
-  .actions { gap: 14px; }
-  .actions a:first-child { padding-inline: 14px; }
+  .actions a { padding-inline: 14px; }
   .actions a { gap: 5px; }
   .deck { gap: 4px; }
   .headline { font-size: 14.1vw; }
   .credit a { font-size: .75rem; line-height: 1.15; }
-  .credit svg { display: none; }
 }
 
 /* Keep the device group large enough to read even on short phones. */
@@ -673,15 +656,13 @@
 }
 @media (max-width: 315px) {
   .body { padding-bottom: calc(145px + env(safe-area-inset-bottom, 0px)); }
-  .actions { gap: 10px; }
-  .actions a:first-child { padding-inline: 8px; }
+  .actions a { padding-inline: 8px; }
   .summary { min-height: 5lh; }
 }
 
 @media (min-width: 500px) and (max-width: 751px) {
-  .actions { gap: 11px; }
   .actions a { font-size: .875rem; gap: 5px; }
-  .actions a:first-child { padding-inline: 10px; }
+  .actions a { padding-inline: 10px; }
   .summary { font-size: .94rem; min-height: 5lh; line-height: 1.32; }
   .actions a svg { width: 18px; height: 18px; }
 }
@@ -763,7 +744,7 @@
       --start-scale: .23;
       animation: foreground 1040ms cubic-bezier(.25, .18, .1, 1) calc(var(--handoff) + 61ms) backwards;
     }
-    :global(html[data-opening]) .choice[aria-current] .detail { --lifted: 0; }
+    :global(html[data-opening]) .choice[aria-checked="true"] .detail { --lifted: 0; }
     :global(html[data-opening]) .choice .detail img {
       animation: cropDetail 510ms ease-in-out calc(var(--handoff) + 85ms) backwards,
         liftDetailImage 500ms ease-in-out calc(var(--handoff) + 61ms);

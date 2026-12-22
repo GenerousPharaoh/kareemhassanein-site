@@ -681,6 +681,8 @@ scenario('hero-picker-then-link', '/', async (t) => {
   await t.click('project link', '[data-scene] [class*="credit"] a', { path: '/work/folio', scroll: 'top' });
   await t.mark('to');
   await t.back('back', { path: '/', scroll: 'restore', mark: 'from' });
+  const project = await t.page.locator('[data-choice][aria-checked="true"]').getAttribute('data-choice');
+  if (project !== 'folio') throw new Error('Featured project after Back is ' + project);
   await t.forward('forward again', { path: '/work/folio', scroll: 'restore', mark: 'to' });
 });
 scenario('selected-work-card', '/', async (t) => {
@@ -698,6 +700,20 @@ scenario('selected-work-card', '/', async (t) => {
   await t.forward('forward again', { path: '/work/' + slug, scroll: 'restore', mark: 'to' });
 });
 trip('home-section-link', '/', '[data-scene] a[data-section-link]', '/#selected-work', { hash: 'selected-work' });
+scenario('home-first-look', '/', async (t) => {
+  // Exercise the form push and report scroll without requesting a real site.
+  // The address validator rejects .local before making any network request.
+  const field = 'form[data-track="home-look"] input[name="url"]';
+  await t.scrollTo(field);
+  await t.page.fill(field, 'demo.local?discard=1#fragment');
+  await t.mark('form');
+  const path = '/look?url=demo.local';
+  await t.step('submit', page => page.press(field, 'Enter'), { path, scroll: 'any', noRoute: true, glide: true });
+  await t.mark('report');
+  await t.back('back to form', { path: '/', scroll: 'restore', mark: 'form' });
+  if (await t.page.inputValue(field) !== 'demo.local') throw new Error('First look address was not restored safely');
+  await t.forward('forward to report', { path, scroll: 'restore', mark: 'report' });
+}, () => ['localhost', '127.0.0.1'].includes(new URL(base).hostname));
 
 // /work
 currentGroup = 'work';
@@ -711,7 +727,7 @@ scenario('work-card', '/work', async (t) => {
   await t.back('back again', { path: '/work', scroll: 'restore', mark: 'from' });
 });
 scenario('work-filter-card', '/work', async (t) => {
-  await t.click('filter clinics', '[data-work-filter] button[data-chip="clinics"]', { path: '/work?filter=clinics', scroll: 'any', glide: true, noRoute: true });
+  await t.step('filter clinics', page => page.selectOption('[data-work-filter] select', 'clinics'), { path: '/work?filter=clinics', scroll: 'any', glide: true, noRoute: true });
   await t.scrollTo('main li[data-sectors]:not([hidden]) [data-case-card]');
   await t.mark('from');
   const slug = await t.page.evaluate(() => {
@@ -721,8 +737,8 @@ scenario('work-filter-card', '/work', async (t) => {
   });
   await t.click('card', '[data-travel]', { path: '/work/' + slug, scroll: 'top' });
   await t.back('back', { path: '/work?filter=clinics', scroll: 'restore', mark: 'from' });
-  const chip = await t.page.evaluate(() => document.querySelector('[data-work-filter] button[aria-pressed="true"]')?.dataset.chip);
-  if (chip !== 'clinics') results.push({ scenario: 'work-filter-card', step: 'filter kept', ok: false, problems: ['filter after Back is ' + chip] });
+  const filter = await t.page.locator('[data-work-filter] select').inputValue();
+  if (filter !== 'clinics') results.push({ scenario: 'work-filter-card', step: 'filter kept', ok: false, problems: ['filter after Back is ' + filter] });
 });
 scenario('work-object', '/work', async (t) => {
   await t.mark('from');
@@ -949,10 +965,10 @@ scenario('ui-gallery', '/work/endorphins', async (t) => {
   await t.step('close', (page) => page.keyboard.press('Escape'), { path: '/work/endorphins', scroll: 'any', focus: 'any', glide: true });
 });
 scenario('ui-filter', '/work', async (t) => {
-  await t.click('clinics', '[data-work-filter] button[data-chip="clinics"]', { path: '/work?filter=clinics', scroll: 'any', glide: true, noRoute: true });
-  await t.click('what I found', '[data-work-filter] button[data-toggle="findings"]', { path: '/work?filter=clinics', scroll: 'any', glide: true, noRoute: true });
-  await t.click('in the ad account', '[data-work-filter] button[data-chip="ads"]', { path: '/work?filter=ads', scroll: 'any', glide: true, noRoute: true });
-  await t.click('all cases', '[data-work-filter] button[data-chip="all"]', { path: '/work', scroll: 'any', glide: true, noRoute: true });
+  await t.step('clinics', page => page.selectOption('[data-work-filter] select', 'clinics'), { path: '/work?filter=clinics', scroll: 'any', glide: true, noRoute: true });
+  await t.step('websites', page => page.selectOption('[data-work-filter] select', 'websites'), { path: '/work?filter=websites', scroll: 'any', glide: true, noRoute: true });
+  await t.step('in the ad account', page => page.selectOption('[data-work-filter] select', 'ads'), { path: '/work?filter=ads', scroll: 'any', glide: true, noRoute: true });
+  await t.step('all cases', page => page.selectOption('[data-work-filter] select', 'all'), { path: '/work', scroll: 'any', glide: true, noRoute: true });
 });
 scenario('ui-before-after', '/work/endorphins', async (t) => {
   await t.scrollTo('[class*="stage"] input[type="range"]');

@@ -9,6 +9,7 @@ import previews from '@/content/hero-previews.json';
 import compact from '@/content/hero-sizes.json';
 import { KhEmblem } from '@/components/site/Mark';
 import { MotionControl } from '@/components/site/MotionControl';
+import { usePageChoice } from '@/components/ui/ChoiceGroup';
 import { useReducedMotion } from '@/lib/useReducedMotion';
 import { useStudies } from './studies/useStudies';
 import s from './Home.module.css';
@@ -31,12 +32,10 @@ const earlyPicker = `(() => {
   let index = 0, mark;
   function remember(event) {
     if (!(event.target instanceof Element) || !hero.contains(event.target)) return;
-    const button = event.target.closest('[data-choice], [data-step]');
+    const button = event.target.closest('[data-choice]');
     if (!button) return;
     event.stopPropagation();
-    const count = choices.length;
-    index = button.hasAttribute('data-choice') ? choices.indexOf(button)
-      : (index + Number(button.dataset.step) + count) % count;
+    index = choices.indexOf(button);
     mark?.cancel();
     mark = choices[index].animate({ outline: '2px solid currentColor', outlineOffset: '-2px' },
       { duration: 0, fill: 'forwards' });
@@ -291,9 +290,11 @@ function advance(current: number, step: number, animate: boolean) {
 
 export function Introduction() {
   const root = useRef<HTMLElement>(null);
-  const [{ current, leaving, direction }, select] = useState({
-    current: 0, leaving: null as number | null, direction: 0, pending: 0,
-  });
+  const [saved, rememberProject] = usePageChoice('featured-project');
+  const [{ current, leaving, direction }, select] = useState(() => ({
+    current: Math.max(0, scenes.findIndex(scene => scene.slug === saved)),
+    leaving: null as number | null, direction: 0, pending: 0,
+  }));
   const attach = useCallback((hero: (HTMLElement & { takeChoice?: () => number }) | null) => {
     root.current = hero;
     const first = hero?.takeChoice?.();
@@ -318,7 +319,7 @@ export function Introduction() {
     }
     if (reduced) root.current?.removeAttribute('data-keep-frame');
     select(shot => {
-      // A direct choice supersedes queued steps. Arrow taps still add up.
+      // A direct choice supersedes queued steps. Swipes still add up.
       const jump = target === undefined ? step : target - shot.current;
       if (play && shot.leaving !== null) {
         const pending = target === undefined ? (shot.pending + step) % scenes.length : jump;
@@ -383,7 +384,6 @@ export function Introduction() {
 
   const screens = { current, prepared, leaving, play };
   const next = (current + 1) % scenes.length;
-  const previous = (current + scenes.length - 1) % scenes.length;
   const full = (i: number) => i === current || i === leaving || i === prepared || (play && leaving === null && i === next);
   const prepare = (i: number) => {
     if (!document.documentElement.hasAttribute('data-scrolling')) setPrepared(i);
@@ -444,7 +444,7 @@ export function Introduction() {
       <div className={s.cover} aria-hidden="true"><KhEmblem className={s.imprint} crop /></div>
 
       <div className={s.body}>
-        <Link prefetch={false} href={`/work/${project.slug}`} aria-label={project.name}
+        <Link prefetch={false} href={`/work/${project.slug}`} aria-label={project.name} onClick={() => rememberProject(project.slug)}
           className={s.open} tabIndex={-1} draggable={false}>
           <div className={s.stage} aria-hidden="true">
             <Device {...screens} />
@@ -484,31 +484,31 @@ export function Introduction() {
           </div>
           <div className={s.actions}>
             <a data-section-link href="#selected-work" data-track="hero-work">Selected work<Arrow turn={90} /></a>
-            <Link href="/services" data-track="hero-services">Services<Arrow turn={-45} /></Link>
           </div>
         </div>
         <div className={s.deck}>
           <div className={s.credit} aria-live={play ? 'off' : 'polite'} aria-atomic="true">
             <Link prefetch={false} href={`/work/${project.slug}`} aria-label={`Read the case study for ${project.name}`}
+              onClick={() => rememberProject(project.slug)}
               onFocus={event => setReading(event.currentTarget.matches(':focus-visible'))}
               onBlur={() => setReading(false)}>
               <span className={s.project}>
-                Read the case study
+                {project.name}
                 <small key={project.slug}>{project.scope}</small>
               </span>
               <Arrow turn={-45} />
             </Link>
           </div>
-          <div className={s.choices} role="group" aria-label="Selected work" data-project-picker=""
+          <div className={s.choices} role="radiogroup" aria-label="Featured project" data-project-picker=""
             onFocus={event => setReading(event.target.matches(':focus-visible'))}
             onBlur={() => setReading(false)}
             onKeyDown={event => {
               const { key, currentTarget: group, target } = event;
               const buttons = Array.from(group.querySelectorAll('button'));
               const index = buttons.findIndex(button => button === target);
-              if (index < 0 || !['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(key)) return;
+              if (index < 0 || !['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(key)) return;
               event.preventDefault();
-              const step = key === 'ArrowLeft' ? -1 : 1;
+              const step = key === 'ArrowLeft' || key === 'ArrowUp' ? -1 : 1;
               const next = key === 'Home' ? 0 : key === 'End' ? buttons.length - 1
                 : (index + buttons.length + step) % buttons.length;
               buttons[next].focus({ preventScroll: true });
@@ -517,7 +517,7 @@ export function Introduction() {
             {scenes.map(({ slug, name }, i) => {
               return (
                 <button key={slug} type="button" className={s.choice} data-choice={slug}
-                  aria-label={name} aria-current={current === i || undefined}
+                  role="radio" aria-label={name} aria-checked={current === i} tabIndex={current === i ? 0 : -1}
                   onPointerEnter={() => prepare(i)}
                   onFocus={() => setPrepared(i)}
                   onClick={() => change(0, i)}>
@@ -536,9 +536,7 @@ export function Introduction() {
             })}
           </div>
           <div className={s.controls}>
-            <button type="button" data-step="-1" aria-label="Previous project" onPointerEnter={() => prepare(previous)} onFocus={() => setPrepared(previous)} onClick={() => change(-1)}><Arrow turn={180} /></button>
             <MotionControl compact className={s.motion} />
-            <button type="button" data-step="1" aria-label="Next project" onPointerEnter={() => prepare(next)} onFocus={() => setPrepared(next)} onClick={() => change(1)}><Arrow /></button>
           </div>
         </div>
       </div>

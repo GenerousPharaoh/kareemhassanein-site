@@ -2,8 +2,8 @@
 // Search engines stop trusting these dates when they move without a real change, so update a
 // page's line when its words, pictures or figures change, and leave it alone for styling work.
 export const UPDATED: Record<string, string> = {
-  '/': '2026-12-18',
-  '/work': '2026-12-18',
+  '/': '2026-12-22',
+  '/work': '2026-12-22',
   '/services': '2026-12-19',
   '/pricing': '2026-12-18',
   '/about': '2026-12-18',

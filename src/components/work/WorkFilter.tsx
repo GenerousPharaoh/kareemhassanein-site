@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
 import { getLenis } from '@/components/site/SmoothScroll';
 import { PLACES, SERVICE_AREAS, type PlaceId, type ServiceId } from '@/content/workFilters';
 import { prefersReducedMotion } from '@/lib/useReducedMotion';
@@ -16,19 +16,45 @@ const SECTORS = [
 ] as const;
 
 type FilterId = (typeof SECTORS)[number]['id'] | PlaceId | ServiceId;
-const FILTER_KEY = '__khWorkFilter';
 const FILTER_EVENT = 'work-filter-change';
 const FILTERS = [...SECTORS, ...PLACES, ...SERVICE_AREAS];
 const groups = [
-  { id: 'services', label: 'Services', choices: SERVICE_AREAS },
-  { id: 'findings', label: 'What I found', choices: PLACES },
+  { label: 'Projects', choices: SECTORS.slice(1) },
+  { label: 'Services', choices: SERVICE_AREAS },
+  { label: 'What I found', choices: PLACES },
 ] as const;
 const initialFilter = (): FilterId => 'all';
 
+function layoutFor(id: FilterId) {
+  if (SERVICE_AREAS.some(area => area.id === id)) return 'service';
+  if (PLACES.some(place => place.id === id)) return 'findings';
+  return id === 'firms' || id === 'stores' ? 'detail' : 'grid';
+}
+
+// Use the rendered options for deep links and early input. Once hydrated,
+// React handles changes, including the transition between result layouts.
+const earlyFilter = `(() => {
+  const stage = document.currentScript.closest('[data-work-stage]');
+  const select = stage.querySelector('select');
+  const url = new URL(location.href);
+  const apply = () => {
+    stage.dataset.filter = select.value;
+    stage.dataset.layout = select.selectedOptions[0].dataset.layout || 'grid';
+  };
+  select.value = url.searchParams.get('filter') || 'all';
+  if (!select.value) select.value = 'all';
+  apply();
+  select.onchange = () => {
+    if (select.value === 'all') url.searchParams.delete('filter');
+    else url.searchParams.set('filter', select.value);
+    history.replaceState(history.state, '', url);
+    apply();
+  };
+})();`;
+
 function savedFilter(): FilterId {
   const asked = new URLSearchParams(window.location.search).get('filter');
-  const choice = asked ?? window.history.state?.[FILTER_KEY];
-  return FILTERS.find((item) => item.id === choice)?.id ?? 'all';
+  return FILTERS.find((item) => item.id === asked)?.id ?? 'all';
 }
 
 function subscribeFilter(changed: () => void) {
@@ -43,11 +69,10 @@ function subscribeFilter(changed: () => void) {
 /** Filter the server-rendered projects and keep the choice in the address and browser history. */
 export function WorkFilter({ children }: { children: ReactNode }) {
   const filter = useSyncExternalStore(subscribeFilter, savedFilter, initialFilter);
-  const [open, setOpen] = useState<string | null>();
-  const [status, setStatus] = useState('');
+  const selectRef = useRef<HTMLSelectElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
-  const anchorRef = useRef<{ id: FilterId; top: number } | null>(null);
+  const anchorRef = useRef<number | null>(null);
   const prevRectsRef = useRef<Map<HTMLElement, DOMRect> | null>(null);
   const flipAnimsRef = useRef<Animation[]>([]);
   // The cover's height before a choice, while it is on screen: the project links above the
@@ -55,10 +80,8 @@ export function WorkFilter({ children }: { children: ReactNode }) {
   const coverRef = useRef<number | null>(null);
   const coverAnimsRef = useRef<Animation[]>([]);
 
-  const active = groups.find((group) => group.choices.some(({ id }) => id === filter))?.id;
-  const expanded = open === undefined ? active : open;
-  const layout = active === 'findings' ? 'findings' : active === 'services' ? 'service'
-    : filter === 'firms' || filter === 'stores' ? 'detail' : 'grid';
+  const layout = layoutFor(filter);
+  const service = layout === 'service';
 
   useEffect(() => {
     return () => {
@@ -69,17 +92,20 @@ export function WorkFilter({ children }: { children: ReactNode }) {
   }, []);
 
   useLayoutEffect(() => {
+    if (selectRef.current) selectRef.current.onchange = null;
     // Skip the intermediate server-snapshot pass before useSyncExternalStore commits savedFilter().
     if (filter !== savedFilter()) return;
+    const url = new URL(window.location.href);
+    const values = url.searchParams.getAll('filter');
+    if (values.length > 1 || (values.length && filter === 'all')) {
+      if (filter === 'all') url.searchParams.delete('filter');
+      else url.searchParams.set('filter', filter);
+      window.history.replaceState(window.history.state, '', url);
+    }
     const stage = document.getElementById('work-stage');
-    let prepaintFrame = 0;
     if (stage) {
       stage.setAttribute('data-filter', filter);
       stage.setAttribute('data-layout', layout);
-      stage.removeAttribute('data-group');
-      if (stage.hasAttribute('data-prepaint')) {
-        prepaintFrame = requestAnimationFrame(() => stage.removeAttribute('data-prepaint'));
-      }
     }
 
     // Hold the cover at its old height and ease it to the new one, so the ground under the
@@ -114,25 +140,19 @@ export function WorkFilter({ children }: { children: ReactNode }) {
     const anchor = anchorRef.current;
     anchorRef.current = null;
     let barResidual = 0;
-    if (anchor && barRef.current) {
-      const target = barRef.current.querySelector<HTMLElement>(`[data-chip="${anchor.id}"]`);
-      if (target) {
-        const shift = target.getBoundingClientRect().top - anchor.top;
-        if (Math.abs(shift) > 0.5) {
-          window.scrollBy({ top: shift, behavior: 'instant' });
-          getLenis()?.scrollTo(window.scrollY, { immediate: true, force: true });
-        }
-        barResidual = anchor.top - target.getBoundingClientRect().top;
+    const target = selectRef.current;
+    if (anchor !== null && target) {
+      const shift = target.getBoundingClientRect().top - anchor;
+      if (Math.abs(shift) > 0.5) {
+        window.scrollBy({ top: shift, behavior: 'instant' });
+        getLenis()?.scrollTo(window.scrollY, { immediate: true, force: true });
       }
+      barResidual = anchor - target.getBoundingClientRect().top;
     }
 
     const prevRects = prevRectsRef.current;
     prevRectsRef.current = null;
-    if ((!prevRects && Math.abs(barResidual) <= 1) || prefersReducedMotion()) {
-      return () => {
-        if (prepaintFrame) cancelAnimationFrame(prepaintFrame);
-      };
-    }
+    if ((!prevRects && Math.abs(barResidual) <= 1) || prefersReducedMotion()) return;
 
     const anims: Animation[] = [];
     // When scrollY clamps at 0 (top of /work), glide the filter bar smoothly with the cards.
@@ -176,14 +196,11 @@ export function WorkFilter({ children }: { children: ReactNode }) {
       }
     }
     flipAnimsRef.current = anims;
-    return () => {
-      if (prepaintFrame) cancelAnimationFrame(prepaintFrame);
-    };
   }, [filter, layout]);
 
-  const choose = (id: FilterId, button: HTMLButtonElement) => {
+  const choose = (id: FilterId) => {
     if (id === filter) return;
-    anchorRef.current = { id, top: button.getBoundingClientRect().top };
+    anchorRef.current = selectRef.current!.getBoundingClientRect().top;
     // A quick second choice settles the previous one at once (cancel, never finish: finishing a
     // cancelled animation with fill would apply its end state again).
     coverAnimsRef.current.forEach((anim) => anim.cancel());
@@ -207,60 +224,36 @@ export function WorkFilter({ children }: { children: ReactNode }) {
     const url = new URL(window.location.href);
     if (id === 'all') url.searchParams.delete('filter');
     else url.searchParams.set('filter', id);
-    window.history.replaceState({ ...window.history.state, [FILTER_KEY]: id }, '', url);
+    window.history.replaceState(window.history.state, '', url);
     window.dispatchEvent(new Event(FILTER_EVENT));
-    if (SECTORS.some((sector) => sector.id === id)) setOpen(undefined);
-    const item = FILTERS.find((entry) => entry.id === id);
-    if (item) setStatus('status' in item ? item.status : item.label);
   };
 
-  const chip = ({ id, label }: { id: FilterId; label: string }) => (
-    <button
-      key={id}
-      type="button"
-      className={styles.chip}
-      data-chip={id}
-      aria-pressed={filter === id}
-      onClick={(event) => choose(id, event.currentTarget)}
-    >
-      {label}
-    </button>
-  );
-
+  const selected = FILTERS.find(entry => entry.id === filter)!;
   return (
     <>
       <div ref={barRef} className={`container ${styles.bar}`} data-work-filter={filter}>
-        <div className={styles.options} role="group" aria-label="Filter case studies">
-          {SECTORS.map(chip)}
-          <div className={styles.groups}>
-            {groups.map((group) => (
-              <button key={group.id} type="button" className={styles.toggle}
-                data-toggle={group.id}
-                aria-expanded={expanded === group.id}
-                aria-controls={`work-${group.id}`}
-                data-selected={active === group.id || undefined}
-                onClick={() => setOpen(expanded === group.id ? null : group.id)}>
-                {group.label}
-                <svg viewBox="0 0 16 16" aria-hidden="true">
-                  <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </button>
-            ))}
-          </div>
-        </div>
-        {groups.map((group) => (
-          <div key={group.id} className={styles.drawer} data-drawer={group.id} inert={expanded !== group.id}>
-            <div className={styles.clip}>
-              <div id={`work-${group.id}`} role="group" aria-label={group.label} className={styles.findings}>
-                {group.choices.map(chip)}
-              </div>
-            </div>
-          </div>
-        ))}
-        <p className="sr-only" role="status">{status}</p>
+        <label className={styles.filter}>
+          Filter case studies
+          <span>
+            <select ref={selectRef} value={filter} onChange={event => choose(event.target.value as FilterId)}
+              aria-controls="work-results">
+              <option value="all">{SECTORS[0].label}</option>
+              {groups.map(group => (
+                <optgroup key={group.label} label={group.label}>
+                  {group.choices.map(({ id, label }) => <option key={id} value={id} data-layout={layoutFor(id)}>{label}</option>)}
+                </optgroup>
+              ))}
+            </select>
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
+        </label>
+        <script dangerouslySetInnerHTML={{ __html: earlyFilter }} />
+        <p className="sr-only" role="status">{'status' in selected ? selected.status : selected.label}</p>
       </div>
-      <div ref={resultsRef} className={styles.results} data-work-results="">
-        <ServiceContext value={active === 'services' ? filter : null}>{children}</ServiceContext>
+      <div id="work-results" ref={resultsRef} className={styles.results} data-work-results="">
+        <ServiceContext value={service ? filter : null}>{children}</ServiceContext>
       </div>
     </>
   );
